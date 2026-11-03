@@ -1,0 +1,41 @@
+q_008: Microsoft FY2025 US revenue percentage
+company_ticker  fiscal_year  us_revenue_usd  total_revenue_usd  us_revenue_pct
+--------------  -----------  --------------  -----------------  --------------
+MSFT            2025         144546000000    281724000000       51.3          
+q_011: Revenue growth ranking (first row is the answer)
+company_ticker  previous_fiscal_year  fiscal_year  previous_revenue  revenue       growth_pct
+--------------  --------------------  -----------  ----------------  ------------  ----------
+GOOGL           2024                  2025         350018000000      402836000000  15.09     
+MSFT            2024                  2025         245122000000      281724000000  14.932    
+AAPL            2024                  2025         391035000000      416161000000  6.426     
+q_018: Latest current ratio ranking (first row is the answer)
+company_ticker  fiscal_year  total_current_assets  total_current_liabilities  current_ratio
+--------------  -----------  --------------------  -------------------------  -------------
+GOOGL           2025         206038000000          102745000000               2.0053       
+MSFT            2025         191131000000          141218000000               1.3534       
+AAPL            2025         147957000000          165631000000               0.8933       
+q_022: Largest revenue increase, with segment contributions in USD
+company_ticker  previous_fiscal_year  fiscal_year  previous_revenue  revenue       total_increase_usd  segment_name            contribution_type  segment_previous_usd  segment_current_usd  segment_increase_usd
+--------------  --------------------  -----------  ----------------  ------------  ------------------  ----------------------  -----------------  --------------------  -------------------  --------------------
+GOOGL           2024                  2025         350018000000      402836000000  52818000000         Google Services         business           304930000000          342721000000         37791000000         
+GOOGL           2024                  2025         350018000000      402836000000  52818000000         Google Cloud            business           43229000000           58705000000          15476000000         
+GOOGL           2024                  2025         350018000000      402836000000  52818000000         Other Bets              business           1648000000            1537000000           -111000000          
+GOOGL           2024                  2025         350018000000      402836000000  52818000000         Hedging gains (losses)  reconciliation     211000000             -127000000           -338000000          
+Validation: absolute revenue growth for all three companies
+company_ticker  fiscal_year  increase_usd
+--------------  -----------  ------------
+GOOGL           2025         52818000000 
+MSFT            2025         36602000000 
+AAPL            2025         25126000000 
+Validation: segment totals vs consolidated revenue (residual must be zero)
+company_ticker  fiscal_year  consolidated_usd  business_subtotal_usd  hedging_usd  including_hedging_usd  residual_usd
+--------------  -----------  ----------------  ---------------------  -----------  ---------------------  ------------
+AAPL            2023         383285000000      383285000000           0            383285000000           0           
+AAPL            2024         391035000000      391035000000           0            391035000000           0           
+AAPL            2025         416161000000      416161000000           0            416161000000           0           
+GOOGL           2023         307394000000      307158000000           236000000    307394000000           0           
+GOOGL           2024         350018000000      349807000000           211000000    350018000000           0           
+GOOGL           2025         402836000000      402963000000           -127000000   402836000000           0           
+MSFT            2023         211915000000      211915000000           0            211915000000           0           
+MSFT            2024         245122000000      245122000000           0            245122000000           0           
+MSFT            2025         281724000000      281724000000           0            281724000000           0           
