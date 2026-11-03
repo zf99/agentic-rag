@@ -8,7 +8,12 @@ Spec: tests/test_sql_tool.py. Manual check:
 """
 from __future__ import annotations
 
+import json
+import math
+import re
 import sqlite3
+import time
+from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -39,34 +44,112 @@ class SQLValidationError(ValueError):
 
 
 def build_schema_doc(db_path: Path = DEFAULT_DB_PATH) -> str:
-    """Return the text the model sees about the database.
+    """Read the real DDL and append dataset semantics and example queries."""
+    with closing(sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        definitions = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' "
+            "AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        ).fetchall()
+    ddl = "\n".join(re.sub(r"\s+", " ", row[0]).strip() + ";" for row in definitions)
+    return ddl + "\n\n" + DATA_NOTES + "\n\nExamples:\n" + EXAMPLE_QUERIES
 
-    TODO(Zichen): combine
-      1. the CREATE TABLE statements read from sqlite_master, so the doc can
-         never drift from the real schema;
-      2. the data caveats learned from queries/dev_sql.sql: rows are FY only,
-         compare companies on fiscal_year not period_end, GOOGL has a
-         "Hedging gains (losses)" row in both segment and geographic tables,
-         geography definitions differ by company (AAPL has no United States
-         row), the DB has FY2023 but the PDFs do not, amounts are raw USD;
-      3. two or three few-shot queries from queries/dev_sql.sql.
-    Keep it under roughly 1,500 tokens; it is sent with every request.
-    """
-    raise NotImplementedError
+
+DATA_NOTES = """Dataset notes:
+- Financial rows are annual (period_type = 'FY'). Amounts are raw USD, not millions.
+- Compare fiscal_year across companies, not identical period_end dates: AAPL ends
+  in September, MSFT in June, GOOGL in December. Select each company's latest FY.
+- DB covers FY2023-2025; supplied PDFs cover only FY2024-2025.
+- GOOGL has 'Hedging gains (losses)' in BOTH segment_revenue and
+  geographic_revenue. It is a reconciliation item, not a business segment.
+  Include it to reconcile each dimension to consolidated revenue; never add
+  segment totals to geographic totals.
+- Geography differs: MSFT has United States/Other countries; GOOGL has United
+  States; AAPL has Americas, which cannot establish United States revenue.
+- Use 1.0 or 100.0 for division and NULLIF(denominator, 0). Preserve missing data
+  as NULL. Rank unrounded values; round only for display.
+- Compute LAG before filtering to the latest year. For segment changes, use the
+  same years as consolidated revenue and check that contributions reconcile.
+"""
+
+EXAMPLE_QUERIES = """-- US revenue percentage
+SELECT 100.0*g.revenue/NULLIF(i.revenue,0) AS us_pct
+FROM income_statements i JOIN geographic_revenue g
+ON g.company_ticker=i.company_ticker AND g.period_end=i.period_end
+AND g.period_type=i.period_type
+WHERE i.company_ticker='MSFT' AND i.fiscal_year=2025
+AND i.period_type='FY' AND g.region='United States';
+-- Latest revenue growth ranking
+WITH a AS (
+ SELECT company_ticker, fiscal_year, revenue,
+ LAG(revenue) OVER (PARTITION BY company_ticker ORDER BY fiscal_year) AS prev,
+ ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn
+ FROM income_statements WHERE period_type='FY'
+)
+SELECT company_ticker, fiscal_year, 100.0*(revenue-prev)/NULLIF(prev,0) AS growth_pct
+FROM a WHERE rn=1 ORDER BY growth_pct DESC;
+"""
+
+# Tokenize before applying policy so comments, quoted identifiers and string
+# literals (including escaped quotes and embedded semicolons) are not keywords.
+_TOKEN = re.compile(
+    r"(?P<space>\s+)|(?P<line>--[^\n]*(?:\n|$))|"
+    r"(?P<block>/\*[\s\S]*?\*/)|"
+    r"(?P<quoted>'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|`(?:``|[^`])*`|\[[^\]]*\])|"
+    r"(?P<word>[A-Za-z_][A-Za-z_0-9]*)|(?P<semi>;)|(?P<other>.)"
+)
+_FORBIDDEN = set("""INSERT UPDATE DELETE REPLACE CREATE DROP ALTER ATTACH DETACH
+PRAGMA VACUUM REINDEX ANALYZE BEGIN COMMIT ROLLBACK SAVEPOINT RELEASE""".split())
 
 
 def validate_sql(sql: str) -> str:
-    """Return the cleaned statement or raise SQLValidationError.
+    """Allow one SELECT/WITH statement, ignoring quoted text and comments.
 
-    TODO(Zichen): decide and document the policy. Minimum:
-      - exactly one statement (mind ';' inside string literals);
-      - must start with SELECT or WITH;
-      - reject ATTACH, PRAGMA and every write keyword, including after a CTE
-        ("WITH x AS (...) DELETE ..." is valid SQLite).
-    sqlite3's authorizer (connection.set_authorizer) is a second layer worth
-    considering instead of relying on regexes alone.
+    This is a conservative lexical policy, not a SQL parser. SQLite checks syntax
+    and an execution authorizer independently permits only read operations.
     """
-    raise NotImplementedError
+    if not isinstance(sql, str) or not sql.strip():
+        raise SQLValidationError("SQL must be a non-empty string")
+    if "\x00" in sql:
+        raise SQLValidationError("NUL bytes are not allowed")
+    tokens = []
+    token_ends = []
+    for match in _TOKEN.finditer(sql):
+        kind, value = match.lastgroup, match.group()
+        if kind in {"space", "line", "block"}:
+            continue
+        if kind == "other" and value in {"'", '\"', '`', '['}:
+            raise SQLValidationError("Unterminated quoted text")
+        tokens.append((kind, value))
+        token_ends.append(match.end())
+    if tokens and tokens[-1][0] == "semi":
+        tokens.pop()
+        token_ends.pop()
+    if not tokens or any(kind == "semi" for kind, _ in tokens):
+        raise SQLValidationError("Exactly one statement is required")
+    if tokens[0][0] != "word" or tokens[0][1].upper() not in {"SELECT", "WITH"}:
+        raise SQLValidationError("Only SELECT or WITH queries are allowed")
+    for kind, value in tokens:
+        if kind == "word" and value.upper() in _FORBIDDEN:
+            raise SQLValidationError(f"Forbidden SQL keyword: {value.upper()}")
+    # Preserve original operators, numeric literals, and whitespace exactly.
+    return sql[:token_ends[-1]].strip()
+
+
+def _read_only_authorizer(action, arg1, arg2, database, source):
+    if action in {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_RECURSIVE}:
+        return sqlite3.SQLITE_OK
+    if action == sqlite3.SQLITE_READ:
+        if database == "main":
+            return sqlite3.SQLITE_OK
+        # Table-only reads such as COUNT(*) and SELECT 1 FROM a table can
+        # report an empty column name and no database name. Optimized CTEs
+        # can produce the same callback, even for tables in main.
+        if database is None and arg1 and arg2 == "":
+            return sqlite3.SQLITE_OK
+    if action == sqlite3.SQLITE_FUNCTION:
+        if (arg2 or arg1 or "").lower() not in {"load_extension", "readfile", "writefile"}:
+            return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY
 
 
 def execute_sql(
@@ -75,43 +158,72 @@ def execute_sql(
     max_rows: int = MAX_ROWS,
     timeout_seconds: float = TIMEOUT_SECONDS,
 ) -> SQLResult:
-    """Run one statement on a read-only connection.
+    """Execute a validated query with read-only enforcement and a time budget.
 
-    TODO(Zichen):
-      - open with the URI form f"file:{db_path}?mode=ro" and uri=True;
-      - enforce the timeout (connection.set_progress_handler, or interrupt()
-        from a timer);
-      - fetch max_rows + 1 to detect truncation;
-      - never raise for a bad query: put the message in SQLResult.error so the
-        agent can read it and retry.
+    SQLite's busy timeout bounds lock waits; a progress handler bounds VM work
+    during both execution and fetching. No user-defined functions are installed.
     """
-    raise NotImplementedError
+    result = SQLResult(sql=sql)
+    try:
+        cleaned = validate_sql(sql)
+        if isinstance(max_rows, bool) or not isinstance(max_rows, int) or max_rows < 1:
+            raise ValueError("max_rows must be a positive integer")
+        if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
+            raise ValueError("timeout_seconds must be finite and positive")
+        deadline = time.monotonic() + timeout_seconds
+        with closing(sqlite3.connect(
+            Path(db_path).resolve().as_uri() + "?mode=ro", uri=True,
+            timeout=timeout_seconds,
+        )) as conn:
+            conn.execute("PRAGMA query_only = ON")
+            conn.set_authorizer(_read_only_authorizer)
+            conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 100)
+            cursor = conn.execute(cleaned)
+            rows = cursor.fetchmany(max_rows + 1)
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Query exceeded its time limit")
+            result.columns = [column[0] for column in cursor.description]
+            result.rows = [list(row) for row in rows[:max_rows]]
+            result.truncated = len(rows) > max_rows
+    except (sqlite3.Error, ValueError, TypeError, OSError, OverflowError) as exc:
+        if isinstance(exc, sqlite3.OperationalError) and "interrupted" in str(exc).lower():
+            result.error = f"Query exceeded its time limit ({timeout_seconds}s)"
+        else:
+            result.error = str(exc)
+    return result
 
 
 def format_result(result: SQLResult) -> str:
-    """Render a SQLResult as the string the model reads.
-
-    TODO(Zichen): compact and unambiguous: column names, the raw-USD caveat, the
-    truncation flag, the error if any. Decide between a markdown table and JSON
-    rows. Think about which format the model handles best when it must do
-    arithmetic itself versus when it should have written the arithmetic in SQL.
-    """
-    raise NotImplementedError
+    """Serialize evidence as JSON, preserving column order and raw values."""
+    return json.dumps({
+        "sql": result.sql,
+        "columns": result.columns,
+        "rows": result.rows,
+        "truncated": result.truncated,
+        "error": result.error,
+        "units": "Monetary amounts are raw USD unless the query explicitly rescales them.",
+    }, ensure_ascii=False, default=lambda value: (
+        {"encoding": "hex", "value": value.hex()} if isinstance(value, bytes) else str(value)
+    ))
 
 
 def sql_tool_spec(schema_doc: str) -> dict[str, Any]:
-    """OpenAI-style function definition for the agent's tool list.
-
-    TODO(Zichen): write the description. It is the most important prompt in the
-    SQL path: when to use SQL versus the PDF search, how to compare "most
-    recent fiscal years" across companies, and to do arithmetic in SQL rather
-    than in prose. Embed schema_doc in it.
-    """
+    """Describe the SQL tool and embed current schema and dataset semantics."""
     return {
         "type": "function",
         "function": {
             "name": "run_sql",
-            "description": "TODO",
+            "description": (
+                "Query structured financial data using one read-only SQLite SELECT "
+                "or WITH query. Use SQL for numeric lookups, ratios, growth rates, "
+                "rankings, and segment/geographic comparisons. Use PDF search for "
+                "narrative explanations, risks, strategy, and reporting definitions; "
+                "combine both tools when needed. For most recent fiscal years, find "
+                "each company's latest annual records using fiscal_year. Do all "
+                "arithmetic in SQL and include company, years, source values and "
+                "clear units in the output. Inspect errors and retry a corrected "
+                "query; truncated results are incomplete evidence.\n\n" + schema_doc
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -125,6 +237,7 @@ def sql_tool_spec(schema_doc: str) -> dict[str, Any]:
                     },
                 },
                 "required": ["sql"],
+                "additionalProperties": False,
             },
         },
     }

@@ -77,3 +77,75 @@ def test_tool_spec_has_a_real_description():
     assert spec["function"]["name"] == "run_sql"
     assert "SCHEMA GOES HERE" in spec["function"]["description"]
     assert "TODO" not in spec["function"]["description"]
+
+
+def test_literals_comments_and_numeric_tokens_are_preserved():
+    result = sql_tool.run_sql(
+        "-- DELETE is just a comment\n"
+        "SELECT 'semi; DROP TABLE companies' AS note, 2025 AS year, "
+        "1.25e2 AS amount, CASE WHEN 1 THEN 2 ELSE 3 END AS choice; -- done",
+        DB,
+    )
+    assert result.ok
+    assert result.rows == [["semi; DROP TABLE companies", 2025, 125.0, 2]]
+
+
+def test_authorizer_blocks_writes_if_validator_is_bypassed(tmp_path, monkeypatch):
+    import sqlite3
+
+    db = tmp_path / "guard.db"
+    with sqlite3.connect(db) as conn:
+        conn.execute("CREATE TABLE evidence (value INTEGER)")
+        conn.execute("INSERT INTO evidence VALUES (7)")
+    monkeypatch.setattr(sql_tool, "validate_sql", lambda sql: sql)
+    for statement in (
+        "DELETE FROM evidence",
+        "PRAGMA user_version = 123",
+        "ATTACH DATABASE ':memory:' AS extra",
+        "SELECT load_extension('missing_extension')",
+    ):
+        result = sql_tool.execute_sql(statement, db)
+        assert not result.ok, statement
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT value FROM evidence").fetchall() == [(7,)]
+        assert conn.execute("PRAGMA user_version").fetchone() == (0,)
+
+
+def test_expensive_recursive_query_times_out():
+    result = sql_tool.execute_sql(
+        "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n) "
+        "SELECT SUM(x) FROM n",
+        DB,
+        timeout_seconds=0.01,
+    )
+    assert not result.ok
+    assert "time limit" in result.error
+
+
+def test_missing_database_is_not_created(tmp_path):
+    missing = tmp_path / "missing.db"
+    result = sql_tool.execute_sql("SELECT 1", missing)
+    assert not result.ok
+    assert not missing.exists()
+
+
+def test_exact_row_limit_is_not_truncated():
+    result = sql_tool.execute_sql("SELECT ticker FROM companies", DB, max_rows=3)
+    assert result.ok
+    assert len(result.rows) == 3
+    assert not result.truncated
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT count(*) FROM companies",
+        "WITH a AS (SELECT ticker FROM companies) SELECT count(*) FROM a",
+        "SELECT 1 FROM income_statements LIMIT 1",
+    ],
+)
+def test_table_only_reads_are_allowed(sql):
+    # SQLite reports these as SQLITE_READ with an empty column name and no
+    # database name; a read-only policy must still allow them.
+    result = sql_tool.run_sql(sql, DB)
+    assert result.ok, result.error
