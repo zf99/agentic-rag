@@ -18,6 +18,8 @@ FIREWORKS_BASE_URL = "https://api.fireworks.ai/inference/v1"
 DEFAULT_DB_PATH = Path(os.environ.get("FINANCIALS_DB", PROJECT_ROOT / "data" / "financials.db"))
 DEFAULT_PDF_DIR = Path(os.environ.get("PDF_DIR", PROJECT_ROOT / "data" / "pdfs"))
 DEFAULT_CACHE_DIR = Path(os.environ.get("CACHE_DIR", PROJECT_ROOT / ".cache"))
+# Prebuilt filings index ships with the submission; .cache/ is git-ignored, data/index/ is not.
+DEFAULT_INDEX_DIR = Path(os.environ.get("INDEX_DIR", PROJECT_ROOT / "data" / "index"))
 
 # Chosen after the tool-calling smoke test (scripts/smoke_test_models.py).
 DEFAULT_CHAT_MODEL = "accounts/fireworks/models/qwen3p8-max"
@@ -32,6 +34,7 @@ class Settings:
     db_path: Path = DEFAULT_DB_PATH
     pdf_dir: Path = DEFAULT_PDF_DIR
     cache_dir: Path = DEFAULT_CACHE_DIR
+    index_dir: Path = DEFAULT_INDEX_DIR
 
 
 def load_settings() -> Settings:

@@ -1,0 +1,432 @@
+"""Spec for app/tools/pdf_tool.py. Run: pytest tests/test_pdf_tool.py
+
+No network: embeddings come from a deterministic bag-of-words fake. Page numbers
+below were read off the real PDFs with pymupdf (bold Item headers, TOC pages,
+table rows); if the PDFs are rebuilt they must still hold.
+"""
+from __future__ import annotations
+
+import hashlib
+import inspect
+import json
+import os
+import re
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pymupdf
+import pytest
+
+from app.tools import pdf_tool
+from app.tools.pdf_tool import Chunk, SearchResult
+
+PDF_DIR = Path(__file__).resolve().parents[1] / "data" / "pdfs"
+FILES = sorted(p.name for p in PDF_DIR.glob("*.pdf"))
+AAPL25, AAPL24, GOOGL25, MSFT25 = "AAPL_FY2025_10-K.pdf", "AAPL_FY2024_10-K.pdf", "GOOGL_FY2025_10-K.pdf", "MSFT_FY2025_10-K.pdf"
+DIM = 256
+
+
+def fake_embed(texts):
+    """Hashed bag of words, unit length: lexical overlap looks like cosine similarity."""
+    vectors = []
+    for text in texts:
+        v = np.zeros(DIM)
+        for token in re.findall(r"[a-z0-9]+", text.lower()):
+            v[int(hashlib.md5(token.encode()).hexdigest(), 16) % DIM] += 1.0
+        norm = np.linalg.norm(v)
+        vectors.append((v / norm if norm else v).tolist())
+    return vectors
+
+
+class RecordingEmbedder:
+    def __init__(self):
+        self.calls: list[list[str]] = []
+
+    def __call__(self, texts):
+        self.calls.append(list(texts))
+        return fake_embed(texts)
+
+
+@pytest.fixture(scope="session")
+def embedder():
+    return RecordingEmbedder()
+
+
+@pytest.fixture(scope="session")
+def index_dir(tmp_path_factory):
+    return tmp_path_factory.mktemp("index")
+
+
+@pytest.fixture(scope="session")
+def index(index_dir, embedder):
+    built = pdf_tool.build_index(PDF_DIR, index_dir, embedder, model_name="fake-bow-256")
+    embedder.build_calls = list(embedder.calls)
+    return built
+
+
+def by_file(index, name) -> list[Chunk]:
+    return [c for c in index.chunks if c.file == name]
+
+
+# ---- filenames and tokens ----------------------------------------------------
+
+@pytest.mark.parametrize("name,expected", [
+    (AAPL25, ("AAPL", 2025)),
+    ("GOOGL_FY2024_10-K.pdf", ("GOOGL", 2024)),
+])
+def test_parse_filename(name, expected):
+    assert pdf_tool.parse_filename(name) == expected
+
+
+@pytest.mark.parametrize("bad", ["notes.pdf", "TSLA_FY2025_10-K.pdf", "AAPL_2025.pdf"])
+def test_parse_filename_rejects_other_files(bad):
+    with pytest.raises(ValueError):
+        pdf_tool.parse_filename(bad)
+
+
+def test_tokenize_keeps_digits_and_lowercases():
+    assert pdf_tool.tokenize("YouTube ads: $40,367 (2025)") == ["youtube", "ads", "40", "367", "2025"]
+
+
+# ---- section detection -------------------------------------------------------
+
+@pytest.mark.parametrize("name,expected,toc_page", [
+    (AAPL25, {"1": 4, "1A": 7, "1B": 19, "7": 22, "7A": 28, "8": 29}, 3),
+    (GOOGL25, {"1": 4, "1A": 9, "1B": 26, "7": 29, "7A": 44, "8": 46}, 3),
+    (MSFT25, {"1": 3, "1A": 16, "1B": 29, "7": 33, "7A": 47, "8": 47}, 2),
+])
+def test_section_starts_come_from_bold_headers_only(name, expected, toc_page):
+    starts = pdf_tool.detect_section_starts(PDF_DIR / name)
+    for code, page in expected.items():
+        assert starts[code] == page, (name, code, starts.get(code))
+    # The table of contents lists every Item; none of them is a section start.
+    assert toc_page not in {starts[c] for c in ("1A", "1B", "7", "7A", "8")}
+
+
+@pytest.mark.parametrize("name,page,expected", [
+    (AAPL25, 3, True), (GOOGL25, 3, True), (MSFT25, 2, True),
+    (AAPL25, 7, False), (AAPL25, 10, False), (MSFT25, 3, False),
+])
+def test_toc_pages_are_recognised(name, page, expected):
+    doc = pymupdf.open(PDF_DIR / name)
+    assert pdf_tool.is_toc_page(doc.load_page(page - 1)) is expected
+
+
+# ---- boilerplate -------------------------------------------------------------
+
+def page_texts(name):
+    doc = pymupdf.open(PDF_DIR / name)
+    return [doc.load_page(i).get_text("text") for i in range(doc.page_count)]
+
+
+def test_boilerplate_lines_are_the_running_headers_and_footers():
+    apple = pdf_tool.boilerplate_lines(page_texts(AAPL25))
+    assert any(line.startswith("Apple Inc. | 2025 Form 10-K") for line in apple)
+    assert len(apple) <= 3
+    alphabet = pdf_tool.boilerplate_lines(page_texts(GOOGL25))
+    assert {"Alphabet Inc.", "Table of Contents"} <= alphabet
+    assert len(alphabet) <= 4
+
+
+# ---- page extraction ---------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def aapl25_pages():
+    return pdf_tool.extract_pages(PDF_DIR / AAPL25)
+
+
+def test_extract_pages_covers_every_page_and_tags_sections(aapl25_pages):
+    assert len(aapl25_pages) == 58
+    assert [p.number for p in aapl25_pages] == list(range(1, 59))
+    page = {p.number: p for p in aapl25_pages}
+    assert page[3].is_toc and not page[3].segments          # pure TOC: nothing kept
+    assert page[4].segments[0].section == "1"
+    assert page[10].section == "1A"
+    assert page[24].section == "7"
+    assert page[2].section == pdf_tool.OTHER_SECTION         # before Item 1
+
+
+def test_extract_pages_removes_footers_but_keeps_text(aapl25_pages):
+    for page in aapl25_pages:
+        assert "Apple Inc. | 2025 Form 10-K" not in page.text
+    assert "Risk Factors" in {p.number: p for p in aapl25_pages}[7].text
+
+
+def test_section_header_opens_a_new_segment():
+    pages = {p.number: p for p in pdf_tool.extract_pages(PDF_DIR / MSFT25)}
+    sections = [s.section for s in pages[47].segments]
+    assert sections[-2:] == ["7A", "8"]                       # two headers on one page
+    assert pages[47].segments[-2].text.lstrip().startswith("ITEM 7A")
+    assert pages[16].segments[-1].text.lstrip().startswith("ITEM 1A")
+
+
+def test_toc_page_keeps_text_after_its_first_bold_header():
+    # AAPL FY2024 starts Item 1 at the bottom of its table-of-contents page.
+    pages = {p.number: p for p in pdf_tool.extract_pages(PDF_DIR / AAPL24)}
+    page = pages[3]
+    assert page.is_toc
+    assert page.segments and page.segments[0].section == "1"
+    assert page.text.lstrip().startswith("Item 1")
+    assert "9A" not in page.text                              # the TOC entries are gone
+
+
+def test_tables_are_rendered_as_rows_with_labels_and_numbers():
+    googl = {p.number: p for p in pdf_tool.extract_pages(PDF_DIR / GOOGL25)}
+    assert re.search(r"YouTube ads \| 36,147 \| 40,367", googl[36].text)
+    aapl = {p.number: p for p in pdf_tool.extract_pages(PDF_DIR / AAPL25)}
+    assert re.search(r"Greater China \| 64,377 \| .*66,952", aapl[24].text)
+
+
+# ---- chunks ------------------------------------------------------------------
+
+def test_chunks_carry_metadata_and_respect_the_size_cap(index):
+    assert index.chunks
+    for chunk in index.chunks:
+        assert chunk.company in pdf_tool.COMPANIES
+        assert chunk.fiscal_year in pdf_tool.FISCAL_YEARS
+        assert chunk.file in FILES
+        assert chunk.section in pdf_tool.SECTIONS or chunk.section not in ("", None)
+        assert 1 <= chunk.page_start <= chunk.page_end
+        assert chunk.text.strip()
+        assert len(chunk.text) <= pdf_tool.MAX_CHUNK_CHARS, (chunk.file, chunk.pages, len(chunk.text))
+    for name in FILES:
+        assert len(by_file(index, name)) >= 30, name
+
+
+def test_chunks_start_at_section_headers(index):
+    assert any(c.section == "1A" and c.text.lstrip().startswith("ITEM 1A") for c in by_file(index, MSFT25))
+    assert any(c.section == "1A" and c.text.lstrip().startswith("Item 1A") for c in by_file(index, AAPL25))
+
+
+def test_chunks_from_toc_pages(index):
+    assert not [c for c in by_file(index, AAPL25) if c.page_start == 3]
+    assert not [c for c in by_file(index, MSFT25) if c.page_start == 2]
+    from_toc = [c for c in by_file(index, AAPL24) if c.page_start == 3]
+    assert from_toc and all(c.section == "1" and "9A" not in c.text for c in from_toc)
+
+
+def test_chunks_contain_no_boilerplate(index):
+    for chunk in index.chunks:
+        assert "Apple Inc. | 2025 Form 10-K" not in chunk.text
+        assert "Table of Contents" not in chunk.text
+
+
+def test_pages_label_is_a_range_when_a_chunk_spans_pages():
+    assert Chunk("AAPL", 2025, AAPL25, "1A", 10, 10, "x").pages == "10"
+    assert Chunk("AAPL", 2025, AAPL25, "1A", 10, 11, "x").pages == "10-11"
+
+
+# ---- index persistence -------------------------------------------------------
+
+def test_index_files_dtype_and_normalisation(index, index_dir):
+    meta = json.loads((index_dir / pdf_tool.META_FILE).read_text())
+    assert meta["model_name"] == "fake-bow-256"
+    assert meta["chunk_tokens"] == pdf_tool.CHUNK_TOKENS
+    assert set(meta["files"]) == set(FILES)
+    stored = np.load(index_dir / pdf_tool.EMBEDDINGS_FILE)
+    assert stored.dtype == pdf_tool.EMBEDDING_DTYPE
+    assert stored.shape == (len(index.chunks), DIM)
+    assert np.allclose(np.linalg.norm(stored.astype(np.float32), axis=1), 1.0, atol=1e-2)
+    lines = (index_dir / pdf_tool.CHUNKS_FILE).read_text().splitlines()
+    assert len(lines) == len(index.chunks)
+
+
+def test_build_embeds_documents_bare_and_in_bounded_batches(index, embedder):
+    assert embedder.build_calls
+    assert all(len(call) <= pdf_tool.EMBED_BATCH_SIZE for call in embedder.build_calls)
+    assert sum(len(call) for call in embedder.build_calls) == len(index.chunks)
+    assert not any(text.startswith(pdf_tool.QUERY_INSTRUCTION) for call in embedder.build_calls for text in call)
+
+
+def test_load_index_roundtrip_and_meta_validation(tmp_path):
+    pdfs, idx = tmp_path / "pdfs", tmp_path / "index"
+    pdfs.mkdir()
+    shutil.copy(PDF_DIR / AAPL25, pdfs / AAPL25)
+    rec = RecordingEmbedder()
+    built = pdf_tool.build_index(pdfs, idx, rec, model_name="fake-bow-256")
+    calls_after_build = len(rec.calls)
+
+    loaded = pdf_tool.load_index(idx, pdfs, model_name="fake-bow-256")
+    assert loaded is not None
+    assert len(loaded.chunks) == len(built.chunks)
+    assert loaded.embeddings.shape == built.embeddings.shape
+    assert pdf_tool.load_index(idx, pdfs, model_name="some-other-model") is None
+
+    again = pdf_tool.build_index(pdfs, idx, rec, model_name="fake-bow-256")
+    assert len(again.chunks) == len(built.chunks)
+    assert len(rec.calls) == calls_after_build                # cache hit: nothing re-embedded
+
+    with open(pdfs / AAPL25, "ab") as handle:
+        handle.write(b"\n")                                   # file changed: index is stale
+    assert pdf_tool.load_index(idx, pdfs, model_name="fake-bow-256") is None
+
+
+# ---- search ------------------------------------------------------------------
+
+@pytest.mark.parametrize("company,fiscal_year", [("AAPL", 2025), ("AAPL", 2024), ("MSFT", 2025), ("GOOGL", 2024)])
+def test_filters_are_applied_before_ranking(index, company, fiscal_year):
+    result = pdf_tool.search(index, "revenue growth and risk", fake_embed,
+                             company=company, fiscal_year=fiscal_year, top_k=pdf_tool.MAX_TOP_K)
+    assert result.ok, result.error
+    assert len(result.hits) == pdf_tool.MAX_TOP_K
+    assert all(h["company"] == company and h["fiscal_year"] == fiscal_year for h in result.hits)
+
+
+def test_section_filter_is_exact(index):
+    result = pdf_tool.search(index, "supply chain", fake_embed, company="AAPL", fiscal_year=2025, section="1A")
+    assert result.ok and result.hits
+    assert all(h["section"] == "1A" for h in result.hits)
+
+
+def test_q017_youtube_ads_is_the_top_hit(index):
+    result = pdf_tool.search(index, "YouTube ads revenues", fake_embed, company="GOOGL", fiscal_year=2025)
+    assert result.ok and result.hits
+    assert "YouTube ads" in result.hits[0]["text"]
+
+
+def test_hits_carry_citation_fields(index):
+    result = pdf_tool.search(index, "Greater China net sales", fake_embed, company="AAPL", fiscal_year=2025)
+    assert result.ok and len(result.hits) == pdf_tool.DEFAULT_TOP_K
+    for hit in result.hits:
+        assert {"company", "fiscal_year", "section", "pages", "text", "score"} <= set(hit)
+        assert re.fullmatch(r"\d+(-\d+)?", hit["pages"])
+    scores = [h["score"] for h in result.hits]
+    assert scores == sorted(scores, reverse=True)
+
+
+@pytest.mark.parametrize("kwargs", [
+    dict(top_k=0), dict(top_k=pdf_tool.MAX_TOP_K + 1),
+    dict(company="TSLA"), dict(fiscal_year=2023), dict(section="2"),
+])
+def test_bad_arguments_are_rejected_without_raising(index, kwargs):
+    result = pdf_tool.search(index, "anything", fake_embed, **kwargs)
+    assert not result.ok
+    assert result.error.startswith("rejected")
+    assert result.hits == []
+
+
+def test_empty_query_is_rejected(index):
+    assert not pdf_tool.search(index, "   ", fake_embed).ok
+
+
+def test_query_is_embedded_once_with_the_instruction_prefix(index):
+    rec = RecordingEmbedder()
+    pdf_tool.search(index, "supply chain", rec, company="AAPL", fiscal_year=2025)
+    assert rec.calls == [[pdf_tool.QUERY_INSTRUCTION + "supply chain"]]
+
+
+def test_rerank_hook_is_off_by_default_and_honoured_when_given(index):
+    assert inspect.signature(pdf_tool.search).parameters["rerank_fn"].default is None
+    seen = []
+
+    def rerank_fn(query, docs):
+        seen.append((query, list(docs)))
+        return list(range(len(docs)))                         # the last candidate scores highest
+
+    result = pdf_tool.search(index, "supply chain", fake_embed, company="AAPL", fiscal_year=2025,
+                             top_k=3, rerank_fn=rerank_fn)
+    assert result.ok and len(seen) == 1
+    query, docs = seen[0]
+    assert query == "supply chain" and 3 <= len(docs) <= 2 * pdf_tool.CANDIDATES_PER_RETRIEVER
+    assert result.hits[0]["text"] == docs[-1]
+
+
+# ---- output and tool spec ----------------------------------------------------
+
+def test_format_result_is_json_with_a_units_note(index):
+    result = pdf_tool.search(index, "YouTube ads revenues", fake_embed, company="GOOGL", fiscal_year=2025)
+    payload = json.loads(pdf_tool.format_result(result))
+    assert set(payload) == {"query", "filters", "hits", "error", "note"}
+    assert "millions" in payload["note"]
+    assert payload["filters"] == {"company": "GOOGL", "fiscal_year": 2025}
+    assert payload["hits"][0]["pages"]
+
+
+def test_format_result_carries_errors():
+    payload = json.loads(pdf_tool.format_result(SearchResult(query="x", error="rejected: bad")))
+    assert payload["error"] == "rejected: bad" and payload["hits"] == []
+
+
+def test_tool_spec_is_complete():
+    spec = pdf_tool.search_tool_spec()
+    fn = spec["function"]
+    assert fn["name"] == "search_filings"
+    params = fn["parameters"]
+    assert params["required"] == ["query"]
+    assert params["additionalProperties"] is False
+    assert params["properties"]["company"]["enum"] == list(pdf_tool.COMPANIES)
+    assert params["properties"]["fiscal_year"]["enum"] == list(pdf_tool.FISCAL_YEARS)
+    assert params["properties"]["section"]["enum"] == list(pdf_tool.SECTIONS)
+    assert params["properties"]["top_k"]["maximum"] == pdf_tool.MAX_TOP_K
+    for must in ("run_sql", "fiscal_year", "millions", "1A", "page"):
+        assert must in fn["description"], must
+    assert "TODO" not in fn["description"]
+
+
+# ---- integration (real embeddings) -------------------------------------------
+
+@pytest.mark.skipif(
+    not (os.environ.get("RUN_INTEGRATION") and os.environ.get("FIREWORKS_API_KEY")),
+    reason="set RUN_INTEGRATION=1 and FIREWORKS_API_KEY to hit the embedding API",
+)
+def test_integration_q017_with_real_embeddings():
+    result = pdf_tool.run_search("YouTube ads revenues", company="GOOGL", fiscal_year=2025)
+    assert result.ok, result.error
+    assert "YouTube ads" in result.hits[0]["text"]
+
+
+# Direct chunking checks do not depend on the unfinished build_index function.
+def test_chunk_pages_preserves_order_and_separates_recurring_sections():
+    pages = [
+        pdf_tool.Page(4, False, [pdf_tool.Segment('1', 'First section')]),
+        pdf_tool.Page(5, False, [
+            pdf_tool.Segment('1', 'Continuation'),
+            pdf_tool.Segment('1A', 'Risk Factors'),
+            pdf_tool.Segment('1', 'Later reference'),
+        ]),
+    ]
+    chunks = pdf_tool.chunk_pages(pages, company='AAPL', fiscal_year=2025, file=AAPL25)
+    assert [(c.section, c.pages) for c in chunks] == [('1', '4-5'), ('1A', '5'), ('1', '5')]
+    assert [c.text for c in chunks] == [
+        'First section\n\nContinuation', 'Risk Factors', 'Later reference',
+    ]
+    assert all((c.company, c.fiscal_year, c.file) == ('AAPL', 2025, AAPL25) for c in chunks)
+
+
+def test_chunk_pages_hard_splits_with_overlap_and_no_lost_text(monkeypatch):
+    monkeypatch.setattr(pdf_tool, 'CHARS_PER_TOKEN', 1)
+    monkeypatch.setattr(pdf_tool, 'CHUNK_TOKENS', 12)
+    monkeypatch.setattr(pdf_tool, 'CHUNK_OVERLAP_TOKENS', 3)
+    monkeypatch.setattr(pdf_tool, 'MAX_CHUNK_CHARS', 10)
+    text = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+    chunks = pdf_tool.chunk_pages(
+        [pdf_tool.Page(7, False, [pdf_tool.Segment('1A', text)])],
+        company='AAPL', fiscal_year=2025, file=AAPL25,
+    )
+    assert all(0 < len(c.text) <= 10 and c.pages == '7' for c in chunks)
+    assert all(a.text[-3:] == b.text[:3] for a, b in zip(chunks, chunks[1:]))
+    assert chunks[0].text + ''.join(c.text[3:] for c in chunks[1:]) == text
+
+
+def test_chunk_pages_recurses_to_line_boundaries_and_tracks_overlap_pages(monkeypatch):
+    monkeypatch.setattr(pdf_tool, 'CHARS_PER_TOKEN', 1)
+    monkeypatch.setattr(pdf_tool, 'CHUNK_TOKENS', 12)
+    monkeypatch.setattr(pdf_tool, 'CHUNK_OVERLAP_TOKENS', 3)
+    pages = [
+        pdf_tool.Page(1, False, [pdf_tool.Segment('7', 'abcdef\nghijklmnop')]),
+        pdf_tool.Page(2, True, []),
+        pdf_tool.Page(3, False, [pdf_tool.Segment('7', 'qrstuv')]),
+    ]
+    chunks = pdf_tool.chunk_pages(pages, company='AAPL', fiscal_year=2025, file=AAPL25)
+    assert chunks[0].text == 'abcdef'  # No paragraph break fits; use a newline.
+    assert any(c.pages == '1-3' for c in chunks)
+    assert chunks[-1].page_end == 3
+    assert all(len(c.text) <= 12 for c in chunks)
+
+
+def test_chunk_pages_empty_input():
+    assert pdf_tool.chunk_pages([], company='AAPL', fiscal_year=2025, file=AAPL25) == []
+    assert pdf_tool.chunk_pages(
+        [pdf_tool.Page(3, True, [])], company='AAPL', fiscal_year=2025, file=AAPL25,
+    ) == []
