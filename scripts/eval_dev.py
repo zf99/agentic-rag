@@ -4,8 +4,10 @@ Usage, from the project root (needs FIREWORKS_API_KEY in .env):
     python scripts/eval_dev.py                         # 3 runs per question, two judges, judge sanity check
     python scripts/eval_dev.py --runs 1 --ids q_001,q_012
     python scripts/eval_dev.py --runs 1 --write-answers dev_answers.json   # the submission file, from this run
+    python scripts/eval_dev.py --questions questions/extra_questions.json --name extra
+    python scripts/eval_dev.py --name dev_no_reasoning --reasoning-effort none   # ablation
 
-Writes <out>/dev_results.json (every run, answer and score) and <out>/dev_summary.md.
+Writes <out>/<name>_results.json (every run, answer and score) and <out>/<name>_summary.md.
 """
 from __future__ import annotations
 
@@ -31,6 +33,9 @@ TEMPLATE_FILE = ROOT / "questions" / "dev_answers_example.json"
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--runs", type=int, default=ev.DEFAULT_RUNS)
+    parser.add_argument("--questions", type=Path, default=KEY_FILE, help="question file with gold answers")
+    parser.add_argument("--name", default="dev", help="prefix of the output files")
+    parser.add_argument("--reasoning-effort", default=None, help="passed to the chat model; 'none' switches thinking off")
     parser.add_argument("--ids", help="comma-separated question ids (default: all)")
     parser.add_argument("--judge-model", default=ev.JUDGE_MODEL)
     parser.add_argument("--second-judge-model", default=ev.SECOND_JUDGE_MODEL, help="'none' to skip")
@@ -41,7 +46,7 @@ def main() -> int:
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
 
-    items = json.loads(KEY_FILE.read_text())
+    items = json.loads(args.questions.read_text())
     if args.ids:
         wanted = set(args.ids.split(","))
         items = [item for item in items if item["id"] in wanted]
@@ -70,19 +75,23 @@ def main() -> int:
               + ("" if record["passed"] else f"\n    {record['detail'][:300]}"), flush=True)
 
     started = time.time()
-    report = ev.evaluate(items, lambda q: agent.answer_question(q), judge, runs=args.runs,
-                         second_judge=second, on_progress=progress)
+    report = ev.evaluate(items, lambda q: agent.answer_question(q, reasoning_effort=args.reasoning_effort), judge,
+                         runs=args.runs, second_judge=second, on_progress=progress)
     report["judge_sanity"] = sanity
     report["config"] = {"chat_model": settings.chat_model, "embedding_model": settings.embedding_model,
                         "judge_model": args.judge_model, "second_judge_model": args.second_judge_model if second else None,
-                        "runs": args.runs, "max_steps": agent.MAX_STEPS, "reasoning_effort": agent.REASONING_EFFORT,
+                        "runs": args.runs, "max_steps": agent.MAX_STEPS,
+                        "reasoning_effort": args.reasoning_effort or agent.REASONING_EFFORT,
+                        "questions": str(args.questions.relative_to(ROOT) if args.questions.is_relative_to(ROOT) else args.questions),
                         "finished_at": time.strftime("%Y-%m-%d %H:%M:%S")}
 
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "dev_results.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
-    (args.out / "dev_summary.md").write_text(ev.render_summary(report), encoding="utf-8")
-    print(f"\n{ev.render_summary(report)}")
-    print(f"wrote {args.out / 'dev_results.json'} and {args.out / 'dev_summary.md'} in {time.time() - started:.0f}s")
+    results, summary = args.out / f"{args.name}_results.json", args.out / f"{args.name}_summary.md"
+    results.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    title = f"# Evaluation: {args.name} ({args.questions.name}" + (f", reasoning_effort={args.reasoning_effort}" if args.reasoning_effort else "") + ")"
+    summary.write_text(ev.render_summary(report).replace("# Dev-set evaluation", title, 1), encoding="utf-8")
+    print(f"\n{summary.read_text()}")
+    print(f"wrote {results} and {summary} in {time.time() - started:.0f}s")
 
     if args.write_answers:
         order = list(json.loads(TEMPLATE_FILE.read_text())) if TEMPLATE_FILE.exists() else [r["id"] for r in report["questions"]]

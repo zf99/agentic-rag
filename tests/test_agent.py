@@ -324,9 +324,31 @@ def test_time_budget_forces_an_answer(executors, tools):
 
 
 def test_forced_answer_with_empty_content_falls_back(executors, tools):
-    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})]), turn(""))
+    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})]), turn(""), turn("   "))
     result = run(chat, executors, tools, max_steps=1)
+    assert chat.tool_choices == ["auto", "none", "none"]
     assert result.stop_reason == "max_steps" and result.answer and result.error
+
+
+def test_empty_forced_answer_is_asked_once_more(executors, tools):
+    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})]), turn(""), turn("From the evidence."))
+    result = run(chat, executors, tools, max_steps=1)
+    assert chat.tool_choices == ["auto", "none", "none"]
+    assert result.answer == "From the evidence." and result.stop_reason == "max_steps" and result.ok
+
+
+def test_empty_final_answer_is_asked_once_more(executors, tools):
+    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})]), turn(""), turn("Answer."))
+    result = run(chat, executors, tools)
+    assert chat.tool_choices == ["auto", "auto", "auto"]
+    assert result.answer == "Answer." and result.stop_reason == "answer" and result.ok
+
+
+def test_two_empty_final_replies_end_with_an_error_and_keep_the_evidence(executors, tools):
+    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})]), turn(""), turn(""))
+    result = run(chat, executors, tools)
+    assert result.stop_reason == "error" and result.error and result.answer.startswith("The assistant could not complete")
+    assert result.evidence["sql"][0]["rows"] == [[AAPL_REVENUE]]
 
 
 # ---- the loop: failures ------------------------------------------------------
@@ -570,6 +592,7 @@ def test_answer_question_wires_settings_client_and_real_sql(monkeypatch):
 
     def create(**kwargs):
         seen['model'] = kwargs['model']
+        seen['extra_body'] = kwargs.get('extra_body')
         return next(responses)
 
     class FakeClient:
@@ -582,10 +605,11 @@ def test_answer_question_wires_settings_client_and_real_sql(monkeypatch):
     monkeypatch.setattr(agent, 'LLM', lambda settings: SimpleNamespace(client=FakeClient()))
     result = agent.answer_question(
         QUESTION, settings=Settings(fireworks_api_key='test-only', chat_model='fake-model', db_path=DB_PATH),
-        on_step=steps.append,
+        on_step=steps.append, reasoning_effort="none",
     )
     assert result.ok and '416.2' in result.answer
     assert result.evidence['sql'][0]['rows'] == [[AAPL_REVENUE]]
     assert seen['model'] == 'fake-model' and seen['options']['max_retries'] == 0
     assert seen['options']['timeout'] == agent.REQUEST_TIMEOUT_SECONDS
+    assert seen['extra_body'] == {'reasoning_effort': 'none'}           # the override reaches the model call
     assert result.usage.calls == 2 and steps == result.steps

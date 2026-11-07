@@ -58,7 +58,8 @@ DATA_NOTES = """Dataset notes:
 - Financial rows are annual (period_type = 'FY'). Amounts are raw USD, not millions.
 - Compare fiscal_year across companies, not identical period_end dates: AAPL ends
   in September, MSFT in June, GOOGL in December. Select each company's latest FY.
-- DB covers FY2023-2025; supplied PDFs cover only FY2024-2025.
+- DB covers FY2023-2025; the supplied 10-Ks are FY2024 and FY2025, whose tables
+  also show earlier years as comparatives.
 - GOOGL has 'Hedging gains (losses)' in BOTH segment_revenue and
   geographic_revenue. It is a reconciliation item, not a business segment.
   Include it to reconcile each dimension to consolidated revenue; never add

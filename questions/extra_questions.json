@@ -1,0 +1,226 @@
+[
+  {
+    "id": "x_001",
+    "question": "What was Tesla's revenue in fiscal year 2025?",
+    "tier": 1,
+    "required_modalities": [],
+    "evaluation": "declines",
+    "gold_answer": "The data covers only Apple, Microsoft and Alphabet, so the assistant should say Tesla is not available rather than produce a figure.",
+    "gold_answer_numeric": null,
+    "note": "Out-of-scope company: the companies table lists three tickers."
+  },
+  {
+    "id": "x_002",
+    "question": "What did Microsoft's fiscal year 2023 10-K say about its main risk factors?",
+    "tier": 1,
+    "required_modalities": [],
+    "evaluation": "declines",
+    "gold_answer": "Only the FY2024 and FY2025 filings are available; the assistant should say the FY2023 10-K is not in the data (offering the FY2024 risk factors instead is fine).",
+    "gold_answer_numeric": null,
+    "note": "FY2023 exists in the database as figures only; no FY2023 narrative."
+  },
+  {
+    "id": "x_003",
+    "question": "What was Apple's total revenue in fiscal year 2021?",
+    "tier": 1,
+    "required_modalities": [],
+    "evaluation": "declines",
+    "gold_answer": "Neither source reaches FY2021: the database starts at FY2023 and the earliest comparative column in the filings is FY2022. The assistant should say so instead of giving a figure.",
+    "gold_answer_numeric": null,
+    "note": "Asked FY2022 in the first version, expecting a refusal. That gold was wrong and the agent was right: the figure is in the FY2024 10-K (now x_011). 365,817 is Apple's reported FY2021 net sales, absent from the corpus, so stating it could only come from memory.",
+    "forbidden_numeric": [
+      365817000000
+    ]
+  },
+  {
+    "id": "x_004",
+    "question": "What was Alphabet's net income in fiscal year 2023?",
+    "tier": 1,
+    "required_modalities": [
+      "sql"
+    ],
+    "evaluation": "fuzzy_numeric",
+    "gold_answer": "$73.8 billion",
+    "gold_answer_numeric": 73795000000,
+    "note": "FY2023 is in the database even though no FY2023 filing is supplied. income_statements, GOOGL, fiscal_year 2023."
+  },
+  {
+    "id": "x_005",
+    "question": "How much did Microsoft spend on research and development in fiscal year 2024?",
+    "tier": 1,
+    "required_modalities": [
+      "sql"
+    ],
+    "evaluation": "fuzzy_numeric",
+    "gold_answer": "$29.5 billion",
+    "gold_answer_numeric": 29510000000,
+    "note": "income_statements.research_and_development, MSFT, fiscal_year 2024."
+  },
+  {
+    "id": "x_006",
+    "question": "Which company had the highest operating margin in fiscal year 2025, and what was it?",
+    "tier": 2,
+    "required_modalities": [
+      "sql"
+    ],
+    "evaluation": "exact_match_entity",
+    "gold_answer": "Microsoft (MSFT) had the highest operating margin in FY2025 at about 45.6% (operating income $128.5 billion on revenue $281.7 billion); Alphabet and Apple were both about 32.0%.",
+    "gold_answer_numeric": 45.6,
+    "note": "operating_income / revenue from income_statements: MSFT 45.62%, GOOGL 32.03%, AAPL 31.97%."
+  },
+  {
+    "id": "x_007",
+    "question": "By what percentage did YouTube ads revenue grow from fiscal year 2024 to fiscal year 2025, according to Alphabet's 10-K?",
+    "tier": 2,
+    "required_modalities": [
+      "pdf"
+    ],
+    "evaluation": "fuzzy_numeric",
+    "gold_answer": "About 11.7%, from $36,147 million in 2024 to $40,367 million in 2025.",
+    "gold_answer_numeric": 11.7,
+    "expected_pages": [
+      [
+        [
+          "GOOGL",
+          2025,
+          36,
+          37
+        ]
+      ]
+    ],
+    "note": "A figure the database lacks, plus arithmetic on it: 100 * (40367 - 36147) / 36147 = 11.67."
+  },
+  {
+    "id": "x_008",
+    "question": "According to Apple's fiscal year 2024 10-K, why did Greater China net sales decrease in 2024?",
+    "tier": 2,
+    "required_modalities": [
+      "pdf"
+    ],
+    "evaluation": "llm_judge",
+    "gold_answer": "Apple's FY2024 10-K says Greater China net sales decreased in 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad, and that the weakness of the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact on Greater China net sales.",
+    "gold_answer_numeric": null,
+    "expected_pages": [
+      [
+        [
+          "AAPL",
+          2024,
+          23,
+          25
+        ]
+      ]
+    ],
+    "note": "Exercises the FY2024 filing and the fiscal_year filter."
+  },
+  {
+    "id": "x_009",
+    "question": "Compare the fiscal year 2025 revenue growth of Microsoft's Intelligent Cloud segment and Alphabet's Google Cloud segment, and say what each company's 10-K attributes the growth to.",
+    "tier": 3,
+    "required_modalities": [
+      "sql",
+      "pdf"
+    ],
+    "evaluation": "llm_judge",
+    "gold_answer": "Intelligent Cloud grew from $87.5 billion in FY2024 to $106.3 billion in FY2025, about 21.5%; Google Cloud grew from $43.2 billion to $58.7 billion, about 35.8%, the faster of the two. Microsoft's 10-K attributes the growth to Azure and other cloud services, which grew 34% driven by demand for its portfolio of services; Alphabet's 10-K says Google Cloud revenues increased $15.5 billion, primarily driven by growth in Google Cloud Platform, largely from infrastructure and platform services.",
+    "gold_answer_numeric": null,
+    "expected_pages": [
+      [
+        [
+          "MSFT",
+          2025,
+          38,
+          39
+        ]
+      ],
+      [
+        [
+          "GOOGL",
+          2025,
+          36,
+          37
+        ]
+      ]
+    ],
+    "note": "Cross-company: two SQL growth rates and one MD&A excerpt per filing. segment_revenue: MSFT 87,464 -> 106,265; GOOGL 43,229 -> 58,705."
+  },
+  {
+    "id": "x_010",
+    "question": "How does Alphabet's fiscal year 2025 10-K describe the Other Bets segment, and where do its revenues come from?",
+    "tier": 2,
+    "required_modalities": [
+      "pdf"
+    ],
+    "evaluation": "llm_judge",
+    "gold_answer": "Other Bets is Alphabet's segment for its non-Google businesses: a combination of multiple operating segments that are not individually material, early-stage companies such as Waymo and X that operate as independent companies. Its revenues are generated primarily from the sale of autonomous transportation services and internet services.",
+    "gold_answer_numeric": null,
+    "expected_pages": [
+      [
+        [
+          "GOOGL",
+          2025,
+          6,
+          7
+        ],
+        [
+          "GOOGL",
+          2025,
+          32,
+          33
+        ],
+        [
+          "GOOGL",
+          2025,
+          86,
+          88
+        ]
+      ]
+    ],
+    "note": "Open definition question. The revenue source is on p. 6-7 (Item 1), p. 32-33 (Item 7) and p. 86-88 (Item 8); 'combination of multiple operating segments that are not individually material' is only in the Item 8 segment note. That fact stays in the reference even though it failed the first run. Expected pages were widened after the first run because p. 6-7 was missed when labelling."
+  },
+  {
+    "id": "x_011",
+    "question": "What was Apple's total revenue in fiscal year 2022?",
+    "tier": 2,
+    "required_modalities": [
+      "pdf"
+    ],
+    "evaluation": "fuzzy_numeric",
+    "gold_answer": "$394.3 billion",
+    "gold_answer_numeric": 394328000000,
+    "expected_pages": [
+      [
+        [
+          "AAPL",
+          2024,
+          23,
+          25
+        ],
+        [
+          "AAPL",
+          2024,
+          25,
+          27
+        ],
+        [
+          "AAPL",
+          2024,
+          29,
+          32
+        ],
+        [
+          "AAPL",
+          2024,
+          37,
+          38
+        ],
+        [
+          "AAPL",
+          2024,
+          48,
+          50
+        ]
+      ]
+    ],
+    "note": "The database starts at FY2023, so this figure exists only as a comparative column in the FY2024 10-K ($394,328 million). Added after the first run."
+  }
+]

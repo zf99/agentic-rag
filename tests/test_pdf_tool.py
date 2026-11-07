@@ -443,7 +443,7 @@ def test_tool_spec_is_complete():
     assert params["properties"]["fiscal_year"]["enum"] == list(pdf_tool.FISCAL_YEARS)
     assert params["properties"]["section"]["enum"] == list(pdf_tool.SECTIONS)
     assert params["properties"]["top_k"]["maximum"] == pdf_tool.MAX_TOP_K
-    for must in ("run_sql", "fiscal_year", "millions", "1A", "page"):
+    for must in ("run_sql", "fiscal_year", "millions", "1A", "page", "comparative"):
         assert must in fn["description"], must
     assert "TODO" not in fn["description"]
 

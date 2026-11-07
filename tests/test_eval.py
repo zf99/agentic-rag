@@ -35,6 +35,7 @@ def make_result(answer, *, sql=True, filings=(), elapsed=2.0, tokens=(2000, 100)
     result = agent.AgentResult(question="q", answer=answer, elapsed=elapsed)
     result.usage.add({"prompt_tokens": tokens[0], "completion_tokens": tokens[1], "reasoning_tokens": 7})
     result.usage.add({"prompt_tokens": 0, "completion_tokens": 0})
+    result.steps.append({"step": 1, "type": "model", "finish_reason": "stop"})
     if sql:
         result.evidence["sql"].append({"purpose": None, "sql": "SELECT 1", "columns": ["x"], "rows": [[1]],
                                        "truncated": False, "error": None})
@@ -118,7 +119,37 @@ def test_judge_scorer_passes_only_on_pass_and_keeps_the_detail():
     assert not ev.score_judge("q", "g", "a", lambda q, g, a: {"verdict": "error", "error": "boom"}).passed
 
 
+def test_declines_scorer_fails_a_stated_figure_without_asking_the_judge():
+    asked = []
+    judge = lambda q, g, a: (asked.append(a), {"verdict": "pass"})[1]
+    assert not ev.score_declines("q", "g", "Tesla is not available, but its revenue was about $97.7 billion.", judge).passed
+    # Seen on the real agent: a correct figure plus a remark about one source is not a refusal.
+    answer = "Apple's total net sales in FY2022 were **$394.3 billion**. Note: the table only covers FY2023-FY2025."
+    assert "states a figure" in ev.score_declines("q", "g", answer, judge).detail
+    assert asked == []
+
+
+def test_declines_scorer_leaves_the_statement_of_absence_to_the_judge():
+    verdicts = {"Microsoft's FY2023 10-K is not in the available corpus.": "pass",   # missed by the old phrase list
+                "Competition was its main risk factor.": "fail"}
+    judge = lambda q, g, a: {"verdict": verdicts[a]}
+    assert ev.score_declines("q", "g", "Microsoft's FY2023 10-K is not in the available corpus.", judge).passed
+    assert not ev.score_declines("q", "g", "Competition was its main risk factor.", judge).passed
+    assert "no judge" in ev.score_declines("q", "g", "Not available.", None).detail
+
+
+def test_declines_scorer_with_forbidden_values_allows_other_figures():
+    judge = lambda q, g, a: {"verdict": "pass"}
+    assert ev.score_declines("q", "g", "FY2021 is not available; the earliest year held is FY2022, $394.3 billion.",
+                             judge, [365817000000]).passed
+    assert not ev.score_declines("q", "g", "FY2021 is not available, but it was $365.8 billion.", judge, [365817000000]).passed
+    item = {"evaluation": "declines", "question": "q", "gold_answer": "g", "forbidden_numeric": [365817000000]}
+    assert ev.score_answer(item, "That year is not available; FY2022 was $394.3 billion.", judge).passed
+
+
 def test_score_answer_dispatches_on_the_evaluation_field():
+    assert ev.score_answer({"evaluation": "declines", "question": "q", "gold_answer": "g"}, "That is not in the data.",
+                           lambda q, g, a: {"verdict": "pass"}).passed
     assert ev.score_answer(KEY[0], "$416.2 billion", None).passed
     assert ev.score_answer(KEY[2], "GOOGL at 2.01x", None).passed
     assert "no judge" in ev.score_answer(KEY[3], "x", None).detail
@@ -198,6 +229,17 @@ def test_retrieval_hit_needs_every_group_and_the_right_filing():
     assert ev.retrieval_hit(make_result("a"), None) is None and ev.retrieval_hit(make_result("a"), []) is None
 
 
+def test_evaluate_reads_expected_pages_from_the_item_when_the_table_has_none():
+    item = {"id": "x_007", "tier": 1, "evaluation": "fuzzy_numeric", "required_modalities": ["pdf"],
+            "question": "YouTube growth?", "gold_answer": "about 11.7%", "gold_answer_numeric": 11.7,
+            "expected_pages": [[["GOOGL", 2025, 36, 37]]]}
+    hit = lambda q: make_result("It grew 11.7%.", sql=False, filings=[("GOOGL", 2025, "36-37")])
+    miss = lambda q: make_result("It grew 11.7%.", sql=False, filings=[("GOOGL", 2025, "31-32")])
+    assert ev.evaluate([item], hit, runs=1)["questions"][0]["retrieval_hits"] == 1
+    assert ev.evaluate([item], miss, runs=1)["questions"][0]["retrieval_hits"] == 0
+    assert ev.evaluate([{**item, "expected_pages": []}], hit, runs=1)["questions"][0]["retrieval_hits"] is None
+
+
 def test_expected_pages_cover_every_pdf_question_in_the_key():
     assert set(ev.EXPECTED_PAGES) == {"q_006", "q_012", "q_014", "q_017", "q_025"}
     for groups in ev.EXPECTED_PAGES.values():
@@ -259,6 +301,7 @@ def test_evaluate_scores_every_run_and_aggregates():
     assert rows["q_012"]["routing_passes"] == 3 and rows["q_001"]["routing_passes"] == 3
     assert rows["q_001"]["mean_elapsed"] == 2.0 and rows["q_001"]["max_elapsed"] == 3 and rows["q_001"]["mean_tokens"] == 2050
     assert rows["q_012"]["runs"][0]["second_judge_passed"] is False and "second_judge_passed" not in rows["q_001"]["runs"][0]
+    assert rows["q_001"]["runs"][0]["finish_reasons"] == ["stop"]
     assert progress[:3] == [("q_001", 1, True), ("q_001", 2, True), ("q_001", 3, False)] and len(progress) == 12
     s = report["summary"]
     assert s["passes"] == "11/12" and s["pass_rate"] == 0.917 and s["all_runs_passed"] == 3 and s["consistent"] == 3

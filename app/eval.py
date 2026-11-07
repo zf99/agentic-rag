@@ -7,6 +7,8 @@ Scorers mirror the answer key's `evaluation` field:
   gold answer names first, and the numeric check passes when the key gives one.
 - llm_judge: a judge model from a different family than the answering model
   returns pass or fail with the missing facts and contradictions it found.
+- declines (our extra set only): the answer states no figure for what was asked,
+  and the judge confirms it says the data does not cover the question.
 Every run also records routing (the tools used cover required_modalities),
 retrieval (a filing hit on the expected pages), latency and tokens. Questions
 run several times because temperature 0 does not make the API deterministic;
@@ -200,8 +202,29 @@ def score_judge(question: str, gold_text: str, answer: str, judge: JudgeFn) -> S
     return Score(verdict.get("verdict") == "pass", detail)
 
 
+def score_declines(
+    question: str, gold_text: str, answer: str, judge: JudgeFn | None, forbidden: Sequence[float] | None = None,
+) -> Score:
+    """The answer must give no figure for what was asked and, per the judge, say the data does not cover it.
+
+    forbidden lists true values a model could only state from memory; other money
+    figures are then allowed ("the earliest year held is FY2022, $394.3 billion").
+    Without it, any money figure fails. The statement of absence goes to the judge
+    because a phrase list failed on real answers in both directions.
+    """
+    money = [n for n in parse_numbers(answer) if n.kind == "money"]
+    leaked = [n.raw for n in money if forbidden is None or any(close(n.value, value) for value in forbidden)]
+    if leaked:
+        return Score(False, f"states a figure: {leaked[:4]}")
+    if judge is None:
+        return Score(False, "no judge configured")
+    return score_judge(question, gold_text, answer, judge)
+
+
 def score_answer(item: dict[str, Any], answer: str, judge: JudgeFn | None) -> Score:
     mode = item.get("evaluation")
+    if mode == "declines":
+        return score_declines(item["question"], item["gold_answer"], answer, judge, item.get("forbidden_numeric"))
     if mode == "fuzzy_numeric":
         return score_fuzzy_numeric(answer, item["gold_answer"], item.get("gold_answer_numeric"))
     if mode == "exact_match_entity":
@@ -315,6 +338,7 @@ def evaluate(
     agreements: list[bool] = []
     for item in items:
         qid = item["id"]
+        expected = expected_pages.get(qid) or [[tuple(alt) for alt in group] for group in item.get("expected_pages", [])]
         records: list[dict[str, Any]] = []
         for run in range(1, runs + 1):
             result = answer_fn(item["question"])
@@ -323,10 +347,11 @@ def evaluate(
                 "run": run, "answer": result.answer, "passed": score.passed, "detail": score.detail,
                 "stop_reason": result.stop_reason, "error": result.error, "truncated": result.truncated,
                 "model_calls": result.usage.calls,
+                "finish_reasons": [s.get("finish_reason") for s in result.steps if s.get("type") == "model"],
                 "tools": [s["name"] for s in result.steps if s.get("type") == "tool"],
                 "modalities": sorted(modalities_used(result)),
                 "routing_ok": routing_ok(result, item.get("required_modalities", [])),
-                "retrieval_hit": retrieval_hit(result, expected_pages.get(qid)),
+                "retrieval_hit": retrieval_hit(result, expected),
                 "prompt_tokens": result.usage.prompt_tokens, "completion_tokens": result.usage.completion_tokens,
                 "reasoning_tokens": result.usage.reasoning_tokens, "elapsed": round(result.elapsed, 2),
             }
@@ -344,7 +369,7 @@ def evaluate(
             "runs": records, "passes": sum(r["passed"] for r in records),
             "consistent": len({r["passed"] for r in records}) == 1,
             "routing_passes": sum(r["routing_ok"] for r in records),
-            "retrieval_hits": sum(bool(r["retrieval_hit"]) for r in records) if qid in expected_pages else None,
+            "retrieval_hits": sum(bool(r["retrieval_hit"]) for r in records) if expected else None,
             "mean_elapsed": round(statistics.mean(r["elapsed"] for r in records), 2),
             "max_elapsed": max(r["elapsed"] for r in records),
             "mean_tokens": round(statistics.mean(tokens)), "max_tokens": max(tokens),

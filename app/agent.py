@@ -23,6 +23,8 @@ Design, measured on qwen3p8-max via Fireworks (numbers in the report):
   names go back to the model as errors; tools themselves never raise.
 - reasoning_content is read for the log but not passed back (the model accepts
   history without it); REASONING_EFFORT "none" switches thinking off.
+- An empty reply is not an answer: it is asked once more on the same history
+  before the run gives up, so the evidence already gathered is not wasted.
 - The loop never raises: every failure ends in an AgentResult with stop_reason
   "error" and a one-line answer saying so.
 """
@@ -30,6 +32,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -50,7 +53,7 @@ TEMPERATURE = 0.0
 RETRIES = 2                              # extra attempts on 429, 5xx, connection and timeout errors
 RETRY_BACKOFF_SECONDS = 2.0              # doubled after each failed attempt
 PASS_REASONING_BACK = False              # qwen3p8-max accepts tool history without reasoning_content
-REASONING_EFFORT: str | None = None      # None keeps the model default; "none" switches thinking off
+REASONING_EFFORT: str | None = os.environ.get("REASONING_EFFORT") or None   # None keeps the model default; "none" switches thinking off
 
 TOOL_NAMES = ("run_sql", "search_filings")
 
@@ -68,7 +71,7 @@ Fiscal years end in September (AAPL), June (MSFT) and December (GOOGL). Compare 
 
 Rules
 1. Never state a figure from memory. Every number in your answer must come from a tool result in this conversation.
-2. Use run_sql for amounts, ratios, growth rates, rankings and segment or geographic breakdowns, and do the arithmetic in SQL. Use search_filings for explanations, risks, strategy and definitions, and for figures the database does not hold. Use both when a question asks for a number and the reason behind it.
+2. Use run_sql for amounts, ratios, growth rates, rankings and segment or geographic breakdowns, and do the arithmetic in SQL. That includes arithmetic on figures taken from a filing: run_sql accepts a SELECT over literal values, e.g. SELECT 100.0*(40367-36147)/36147. Use search_filings for explanations, risks, strategy and definitions, and for figures the database does not hold. Use both when a question asks for a number and the reason behind it.
 3. Stop as soon as the evidence answers the question. Do not verify a database figure against the filing, and do not add context, trends or commentary the question did not ask for.
 4. If the data cannot answer part of a question (for example FY2023 narrative, or a company outside the three), say so plainly instead of guessing.
 5. Each call does one thing; never repeat a call whose result you already have.
@@ -216,8 +219,11 @@ def run_agent(
     - When max_steps model calls have requested tools, or elapsed > time_budget
       before any call after the first, append FORCED_ANSWER_NOTE as a user
       message and call chat_fn once with tool_choice "none"; its content is
-      the answer and stop_reason is "max_steps" or "time_budget". An empty
-      content falls back to FAILURE_ANSWER with error set.
+      the answer and stop_reason is "max_steps" or "time_budget".
+    - An empty reply (no text and no tool calls) is asked again once, with the
+      same tool_choice on the same messages, in the normal and the forced path
+      alike. A second empty reply gives FAILURE_ANSWER with error set; the
+      evidence gathered so far stays on the result.
     - An empty question, or an exception from chat_fn or an executor, gives
       stop_reason "error", error set, and answer FAILURE_ANSWER.
     - A final answer whose finish_reason is "length" is kept as it is, with
@@ -249,9 +255,12 @@ def run_agent(
         })
         return turn
 
+    def has_text(turn: ModelTurn) -> bool:
+        return isinstance(turn.content, str) and bool(turn.content.strip())
+
     def accept_answer(turn: ModelTurn) -> None:
         content = turn.content
-        if not isinstance(content, str) or not content.strip():
+        if not has_text(turn):
             result.error = "The model returned an empty answer"
             result.answer = FAILURE_ANSWER.format(error=result.error)
             return
@@ -269,6 +278,7 @@ def run_agent(
                     {"role": "user", "content": question}]
         seen: dict[tuple[str, str], int] = {}
         required_retry = False
+        empty_retry = False
         tool_responses = 0
         choice = "auto"
         while True:
@@ -281,7 +291,8 @@ def run_agent(
             if forced:
                 result.stop_reason = forced
                 messages.append({"role": "user", "content": FORCED_ANSWER_NOTE})
-                accept_answer(ask("none"))
+                final = ask("none")
+                accept_answer(final if has_text(final) else ask("none"))
                 break
 
             turn = ask(choice)
@@ -293,6 +304,9 @@ def run_agent(
                     required_retry = True
                     choice = "required"
                     continue  # Retry on the same history; discard the ungrounded answer.
+                if not has_text(turn) and not empty_retry:
+                    empty_retry = True
+                    continue  # An empty reply is not an answer; ask once more.
                 accept_answer(turn)
                 if result.error:
                     result.stop_reason = "error"
@@ -433,8 +447,13 @@ def answer_question(
     settings: Settings | None = None,
     on_step: Callable[[dict[str, Any]], None] | None = None,
     max_steps: int = MAX_STEPS,
+    reasoning_effort: str | None = None,
 ) -> AgentResult:
-    """Entry point for the server: real model, real tools, default budgets."""
+    """Entry point for the server: real model, real tools, default budgets.
+
+    reasoning_effort overrides REASONING_EFFORT (the REASONING_EFFORT environment
+    variable, else the model default); "none" switches the model's thinking off.
+    """
     started = time.monotonic()
     try:
         if not isinstance(question, str) or not question.strip():
@@ -443,7 +462,8 @@ def answer_question(
         llm = LLM(settings)
         # This adapter owns retries; disable the SDK's additional retry layer.
         client = llm.client.with_options(max_retries=0, timeout=REQUEST_TIMEOUT_SECONDS)
-        chat = fireworks_chat_fn(client.chat.completions.create, model=settings.chat_model)
+        chat = fireworks_chat_fn(client.chat.completions.create, model=settings.chat_model,
+                                 reasoning_effort=reasoning_effort if reasoning_effort is not None else REASONING_EFFORT)
         result = run_agent(
             question, chat_fn=chat, executors=default_executors(settings),
             tools=build_tools(settings.db_path), max_steps=max_steps, on_step=on_step,
