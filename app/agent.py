@@ -44,7 +44,8 @@ log = logging.getLogger(__name__)
 # ---- budgets ----------------------------------------------------------------
 MAX_STEPS = 8                            # model calls that may request tools; q_022 needed 4
 TIME_BUDGET_SECONDS = 120.0              # after this, the next model call is the forced answer
-MAX_TOKENS = 2048                        # q_022's answer used 639 completion tokens
+REQUEST_TIMEOUT_SECONDS = 60.0           # one chat completion; the longest observed final answer took 3.3 s
+MAX_TOKENS = 4096                        # q_025's final answer used 1,460 completion tokens
 TEMPERATURE = 0.0
 RETRIES = 2                              # extra attempts on 429, 5xx, connection and timeout errors
 RETRY_BACKOFF_SECONDS = 2.0              # doubled after each failed attempt
@@ -114,7 +115,9 @@ class Usage:
 
     def add(self, usage: dict[str, int]) -> None:
         """Accumulate one ModelTurn.usage; missing keys count as zero."""
-        raise NotImplementedError
+        for key in ("prompt_tokens", "completion_tokens", "reasoning_tokens", "cached_tokens"):
+            setattr(self, key, getattr(self, key) + (usage.get(key, 0) or 0))
+        self.calls += 1
 
 
 @dataclass
@@ -129,6 +132,7 @@ class AgentResult:
     elapsed: float = 0.0
     stop_reason: str = "answer"           # answer | max_steps | time_budget | error
     error: str | None = None
+    truncated: bool = False               # the final answer stopped at MAX_TOKENS
 
     @property
     def ok(self) -> bool:
@@ -147,18 +151,30 @@ def build_tools(db_path: Path = DEFAULT_DB_PATH) -> list[dict[str, Any]]:
 
 def sql_executor(db_path: Path = DEFAULT_DB_PATH) -> Executor:
     """Executor for run_sql: arguments {'sql', 'purpose'?} -> sql_tool.format_result JSON."""
-    raise NotImplementedError
+    def execute(arguments: dict[str, Any]) -> str:
+        return sql_tool.format_result(sql_tool.run_sql(arguments.get("sql", ""), db_path))
+    return execute
 
 
 def search_executor(pdf_dir: Path = DEFAULT_PDF_DIR, index_dir: Path = DEFAULT_INDEX_DIR) -> Executor:
     """Executor for search_filings: passes query, company, fiscal_year, section and
     top_k (default DEFAULT_TOP_K) to pdf_tool.run_search; ignores other keys."""
-    raise NotImplementedError
+    def execute(arguments: dict[str, Any]) -> str:
+        return pdf_tool.format_result(pdf_tool.run_search(
+            arguments.get("query", ""),
+            company=arguments.get("company"), fiscal_year=arguments.get("fiscal_year"),
+            section=arguments.get("section"), top_k=arguments.get("top_k", pdf_tool.DEFAULT_TOP_K),
+            pdf_dir=pdf_dir, index_dir=index_dir,
+        ))
+    return execute
 
 
 def default_executors(settings: Settings) -> dict[str, Executor]:
     """{'run_sql': ..., 'search_filings': ...} over the paths in settings."""
-    raise NotImplementedError
+    return {
+        "run_sql": sql_executor(settings.db_path),
+        "search_filings": search_executor(settings.pdf_dir, settings.index_dir),
+    }
 
 
 # ---- the loop ---------------------------------------------------------------
@@ -180,7 +196,7 @@ def run_agent(
     messages = [system, user]. Each iteration (a "step") calls chat_fn with
     tool_choice "auto" and logs a step entry
       {"step", "type": "model", "content", "tool_calls": [names], "tool_choice",
-       "usage", "seconds"}.
+       "finish_reason", "reasoning", "usage", "seconds"}.
     - No tool calls: that content is the answer (stop_reason "answer"), unless
       no tool has been executed in this run and no "required" retry happened
       yet: then chat_fn is called once more with tool_choice "required" on the
@@ -203,10 +219,150 @@ def run_agent(
       content falls back to FAILURE_ANSWER with error set.
     - An empty question, or an exception from chat_fn or an executor, gives
       stop_reason "error", error set, and answer FAILURE_ANSWER.
-    on_step, when given, receives every step entry as it is logged. usage sums
-    every model call; elapsed is wall-clock seconds for the whole run.
+    - A final answer whose finish_reason is "length" is kept as it is, with
+      result.truncated True and a warning logged.
+    on_step, when given, receives every step entry as it is logged; an
+    exception it raises is logged and ignored. usage sums every model call;
+    elapsed is wall-clock seconds for the whole run.
     """
-    raise NotImplementedError
+    started = time.monotonic()
+    result = AgentResult(question=question)
+
+    def record(entry: dict[str, Any]) -> None:
+        result.steps.append(entry)
+        if on_step is not None:
+            try:
+                on_step(entry)
+            except Exception:                 # a progress listener must not cost the answer
+                log.warning("on_step callback failed at step %s", entry.get("step"), exc_info=True)
+
+    def ask(choice: str) -> ModelTurn:
+        call_started = time.monotonic()
+        turn = chat_fn(messages, tools, choice)
+        result.usage.add(turn.usage)
+        record({
+            "step": result.usage.calls, "type": "model", "content": turn.content,
+            "tool_calls": [call.name for call in turn.tool_calls], "tool_choice": choice,
+            "finish_reason": turn.finish_reason, "reasoning": turn.reasoning, "usage": dict(turn.usage),
+            "seconds": time.monotonic() - call_started,
+        })
+        return turn
+
+    def accept_answer(turn: ModelTurn) -> None:
+        content = turn.content
+        if not isinstance(content, str) or not content.strip():
+            result.error = "The model returned an empty answer"
+            result.answer = FAILURE_ANSWER.format(error=result.error)
+            return
+        result.answer = content
+        if turn.finish_reason == "length":
+            result.truncated = True
+            log.warning("final answer stopped at MAX_TOKENS=%d after %d characters", MAX_TOKENS, len(content))
+
+    try:
+        if not isinstance(question, str) or not question.strip():
+            raise ValueError("question must be a non-empty string")
+        if type(max_steps) is not int or max_steps < 1:
+            raise ValueError("max_steps must be a positive integer")
+        messages = [{"role": "system", "content": system_prompt},
+                    {"role": "user", "content": question}]
+        seen: dict[tuple[str, str], int] = {}
+        required_retry = False
+        tool_responses = 0
+        choice = "auto"
+        while True:
+            # The first call is always allowed, even with a zero time budget.
+            forced = None
+            if result.usage.calls >= max_steps:
+                forced = "max_steps"
+            elif result.usage.calls and time.monotonic() - started > time_budget:
+                forced = "time_budget"
+            if forced:
+                result.stop_reason = forced
+                messages.append({"role": "user", "content": FORCED_ANSWER_NOTE})
+                accept_answer(ask("none"))
+                break
+
+            turn = ask(choice)
+            step = result.usage.calls
+            if not turn.tool_calls:
+                # Tool error responses also count as a tool interaction: the
+                # model can explain an unavailable source without another retry.
+                if not tool_responses and not required_retry:
+                    required_retry = True
+                    choice = "required"
+                    continue  # Retry on the same history; discard the ungrounded answer.
+                accept_answer(turn)
+                if result.error:
+                    result.stop_reason = "error"
+                break
+
+            assistant = {
+                "role": "assistant", "content": turn.content,
+                "tool_calls": [{
+                    "id": call.id, "type": "function",
+                    "function": {"name": call.name, "arguments": call.arguments},
+                } for call in turn.tool_calls],
+            }
+            if pass_reasoning and turn.reasoning is not None:
+                assistant["reasoning_content"] = turn.reasoning
+            messages.append(assistant)
+            for call in turn.tool_calls:
+                tool_started = time.monotonic()
+                arguments: dict[str, Any] = {}
+                duplicate = False
+                try:
+                    parsed = json.loads(call.arguments)
+                    if not isinstance(parsed, dict):
+                        raise ValueError("arguments must be a JSON object")
+                    arguments = parsed
+                except (ValueError, TypeError) as exc:
+                    payload = {"error": f"invalid JSON arguments: {exc}"}
+                    output = json.dumps(payload)
+                else:
+                    identity = (call.name, json.dumps(
+                        {key: value for key, value in arguments.items() if key != "purpose"},
+                        sort_keys=True, separators=(",", ":"),
+                    ))
+                    if call.name not in TOOL_NAMES or call.name not in executors:
+                        payload = {"error": f"unknown tool: {call.name}"}
+                        output = json.dumps(payload)
+                    elif identity in seen:
+                        duplicate = True
+                        payload = {"error": DUPLICATE_NOTE.format(step=seen[identity])}
+                        output = json.dumps(payload)
+                    else:
+                        output = executors[call.name](arguments)
+                        payload = json.loads(output)
+                        if not isinstance(payload, dict):
+                            raise ValueError(f"{call.name} executor must return a JSON object")
+                        seen[identity] = step
+                        if call.name == "run_sql":
+                            fields = ("sql", "columns", "rows", "truncated", "error")
+                            bucket = "sql"
+                        else:
+                            fields = ("query", "filters", "hits", "error")
+                            bucket = "filings"
+                        result.evidence[bucket].append({
+                            "purpose": arguments.get("purpose"),
+                            **{key: payload.get(key) for key in fields},
+                        })
+                messages.append({"role": "tool", "tool_call_id": call.id, "content": output})
+                tool_responses += 1
+                record({
+                    "step": step, "type": "tool", "name": call.name,
+                    "purpose": arguments.get("purpose"), "arguments": arguments,
+                    "ok": not bool(payload.get("error")), "duplicate": duplicate,
+                    "seconds": time.monotonic() - tool_started,
+                })
+            choice = "auto"
+    except Exception as exc:
+        result.stop_reason = "error"
+        result.error = " ".join(str(exc).split()) or type(exc).__name__
+        result.answer = FAILURE_ANSWER.format(error=result.error)
+    finally:
+        result.elapsed = time.monotonic() - started
+    return result
 
 
 def fireworks_chat_fn(
@@ -230,7 +386,44 @@ def fireworks_chat_fn(
     reasoning_tokens from completion_tokens_details and cached_tokens from
     prompt_tokens_details (0 when absent).
     """
-    raise NotImplementedError
+    import openai
+
+    def chat(messages, tools, tool_choice) -> ModelTurn:
+        kwargs = {
+            "model": model, "messages": messages, "tools": tools, "tool_choice": tool_choice,
+            "temperature": TEMPERATURE, "max_tokens": MAX_TOKENS,
+        }
+        if reasoning_effort is not None:
+            kwargs["extra_body"] = {"reasoning_effort": reasoning_effort}
+        for attempt in range(retries + 1):
+            try:
+                response = create(**kwargs)
+                break
+            except (openai.APIConnectionError, openai.APIStatusError) as exc:
+                retryable = (isinstance(exc, (openai.APIConnectionError, openai.RateLimitError))
+                             or getattr(exc, "status_code", 0) >= 500)
+                if not retryable or attempt >= retries:
+                    raise
+                time.sleep(backoff * 2 ** attempt)
+        choice = response.choices[0]
+        message = choice.message
+        usage = getattr(response, "usage", None)
+        completion = getattr(usage, "completion_tokens_details", None)
+        prompt = getattr(usage, "prompt_tokens_details", None)
+        return ModelTurn(
+            content=message.content or "",
+            tool_calls=[ToolRequest(c.id, c.function.name, c.function.arguments)
+                        for c in (message.tool_calls or [])],
+            reasoning=(getattr(message, "model_extra", None) or {}).get("reasoning_content"),
+            finish_reason=choice.finish_reason,
+            usage={
+                "prompt_tokens": getattr(usage, "prompt_tokens", 0) or 0,
+                "completion_tokens": getattr(usage, "completion_tokens", 0) or 0,
+                "reasoning_tokens": getattr(completion, "reasoning_tokens", 0) or 0,
+                "cached_tokens": getattr(prompt, "cached_tokens", 0) or 0,
+            },
+        )
+    return chat
 
 
 def answer_question(
@@ -241,7 +434,25 @@ def answer_question(
     max_steps: int = MAX_STEPS,
 ) -> AgentResult:
     """Entry point for the server: real model, real tools, default budgets."""
-    raise NotImplementedError
+    started = time.monotonic()
+    try:
+        if not isinstance(question, str) or not question.strip():
+            raise ValueError("question must be a non-empty string")
+        settings = settings or load_settings()
+        llm = LLM(settings)
+        # This adapter owns retries; disable the SDK's additional retry layer.
+        client = llm.client.with_options(max_retries=0, timeout=REQUEST_TIMEOUT_SECONDS)
+        chat = fireworks_chat_fn(client.chat.completions.create, model=settings.chat_model)
+        result = run_agent(
+            question, chat_fn=chat, executors=default_executors(settings),
+            tools=build_tools(settings.db_path), max_steps=max_steps, on_step=on_step,
+        )
+        result.elapsed = time.monotonic() - started
+        return result
+    except Exception as exc:
+        error = " ".join(str(exc).split()) or type(exc).__name__
+        return AgentResult(question=question, answer=FAILURE_ANSWER.format(error=error),
+                           stop_reason="error", error=error, elapsed=time.monotonic() - started)
 
 
 if __name__ == "__main__":

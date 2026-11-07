@@ -377,10 +377,28 @@ def test_on_step_sees_every_step_in_order(executors, tools):
     assert all(s["seconds"] >= 0 for s in seen)
 
 
+def test_finish_reason_is_logged_and_a_truncated_answer_is_flagged(executors, tools):
+    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})]), turn("Half an ans", finish="length"))
+    result = run(chat, executors, tools)
+    assert result.answer == "Half an ans" and result.truncated is True and result.ok
+    assert [s["finish_reason"] for s in result.steps if s["type"] == "model"] == ["tool_calls", "length"]
+    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})]), turn("Whole answer."))
+    assert run(chat, executors, tools).truncated is False
+
+
+def test_on_step_errors_do_not_cost_the_answer(executors, tools):
+    def listener(entry):
+        raise RuntimeError("client went away")
+
+    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})]), turn("Answer."))
+    result = run(chat, executors, tools, on_step=listener)
+    assert result.ok and result.answer == "Answer." and len(result.steps) == 3
+
+
 def test_result_to_dict_is_json_with_the_api_fields(executors, tools):
     chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})]), turn("Answer."))
     payload = json.loads(json.dumps(run(chat, executors, tools).to_dict()))
-    assert {"question", "answer", "evidence", "steps", "usage", "elapsed", "stop_reason", "error"} <= set(payload)
+    assert {"question", "answer", "evidence", "steps", "usage", "elapsed", "stop_reason", "error", "truncated"} <= set(payload)
     assert payload["usage"]["calls"] == 2 and set(payload["evidence"]) == {"sql", "filings"}
 
 
@@ -506,3 +524,68 @@ def test_integration_q001_with_the_real_model():
     assert result.ok, result.error
     assert "416.2" in result.answer and result.evidence["sql"]
     assert result.usage.calls >= 2 and result.elapsed < 60
+
+
+def test_adapter_retries_timeouts_with_exponential_backoff(monkeypatch):
+    waits, attempts = [], []
+    monkeypatch.setattr(agent.time, 'sleep', waits.append)
+
+    def create(**kwargs):
+        attempts.append(1)
+        if len(attempts) <= 2:
+            raise openai.APITimeoutError(request=httpx.Request('POST', 'https://x'))
+        return openai_response('ok')
+
+    chat = agent.fireworks_chat_fn(create, model='m', retries=2, backoff=0.25)
+    assert chat([], [], 'auto').content == 'ok'
+    assert waits == [0.25, 0.5] and len(attempts) == 3
+
+
+def test_parallel_duplicate_requests_are_answered_but_only_executed_once(tools):
+    executed = []
+
+    def execute(arguments):
+        executed.append(arguments)
+        return json.dumps({'sql': 'SELECT 1', 'columns': ['value'], 'rows': [[1]],
+                           'truncated': False, 'error': None})
+
+    first = call('run_sql', {'sql': 'SELECT 1'}, purpose='first')
+    second = call('run_sql', {'sql': 'SELECT 1'}, purpose='same query')
+    chat = ScriptedChat(turn(calls=[first, second]), turn('Done.'))
+    result = run(chat, {'run_sql': execute}, tools)
+    assert result.ok and len(executed) == 1 and len(result.evidence['sql']) == 1
+    replies = chat.calls[1][0][-2:]
+    assert [m['tool_call_id'] for m in replies] == [first.id, second.id]
+    assert 'duplicate' in json.loads(replies[1]['content'])['error']
+
+
+def test_answer_question_wires_settings_client_and_real_sql(monkeypatch):
+    from app.config import Settings
+
+    seen, steps = {}, []
+    responses = iter([
+        openai_response(tool_calls=[('call_1', 'run_sql', json.dumps({'sql': AAPL_REVENUE_SQL}))]),
+        openai_response('Apple revenue was $416.2 billion.'),
+    ])
+
+    def create(**kwargs):
+        seen['model'] = kwargs['model']
+        return next(responses)
+
+    class FakeClient:
+        chat = SimpleNamespace(completions=SimpleNamespace(create=create))
+
+        def with_options(self, **kwargs):
+            seen['options'] = kwargs
+            return self
+
+    monkeypatch.setattr(agent, 'LLM', lambda settings: SimpleNamespace(client=FakeClient()))
+    result = agent.answer_question(
+        QUESTION, settings=Settings(fireworks_api_key='test-only', chat_model='fake-model', db_path=DB_PATH),
+        on_step=steps.append,
+    )
+    assert result.ok and '416.2' in result.answer
+    assert result.evidence['sql'][0]['rows'] == [[AAPL_REVENUE]]
+    assert seen['model'] == 'fake-model' and seen['options']['max_retries'] == 0
+    assert seen['options']['timeout'] == agent.REQUEST_TIMEOUT_SECONDS
+    assert result.usage.calls == 2 and steps == result.steps
