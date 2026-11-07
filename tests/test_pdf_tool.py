@@ -3,6 +3,9 @@
 No network: embeddings come from a deterministic bag-of-words fake. Page numbers
 below were read off the real PDFs with pymupdf (bold Item headers, TOC pages,
 table rows); if the PDFs are rebuilt they must still hold.
+
+Extraction is the slow step (find_tables), so pages_of() caches it per PDF for
+the whole session and the index fixture builds through the same cache.
 """
 from __future__ import annotations
 
@@ -58,9 +61,28 @@ def index_dir(tmp_path_factory):
     return tmp_path_factory.mktemp("index")
 
 
+_PAGES: dict[Path, list[pdf_tool.Page]] = {}
+_extract_pages = pdf_tool.extract_pages
+
+
+def pages_of(name_or_path) -> list[pdf_tool.Page]:
+    """extract_pages, once per PDF per session."""
+    path = Path(name_or_path)
+    if not path.is_absolute():
+        path = PDF_DIR / path
+    path = path.resolve()
+    if path not in _PAGES:
+        _PAGES[path] = _extract_pages(path)
+    return _PAGES[path]
+
+
 @pytest.fixture(scope="session")
 def index(index_dir, embedder):
-    built = pdf_tool.build_index(PDF_DIR, index_dir, embedder, model_name="fake-bow-256")
+    pdf_tool.extract_pages = pages_of                          # build through the session cache
+    try:
+        built = pdf_tool.build_index(PDF_DIR, index_dir, embedder, model_name="fake-bow-256")
+    finally:
+        pdf_tool.extract_pages = _extract_pages
     embedder.build_calls = list(embedder.calls)
     return built
 
@@ -95,12 +117,16 @@ def test_tokenize_keeps_digits_and_lowercases():
     (AAPL25, {"1": 4, "1A": 7, "1B": 19, "7": 22, "7A": 28, "8": 29}, 3),
     (GOOGL25, {"1": 4, "1A": 9, "1B": 26, "7": 29, "7A": 44, "8": 46}, 3),
     (MSFT25, {"1": 3, "1A": 16, "1B": 29, "7": 33, "7A": 47, "8": 47}, 2),
+    # FY2024: AAPL and MSFT print the bold Item 1 header at the bottom of the TOC page.
+    (AAPL24, {"1": 3, "1A": 7, "1B": 19, "7": 23, "7A": 29, "8": 29}, 3),
+    ("MSFT_FY2024_10-K.pdf", {"1": 3, "1A": 20, "1B": 35, "7": 39, "7A": 54, "8": 55}, 2),
+    ("GOOGL_FY2024_10-K.pdf", {"1": 5, "1A": 12, "1B": 28, "7": 32, "7A": 48, "8": 51}, 3),
 ])
 def test_section_starts_come_from_bold_headers_only(name, expected, toc_page):
     starts = pdf_tool.detect_section_starts(PDF_DIR / name)
     for code, page in expected.items():
         assert starts[code] == page, (name, code, starts.get(code))
-    # The table of contents lists every Item; none of them is a section start.
+    # The table of contents lists every Item; its entries are not section starts.
     assert toc_page not in {starts[c] for c in ("1A", "1B", "7", "7A", "8")}
 
 
@@ -127,13 +153,17 @@ def test_boilerplate_lines_are_the_running_headers_and_footers():
     alphabet = pdf_tool.boilerplate_lines(page_texts(GOOGL25))
     assert {"Alphabet Inc.", "Table of Contents"} <= alphabet
     assert len(alphabet) <= 4
+    microsoft = pdf_tool.boilerplate_lines(page_texts(MSFT25))
+    assert {"PART I", "PART II", "Item"} <= microsoft           # 'Item 7', 'Item 1A' running headers
+    # Table year headers repeat on a third of the pages too; they are not boilerplate.
+    assert not any(re.fullmatch(r"\d{4}", line) for line in apple | alphabet | microsoft)
 
 
 # ---- page extraction ---------------------------------------------------------
 
 @pytest.fixture(scope="module")
 def aapl25_pages():
-    return pdf_tool.extract_pages(PDF_DIR / AAPL25)
+    return pages_of(AAPL25)
 
 
 def test_extract_pages_covers_every_page_and_tags_sections(aapl25_pages):
@@ -153,8 +183,15 @@ def test_extract_pages_removes_footers_but_keeps_text(aapl25_pages):
     assert "Risk Factors" in {p.number: p for p in aapl25_pages}[7].text
 
 
+def test_table_year_headers_survive_boilerplate_removal(aapl25_pages):
+    page = {p.number: p for p in aapl25_pages}[24]              # net sales by segment: 2025 / 2024 / 2023
+    assert re.search(r"^2025$", page.text, re.M) and re.search(r"^2024$", page.text, re.M)
+    googl = {p.number: p for p in pages_of(GOOGL25)}[36]        # revenues by type: 2024 / 2025
+    assert re.search(r"^2024$", googl.text, re.M) and re.search(r"^2025$", googl.text, re.M)
+
+
 def test_section_header_opens_a_new_segment():
-    pages = {p.number: p for p in pdf_tool.extract_pages(PDF_DIR / MSFT25)}
+    pages = {p.number: p for p in pages_of(MSFT25)}
     sections = [s.section for s in pages[47].segments]
     assert sections[-2:] == ["7A", "8"]                       # two headers on one page
     assert pages[47].segments[-2].text.lstrip().startswith("ITEM 7A")
@@ -163,7 +200,7 @@ def test_section_header_opens_a_new_segment():
 
 def test_toc_page_keeps_text_after_its_first_bold_header():
     # AAPL FY2024 starts Item 1 at the bottom of its table-of-contents page.
-    pages = {p.number: p for p in pdf_tool.extract_pages(PDF_DIR / AAPL24)}
+    pages = {p.number: p for p in pages_of(AAPL24)}
     page = pages[3]
     assert page.is_toc
     assert page.segments and page.segments[0].section == "1"
@@ -171,11 +208,26 @@ def test_toc_page_keeps_text_after_its_first_bold_header():
     assert "9A" not in page.text                              # the TOC entries are gone
 
 
+@pytest.mark.parametrize("raw,expected", [
+    ("36147 ,", "36,147"), ("64377\n,", "64,377"), ("1,234", "1,234"),     # find_tables' displaced commas
+    ("2025", "2025"), ("2025 2024", "2025 2024"), ("12", "12"),             # years and small counts stay
+    ("(11596) ,", "(11,596)"), ("(17)", "(17)"), ("15%", "15%"), ("1.5", "1.5"), ("$", "$"),
+])
+def test_clean_cell_fixes_displaced_commas_but_leaves_years(raw, expected):
+    assert pdf_tool._clean_cell(raw) == expected
+
+
 def test_tables_are_rendered_as_rows_with_labels_and_numbers():
-    googl = {p.number: p for p in pdf_tool.extract_pages(PDF_DIR / GOOGL25)}
+    googl = {p.number: p for p in pages_of(GOOGL25)}
     assert re.search(r"YouTube ads \| 36,147 \| 40,367", googl[36].text)
-    aapl = {p.number: p for p in pdf_tool.extract_pages(PDF_DIR / AAPL25)}
-    assert re.search(r"Greater China \| 64,377 \| .*66,952", aapl[24].text)
+    assert "Google subscriptions, platforms, and devices |" in googl[36].text   # label read from its cell box
+    assert "Other Americas (1) |" in googl[37].text
+    aapl = {p.number: p for p in pages_of(AAPL25)}
+    assert re.search(r"Greater China \| 64,377 \| \(4\)% \| 66,952", aapl[24].text)
+    assert "Wearables, Home and Accessories |" in aapl[24].text
+    msft = {p.number: p for p in pages_of(MSFT25)}
+    assert re.search(r"\| 2025 \| 2024 \| Percentage Change", msft[37].text)  # years are years, not '2,025'
+    assert "2,025" not in msft[37].text
 
 
 # ---- chunks ------------------------------------------------------------------
@@ -210,6 +262,20 @@ def test_chunks_contain_no_boilerplate(index):
     for chunk in index.chunks:
         assert "Apple Inc. | 2025 Form 10-K" not in chunk.text
         assert "Table of Contents" not in chunk.text
+
+
+def test_chunks_start_on_word_boundaries(index):
+    """The overlap begins at whitespace, so no chunk opens with the tail of a word."""
+    checked = 0
+    for a, b in zip(index.chunks, index.chunks[1:]):
+        if (a.file, a.section) != (b.file, b.section):
+            continue
+        head = b.text[:40]
+        at = a.text.rfind(head)
+        if at > 0:
+            checked += 1
+            assert a.text[at - 1].isspace(), (b.file, b.pages, head)
+    assert checked > len(index.chunks) // 2
 
 
 def test_pages_label_is_a_range_when_a_chunk_spans_pages():
@@ -257,6 +323,12 @@ def test_load_index_roundtrip_and_meta_validation(tmp_path):
     assert len(again.chunks) == len(built.chunks)
     assert len(rec.calls) == calls_after_build                # cache hit: nothing re-embedded
 
+    # A fresh checkout or an unzipped submission gives every PDF a new mtime; content decides.
+    os.utime(pdfs / AAPL25, ns=(10**9, 10**9))
+    assert pdf_tool.load_index(idx, pdfs, model_name="fake-bow-256") is not None
+    meta = json.loads((idx / pdf_tool.META_FILE).read_text())
+    assert set(meta["files"][AAPL25]) == {"size", "sha256"}
+
     with open(pdfs / AAPL25, "ab") as handle:
         handle.write(b"\n")                                   # file changed: index is stale
     assert pdf_tool.load_index(idx, pdfs, model_name="fake-bow-256") is None
@@ -283,6 +355,18 @@ def test_q017_youtube_ads_is_the_top_hit(index):
     result = pdf_tool.search(index, "YouTube ads revenues", fake_embed, company="GOOGL", fiscal_year=2025)
     assert result.ok and result.hits
     assert "YouTube ads" in result.hits[0]["text"]
+
+
+def test_bm25_gives_no_rank_credit_for_zero_scores():
+    chunks = [Chunk("AAPL", 2025, AAPL25, "1", 4, 4, "apple"),
+              Chunk("AAPL", 2025, AAPL25, "1", 5, 5, "banana"),
+              Chunk("AAPL", 2025, AAPL25, "1", 6, 6, "cherry")]
+    vectors = np.array([[1.0, 0.0], [0.6, 0.8], [0.0, 1.0]], dtype=np.float32)   # cosine with [1, 0]: 1, .6, 0
+    index = pdf_tool.FilingsIndex(chunks, vectors, pdf_tool.BM25Okapi([["apple"], ["banana"], ["cherry"]]), {})
+    result = pdf_tool.search(index, "zzzz", lambda texts: [[1.0, 0.0]], top_k=3)
+    assert result.ok and [h["pages"] for h in result.hits] == ["4", "5", "6"]
+    # No query term occurs anywhere, so only the vector list contributes: 2/(60+rank).
+    assert [h["score"] for h in result.hits] == [round(2 / 61, 4), round(2 / 62, 4), round(2 / 63, 4)]
 
 
 def test_hits_carry_citation_fields(index):
@@ -376,7 +460,7 @@ def test_integration_q017_with_real_embeddings():
     assert "YouTube ads" in result.hits[0]["text"]
 
 
-# Direct chunking checks do not depend on the unfinished build_index function.
+# Direct chunking checks isolate splitting behavior from index construction.
 def test_chunk_pages_preserves_order_and_separates_recurring_sections():
     pages = [
         pdf_tool.Page(4, False, [pdf_tool.Segment('1', 'First section')]),
@@ -425,8 +509,91 @@ def test_chunk_pages_recurses_to_line_boundaries_and_tracks_overlap_pages(monkey
     assert all(len(c.text) <= 12 for c in chunks)
 
 
+def test_chunk_pages_starts_each_chunk_on_a_word_boundary(monkeypatch):
+    monkeypatch.setattr(pdf_tool, 'CHARS_PER_TOKEN', 1)
+    monkeypatch.setattr(pdf_tool, 'CHUNK_TOKENS', 20)
+    monkeypatch.setattr(pdf_tool, 'CHUNK_OVERLAP_TOKENS', 7)    # 20 - 7 lands inside a word
+    words = [f"w{i:03d}" for i in range(40)]
+    text = " ".join(words)
+    chunks = pdf_tool.chunk_pages([pdf_tool.Page(1, False, [pdf_tool.Segment('7', text)])],
+                                  company='AAPL', fiscal_year=2025, file=AAPL25)
+    assert len(chunks) > 5
+    for chunk in chunks:
+        assert set(chunk.text.split()) <= set(words), chunk.text   # no word is cut in two
+    assert [w for c in chunks for w in c.text.split()][-1] == words[-1]
+
+
 def test_chunk_pages_empty_input():
     assert pdf_tool.chunk_pages([], company='AAPL', fiscal_year=2025, file=AAPL25) == []
     assert pdf_tool.chunk_pages(
         [pdf_tool.Page(3, True, [])], company='AAPL', fiscal_year=2025, file=AAPL25,
     ) == []
+
+
+def test_small_index_rejects_corrupt_cache_and_rebuilds(tmp_path, monkeypatch):
+    pdfs, idx = tmp_path / 'pdfs', tmp_path / 'index'
+    pdfs.mkdir()
+    (pdfs / AAPL25).write_bytes(b'fake PDF for stub extraction')
+    monkeypatch.setattr(pdf_tool, 'extract_pages', lambda path: [
+        pdf_tool.Page(4, False, [pdf_tool.Segment('1', 'Apple products and revenue')]),
+        pdf_tool.Page(5, False, [pdf_tool.Segment('1A', 'Supply chain risk factors')]),
+    ])
+    rec = RecordingEmbedder()
+    built = pdf_tool.build_index(pdfs, idx, rec, model_name='test')
+    assert len(built.chunks) == 2
+    calls = len(rec.calls)
+    assert pdf_tool.build_index(pdfs, idx, rec, model_name='test').chunks == built.chunks
+    assert len(rec.calls) == calls
+    (idx / pdf_tool.EMBEDDINGS_FILE).write_bytes(b'corrupted')
+    assert pdf_tool.load_index(idx, pdfs, model_name='test') is None
+    pdf_tool.build_index(pdfs, idx, rec, model_name='test')
+    assert len(rec.calls) == calls + 1
+    assert pdf_tool.load_index(idx, pdfs, model_name='test') is not None
+
+
+def test_search_reports_embedding_errors_and_skips_empty_candidates():
+    chunks = [Chunk('AAPL', 2025, AAPL25, '1', 4, 4, 'Apple revenue')]
+    index = pdf_tool.FilingsIndex(
+        chunks, np.array([[1., 0.]], dtype=np.float32),
+        pdf_tool.BM25Okapi([['apple', 'revenue']]), {},
+    )
+    calls = []
+    def bad_embed(texts):
+        calls.append(texts)
+        return [[0., 0.]]
+    result = pdf_tool.search(index, 'revenue', bad_embed, company='MSFT')
+    assert result.ok and not result.hits and not calls
+    result = pdf_tool.search(index, 'revenue', bad_embed)
+    assert not result.ok and 'zero-length' in result.error
+    assert not pdf_tool.search(index, 'revenue', bad_embed, top_k=True).ok
+
+
+def test_run_search_loads_builds_and_reuses_memory_cache(tmp_path, monkeypatch):
+    from app import config, llm
+    pdfs, idx = tmp_path / 'pdfs', tmp_path / 'index'
+    pdfs.mkdir()
+    (pdfs / AAPL25).write_bytes(b'fake PDF for stub extraction')
+    monkeypatch.setattr(pdf_tool, 'extract_pages', lambda path: [
+        pdf_tool.Page(4, False, [pdf_tool.Segment('1', 'Apple products and revenue')]),
+    ])
+    monkeypatch.setattr(pdf_tool, '_INDEX', None)
+    monkeypatch.setattr(pdf_tool, '_INDEX_KEY', None)
+    monkeypatch.setattr(pdf_tool, '_LLM', None)
+    monkeypatch.setattr(config, 'load_settings', lambda: config.Settings(
+        fireworks_api_key='test-only', embedding_model='fake-model',
+    ))
+    calls = []
+    class FakeLLM:
+        def __init__(self, settings):
+            pass
+        def embed(self, texts):
+            calls.append(list(texts))
+            return fake_embed(texts)
+    monkeypatch.setattr(llm, 'LLM', FakeLLM)
+    for _ in range(2):
+        result = pdf_tool.run_search('Apple revenue', pdf_dir=pdfs, index_dir=idx)
+        assert result.ok and result.hits
+    assert len(calls) == 3  # One document batch and two query embeddings.
+    monkeypatch.setattr(pdf_tool, '_INDEX', None)
+    assert pdf_tool.run_search('Apple revenue', pdf_dir=pdfs, index_dir=idx).ok
+    assert len(calls) == 4  # Disk cache avoids re-embedding documents.

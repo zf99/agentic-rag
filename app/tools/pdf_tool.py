@@ -7,7 +7,8 @@ revenue). This module owns extraction, chunking, the on-disk index and
 retrieval. The only model it touches is the embedding model, through an
 injected callable, so everything here is unit-testable with a fake embedder.
 
-Spec: tests/test_pdf_tool.py. Manual check, once implemented:
+Spec: tests/test_pdf_tool.py. Manual checks:
+    python -m app.tools.pdf_tool --build                      # build or verify data/index
     python -m app.tools.pdf_tool "YouTube ads revenues" --company GOOGL --fiscal-year 2025
 
 Design, measured on the real PDFs (numbers in the report):
@@ -16,33 +17,43 @@ Design, measured on the real PDFs (numbers in the report):
   bold, in all three filers.
 - A page is a table of contents when it has >= 5 non-bold "Item" lines. Such a
   page contributes only the text from its first bold Item header onward
-  (AAPL FY2024 starts Item 1 on its TOC page).
-- Lines repeated on >= 30% of a filing's pages, after stripping a trailing page
-  number, are boilerplate (footers, running headers) and are removed.
+  (AAPL and MSFT FY2024 start Item 1 on their TOC page).
+- Lines containing letters that repeat on >= 30% of a filing's pages, after
+  stripping a trailing page number or item code, are boilerplate (footers,
+  running headers) and are removed. Lines without letters never qualify: the
+  year headers of tables ("2024", "2025") repeat just as often.
 - Tables are re-extracted with pymupdf find_tables and appended to the page as
   "label | value | value" rows, so a row's label and numbers never separate.
+  Labels are re-read from their cell box because find_tables squashes spaces.
   Year order differs by filer (GOOGL oldest first, AAPL/MSFT newest first); the
   narrative text with the header row is kept so the model can read it.
 - Chunks are ~800 tokens with ~100 tokens of overlap, cut at paragraph
-  boundaries, never crossing a section; they may span pages.
+  boundaries, never crossing a section; they may span pages and always start
+  on a word boundary.
 - Retrieval: metadata filters first, then BM25 and cosine over the candidates,
   fused by weighted reciprocal rank fusion. A reranker hook exists and is off.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import logging
+import os
 import re
+import threading
 from bisect import bisect_left, bisect_right
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, Callable, Sequence
 
 import numpy as np
+import pymupdf
+from rank_bm25 import BM25Okapi
 
 from app.config import DEFAULT_INDEX_DIR, DEFAULT_PDF_DIR
 
-from rank_bm25 import BM25Okapi
-import pymupdf
+log = logging.getLogger(__name__)
 
 # ---- corpus facts -----------------------------------------------------------
 COMPANIES = ("AAPL", "MSFT", "GOOGL")
@@ -58,14 +69,14 @@ BOILERPLATE_PAGE_FRACTION = 0.3
 CHARS_PER_TOKEN = 5.7                    # measured on 10-K text with the Qwen3 tokenizer
 CHUNK_TOKENS = 800
 CHUNK_OVERLAP_TOKENS = 100
-MAX_CHUNK_CHARS = int(1000 * CHARS_PER_TOKEN)  # hard cap; paragraphs longer than this are split
+MAX_CHUNK_CHARS = int(1000 * CHARS_PER_TOKEN)  # caps the chunk target; the hard split happens at min(target, cap)
 
 # ---- index files ------------------------------------------------------------
 META_FILE = "meta.json"
 CHUNKS_FILE = "chunks.jsonl"
 EMBEDDINGS_FILE = "embeddings.npy"
 EMBED_BATCH_SIZE = 256                   # Fireworks accepts 256 x 800-token inputs per request
-EMBEDDING_DTYPE = np.float16             # 460 chunks x 4096 dims = 3.8 MB on disk
+EMBEDDING_DTYPE = np.float16             # 639 chunks x 4096 dims = 5.2 MB on disk
 
 # ---- retrieval --------------------------------------------------------------
 QUERY_INSTRUCTION = (
@@ -152,13 +163,10 @@ class FilingsIndex:
 
 def parse_filename(name: str) -> tuple[str, int]:
     """'AAPL_FY2025_10-K.pdf' -> ('AAPL', 2025); anything else raises ValueError."""
-    try:
-        m = FILENAME.match(name)
-        if not m:
-            raise ValueError(f"filename {name} does not match {FILENAME.pattern}")
-        return m.group("company"), int(m.group("year"))
-    except Exception as e:
-        raise ValueError(f"filename {name} parse error: {e}") from e
+    m = FILENAME.match(name)
+    if not m:
+        raise ValueError(f"filename {name} does not match {FILENAME.pattern}")
+    return m.group("company"), int(m.group("year"))
 
 
 def tokenize(text: str) -> list[str]:
@@ -166,21 +174,30 @@ def tokenize(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
-def is_toc_page(page) -> bool:
+def _line_is_bold(spans: Sequence[dict]) -> bool:
+    """A line counts as a header when its first non-empty span is bold.
+
+    Bold is span flags bit 4 (value 16) or 'bold' in the font name. The same
+    test serves TOC detection, section starts and extraction.
+    """
+    first = next((span for span in spans if span["text"].strip()), None)
+    return bool(first and (first.get("flags", 0) & 16 or "bold" in first.get("font", "").lower()))
+
+
+def is_toc_page(page, structure: dict | None = None) -> bool:
     """True when a pymupdf Page has >= TOC_MIN_ITEM_LINES non-bold lines matching ITEM_LINE.
 
-    Bold is span flags bit 4 (value 16) or 'bold' in the font name.
+    structure is page.get_text("dict"), passed in by callers that already have it.
     """
-    structuer = page.get_text("dict")
+    if structure is None:
+        structure = page.get_text("dict")
     item_lines = 0
-    for block in structuer["blocks"]:
+    for block in structure["blocks"]:
         if block["type"] != 0:  # text block
             continue
         for line in block["lines"]:
             line_text = "".join(span["text"] for span in line["spans"])
-            if ITEM_LINE.match(line_text):
-                if any(span.get("flags", 0) & 16 or "bold" in span.get("font", "").lower() for span in line["spans"]):
-                    continue  # bold lines do not count toward TOC
+            if ITEM_LINE.match(line_text) and not _line_is_bold(line["spans"]):
                 item_lines += 1
                 if item_lines >= TOC_MIN_ITEM_LINES:
                     return True
@@ -190,78 +207,120 @@ def is_toc_page(page) -> bool:
 def detect_section_starts(pdf_path: Path) -> dict[str, int]:
     """Section code -> first page whose bold 'Item <code>' header starts it.
 
-    Codes are upper-cased ('1A'). Only bold lines count; see is_toc_page for the
-    bold test. Expected on FY2025 filings: AAPL 1A->7, GOOGL 1A->9, MSFT 1A->16.
+    Codes are upper-cased ('1A'). Only bold lines count, so TOC pages need no
+    special treatment: their entries are not bold, while a bold Item 1 header
+    at the bottom of a TOC page (AAPL and MSFT FY2024) is a real start.
+    Expected on FY2025 filings: AAPL 1A->7, GOOGL 1A->9, MSFT 1A->16.
     """
-    doc = pymupdf.open(pdf_path)
-    section_starts = {}
-    for page in doc:
-        if is_toc_page(page):
-            continue
-        structuer = page.get_text("dict")
-        for block in structuer["blocks"]:
-            if block["type"] != 0:  # text block
-                continue
-            for line in block["lines"]:
-                line_text = "".join(span["text"] for span in line["spans"])
-                m = ITEM_LINE.match(line_text)
-                if m:
-                    code = m.group("code").upper()
-                    if any(span.get("flags", 0) & 16 or "bold" in span.get("font", "").lower() for span in line["spans"]):
-                        section_starts.setdefault(code, page.number + 1) # pymupdf pages are 0-based, but currently we expected 1 based
+    section_starts: dict[str, int] = {}
+    with pymupdf.open(pdf_path) as doc:
+        for page in doc:
+            for block in page.get_text("dict")["blocks"]:
+                if block["type"] != 0:  # text block
+                    continue
+                for line in block["lines"]:
+                    line_text = "".join(span["text"] for span in line["spans"])
+                    m = ITEM_LINE.match(line_text)
+                    if m and _line_is_bold(line["spans"]):
+                        # pymupdf pages are 0-based; everything here is 1-based like a viewer
+                        section_starts.setdefault(m.group("code").upper(), page.number + 1)
     return section_starts
-    
+
+
+def _boilerplate_key(line: str) -> str:
+    """Normalise a line for repetition counting: drop a trailing page number or item code.
+
+    'Apple Inc. | 2025 Form 10-K | 22' -> 'Apple Inc. | 2025 Form 10-K |';
+    MSFT's running headers 'Item 7' and 'Item 1A' both -> 'Item'.
+    """
+    return re.sub(r"\s+\d+[A-C]?$", "", line.strip())
+
 
 def boilerplate_lines(page_texts: Sequence[str], fraction: float = BOILERPLATE_PAGE_FRACTION) -> set[str]:
-    """Lines (trailing page number stripped) present on >= fraction of the pages.
+    """Keys (see _boilerplate_key) of lines present on >= fraction of the pages.
 
     Finds 'Apple Inc. | 2025 Form 10-K |', 'Alphabet Inc.', 'Table of Contents',
-    and MSFT's 'PART I' / 'Item' running headers. Single characters do not count.
+    and MSFT's 'PART I' / 'Item' running headers. A line must contain a letter:
+    table year headers like '2025' repeat on a third of the pages too and must
+    stay. A key must also appear on at least two pages.
     """
     counts: dict[str, int] = {}
     for text in page_texts:
-        lines = {re.sub(r"\s+\d+$", "", line.strip()) for line in text.splitlines() if len(line.strip()) > 1}
-        for line in lines:
-            counts[line] = counts.get(line, 0) + 1
-    threshold = int(len(page_texts) * fraction)
-    return {line for line, count in counts.items() if count >= threshold}
+        keys = {_boilerplate_key(line) for line in text.splitlines()}
+        for key in keys:
+            if len(key) > 1 and re.search(r"[A-Za-z]", key):
+                counts[key] = counts.get(key, 0) + 1
+    threshold = max(2, int(len(page_texts) * fraction))
+    return {key for key, count in counts.items() if count >= threshold}
+
+
+def _clean_cell(cell: str) -> str:
+    """Collapse whitespace; turn a number with stray commas or newlines into one with separators.
+
+    '36147 ,' and '64377\\n,' -> '36,147' / '64,377'; '(11596) ,' -> '(11,596)'.
+    Plain integers such as the year headers '2025' (or '2025 2024' in one cell)
+    are left alone, as are '(127)', '15%' and '1.5'.
+    """
+    cell = re.sub(r"\s+", " ", cell).strip()
+    if re.fullmatch(r"\d+( \d+)*", cell):
+        return cell
+    if re.fullmatch(r"[\d,\s]+", cell) and re.search(r"\d", cell):
+        return f"{int(re.sub(r'\D', '', cell)):,}"
+    negative = re.fullmatch(r"\(\s*(\d[\d,\s]*)\)\s*,?", cell)      # '(11596) ,' -> '(11,596)'; '(17)' stays
+    if negative:
+        digits = re.sub(r"\D", "", negative.group(1))
+        return f"({int(digits):,})" if "," in cell else f"({digits})"
+    return cell
+
+
+def _cell_text(words: Sequence[tuple], rect: tuple[float, float, float, float]) -> str:
+    """Text of the words whose centre lies inside a cell box, in reading order.
+
+    page.get_text("words") keeps the spaces that find_tables' extract() drops
+    ('YouTubeads'); the centre test keeps the next row's words out of the box.
+    """
+    x0, y0, x1, y1 = rect
+    inside = [w for w in words if x0 <= (w[0] + w[2]) / 2 <= x1 and y0 <= (w[1] + w[3]) / 2 <= y1]
+    inside.sort(key=lambda w: (w[5], w[6], w[7]))  # block, line, word order
+    return re.sub(r"\s+", " ", " ".join(w[4] for w in inside)).strip()
 
 
 def render_tables(page, page_text: str) -> str:
     """Rows from page.find_tables() as 'label | value | value' lines, one table per blank line.
 
-    Cleaning: drop empty cells and cells that are just '$'; collapse whitespace;
-    a cell that is digits with stray commas or newlines ('36147 ,', '64377\\n,')
-    becomes an int printed with thousands separators ('36,147'); keep '(127)'
-    and '15%' as they are. find_tables squashes spaces out of labels
-    ('YouTubeads'): recover the original spelling by matching the label with
-    spaces removed against page_text lines with spaces removed.
+    Cleaning: drop empty cells and cells that are just '$'; a '%' cell is glued
+    to the number before it ('10 | %' -> '10%'); numbers are cleaned by
+    _clean_cell. Every cell with letters (row labels, column headers such as
+    'Percentage Change') is re-read from its cell box with _cell_text, falling
+    back to the page_text line that matches it with spaces removed, then to
+    find_tables' own text.
     """
     tables = page.find_tables().tables
     if not tables:
         return ""
-    table_texts = []
+    words = page.get_text("words")
+    page_lines = {re.sub(r"\s+", "", line): line.strip() for line in page_text.splitlines()}
+    rendered = []
     for table in tables:
         rows = []
-        for row in table.extract():
-            cells = [re.sub(r"\s+", " ", cell).strip() for cell in row if cell]
-            cells = [cell for cell in cells if cell and cell != "$"]
-            if not cells:
-                continue
-            # Clean up numbers with stray commas or newlines, e.g. '36147 ,' -> '36,147'
-            for i, cell in enumerate(cells):
-                if re.fullmatch(r"[\d,\s]+", cell) and re.search(r"\d", cell):
-                    num = int(re.sub(r"[^\d]", "", cell))
-                    cells[i] = f"{num:,}"
-            # Recover label spelling with spaces from page_text
-            label_no_space = re.sub(r"\s+", "", cells[0])
-            for line in page_text.splitlines():
-                if re.sub(r"\s+", "", line) == label_no_space:
-                    cells[0] = line.strip()
-                    break
-            rows.append(" | ".join(cells))
-        table_texts.append("\n".join(rows))
-    return "\n\n".join(table_texts)
+        for row_boxes, row in zip(table.rows, table.extract()):
+            cells: list[str] = []
+            for j, raw in enumerate(row):
+                cell = _clean_cell(raw) if raw else ""
+                if not cell or cell == "$":
+                    continue
+                if re.search(r"[A-Za-z]", cell):           # labels and column headers: re-read with spaces
+                    box = row_boxes.cells[j] if j < len(row_boxes.cells) else None
+                    cell = (_cell_text(words, box) if box else "") or page_lines.get(re.sub(r"\s+", "", cell)) or cell
+                if cell == "%" and cells and re.fullmatch(r"\(?[\d,.]+\)?", cells[-1]):
+                    cells[-1] += "%"
+                    continue
+                cells.append(cell)
+            if cells:
+                rows.append(" | ".join(cells))
+        if rows:
+            rendered.append("\n".join(rows))
+    return "\n\n".join(rendered)
 
 
 def extract_pages(pdf_path: Path) -> list[Page]:
@@ -273,6 +332,8 @@ def extract_pages(pdf_path: Path) -> list[Page]:
       their own code (e.g. '1B') so the filter enum stays small but nothing is lost.
     - TOC pages keep only text from their first bold Item header onward; with
       no bold header the page has no segments.
+    - A bold header is recognised before the boilerplate test, so a running
+      header such as MSFT's 'Item 7' can never swallow a real 'ITEM 7.' line.
     - Table rows from render_tables are appended to the page's last segment.
     """
     pages: list[Page] = []
@@ -286,7 +347,8 @@ def extract_pages(pdf_path: Path) -> list[Page]:
         # Second pass: retain font information for section detection while
         # removing individual lines found by the first pass.
         for page, raw_text in zip(doc, page_texts):
-            extracted = Page(number=page.number + 1, is_toc=is_toc_page(page))
+            structure = page.get_text("dict")
+            extracted = Page(number=page.number + 1, is_toc=is_toc_page(page, structure))
             keep_text = not extracted.is_toc
             lines: list[str] = []
 
@@ -296,32 +358,24 @@ def extract_pages(pdf_path: Path) -> list[Page]:
                     extracted.segments.append(Segment(section=current_section, text=text))
                 lines.clear()
 
-            for block in page.get_text("dict")["blocks"]:
+            for block in structure["blocks"]:
                 if block["type"] != 0:
                     continue
                 for line in block["lines"]:
-                    spans = line["spans"]
-                    line_text = "".join(span["text"] for span in spans).strip()
+                    line_text = "".join(span["text"] for span in line["spans"]).strip()
                     if not line_text:
                         continue
-                    # Match the same normalisation used by boilerplate_lines.
-                    normalised = re.sub(r"\s+\d+$", "", line_text)
-                    if normalised in boilerplate:
-                        continue
                     match = ITEM_LINE.match(line_text)
-                    first_span = next((span for span in spans if span["text"].strip()), {})
-                    is_bold = bool(
-                        first_span.get("flags", 0) & 16
-                        or "bold" in first_span.get("font", "").lower()
-                    )
-                    if match and is_bold:
+                    if match and _line_is_bold(line["spans"]):
                         # Flush the previous section before changing its label.
                         flush_segment()
                         current_section = match.group("code").upper()
                         keep_text = True
+                    elif _boilerplate_key(line_text) in boilerplate:
+                        continue
                     if keep_text:
                         lines.append(line_text)
-                if keep_text and lines:
+                if keep_text and lines and lines[-1]:
                     lines.append("")  # Preserve text-block paragraph boundaries.
             flush_segment()
 
@@ -338,10 +392,12 @@ def extract_pages(pdf_path: Path) -> list[Page]:
 def chunk_pages(pages: Sequence[Page], *, company: str, fiscal_year: int, file: str) -> list[Chunk]:
     """Concatenate each section's segments across pages, then cut into chunks.
 
-    Target CHUNK_TOKENS * CHARS_PER_TOKEN characters, overlap
-    CHUNK_OVERLAP_TOKENS * CHARS_PER_TOKEN, cut at the last paragraph break
-    (blank line, else newline) before the limit; a single paragraph longer than
-    MAX_CHUNK_CHARS is split hard. page_start/page_end are the pages the chunk's
+    Target min(CHUNK_TOKENS * CHARS_PER_TOKEN, MAX_CHUNK_CHARS) characters,
+    overlap CHUNK_OVERLAP_TOKENS * CHARS_PER_TOKEN, cut at the last paragraph
+    break (blank line, else newline) before the limit; text without one is
+    split hard at the target. The next chunk starts at the first whitespace
+    inside the overlap, so chunks begin on a word boundary and the overlap is
+    at most the nominal size. page_start/page_end are the pages the chunk's
     text came from. Chunks never mix sections.
     """
     target = min(int(CHUNK_TOKENS * CHARS_PER_TOKEN), MAX_CHUNK_CHARS)
@@ -391,6 +447,10 @@ def chunk_pages(pages: Sequence[Page], *, company: str, fiscal_year: int, file: 
             if end == len(text):
                 break
             start = end - overlap
+            # Begin on a word boundary: the first whitespace inside the overlap.
+            cuts = [i for i in (text.find("\n", start, end - 1), text.find(" ", start, end - 1)) if i != -1]
+            if cuts:
+                start = min(cuts) + 1
         parts.clear()
         spans.clear()
 
@@ -415,6 +475,52 @@ def chunk_pages(pages: Sequence[Page], *, company: str, fiscal_year: int, file: 
     return chunks
 
 
+_DIGESTS: dict[tuple[str, int, int], str] = {}
+
+
+def _file_digest(path: Path) -> tuple[int, str]:
+    """(size, sha256) of a file. Cached per (path, size, mtime) so repeated checks cost a stat."""
+    stat = path.stat()
+    key = (str(path), stat.st_size, stat.st_mtime_ns)
+    digest = _DIGESTS.get(key)
+    if digest is None:
+        digest = _DIGESTS[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return stat.st_size, digest
+
+
+def _index_signature(pdf_dir: Path, model_name: str) -> dict[str, Any]:
+    """Inputs that must match before an index can be reused.
+
+    PDFs are identified by content hash, not mtime: a git checkout or an
+    unzipped submission gives every file a new mtime, and the shipped index
+    must still be a cache hit there.
+    """
+    files = {}
+    for path in sorted(Path(pdf_dir).glob("*.pdf")):
+        parse_filename(path.name)
+        size, digest = _file_digest(path)
+        files[path.name] = {"size": size, "sha256": digest}
+    return {
+        "version": 2, "model_name": model_name, "files": files,
+        "chunk_tokens": CHUNK_TOKENS, "chunk_overlap_tokens": CHUNK_OVERLAP_TOKENS,
+        "chars_per_token": CHARS_PER_TOKEN, "max_chunk_chars": MAX_CHUNK_CHARS,
+        "boilerplate_fraction": BOILERPLATE_PAGE_FRACTION,
+        "toc_min_item_lines": TOC_MIN_ITEM_LINES,
+    }
+
+
+def _normalise_vectors(values, expected_rows: int) -> np.ndarray:
+    vectors = np.asarray(values, dtype=np.float32)
+    if vectors.ndim != 2 or vectors.shape[0] != expected_rows or not vectors.shape[1]:
+        raise ValueError("Embedding response has an unexpected shape")
+    if not np.isfinite(vectors).all():
+        raise ValueError("Embedding response contains non-finite values")
+    norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+    if not np.isfinite(norms).all() or (norms <= 0).any():
+        raise ValueError("Embedding response contains invalid or zero-length vectors")
+    return vectors / norms
+
+
 def build_index(
     pdf_dir: Path,
     index_dir: Path,
@@ -427,15 +533,112 @@ def build_index(
 
     Embeds chunk texts bare (no QUERY_INSTRUCTION), at most EMBED_BATCH_SIZE per
     call, unit-normalises, stores EMBEDDING_DTYPE. Writes META_FILE with
-    model_name, chunk parameters, embedding_dim and, per PDF, size and mtime.
+    model_name, chunk parameters, embedding_dim and, per PDF, size and sha256.
     """
-    raise NotImplementedError
+    pdf_dir, index_dir = Path(pdf_dir), Path(index_dir)
+    if not force:
+        cached = load_index(index_dir, pdf_dir, model_name=model_name)
+        if cached is not None:
+            return cached
+    signature = _index_signature(pdf_dir, model_name)
+    if not signature["files"]:
+        raise ValueError(f"No PDF filings found in {pdf_dir}")
+    chunks = []
+    for name in signature["files"]:
+        company, year = parse_filename(name)
+        chunks.extend(chunk_pages(extract_pages(pdf_dir / name),
+                                  company=company, fiscal_year=year, file=name))
+    if not chunks:
+        raise ValueError("PDF filings contain no indexable text")
+    log.info("building index at %s: %d chunks from %d PDFs, embedding with %s",
+             index_dir, len(chunks), len(signature["files"]), model_name)
+    batches = []
+    for start in range(0, len(chunks), EMBED_BATCH_SIZE):
+        texts = [chunk.text for chunk in chunks[start:start + EMBED_BATCH_SIZE]]
+        batches.append(_normalise_vectors(embed_fn(texts), len(texts)))
+    vectors = np.concatenate(batches, axis=0)
+    if signature != _index_signature(pdf_dir, model_name):
+        raise ValueError("PDF files changed during index construction; retry the build")
+    meta = {**signature, "embedding_dim": vectors.shape[1], "chunk_count": len(chunks)}
+    index = FilingsIndex(chunks, vectors, BM25Okapi([tokenize(c.text) for c in chunks]), meta)
+    index_dir.mkdir(parents=True, exist_ok=True)
+    # Publish metadata last. Hashes make partial or mixed writes a cache miss.
+    with TemporaryDirectory(dir=index_dir) as staging:
+        staging = Path(staging)
+        (staging / CHUNKS_FILE).write_text(
+            "".join(json.dumps(asdict(c), ensure_ascii=False) + "\n" for c in chunks),
+            encoding="utf-8",
+        )
+        np.save(staging / EMBEDDINGS_FILE, vectors.astype(EMBEDDING_DTYPE), allow_pickle=False)
+        meta["checksums"] = {
+            name: hashlib.sha256((staging / name).read_bytes()).hexdigest()
+            for name in (CHUNKS_FILE, EMBEDDINGS_FILE)
+        }
+        (staging / META_FILE).write_text(json.dumps(meta, indent=2), encoding="utf-8")
+        for name in (CHUNKS_FILE, EMBEDDINGS_FILE, META_FILE):
+            os.replace(staging / name, index_dir / name)
+    return index
+
+
+def _reject(level: int, message: str, *args) -> None:
+    """Log why a persisted index is not reused and return None for load_index."""
+    log.log(level, "not reusing index: " + message, *args)
+    return None
 
 
 def load_index(index_dir: Path, pdf_dir: Path, *, model_name: str) -> FilingsIndex | None:
     """Load a persisted index, or None when files are missing or META_FILE disagrees
-    with model_name, the chunk parameters, or the PDFs' sizes and mtimes."""
-    raise NotImplementedError
+    with model_name, the chunk parameters, or the PDFs' sizes and hashes.
+
+    Every refusal is logged (INFO when the index is simply absent or stale,
+    WARNING when its files are damaged), so a rebuild never happens silently.
+    """
+    index_dir, pdf_dir = Path(index_dir), Path(pdf_dir)
+    try:
+        if not (index_dir / META_FILE).is_file():
+            return _reject(logging.INFO, "no %s in %s", META_FILE, index_dir)
+        meta = json.loads((index_dir / META_FILE).read_text(encoding="utf-8"))
+        signature = _index_signature(pdf_dir, model_name)
+        if not signature["files"]:
+            return _reject(logging.INFO, "no PDFs in %s", pdf_dir)
+        stale = [key for key, value in signature.items() if meta.get(key) != value]
+        if stale:
+            return _reject(logging.INFO, "%s is stale, differs in %s", index_dir, ", ".join(stale))
+        for name in (CHUNKS_FILE, EMBEDDINGS_FILE):
+            if hashlib.sha256((index_dir / name).read_bytes()).hexdigest() != meta["checksums"][name]:
+                return _reject(logging.WARNING, "%s does not match its checksum", index_dir / name)
+        chunks = [Chunk(**json.loads(line)) for line in
+                  (index_dir / CHUNKS_FILE).read_text(encoding="utf-8").splitlines()]
+        if not chunks or len(chunks) != meta["chunk_count"]:
+            return _reject(logging.WARNING, "%s holds %d chunks, meta says %s",
+                           index_dir / CHUNKS_FILE, len(chunks), meta["chunk_count"])
+        for chunk in chunks:
+            company, year = parse_filename(chunk.file)
+            if (chunk.file not in signature["files"] or chunk.company != company
+                    or chunk.fiscal_year != year or not chunk.section
+                    or not chunk.text.strip() or not 1 <= chunk.page_start <= chunk.page_end):
+                return _reject(logging.WARNING, "malformed chunk %s p%s", chunk.file, chunk.pages)
+        stored = np.load(index_dir / EMBEDDINGS_FILE, allow_pickle=False)
+        if stored.dtype != EMBEDDING_DTYPE or stored.shape != (len(chunks), meta["embedding_dim"]):
+            return _reject(logging.WARNING, "%s has dtype %s and shape %s",
+                           index_dir / EMBEDDINGS_FILE, stored.dtype, stored.shape)
+        vectors = _normalise_vectors(stored, len(chunks))
+        return FilingsIndex(chunks, vectors, BM25Okapi([tokenize(c.text) for c in chunks]), meta)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, EOFError) as exc:
+        return _reject(logging.WARNING, "%s could not be read: %s", index_dir, exc)
+
+
+def _validate_search(query, company, fiscal_year, section, top_k) -> None:
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("query must be a non-empty string")
+    if company is not None and company not in COMPANIES:
+        raise ValueError(f"company must be one of {COMPANIES}")
+    if fiscal_year is not None and (type(fiscal_year) is not int or fiscal_year not in FISCAL_YEARS):
+        raise ValueError(f"fiscal_year must be one of {FISCAL_YEARS}")
+    if section is not None and section not in SECTIONS:
+        raise ValueError(f"section must be one of {SECTIONS}")
+    if type(top_k) is not int or not 1 <= top_k <= MAX_TOP_K:
+        raise ValueError(f"top_k must be an integer from 1 to {MAX_TOP_K}")
 
 
 def search(
@@ -456,7 +659,8 @@ def search(
     2. Candidates = chunks matching every given filter (filters before scoring,
        otherwise the other fiscal year's near-identical text takes the slots).
     3. Embed QUERY_INSTRUCTION + query once; cosine = embeddings @ q.
-       BM25 scores from index.bm25 restricted to candidates.
+       BM25 scores from index.bm25 restricted to candidates; a BM25 score of
+       zero (no query term in the chunk) earns no rank credit.
     4. Take CANDIDATES_PER_RETRIEVER from each list; fused score =
        VECTOR_WEIGHT/(RRF_K + rank) + BM25_WEIGHT/(RRF_K + rank).
     5. If rerank_fn is given, call it once with (query, candidate texts) and
@@ -464,12 +668,62 @@ def search(
     6. hits = top_k dicts with keys company, fiscal_year, section, pages, text,
        score (rounded to 4 places), best first.
     """
-    raise NotImplementedError
+    result = SearchResult(query=query, filters={
+        key: value for key, value in
+        (("company", company), ("fiscal_year", fiscal_year), ("section", section))
+        if value is not None
+    })
+    try:
+        _validate_search(query, company, fiscal_year, section, top_k)
+    except ValueError as exc:
+        result.error = f"rejected: {exc}"
+        return result
+    try:
+        candidates = [i for i, c in enumerate(index.chunks)
+                      if (company is None or c.company == company)
+                      and (fiscal_year is None or c.fiscal_year == fiscal_year)
+                      and (section is None or c.section == section)]
+        if not candidates:
+            return result
+        q = _normalise_vectors(embed_fn([QUERY_INSTRUCTION + query]), 1)[0]
+        if q.shape[0] != index.embeddings.shape[1]:
+            raise ValueError("Query embedding dimension differs from the index")
+        cosine = index.embeddings[candidates] @ q
+        lexical = np.asarray(index.bm25.get_scores(tokenize(query)))[candidates]
+        scores: dict[int, float] = {}
+        for values, weight, skip_zero in ((cosine, VECTOR_WEIGHT, False), (lexical, BM25_WEIGHT, True)):
+            order = np.argsort(-values, kind="stable")[:CANDIDATES_PER_RETRIEVER]
+            if skip_zero:
+                order = order[values[order] > 0]
+            for rank, local in enumerate(order, 1):
+                i = candidates[int(local)]
+                scores[i] = scores.get(i, 0.0) + weight / (RRF_K + rank)
+        ranked = sorted(scores, key=lambda i: (-scores[i], i))
+        if rerank_fn is not None:
+            reranked = np.asarray(rerank_fn(query, [index.chunks[i].text for i in ranked]), dtype=float)
+            if reranked.shape != (len(ranked),) or not np.isfinite(reranked).all():
+                raise ValueError("Reranker must return one finite score per candidate")
+            scores = dict(zip(ranked, reranked.tolist()))
+            ranked = sorted(ranked, key=lambda i: (-scores[i], i))
+        for i in ranked[:top_k]:
+            c = index.chunks[i]
+            result.hits.append({
+                "company": c.company, "fiscal_year": c.fiscal_year,
+                "section": c.section, "pages": c.pages, "text": c.text,
+                "score": round(float(scores[i]), 4),
+            })
+    except Exception as exc:
+        result.hits.clear()
+        result.error = f"search failed: {exc}"
+    return result
 
 
 def format_result(result: SearchResult) -> str:
     """JSON with keys query, filters, hits, error, note (UNITS_NOTE), ensure_ascii=False."""
-    raise NotImplementedError
+    return json.dumps({
+        "query": result.query, "filters": result.filters, "hits": result.hits,
+        "error": result.error, "note": UNITS_NOTE,
+    }, ensure_ascii=False)
 
 
 def search_tool_spec() -> dict[str, Any]:
@@ -527,6 +781,21 @@ def search_tool_spec() -> dict[str, Any]:
 
 
 _INDEX: FilingsIndex | None = None
+_INDEX_KEY: tuple[str, str, str] | None = None
+_INDEX_LOCK = threading.Lock()
+_LLM: tuple[Any, Any] | None = None      # (Settings, LLM): one client per settings, not per call
+
+
+def _embedder() -> tuple[Any, Any]:
+    """Settings and the LLM client that embeds queries and documents; cached while settings are unchanged."""
+    global _LLM
+    from app.config import load_settings
+    from app.llm import LLM
+
+    settings = load_settings()
+    if _LLM is None or _LLM[0] != settings:
+        _LLM = (settings, LLM(settings))
+    return _LLM
 
 
 def run_search(
@@ -544,20 +813,59 @@ def run_search(
     Builds Settings + LLM from app.config/app.llm, uses settings.embedding_model
     as model_name, load_index() first and build_index() only when needed.
     """
-    raise NotImplementedError
+    global _INDEX, _INDEX_KEY
+    filters = {key: value for key, value in
+               (("company", company), ("fiscal_year", fiscal_year), ("section", section))
+               if value is not None}
+    try:
+        _validate_search(query, company, fiscal_year, section, top_k)
+    except ValueError as exc:
+        return SearchResult(query=query, filters=filters, error=f"rejected: {exc}")
+    try:
+        with _INDEX_LOCK:
+            settings, llm = _embedder()
+            model = settings.embedding_model
+            key = (str(Path(pdf_dir).resolve()), str(Path(index_dir).resolve()), model)
+            signature = _index_signature(Path(pdf_dir), model)
+            if (_INDEX is None or _INDEX_KEY != key
+                    or any(_INDEX.meta.get(k) != v for k, v in signature.items())):
+                loaded = load_index(index_dir, pdf_dir, model_name=model)
+                if loaded is None:
+                    loaded = build_index(pdf_dir, index_dir, llm.embed, model_name=model)
+                _INDEX, _INDEX_KEY = loaded, key
+            index = _INDEX
+        return search(index, query, llm.embed, company=company, fiscal_year=fiscal_year,
+                      section=section, top_k=top_k)
+    except Exception as exc:
+        return SearchResult(query=query, filters=filters, error=f"search failed: {exc}")
 
 
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Search the 10-K filings index")
-    parser.add_argument("query", nargs="+")
+    parser = argparse.ArgumentParser(description="Search the 10-K filings index, or build it with --build")
+    parser.add_argument("query", nargs="*")
     parser.add_argument("--company", choices=COMPANIES)
     parser.add_argument("--fiscal-year", type=int, choices=FISCAL_YEARS)
     parser.add_argument("--section", choices=SECTIONS)
     parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
+    parser.add_argument("--build", action="store_true",
+                        help="build the index in INDEX_DIR (reused when current) and exit")
+    parser.add_argument("--force", action="store_true", help="with --build: rebuild even when current")
     args = parser.parse_args()
-    print(format_result(run_search(
-        " ".join(args.query), company=args.company, fiscal_year=args.fiscal_year,
-        section=args.section, top_k=args.top_k,
-    )))
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    if args.build:
+        settings, llm = _embedder()
+        built = build_index(DEFAULT_PDF_DIR, DEFAULT_INDEX_DIR, llm.embed,
+                            model_name=settings.embedding_model, force=args.force)
+        print(json.dumps({
+            "index_dir": str(DEFAULT_INDEX_DIR), "chunks": len(built.chunks),
+            "embedding_dim": int(built.embeddings.shape[1]), "model_name": built.meta["model_name"],
+        }))
+    elif args.query:
+        print(format_result(run_search(
+            " ".join(args.query), company=args.company, fiscal_year=args.fiscal_year,
+            section=args.section, top_k=args.top_k,
+        )))
+    else:
+        parser.error("give a query, or --build")
