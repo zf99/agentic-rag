@@ -1,0 +1,417 @@
+"""Evaluation of the agent on the public dev set (questions/dev_questions_with_answers.json).
+
+Scorers mirror the answer key's `evaluation` field:
+- fuzzy_numeric: a number of the gold's kind (percent, money or plain ratio) in
+  the answer lies within tolerance of gold_answer_numeric.
+- exact_match_entity: the first company the answer names is the company the
+  gold answer names first, and the numeric check passes when the key gives one.
+- llm_judge: a judge model from a different family than the answering model
+  returns pass or fail with the missing facts and contradictions it found.
+Every run also records routing (the tools used cover required_modalities),
+retrieval (a filing hit on the expected pages), latency and tokens. Questions
+run several times because temperature 0 does not make the API deterministic;
+the summary reports passes per run and whether the runs agreed. The judge is
+checked on the key itself (must pass) and on a corrupted key (must fail), and
+a second judge measures agreement.
+
+Offline tests: tests/test_eval.py. Real run: scripts/eval_dev.py.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+import statistics
+import time
+from dataclasses import dataclass
+from typing import Any, Callable, Sequence
+
+from app import agent
+
+log = logging.getLogger(__name__)
+
+REL_TOLERANCE = 0.005                    # 0.5% of the gold value
+ABS_TOLERANCE = 0.05                     # for small values: percentages and ratios
+DEFAULT_RUNS = 3
+JUDGE_MODEL = "accounts/fireworks/models/deepseek-v4p1-flash"      # not the answering model's family
+SECOND_JUDGE_MODEL = "accounts/fireworks/models/kimi-k3"
+JUDGE_MAX_TOKENS = 16000                 # the judges reason before answering; tier-3 gradings ran past 4,000 tokens
+
+MODALITY_OF_TOOL = {"run_sql": "sql", "search_filings": "pdf"}
+COMPANY_ALIASES = {"AAPL": ("apple", "aapl"), "MSFT": ("microsoft", "msft"), "GOOGL": ("alphabet", "google", "googl")}
+
+# Pages a correct retrieval must reach, read off the filings. Every group in the
+# outer list must be hit; a group is hit by any (company, fiscal_year, first, last).
+EXPECTED_PAGES: dict[str, list[list[tuple[str, int, int, int]]]] = {
+    "q_006": [[("AAPL", 2025, 8, 11)]],                                                # Item 1A supply chain risks
+    "q_012": [[("AAPL", 2025, 24, 25)]],                                               # MD&A Greater China explanation
+    "q_014": [[("MSFT", 2025, 3, 5), ("MSFT", 2025, 35, 38), ("MSFT", 2025, 78, 79)]],  # segment definitions
+    "q_017": [[("GOOGL", 2025, 31, 32)], [("GOOGL", 2025, 36, 37)]],                   # Services components, YouTube row
+    "q_025": [[("AAPL", 2025, 4, 5), ("AAPL", 2025, 24, 25)]],                         # Services description or net sales
+}
+
+AnswerFn = Callable[[str], agent.AgentResult]
+JudgeFn = Callable[[str, str, str], dict[str, Any]]     # (question, gold, answer) -> {"verdict", "missing", "contradictions"}
+
+
+# ---- numbers -----------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Number:
+    value: float
+    kind: str                            # "percent" | "money" | "plain"
+    raw: str
+
+
+_SCALES = {"trillion": 1e12, "billion": 1e9, "bn": 1e9, "b": 1e9, "million": 1e6, "mn": 1e6, "m": 1e6, "thousand": 1e3, "k": 1e3}
+_NUMBER = re.compile(
+    r"(?P<neg1>[-−–])?\s?(?P<money>\$|USD\s?)?\s?(?P<neg2>[-−–(])?\s?"
+    r"(?P<num>\d[\d,]*(?:\.\d+)?)\)?"
+    r"\s?(?P<pct>%|percent\b)?"
+    r"(?:\s?(?P<scale>trillion|billion|million|thousand|bn|mn|b|m|k)\b)?"
+    r"\s?(?P<ratio>x\b)?",
+    re.I,
+)
+
+
+def parse_numbers(text: str) -> list[Number]:
+    """Numbers with their kind: '$416.2 billion' -> money 4.162e11, '(4)%' -> percent -4, '2.01x' -> plain 2.01."""
+    numbers = []
+    for match in _NUMBER.finditer(text or ""):
+        try:
+            value = float(match.group("num").replace(",", ""))
+        except ValueError:
+            continue
+        if match.group("neg1") or match.group("neg2"):
+            value = -value
+        scale = (match.group("scale") or "").lower()
+        if scale:
+            value *= _SCALES[scale]
+        kind = "percent" if match.group("pct") else ("money" if (match.group("money") or scale) else "plain")
+        numbers.append(Number(value, kind, match.group(0).strip()))
+    return numbers
+
+
+def close(value: float, gold: float) -> bool:
+    return abs(value - gold) <= max(REL_TOLERANCE * abs(gold), ABS_TOLERANCE)
+
+
+def gold_kind(gold_text: str, gold_numeric: float) -> str:
+    """The kind of the number in the gold text that equals gold_answer_numeric; 'any' when none does."""
+    for number in parse_numbers(gold_text):
+        if close(number.value, gold_numeric):
+            return number.kind
+    return "any"
+
+
+# ---- scorers -----------------------------------------------------------------
+
+@dataclass
+class Score:
+    passed: bool
+    detail: str
+
+
+def score_fuzzy_numeric(answer: str, gold_text: str, gold_numeric: float | None) -> Score:
+    if gold_numeric is None:
+        return Score(False, "key has no gold_answer_numeric")
+    kind = gold_kind(gold_text, gold_numeric)
+    numbers = [n for n in parse_numbers(answer) if kind == "any" or n.kind == kind]
+    for number in numbers:
+        if close(number.value, gold_numeric):
+            return Score(True, f"{number.raw} matches {gold_numeric}")
+    return Score(False, f"no {kind} number within tolerance of {gold_numeric}; saw {[n.raw for n in numbers][:8]}")
+
+
+def first_company(text: str) -> str | None:
+    """Ticker of the company named earliest in the text, or None."""
+    low = (text or "").lower()
+    best: tuple[int, str] | None = None
+    for ticker, aliases in COMPANY_ALIASES.items():
+        for alias in aliases:
+            match = re.search(rf"\b{alias}\b", low)
+            if match and (best is None or match.start() < best[0]):
+                best = (match.start(), ticker)
+    return best[1] if best else None
+
+
+def score_entity(answer: str, gold_text: str, gold_numeric: float | None) -> Score:
+    """The answer must lead with the gold's company; a number from the key must appear too.
+
+    An answer that opens by listing the other companies before naming the
+    winner fails this heuristic; the judge scorer is the cross-check for that.
+    """
+    want, got = first_company(gold_text), first_company(answer)
+    if want is None:
+        return Score(False, "key names no company")
+    if got != want:
+        return Score(False, f"first company named is {got}, expected {want}")
+    if gold_numeric is None:
+        return Score(True, f"entity {want}")
+    numeric = score_fuzzy_numeric(answer, gold_text, gold_numeric)
+    return Score(numeric.passed, f"entity {want}; {numeric.detail}")
+
+
+JUDGE_RUBRIC = """You grade an answer to a financial research question against a reference answer.
+Return only JSON: {"verdict": "pass" | "fail", "missing": [...], "contradictions": [...]}.
+"missing" lists key facts of the reference that the answer lacks; "contradictions" lists claims in the answer that conflict with the reference.
+"pass" means every key fact of the reference is present (numbers within 1%, same direction, same entities) and nothing contradicts it. Extra correct detail, different wording and different rounding do not matter."""
+
+
+def parse_judge_json(text: str) -> dict[str, Any]:
+    """The JSON object in a judge reply, tolerant of prose or code fences around it."""
+    start, end = (text or "").find("{"), (text or "").rfind("}")
+    if start == -1 or end == -1:
+        raise ValueError("no JSON object in the judge reply")
+    payload = json.loads(text[start:end + 1])
+    verdict = str(payload.get("verdict", "")).strip().lower()
+    if verdict not in ("pass", "fail"):
+        raise ValueError(f"verdict must be pass or fail, got {verdict!r}")
+    return {"verdict": verdict, "missing": list(payload.get("missing") or []),
+            "contradictions": list(payload.get("contradictions") or [])}
+
+
+def fireworks_judge(create: Callable[..., Any], *, model: str = JUDGE_MODEL, retries: int = 2) -> JudgeFn:
+    """A JudgeFn over an OpenAI-style chat.completions.create; errors become verdict 'error'."""
+    def judge(question: str, gold: str, answer: str) -> dict[str, Any]:
+        messages = [
+            {"role": "system", "content": JUDGE_RUBRIC},
+            {"role": "user", "content": f"Question: {question}\n\nReference answer: {gold}\n\nAnswer to grade: {answer}"},
+        ]
+        last: Exception | None = None
+        for _ in range(retries + 1):
+            try:
+                response = create(model=model, messages=messages, temperature=0, max_tokens=JUDGE_MAX_TOKENS)
+                choice = response.choices[0]
+                content = choice.message.content or ""
+                if not content.strip() and getattr(choice, "finish_reason", None) == "length":
+                    raise ValueError("judge reply cut off at max_tokens (reasoning used the budget)")
+                return parse_judge_json(content)
+            except Exception as exc:              # malformed JSON, cut-off, API errors: try again, then report
+                last = exc
+        return {"verdict": "error", "missing": [], "contradictions": [], "error": " ".join(str(last).split())}
+    return judge
+
+
+def score_judge(question: str, gold_text: str, answer: str, judge: JudgeFn) -> Score:
+    verdict = judge(question, gold_text, answer)
+    keys = ("verdict", "missing", "contradictions", "error")
+    detail = json.dumps({k: verdict.get(k) for k in keys if verdict.get(k) is not None}, ensure_ascii=False)
+    return Score(verdict.get("verdict") == "pass", detail)
+
+
+def score_answer(item: dict[str, Any], answer: str, judge: JudgeFn | None) -> Score:
+    mode = item.get("evaluation")
+    if mode == "fuzzy_numeric":
+        return score_fuzzy_numeric(answer, item["gold_answer"], item.get("gold_answer_numeric"))
+    if mode == "exact_match_entity":
+        return score_entity(answer, item["gold_answer"], item.get("gold_answer_numeric"))
+    if mode == "llm_judge":
+        if judge is None:
+            return Score(False, "no judge configured")
+        return score_judge(item["question"], item["gold_answer"], answer, judge)
+    return Score(False, f"unknown evaluation mode {mode!r}")
+
+
+# ---- routing and retrieval ---------------------------------------------------
+
+def modalities_used(result: agent.AgentResult) -> set[str]:
+    """'sql' and/or 'pdf', from the evidence the run produced (executed calls, including failed ones)."""
+    used = set()
+    if result.evidence.get("sql"):
+        used.add("sql")
+    if result.evidence.get("filings"):
+        used.add("pdf")
+    return used
+
+
+def routing_ok(result: agent.AgentResult, required: Sequence[str]) -> bool:
+    return set(required) <= modalities_used(result)
+
+
+def page_range(pages: Any) -> tuple[int, int]:
+    first, _, last = str(pages).partition("-")
+    return int(first), int(last or first)
+
+
+def retrieval_hit(result: agent.AgentResult, expected: list[list[tuple[str, int, int, int]]] | None) -> bool | None:
+    """True when every expected group has a filing hit overlapping it; None when nothing is expected."""
+    if not expected:
+        return None
+    hits = []
+    for search in result.evidence.get("filings", []):
+        for hit in search.get("hits") or []:
+            first, last = page_range(hit["pages"])
+            hits.append((hit["company"], int(hit["fiscal_year"]), first, last))
+
+    def group_hit(group) -> bool:
+        return any(company == want_company and year == want_year and first <= want_last and last >= want_first
+                   for company, year, first, last in hits
+                   for want_company, want_year, want_first, want_last in group)
+
+    return all(group_hit(group) for group in expected)
+
+
+# ---- judge checks ------------------------------------------------------------
+
+_FLIP = {
+    "increase": "decrease", "increased": "decreased", "increases": "decreases", "grew": "shrank",
+    "growth": "decline", "rose": "fell", "higher": "lower", "up": "down", "fastest": "slowest",
+    "largest": "smallest", "highest": "lowest", "decrease": "increase", "decreased": "increased",
+    "decreases": "increases", "declined": "increased", "decline": "growth", "fell": "rose", "lower": "higher",
+    "down": "up", "slowest": "fastest", "smallest": "largest", "lowest": "highest",
+}
+
+
+def corrupt(text: str) -> str:
+    """A twin of the reference a sound judge must fail: directions flipped, numbers
+    doubled, and the second half of its clauses dropped (so narrative-only
+    references lose facts too)."""
+    flipped = re.sub(r"\b(" + "|".join(_FLIP) + r")\b", lambda m: _FLIP[m.group(1).lower()], text, flags=re.I)
+    doubled = re.sub(r"\d[\d,]*(?:\.\d+)?", lambda m: _double(m.group(0)), flipped)
+    clauses = re.split(r"(?<=[.;])\s+", doubled.strip())
+    return " ".join(clauses[:max(1, (len(clauses) + 1) // 2)])
+
+
+def _double(raw: str) -> str:
+    value = float(raw.replace(",", "")) * 2
+    return f"{value:,.1f}" if "." in raw else f"{int(value):,}" if "," in raw else str(int(value))
+
+
+def judge_sanity(items: Sequence[dict[str, Any]], judge: JudgeFn) -> dict[str, Any]:
+    """The judge must pass each reference answer and fail its corrupted twin."""
+    report: dict[str, Any] = {"judged": 0, "gold_passes": 0, "corrupted_fails": 0, "failures": []}
+    for item in items:
+        if item.get("evaluation") != "llm_judge":
+            continue
+        report["judged"] += 1
+        gold = item["gold_answer"]
+        if judge(item["question"], gold, gold).get("verdict") == "pass":
+            report["gold_passes"] += 1
+        else:
+            report["failures"].append(f"{item['id']}: the reference answer was judged fail")
+        if judge(item["question"], gold, corrupt(gold)).get("verdict") == "fail":
+            report["corrupted_fails"] += 1
+        else:
+            report["failures"].append(f"{item['id']}: the corrupted answer was judged pass")
+    return report
+
+
+# ---- runner ------------------------------------------------------------------
+
+def evaluate(
+    items: Sequence[dict[str, Any]],
+    answer_fn: AnswerFn,
+    judge: JudgeFn | None = None,
+    *,
+    runs: int = DEFAULT_RUNS,
+    second_judge: JudgeFn | None = None,
+    expected_pages: dict[str, list[list[tuple[str, int, int, int]]]] = EXPECTED_PAGES,
+    on_progress: Callable[[str, dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
+    """Run every question `runs` times, score each run, and aggregate. JSON-serialisable."""
+    started = time.time()
+    rows: list[dict[str, Any]] = []
+    agreements: list[bool] = []
+    for item in items:
+        qid = item["id"]
+        records: list[dict[str, Any]] = []
+        for run in range(1, runs + 1):
+            result = answer_fn(item["question"])
+            score = score_answer(item, result.answer, judge)
+            record = {
+                "run": run, "answer": result.answer, "passed": score.passed, "detail": score.detail,
+                "stop_reason": result.stop_reason, "error": result.error, "truncated": result.truncated,
+                "model_calls": result.usage.calls,
+                "tools": [s["name"] for s in result.steps if s.get("type") == "tool"],
+                "modalities": sorted(modalities_used(result)),
+                "routing_ok": routing_ok(result, item.get("required_modalities", [])),
+                "retrieval_hit": retrieval_hit(result, expected_pages.get(qid)),
+                "prompt_tokens": result.usage.prompt_tokens, "completion_tokens": result.usage.completion_tokens,
+                "reasoning_tokens": result.usage.reasoning_tokens, "elapsed": round(result.elapsed, 2),
+            }
+            if item.get("evaluation") == "llm_judge" and second_judge is not None:
+                second = score_judge(item["question"], item["gold_answer"], result.answer, second_judge)
+                record["second_judge_passed"], record["second_judge_detail"] = second.passed, second.detail
+                agreements.append(second.passed == score.passed)
+            records.append(record)
+            if on_progress is not None:
+                on_progress(qid, record)
+        tokens = [r["prompt_tokens"] + r["completion_tokens"] for r in records]
+        rows.append({
+            "id": qid, "tier": item.get("tier"), "evaluation": item.get("evaluation"),
+            "required_modalities": list(item.get("required_modalities", [])), "gold_answer": item.get("gold_answer"),
+            "runs": records, "passes": sum(r["passed"] for r in records),
+            "consistent": len({r["passed"] for r in records}) == 1,
+            "routing_passes": sum(r["routing_ok"] for r in records),
+            "retrieval_hits": sum(bool(r["retrieval_hit"]) for r in records) if qid in expected_pages else None,
+            "mean_elapsed": round(statistics.mean(r["elapsed"] for r in records), 2),
+            "max_elapsed": max(r["elapsed"] for r in records),
+            "mean_tokens": round(statistics.mean(tokens)), "max_tokens": max(tokens),
+        })
+    return {"runs": runs, "questions": rows, "summary": summarise(rows, runs, agreements),
+            "elapsed": round(time.time() - started, 1)}
+
+
+def _ratio(numerator: int, denominator: int) -> str:
+    return f"{numerator}/{denominator}"
+
+
+def summarise(rows: Sequence[dict[str, Any]], runs: int, agreements: Sequence[bool] = ()) -> dict[str, Any]:
+    total = len(rows) * runs
+
+    def group(key: str) -> dict[str, str]:
+        out = {}
+        for value in sorted({str(r[key]) for r in rows}):
+            members = [r for r in rows if str(r[key]) == value]
+            out[value] = _ratio(sum(r["passes"] for r in members), runs * len(members))
+        return out
+
+    applicable = [r for r in rows if r["retrieval_hits"] is not None]
+    return {
+        "questions": len(rows), "runs_per_question": runs,
+        "passes": _ratio(sum(r["passes"] for r in rows), total),
+        "pass_rate": round(sum(r["passes"] for r in rows) / total, 3) if total else None,
+        "all_runs_passed": sum(r["passes"] == runs for r in rows),
+        "consistent": sum(r["consistent"] for r in rows),
+        "by_tier": group("tier"), "by_evaluation": group("evaluation"),
+        "routing": _ratio(sum(r["routing_passes"] for r in rows), total),
+        "retrieval": _ratio(sum(r["retrieval_hits"] for r in applicable), runs * len(applicable)),
+        "judge_agreement": round(sum(agreements) / len(agreements), 3) if agreements else None,
+        "mean_elapsed": round(statistics.mean(r["mean_elapsed"] for r in rows), 1) if rows else None,
+        "max_elapsed": max((r["max_elapsed"] for r in rows), default=None),
+        "mean_tokens": round(statistics.mean(r["mean_tokens"] for r in rows)) if rows else None,
+        "total_tokens": sum(sum(x["prompt_tokens"] + x["completion_tokens"] for x in r["runs"]) for r in rows),
+    }
+
+
+def render_summary(report: dict[str, Any]) -> str:
+    """A Markdown table and totals for the README and the report."""
+    s, runs = report["summary"], report["runs"]
+    lines = [
+        "# Dev-set evaluation", "",
+        f"{s['questions']} questions × {runs} runs. Passes {s['passes']} ({s['pass_rate']:.0%}); "
+        f"{s['all_runs_passed']} questions passed every run; {s['consistent']} were consistent across runs. "
+        f"Routing {s['routing']}, retrieval {s['retrieval']}."
+        + (f" Judge agreement {s['judge_agreement']:.0%}." if s.get("judge_agreement") is not None else ""),
+        "",
+        "| id | tier | scoring | required | passes | routing | retrieval | consistent | mean s | mean tokens |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in report["questions"]:
+        retrieval = "n/a" if r["retrieval_hits"] is None else _ratio(r["retrieval_hits"], runs)
+        lines.append(f"| {r['id']} | {r['tier']} | {r['evaluation']} | {','.join(r['required_modalities'])} | "
+                     f"{_ratio(r['passes'], runs)} | {_ratio(r['routing_passes'], runs)} | {retrieval} | "
+                     f"{'yes' if r['consistent'] else 'no'} | {r['mean_elapsed']} | {r['mean_tokens']:,} |")
+    lines += ["", f"By tier: {s['by_tier']}. By scoring mode: {s['by_evaluation']}.",
+              f"Latency mean {s['mean_elapsed']} s, max {s['max_elapsed']} s; tokens mean {s['mean_tokens']:,} per question, "
+              f"total {s['total_tokens']:,}; wall clock {report.get('elapsed')} s."]
+    sanity = report.get("judge_sanity")
+    if sanity:
+        lines.append(f"Judge sanity: reference answers passed {sanity['gold_passes']}/{sanity['judged']}, "
+                     f"corrupted answers failed {sanity['corrupted_fails']}/{sanity['judged']}."
+                     + (f" Failures: {'; '.join(sanity['failures'])}" if sanity["failures"] else ""))
+    failures = [(r["id"], x["run"], x["detail"]) for r in report["questions"] for x in r["runs"] if not x["passed"]]
+    if failures:
+        lines += ["", "Failed runs:"] + [f"- {qid} run {run}: {detail}" for qid, run, detail in failures]
+    return "\n".join(lines) + "\n"
