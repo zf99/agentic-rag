@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-K Research Assistant</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#5b6470; --line:#e2e6ea; --accent:#1f6feb; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --code:#f0f2f5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1115; --card:#161a21; --ink:#e6e8eb; --muted:#9aa4b2; --line:#2a2f38; --accent:#4c8dff; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --code:#1e232c; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:0 0 8px; }
+  h3 { font-size:15px; margin:14px 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  textarea { width:100%; min-height:72px; resize:vertical; font:inherit; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  button { font:inherit; padding:8px 16px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:default; }
+  .chip { font-size:13px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); }
+  .chip:hover { border-color:var(--accent); }
+  .muted { color:var(--muted); font-size:13px; }
+  .error { color:var(--bad); }
+  ol.steps { margin:0; padding-left:20px; }
+  ol.steps li { margin:3px 0; }
+  .badge { display:inline-block; font-size:12px; padding:1px 8px; border-radius:999px; background:var(--code); margin-right:6px; white-space:nowrap; }
+  .badge.ok { color:var(--ok); } .badge.bad { color:var(--bad); } .badge.warn { color:var(--warn); }
+  .answer { font-size:16px; }
+  .answer p { margin:8px 0; }
+  table { border-collapse:collapse; margin:8px 0; font-size:14px; max-width:100%; display:block; overflow-x:auto; }
+  th, td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+  pre { background:var(--code); padding:10px; border-radius:8px; overflow:auto; font-size:13px; white-space:pre-wrap; word-break:break-word; margin:6px 0; }
+  code { background:var(--code); padding:1px 4px; border-radius:4px; font-size:13px; }
+  details { margin:6px 0; }
+  summary { cursor:pointer; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>10-K Research Assistant</h1>
+  <p class="sub">Apple, Microsoft and Alphabet · annual financials FY2023–FY2025 (SQL) · 10-K filings FY2024–FY2025 (PDF). Every figure in an answer comes from a query or an excerpt shown under it.</p>
+
+  <form id="ask" class="card">
+    <textarea id="question" placeholder="Ask about revenue, segments, geography, risk factors, or management's explanation of a change…" required></textarea>
+    <div class="row">
+      <button id="submit" type="submit">Ask</button>
+      <span class="muted">Examples:</span>
+      <button type="button" class="chip" data-q="What was Apple's total net revenue in fiscal year 2025?">Apple FY2025 revenue</button>
+      <button type="button" class="chip" data-q="How did Apple's Greater China revenue change between fiscal year 2024 and fiscal year 2025, and does the 10-K filing explain why?">Greater China, and why</button>
+      <button type="button" class="chip" data-q="Which company has the highest current ratio (current assets / current liabilities) in their most recent fiscal year?">Highest current ratio</button>
+      <button type="button" class="chip" data-q="According to Alphabet's 10-K filings, what are the key components of 'Google Services' revenue, and how did YouTube advertising revenue change between FY2024 and FY2025?">Google Services and YouTube</button>
+    </div>
+  </form>
+
+  <section id="progress" class="card hidden"><h2>Progress</h2><ol class="steps" id="steps"></ol></section>
+  <section id="answer-card" class="card hidden"><h2>Answer</h2><div id="answer" class="answer"></div><p id="meta" class="muted"></p></section>
+  <section id="evidence-card" class="card hidden"><h2>Evidence</h2><div id="evidence"></div></section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const form = $("ask"), questionBox = $("question"), submit = $("submit");
+
+document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => {
+  questionBox.value = chip.dataset.q;
+  form.requestSubmit();
+}));
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = questionBox.value.trim();
+  if (!question) return;
+  reset();
+  submit.disabled = true;
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
+      body: JSON.stringify({ question, stream: true }),
+    });
+    if (!response.ok) { showError(`HTTP ${response.status}: ${await response.text()}`); return; }
+    const type = response.headers.get("content-type") || "";
+    if (!type.startsWith("text/event-stream")) { showResult(await response.json()); return; }
+    await readEvents(response.body, (name, data) => {
+      if (name === "status") addStep(data);
+      else if (name === "answer") showAnswer(data.content);
+      else if (name === "result") showResult(data);
+    });
+  } catch (err) {
+    showError(String(err));
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+async function readEvents(body, onEvent) {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let cut;
+    while ((cut = buffer.indexOf("\n\n")) !== -1) {
+      const frame = buffer.slice(0, cut);
+      buffer = buffer.slice(cut + 2);
+      let name = "message";
+      const data = [];
+      for (const line of frame.split("\n")) {
+        if (line.startsWith("event:")) name = line.slice(6).trim();
+        else if (line.startsWith("data:")) data.push(line.slice(5).trim());
+      }
+      if (!data.length) continue;                       // keep-alive comments
+      try { onEvent(name, JSON.parse(data.join("\n"))); } catch (err) { console.error(err); }
+    }
+  }
+}
+
+function reset() {
+  for (const id of ["progress", "answer-card", "evidence-card"]) $(id).classList.add("hidden");
+  $("steps").innerHTML = ""; $("answer").innerHTML = ""; $("evidence").innerHTML = "";
+  $("meta").textContent = ""; $("meta").className = "muted";
+}
+function show(id) { $(id).classList.remove("hidden"); }
+function showError(message) { show("answer-card"); $("answer").innerHTML = `<p class="error">${esc(message)}</p>`; }
+
+function addStep(step) {
+  show("progress");
+  const li = document.createElement("li");
+  const seconds = typeof step.seconds === "number" ? ` · ${step.seconds.toFixed(1)} s` : "";
+  if (step.type === "model") {
+    const what = step.tool_calls && step.tool_calls.length ? `requests ${step.tool_calls.join(", ")}` : "writes the answer";
+    const note = step.content && step.tool_calls && step.tool_calls.length ? ` <span class="muted">“${esc(step.content)}”</span>` : "";
+    li.innerHTML = `<span class="badge">model call ${esc(step.step)}</span>${esc(what)}${note}<span class="muted">${seconds}</span>`;
+  } else {
+    const cls = step.duplicate ? "warn" : (step.ok ? "ok" : "bad");
+    const state = step.duplicate ? "duplicate, not run" : (step.ok ? "ok" : "error");
+    const args = step.arguments || {};
+    const what = step.purpose || (args.sql ? args.sql.slice(0, 90) : (args.query || ""));
+    li.innerHTML = `<span class="badge ${cls}">${esc(step.name)}</span>${esc(what)} <span class="muted">${state}${seconds}</span>`;
+  }
+  $("steps").appendChild(li);
+}
+
+function showAnswer(text) { show("answer-card"); $("answer").innerHTML = renderMarkdown(text || ""); }
+
+function showResult(result) {
+  showAnswer(result.answer);
+  const usage = result.usage || {};
+  const tokens = (usage.prompt_tokens || 0) + (usage.completion_tokens || 0);
+  const bits = [`stop: ${result.stop_reason}`, `${usage.calls || 0} model calls`, `${tokens.toLocaleString("en-US")} tokens`,
+                `${(result.elapsed || 0).toFixed(1)} s`];
+  if (result.truncated) bits.push("answer cut at the token limit");
+  if (result.error) bits.push(`error: ${result.error}`);
+  $("meta").textContent = bits.join(" · ");
+  $("meta").className = result.error || result.truncated ? "error" : "muted";
+  if (!$("steps").children.length) (result.steps || []).forEach(addStep);   // JSON fallback: nothing was streamed
+  renderEvidence(result.evidence || { sql: [], filings: [] });
+}
+
+function renderEvidence(evidence) {
+  const root = $("evidence");
+  root.innerHTML = "";
+  const sql = evidence.sql || [], filings = evidence.filings || [];
+  if (!sql.length && !filings.length) return;
+  show("evidence-card");
+  sql.forEach((q, i) => {
+    const block = document.createElement("div");
+    const columns = (q.columns || []).map((c) => `<th>${esc(c)}</th>`).join("");
+    const rows = (q.rows || []).map((r) => `<tr>${r.map((c) => `<td>${esc(cell(c))}</td>`).join("")}</tr>`).join("");
+    block.innerHTML = `<h3>SQL query ${i + 1}${q.purpose ? ": " + esc(q.purpose) : ""}</h3><pre>${esc(q.sql || "")}</pre>` +
+      (q.error ? `<p class="error">${esc(q.error)}</p>`
+               : (rows ? `<table><thead><tr>${columns}</tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">no rows</p>`) +
+                 (q.truncated ? `<p class="muted">more rows were truncated</p>` : ""));
+    root.appendChild(block);
+  });
+  filings.forEach((s, i) => {
+    const block = document.createElement("div");
+    const filters = Object.entries(s.filters || {}).map(([k, v]) => `${k}=${v}`).join(", ");
+    const hits = (s.hits || []).map((h) =>
+      `<details><summary><span class="badge">${esc(h.company)} FY${esc(h.fiscal_year)}</span>Item ${esc(h.section)} · p. ${esc(h.pages)} ` +
+      `<span class="muted">score ${esc(h.score)}</span></summary><pre>${esc(h.text)}</pre></details>`).join("");
+    block.innerHTML = `<h3>Filing search ${i + 1}${s.purpose ? ": " + esc(s.purpose) : ""}</h3>` +
+      `<p class="muted">query: “${esc(s.query)}”${filters ? " · " + esc(filters) : ""}</p>` +
+      (s.error ? `<p class="error">${esc(s.error)}</p>` : (hits || `<p class="muted">no hits</p>`));
+    root.appendChild(block);
+  });
+}
+
+function cell(value) {
+  if (value === null || value === undefined) return "NULL";
+  if (typeof value !== "number") return String(value);
+  if (!Number.isInteger(value)) return value.toLocaleString("en-US", { maximumFractionDigits: 4 });
+  return Math.abs(value) >= 10000 ? value.toLocaleString("en-US") : String(value);   // years stay "2025"
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function inline(s) {
+  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+}
+// Enough markdown for the model's answers: paragraphs, headings, bullet and numbered lists, pipe tables, bold, code.
+function renderMarkdown(text) {
+  const lines = text.replace(/\r/g, "").split("\n");
+  const out = [];
+  const isList = (l) => /^\s*([-*•]|\d+[.)])\s+/.test(l);
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    if (/^\s*\|/.test(line)) {
+      const block = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) block.push(lines[i++]);
+      const rows = block.filter((l) => !/^\s*\|\s*:?-+/.test(l))
+        .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
+      const [head, ...body] = rows;
+      out.push(`<table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>` +
+               body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`);
+      continue;
+    }
+    const heading = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (heading) {
+      const level = Math.min(heading[1].length + 2, 6);
+      out.push(`<h${level}>${inline(heading[2])}</h${level}>`);
+      i++; continue;
+    }
+    if (isList(line)) {
+      const ordered = /^\s*\d+[.)]\s+/.test(line);
+      const items = [];
+      while (i < lines.length && isList(lines[i])) items.push(lines[i++].replace(/^\s*([-*•]|\d+[.)])\s+/, ""));
+      out.push(`<${ordered ? "ol" : "ul"}>${items.map((t) => `<li>${inline(t)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`);
+      continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^\s*\|/.test(lines[i]) && !/^#/.test(lines[i]) && !isList(lines[i])) para.push(lines[i++]);
+    out.push(`<p>${para.map(inline).join("<br>")}</p>`);
+  }
+  return out.join("\n");
+}
+</script>
+</body>
+</html>
