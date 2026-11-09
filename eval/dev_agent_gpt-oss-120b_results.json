@@ -1,0 +1,1177 @@
+{
+ "runs": 3,
+ "questions": [
+  {
+   "id": "q_001",
+   "tier": 1,
+   "evaluation": "fuzzy_numeric",
+   "required_modalities": [
+    "sql"
+   ],
+   "gold_answer": "$416.2 billion",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "$416.2 billion in FY2025 (Apple’s total net revenue)【run_sql result】",
+     "passed": true,
+     "detail": "$416.2 billion matches 416161000000",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 4628,
+     "completion_tokens": 120,
+     "reasoning_tokens": 28,
+     "elapsed": 1.31,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "$416.2 billion in FY2025 (Apple’s total net revenue)【run_sql result】",
+     "passed": true,
+     "detail": "$416.2 billion matches 416161000000",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 4628,
+     "completion_tokens": 120,
+     "reasoning_tokens": 28,
+     "elapsed": 1.09,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "$416.2 billion in FY 2025【income_statements】",
+     "passed": true,
+     "detail": "$416.2 billion matches 416161000000",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 4628,
+     "completion_tokens": 162,
+     "reasoning_tokens": 70,
+     "elapsed": 1.27,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 3,
+   "consistent": true,
+   "routing_passes": 3,
+   "retrieval_hits": null,
+   "mean_elapsed": 1.22,
+   "max_elapsed": 1.31,
+   "mean_tokens": 4762,
+   "max_tokens": 4790,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "q_006",
+   "tier": 1,
+   "evaluation": "llm_judge",
+   "required_modalities": [
+    "pdf"
+   ],
+   "gold_answer": "Apple disclosed risks including: reliance on single or limited sources for components; dependence on third-party manufacturers; supply chain disruptions from geopolitical tensions, natural disasters, and health emergencies; component supply constraints affecting product availability; and risks from concentration of manufacturing operations in specific regions.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "**Apple’s FY 2025 10‑K highlighted several key supply‑chain risk factors:**\n\n- Dependence on **single or limited sources** for many components, especially custom or new‑technology parts, creating significant supply‑ and pricing‑risk exposure【p. 10-11】.  \n- **Industry‑wide component shortages** (e.g., semiconductor shortages) and **commodity‑price volatility** that can prevent Apple from obtaining sufficient quantities on commercially reasonable terms【p. 10-11】.  \n- **Regulatory and operational uncertainties** when adding or changing suppliers, which require considerable time and resources【p. 10-11】.  \n- Heavy reliance on **outsourcing partners outside the United States**; disruptions from natural disasters, earthquakes, climate‑related events, industrial accidents, labor disputes, or pandemics can interrupt manufacturing and delivery【p. 8-9】.  \n- **Violations of Apple’s Supplier Code of Conduct** by partners, which can materially affect the company’s business, reputation, and financial results【p. 10-11】.  \n- Exposure to **trade restrictions, tariffs, and geopolitical tensions** that can increase costs or limit component availability, affecting the supply chain’s stability【p. 8】.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 12282,
+     "completion_tokens": 1029,
+     "reasoning_tokens": 679,
+     "elapsed": 8.05,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "**Apple’s FY 2025 10‑K highlighted several key supply‑chain risk factors:**\n\n- Dependence on **single or limited sources** for many components, especially custom or new‑technology parts, creating significant supply‑ and pricing‑risk exposure【p. 10-11】.  \n- **Industry‑wide component shortages** (e.g., semiconductor shortages) and **commodity‑price volatility** that can prevent Apple from obtaining sufficient quantities on commercially reasonable terms【p. 10-11】.  \n- **Regulatory and operational uncertainties** when adding or changing suppliers, which require considerable time and resources【p. 10-11】.  \n- Heavy reliance on **outsourcing partners outside the United States**; disruptions from natural disasters, earthquakes, climate‑related events, industrial accidents, labor disputes, or pandemics can interrupt manufacturing and delivery【p. 8-9】.  \n- **Violations of Apple’s Supplier Code of Conduct** by partners, which can materially affect the company’s business, reputation, and financial results【p. 10-11】.  \n- Exposure to **trade restrictions, tariffs, and geopolitical tensions** that can increase costs or limit component availability, affecting the supply chain’s stability【p. 8】.",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"risks from concentration of manufacturing operations in specific regions\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 12282,
+     "completion_tokens": 1029,
+     "reasoning_tokens": 679,
+     "elapsed": 10.05,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "Apple’s FY 2025 filing lists several core supply‑chain risk factors:\n\n* Reliance on single‑source or limited‑source suppliers, exposing the company to “significant supply and pricing risks” and to “industry‑wide shortages and commodity‑price fluctuations” (AAPL FY2025 10‑K, p. 10).  \n* Potential violations of Apple’s Supplier Code of Conduct, which “can materially adversely affect the Company’s business, reputation, results of operations, financial condition and stock price” (p. 10).  \n* Changes or additions to the supply chain requiring “considerable time and resources” and creating “exposure to additional regulatory and operational risks” (p. 10).  \n* Dependence on custom components that are available from only one source, leading to “capacity constraints” and the risk that Apple “may not be able to extend or renew agreements…or obtain sufficient quantities” (p. 11).  \n* Heavy reliance on outsourcing partners (primarily in China, India, Japan, South Korea, Taiwan and Vietnam), which reduces Apple’s direct control over production and can affect cost, quality or quantity of products (AAPL FY2025 10‑K, p. 8).  \n\nThese points constitute the primary supply‑chain risks highlighted in the FY 2025 10‑K.",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"supply chain disruptions from geopolitical tensions, natural disasters, and health emergencies\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 12282,
+     "completion_tokens": 791,
+     "reasoning_tokens": 420,
+     "elapsed": 5.12,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 1,
+   "consistent": false,
+   "routing_passes": 3,
+   "retrieval_hits": 3,
+   "mean_elapsed": 7.74,
+   "max_elapsed": 10.05,
+   "mean_tokens": 13232,
+   "max_tokens": 13311,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "q_008",
+   "tier": 1,
+   "evaluation": "fuzzy_numeric",
+   "required_modalities": [
+    "sql"
+   ],
+   "gold_answer": "51.3%",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "**51.3% of Microsoft’s FY 2025 revenue came from the United States**  \n\nFormula: 100 × (United States geographic revenue ÷ total revenue) = 100 × (g.revenue / i.revenue) → 51.3077% → 51.3%【us_pct from run_sql】",
+     "passed": true,
+     "detail": "51.3% matches 51.3",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 4780,
+     "completion_tokens": 319,
+     "reasoning_tokens": 98,
+     "elapsed": 3.2,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "**51.3% of Microsoft’s FY 2025 revenue came from the United States**  \n\nFormula: 100 × (United States geographic revenue ÷ total revenue) = 100 × (g.revenue / i.revenue) → 51.3077% → 51.3%【us_pct from run_sql】",
+     "passed": true,
+     "detail": "51.3% matches 51.3",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 4780,
+     "completion_tokens": 319,
+     "reasoning_tokens": 98,
+     "elapsed": 3.02,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "**51.3% of Microsoft’s FY 2025 revenue came from the United States**  \n\nFormula: 100 × (United States geographic revenue ÷ total revenue) = 100 × (g.revenue / i.revenue) → 51.3076628% → 51.3%【run_sql result】",
+     "passed": true,
+     "detail": "51.3% matches 51.3",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 4780,
+     "completion_tokens": 323,
+     "reasoning_tokens": 98,
+     "elapsed": 2.1,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 3,
+   "consistent": true,
+   "routing_passes": 3,
+   "retrieval_hits": null,
+   "mean_elapsed": 2.77,
+   "max_elapsed": 3.2,
+   "mean_tokens": 5100,
+   "max_tokens": 5103,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "q_011",
+   "tier": 2,
+   "evaluation": "exact_match_entity",
+   "required_modalities": [
+    "sql"
+   ],
+   "gold_answer": "Alphabet (GOOGL) had the fastest revenue growth between the two most recent fiscal years at about 15.1%.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "GOOGL had the fastest revenue growth, 15.1% from FY2024 to FY2025【run_sql, query result showing 15.090081081544378 % growth】.  \n\nFormula: 100 × (GOOGL FY2025 revenue – GOOGL FY2024 revenue) ÷ GOOGL FY2024 revenue.",
+     "passed": true,
+     "detail": "entity GOOGL; 15.1% matches 15.1",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 5025,
+     "completion_tokens": 760,
+     "reasoning_tokens": 450,
+     "elapsed": 3.49,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "GOOGL had the fastest revenue growth, 15.1% from FY2024 to FY2025【run_sql, query result showing 15.090081081544378 % growth】.  \n\nFormula: 100 × (GOOGL FY2025 revenue – GOOGL FY2024 revenue) ÷ GOOGL FY2024 revenue.",
+     "passed": true,
+     "detail": "entity GOOGL; 15.1% matches 15.1",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 5025,
+     "completion_tokens": 760,
+     "reasoning_tokens": 450,
+     "elapsed": 4.59,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "GOOGL had the fastest revenue growth, 15.1% from FY2024 to FY2025.  \n\nFormula: 100 × (GOOGL FY2025 revenue – GOOGL FY2024 revenue) ÷ GOOGL FY2024 revenue = 15.1%【run_sql, income_statements】",
+     "passed": true,
+     "detail": "entity GOOGL; 15.1% matches 15.1",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 5025,
+     "completion_tokens": 764,
+     "reasoning_tokens": 450,
+     "elapsed": 3.08,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 3,
+   "consistent": true,
+   "routing_passes": 3,
+   "retrieval_hits": null,
+   "mean_elapsed": 3.72,
+   "max_elapsed": 4.59,
+   "mean_tokens": 5786,
+   "max_tokens": 5789,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "q_012",
+   "tier": 2,
+   "evaluation": "llm_judge",
+   "required_modalities": [
+    "sql",
+    "pdf"
+   ],
+   "gold_answer": "Apple's Greater China revenue decreased from $66.95 billion in FY2024 to $64.38 billion in FY2025, a decline of approximately 3.8%. The FY2025 10-K states this was primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "Apple’s Greater China revenue fell from **$67.0 billion in FY 2024** to **$64.4 billion in FY 2025**, a decline of **$2.6 billion** (‑3.9%).  \n\nFormula: $64.4 B − $67.0 B = ‑$2.6 B; ‑3.9 % = 100 × (‑$2.6 B / $67.0 B)【run_sql result】.  \n\nThe FY 2025 10‑K explains the drop: Greater China net sales “decreased … primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac”【search_filings result, AAPL FY2025 10‑K, p. 24】.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 4,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "run_sql",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 15825,
+     "completion_tokens": 1008,
+     "reasoning_tokens": 480,
+     "elapsed": 5.86,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "$64.4 billion in FY2025 vs $66.9 billion in FY2024 – a decline of $2.6 billion, or ‑3.8%  \nFormula: (64,377,000,000 ‑ 66,952,000,000) = ‑2,575,000,000; 100 × ‑2,575,000,000 / 66,952,000,000 = ‑3.85% (rounded to ‑3.8%)【geographic_revenue】  \n\nThe FY2025 10‑K explains the drop: “Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.”【AAPL FY2025 10‑K, p. 24】",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 4,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "run_sql",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 15825,
+     "completion_tokens": 1047,
+     "reasoning_tokens": 520,
+     "elapsed": 6.54,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "Apple’s Greater China revenue fell from **$67.0 billion in FY 2024** to **$64.4 billion in FY 2025**, a decline of **$2.6 billion** (‑3.9%).  \n\nFormula: $64.4 B − $67.0 B = ‑$2.6 B; ‑3.9 % = 100 × (‑$2.6 B / $67.0 B)【run_sql result】.  \n\nThe FY 2025 10‑K explains the drop: Greater China net sales “decreased … primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac”【search_filings result, AAPL FY2025 10‑K, p. 24】.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 4,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "run_sql",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 15825,
+     "completion_tokens": 1008,
+     "reasoning_tokens": 480,
+     "elapsed": 6.14,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 3,
+   "consistent": true,
+   "routing_passes": 3,
+   "retrieval_hits": 3,
+   "mean_elapsed": 6.18,
+   "max_elapsed": 6.54,
+   "mean_tokens": 16846,
+   "max_tokens": 16872,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "q_014",
+   "tier": 2,
+   "evaluation": "llm_judge",
+   "required_modalities": [
+    "sql",
+    "pdf"
+   ],
+   "gold_answer": "The three segments in the FY2025 10-K are: (1) Productivity and Business Processes ($120.8B) - includes Microsoft 365 Commercial/Consumer, LinkedIn, and Dynamics; (2) Intelligent Cloud ($106.3B) - includes Azure, SQL Server, Windows Server, GitHub, and enterprise services; (3) More Personal Computing ($54.6B) - includes Windows, Devices, Gaming, and Search/news advertising.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "**Productivity and Business Processes** – “Our Productivity and Business Processes segment consists of products and services in our portfolio of productivity, communication, and information services, spanning a variety of devices and platforms… primarily Microsoft 365 Commercial and Consumer cloud services, LinkedIn, and Dynamics products and cloud services.” (“MSFT FY2025 10‑K, p. 5”) – **$120.8 billion in FY2025**【run_sql to=functions.run_sql  {\"sql\":\"SELECT revenue/1e9 AS rev_bil FROM segment_revenue WHERE company_ticker='MSFT' AND fiscal_year=2025 AND segment_name='Productivity and Business Processes' AND period_type='FY'\",\"purpose\":\"Get revenue in billions\"}】\n\n**Intelligent Cloud** – “Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that power modern business and developers… primarily server products and cloud services (Azure, GitHub, etc.) and enterprise and partner services.” (“MSFT FY2025 10‑K, p. 6”) – **$106.3 billion in FY2025**【run_sql to=functions.run_sql  {\"sql\":\"SELECT revenue/1e9 AS rev_bil FROM segment_revenue WHERE company_ticker='MSFT' AND fiscal_year=2025 AND segment_name='Intelligent Cloud' AND period_type='FY'\",\"purpose\":\"Get revenue in billions\"}】\n\n**More Personal Computing** – “Our More Personal Computing segment consists of products and services that put customers at the center of the experience… primarily Windows and Devices, Gaming, and Search and news advertising.” (“MSFT FY2025 10‑K, p. 8”) – **$54.6 billion in FY2025**【run_sql to=functions.run_sql  {\"sql\":\"SELECT revenue/1e9 AS rev_bil FROM segment_revenue WHERE company_ticker='MSFT' AND fiscal_year=2025 AND segment_name='More Personal Computing' AND period_type='FY'\",\"purpose\":\"Get revenue in billions\"}】",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 3,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 11641,
+     "completion_tokens": 1245,
+     "reasoning_tokens": 653,
+     "elapsed": 6.37,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "**Productivity and Business Processes** – “Our Productivity and Business Processes segment consists of products and services in our portfolio of productivity, communication, and information services, spanning a variety of devices and platforms… primarily Microsoft 365 Commercial and Consumer cloud services, LinkedIn, and Dynamics products and cloud services.” (“MSFT FY2025 10‑K, p. 5”) – **$120.8 billion in FY2025**【run_sql to=functions.run_sql  {\"sql\":\"SELECT revenue/1e9 AS rev_bil FROM segment_revenue WHERE company_ticker='MSFT' AND fiscal_year=2025 AND segment_name='Productivity and Business Processes' AND period_type='FY'\",\"purpose\":\"Get revenue in billions\"}】\n\n**Intelligent Cloud** – “Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that power modern business and developers… primarily server products and cloud services (Azure, GitHub, etc.) and enterprise and partner services.” (“MSFT FY2025 10‑K, p. 6”) – **$106.3 billion in FY2025**【run_sql to=functions.run_sql  {\"sql\":\"SELECT revenue/1e9 AS rev_bil FROM segment_revenue WHERE company_ticker='MSFT' AND fiscal_year=2025 AND segment_name='Intelligent Cloud' AND period_type='FY'\",\"purpose\":\"Get revenue in billions\"}】\n\n**More Personal Computing** – “Our More Personal Computing segment consists of products and services that put customers at the center of the experience… primarily Windows and Devices, Gaming, and Search and news advertising.” (“MSFT FY2025 10‑K, p. 8”) – **$54.6 billion in FY2025**【run_sql to=functions.run_sql  {\"sql\":\"SELECT revenue/1e9 AS rev_bil FROM segment_revenue WHERE company_ticker='MSFT' AND fiscal_year=2025 AND segment_name='More Personal Computing' AND period_type='FY'\",\"purpose\":\"Get revenue in billions\"}】",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 3,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 11641,
+     "completion_tokens": 1245,
+     "reasoning_tokens": 653,
+     "elapsed": 7.25,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "**Productivity and Business Processes** – “Our Productivity and Business Processes segment consists of products and services in our portfolio of productivity, communication, and information services, spanning a variety of devices and platforms… primarily Microsoft 365 Commercial and Consumer cloud services, LinkedIn, and Dynamics products and cloud services.” (“MSFT FY2025 10‑K, p. 5”) – **$120.8 billion in FY2025**【run_sql to=functions.run_sql  {\"sql\":\"SELECT revenue/1e9 AS rev_bil FROM segment_revenue WHERE company_ticker='MSFT' AND fiscal_year=2025 AND segment_name='Productivity and Business Processes' AND period_type='FY'\",\"purpose\":\"Get revenue in billions\"}】\n\n**Intelligent Cloud** – “Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that power modern business and developers… primarily server products and cloud services (Azure, GitHub, etc.) and enterprise and partner services.” (“MSFT FY2025 10‑K, p. 6”) – **$106.3 billion in FY2025**【run_sql to=functions.run_sql  {\"sql\":\"SELECT revenue/1e9 AS rev_bil FROM segment_revenue WHERE company_ticker='MSFT' AND fiscal_year=2025 AND segment_name='Intelligent Cloud' AND period_type='FY'\",\"purpose\":\"Get revenue in billions\"}】\n\n**More Personal Computing** – “Our More Personal Computing segment consists of products and services that put customers at the center of the experience… primarily Windows and Devices, Gaming, and Search and news advertising.” (“MSFT FY2025 10‑K, p. 8”) – **$54.6 billion in FY2025**【run_sql to=functions.run_sql  {\"sql\":\"SELECT revenue/1e9 AS rev_bil FROM segment_revenue WHERE company_ticker='MSFT' AND fiscal_year=2025 AND segment_name='More Personal Computing' AND period_type='FY'\",\"purpose\":\"Get revenue in billions\"}】",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"SQL Server\", \"Windows Server\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 3,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 11641,
+     "completion_tokens": 1245,
+     "reasoning_tokens": 653,
+     "elapsed": 5.87,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 2,
+   "consistent": false,
+   "routing_passes": 3,
+   "retrieval_hits": 3,
+   "mean_elapsed": 6.5,
+   "max_elapsed": 7.25,
+   "mean_tokens": 12886,
+   "max_tokens": 12886,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "q_017",
+   "tier": 2,
+   "evaluation": "llm_judge",
+   "required_modalities": [
+    "pdf"
+   ],
+   "gold_answer": "Google Services includes Google Search & other, YouTube ads, Google Network, and Google subscriptions/platforms/devices. YouTube advertising revenue grew from $36.1 billion in FY2024 to $40.4 billion in FY2025, an increase of approximately 11.7%.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "Google Services revenue is made up of two main parts – **Google advertising** (which includes Google Search & other, YouTube ads, and Google Network) and **Google subscriptions, platforms, and devices** (which includes consumer subscriptions (e.g., YouTube TV, YouTube Music/Premium, NFL Sunday Ticket, Google One), platforms (e.g., Google Play app and in‑app sales), devices (e.g., Pixel phones) and other products)【p. 31-32】.  \n\nYouTube ads revenue rose from **$36.1 billion in FY2024** to **$40.4 billion in FY2025**, an increase of **$4.2 billion** (≈**11.7 %**).  \n\n- FY2024 YouTube ads revenue = 36,147,000,000 (segment_revenue)  \n- FY2025 YouTube ads revenue = 40,367,000,000 (segment_revenue)  \n- FY2025 filing states “YouTube ads revenues increased $4.2 billion from 2024 to 2025”【p. 36】.  \n\n**Formula:** 100 × (40.367 B – 36.147 B) ÷ 36.147 B = 11.7 %【SQL result】.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 5,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "search_filings",
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 37793,
+     "completion_tokens": 1820,
+     "reasoning_tokens": 1215,
+     "elapsed": 11.93,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "**Google Services revenue is made up of two main parts** (Alphabet FY2025 10‑K, Item 7, p. 31‑32):\n\n- **Google advertising** – includes  \n  • Google Search & other (search, Gmail, Maps, Play, etc.)  \n  • YouTube ads  \n  • Google Network (AdSense, AdMob, Ad Manager)  \n\n- **Google subscriptions, platforms, and devices** – includes  \n  • Consumer subscriptions (YouTube TV, YouTube Music & Premium, NFL Sunday Ticket, Google One)  \n  • Platforms (Google Play app and in‑app sales)  \n  • Devices (Pixel phones, tablets, etc.)  \n  • Other products and services  \n\n**YouTube advertising revenue change FY2024 → FY2025** (Alphabet FY2025 10‑K, Item 7, p. 36‑37):\n\n- FY2024: $36,147 million  \n- FY2025: $40,367 million  \n\nIncrease = $40,367 m − $36,147 m = $4,220 million (≈ $4.2 billion) – “YouTube ads revenues increased $4.2 billion from 2024 to 2025.”  \n\nPercent change = 100 × ($4,220 m / $36,147 m) ≈ **11.3 %**  \n\n*Formula:* `100.0*(40,367‑36,147)/36,147 = 11.3%` (computed from the table values).",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [], \"contradictions\": [\"The answer states YouTube advertising revenue increased approximately 11.3%, while the reference says approximately 11.7%.\"]}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 8,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "search_filings",
+      "search_filings",
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 79822,
+     "completion_tokens": 3257,
+     "reasoning_tokens": 2083,
+     "elapsed": 21.42,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "Google Services revenue is made up of two main parts – **Google advertising** (which includes Google Search & other, YouTube ads, and Google Network) and **Google subscriptions, platforms, and devices** (which includes consumer subscriptions (e.g., YouTube TV, YouTube Music/Premium, NFL Sunday Ticket, Google One), platforms (e.g., Google Play app and in‑app sales), devices (e.g., Pixel phones) and other products)【p. 31-32】.  \n\nYouTube ads revenue rose from **$36.1 billion in FY2024** to **$40.4 billion in FY2025**, an increase of **$4.2 billion** (≈**11.7 %**).  \n\n- FY2024 YouTube ads revenue = 36,147,000,000 (segment_revenue)  \n- FY2025 YouTube ads revenue = 40,367,000,000 (segment_revenue)  \n- FY2025 filing states “YouTube ads revenues increased $4.2 billion from 2024 to 2025”【p. 36】.  \n\n**Formula:** 100 × (40.367 B – 36.147 B) ÷ 36.147 B = 11.7 %【SQL result】.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 5,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "search_filings",
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 37793,
+     "completion_tokens": 1820,
+     "reasoning_tokens": 1215,
+     "elapsed": 11.5,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 2,
+   "consistent": false,
+   "routing_passes": 3,
+   "retrieval_hits": 3,
+   "mean_elapsed": 14.95,
+   "max_elapsed": 21.42,
+   "mean_tokens": 54102,
+   "max_tokens": 83079,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "q_018",
+   "tier": 2,
+   "evaluation": "exact_match_entity",
+   "required_modalities": [
+    "sql"
+   ],
+   "gold_answer": "Alphabet (GOOGL) has the highest current ratio in the most recent fiscal year (about 2.01x).",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "GOOGL has the highest current ratio, 2.01× in its most recent fiscal year (FY 2025)【run_sql result】.",
+     "passed": true,
+     "detail": "entity GOOGL; 2.01 matches 2.01",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 4965,
+     "completion_tokens": 465,
+     "reasoning_tokens": 247,
+     "elapsed": 2.28,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "GOOGL has the highest current ratio, 2.01× in its most recent fiscal year (FY 2025)【run_sql result】.",
+     "passed": true,
+     "detail": "entity GOOGL; 2.01 matches 2.01",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 4965,
+     "completion_tokens": 465,
+     "reasoning_tokens": 247,
+     "elapsed": 1.89,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "GOOGL has the highest current ratio, 2.01× in its most recent fiscal year (FY 2025).  \n\nFormula used: current ratio = total_current_assets ÷ total_current_liabilities = 206,038,000,000 ÷ 102,745,000,000 = 2.0053 (rounded to 2.01).【balance_sheets】",
+     "passed": true,
+     "detail": "entity GOOGL; 2.01 matches 2.01",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 4965,
+     "completion_tokens": 514,
+     "reasoning_tokens": 241,
+     "elapsed": 2.67,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 3,
+   "consistent": true,
+   "routing_passes": 3,
+   "retrieval_hits": null,
+   "mean_elapsed": 2.28,
+   "max_elapsed": 2.67,
+   "mean_tokens": 5446,
+   "max_tokens": 5479,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "q_022",
+   "tier": 3,
+   "evaluation": "llm_judge",
+   "required_modalities": [
+    "sql"
+   ],
+   "gold_answer": "Alphabet had the largest absolute increase at approximately $52.8B ($350.0B to $402.8B). By operating segment, Google Services grew by $37.8B ($304.9B to $342.7B), Google Cloud grew by $15.5B ($43.2B to $58.7B), and Other Bets declined by $0.1B ($1.6B to $1.5B); a hedging reconciliation of approximately -$0.3B accounts for the difference between the segment subtotal and consolidated revenue. Microsoft increased by $36.6B and Apple by $25.1B.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "GOOGL had the biggest absolute revenue rise – $52.8 billion in FY2025 versus FY2024 (FY2025 revenue $402.8 billion – FY2024 revenue $350.0 billion = $52.8 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM income_statements WHERE company_ticker='GOOGL' AND period_type='FY'\",\"purpose\":\"Compute GOOGL total revenue increase\"}】.  \n\nSegment‑level contributions to that increase:  \n\n- Google Services + $37.8 billion (FY2025 $342.7 billion – FY2024 $304.9 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Google Services'\",\"purpose\":\"Google Services revenue increase\"}】  \n- Google Cloud + $15.5 billion (FY2025 $58.7 billion – FY2024 $43.2 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Google Cloud'\",\"purpose\":\"Google Cloud revenue increase\"}】  \n- Hedging gains (losses) ‑ $0.3 billion (FY2025 ‑$127 million – FY2024 +$211 million)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Hedging gains (losses)'\",\"purpose\":\"Hedging gains/losses change\"}】  \n- Other Bets ‑ $0.1 billion (FY2025 $1.537 billion – FY2024 $1.648 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Other Bets'\",\"purpose\":\"Other Bets revenue change\"}】  \n\nThese segment changes sum to the total $52.8 billion increase.",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"Microsoft increased by $36.6B\", \"Apple increased by $25.1B\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 6,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 18477,
+     "completion_tokens": 2770,
+     "reasoning_tokens": 1668,
+     "elapsed": 12.57,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "GOOGL had the biggest absolute revenue rise – $52.8 billion in FY2025 versus FY2024 (FY2025 revenue $402.8 billion – FY2024 revenue $350.0 billion = $52.8 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM income_statements WHERE company_ticker='GOOGL' AND period_type='FY'\",\"purpose\":\"Compute GOOGL total revenue increase\"}】.  \n\nSegment‑level contributions to that increase:  \n\n- Google Services + $37.8 billion (FY2025 $342.7 billion – FY2024 $304.9 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Google Services'\",\"purpose\":\"Google Services revenue increase\"}】  \n- Google Cloud + $15.5 billion (FY2025 $58.7 billion – FY2024 $43.2 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Google Cloud'\",\"purpose\":\"Google Cloud revenue increase\"}】  \n- Hedging gains (losses) ‑ $0.3 billion (FY2025 ‑$127 million – FY2024 +$211 million)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Hedging gains (losses)'\",\"purpose\":\"Hedging gains/losses change\"}】  \n- Other Bets ‑ $0.1 billion (FY2025 $1.537 billion – FY2024 $1.648 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Other Bets'\",\"purpose\":\"Other Bets revenue change\"}】  \n\nThese segment changes sum to the total $52.8 billion increase.",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"Microsoft increased by $36.6B\", \"Apple increased by $25.1B\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 6,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 18477,
+     "completion_tokens": 2770,
+     "reasoning_tokens": 1668,
+     "elapsed": 12.25,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "GOOGL had the biggest absolute revenue rise – $52.8 billion in FY2025 versus FY2024 (FY2025 revenue $402.8 billion – FY2024 revenue $350.0 billion = $52.8 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM income_statements WHERE company_ticker='GOOGL' AND period_type='FY'\",\"purpose\":\"Compute GOOGL total revenue increase\"}】.  \n\nSegment‑level contributions to that increase:  \n\n- Google Services + $37.8 billion (FY2025 $342.7 billion – FY2024 $304.9 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Google Services'\",\"purpose\":\"Google Services revenue increase\"}】  \n- Google Cloud + $15.5 billion (FY2025 $58.7 billion – FY2024 $43.2 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Google Cloud'\",\"purpose\":\"Google Cloud revenue increase\"}】  \n- Hedging gains (losses) ‑ $0.3 billion (FY2025 ‑$127 million – FY2024 +$211 million)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Hedging gains (losses)'\",\"purpose\":\"Hedging gains/losses change\"}】  \n- Other Bets ‑ $0.1 billion (FY2025 $1.537 billion – FY2024 $1.648 billion)【sql to=functions.run_sql  {\"sql\":\"SELECT MAX(CASE WHEN fiscal_year=2025 THEN revenue END)-MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS inc FROM segment_revenue WHERE company_ticker='GOOGL' AND segment_name='Other Bets'\",\"purpose\":\"Other Bets revenue change\"}】  \n\nThese segment changes sum to the total $52.8 billion increase.",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"Microsoft increased by $36.6B\", \"Apple increased by $25.1B\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 6,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 18477,
+     "completion_tokens": 2770,
+     "reasoning_tokens": 1668,
+     "elapsed": 10.99,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 0,
+   "consistent": true,
+   "routing_passes": 3,
+   "retrieval_hits": null,
+   "mean_elapsed": 11.94,
+   "max_elapsed": 12.57,
+   "mean_tokens": 21247,
+   "max_tokens": 21247,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "q_025",
+   "tier": 3,
+   "evaluation": "llm_judge",
+   "required_modalities": [
+    "sql",
+    "pdf"
+   ],
+   "gold_answer": "Services growth: FY2023->FY2024: 12.9% ($85.2B to $96.2B), FY2024->FY2025: 13.5% ($96.2B to $109.2B). iPhone growth: FY2023->FY2024: 0.3%, FY2024->FY2025: 4.2%. Services is consistently growing much faster. The 10-K highlights Services as a key growth driver with higher margins, recurring revenue from subscriptions, App Store, Apple Music, iCloud, and advertising.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "**Services revenue growth**  \n- FY 2024: 12.9 % = 100 × (96,169 − 85,200) / 85,200 [segment_revenue, AAPL, Services]  \n- FY 2025: 13.5 % = 100 × (109,158 − 96,169) / 96,169 [segment_revenue, AAPL, Services]  \n\n**iPhone revenue growth**  \n- FY 2024: 0.3 % = 100 × (201,183 − 200,583) / 200,583 [segment_revenue, AAPL, iPhone]  \n- FY 2025: 4.2 % = 100 × (209,586 − 201,183) / 201,183 [segment_revenue, AAPL, iPhone]  \n\n**Comparison** – Services grew roughly 13 % each year, far outpacing iPhone growth, which was near‑flat in FY 2024 and modest ≈ 4 % in FY 2025.\n\n**Strategic importance of Services in Apple’s 10‑K** – The filing’s Item 1 (Business) lists Services among Apple’s product and service offerings but does not contain an explicit statement that Services are a strategic priority. The filing discusses Services net‑sales growth (e.g., “Services net sales increased … primarily due to higher net sales from advertising, the App Store and cloud services” [p. 25]) and notes higher Services gross‑margin (Item 7 [p. 25‑26]), but no language directly describes Services as strategically important.  \n\n*What could not be determined*: No explicit “strategic importance” statement for Services was found in the FY 2025 10‑K; the filing only provides descriptive and performance information.",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"10-K highlights Services as a key growth driver\", \"higher margins for Services\", \"recurring revenue from subscriptions\", \"Apple Music\", \"iCloud\", \"advertising as part of Services strategic importance\"], \"contradictions\": [\"The answer says the 10-K does not contain an explicit statement that Services are a strategic priority and that no language directly describes Services as strategically important, whereas the reference says the 10-K highlights Services as a key growth driver with higher margins and recurring revenue.\"]}",
+     "stop_reason": "max_steps",
+     "error": null,
+     "truncated": false,
+     "model_calls": 9,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "search_filings",
+      "search_filings",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 60136,
+     "completion_tokens": 3147,
+     "reasoning_tokens": 1758,
+     "elapsed": 18.36,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "**Growth rates**  \n- FY 2024 Services = $96.2 billion; growth = 100 × (96.169 bn – 85.200 bn) ÷ 85.200 bn = 12.9 % (SQL segment_revenue)  \n- FY 2024 iPhone = $201.2 billion; growth = 100 × (201.183 bn – 200.583 bn) ÷ 200.583 bn = 0.0 % (SQL segment_revenue)  \n- FY 2025 Services = $109.2 billion; growth = 100 × (109.158 bn – 96.169 bn) ÷ 96.169 bn = 13.5 % (SQL segment_revenue)  \n- FY 2025 iPhone = $209.6 billion; growth = 100 × (209.586 bn – 201.183 bn) ÷ 201.183 bn = 4.2 % (SQL segment_revenue)  \n\n**Comparison** – Services revenue grew about **13 %** in each of the last two fiscal years, far outpacing iPhone growth, which was essentially flat in FY 2024 and rose only **4 %** in FY 2025.\n\n**What the FY 2025 10‑K says about Services** – The filing lists Services as a product line (Item 1, Business, p. 4‑5) and notes that Services gross margin increased in FY 2025 (Item 7, MD&A, p. 24‑25). It does **not** contain an explicit statement that Services are a strategic priority or core growth driver; the discussion is limited to description and margin performance. Therefore, the 10‑K does not provide a direct comment on the strategic importance of Services.",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"10-K highlights Services as a key growth driver with higher margins and recurring revenue from subscriptions, App Store, Apple Music, iCloud, and advertising\"], \"contradictions\": [\"Answer states iPhone FY2023->FY2024 growth was 0.0%, while reference says 0.3%\", \"Answer states the 10-K does not contain an explicit statement that Services are a strategic priority or core growth driver, while reference says the 10-K highlights Services as a key growth driver\"]}",
+     "stop_reason": "max_steps",
+     "error": null,
+     "truncated": false,
+     "model_calls": 9,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "search_filings",
+      "search_filings",
+      "search_filings",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 81634,
+     "completion_tokens": 5200,
+     "reasoning_tokens": 3859,
+     "elapsed": 33.11,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "**Services revenue growth**  \n- FY 2024: 12.9 % = 100 × (96,169 − 85,200) / 85,200 [segment_revenue, AAPL, Services]  \n- FY 2025: 13.5 % = 100 × (109,158 − 96,169) / 96,169 [segment_revenue, AAPL, Services]  \n\n**iPhone revenue growth**  \n- FY 2024: 0.3 % = 100 × (201,183 − 200,583) / 200,583 [segment_revenue, AAPL, iPhone]  \n- FY 2025: 4.2 % = 100 × (209,586 − 201,183) / 201,183 [segment_revenue, AAPL, iPhone]  \n\n**Comparison** – Services grew roughly 13 % each year, far outpacing iPhone growth, which was near‑flat in FY 2024 and modest ≈ 4 % in FY 2025.\n\n**Strategic importance of Services in Apple’s 10‑K** – The filing’s Item 1 (Business) lists Services among Apple’s product and service offerings but does not contain an explicit statement that Services are a strategic priority. The filing discusses Services net‑sales growth (e.g., “Services net sales increased … primarily due to higher net sales from advertising, the App Store and cloud services” [p. 25]) and notes higher Services gross‑margin (Item 7 [p. 25‑26]), but no language directly describes Services as strategically important.  \n\n*What could not be determined*: No explicit “strategic importance” statement for Services was found in the FY 2025 10‑K; the filing only provides descriptive and performance information.",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"10-K highlights Services as a key growth driver\", \"recurring revenue from subscriptions\", \"Apple Music\", \"iCloud\", \"advertising as part of Services strategic importance\"], \"contradictions\": [\"Answer states the 10-K does not contain an explicit statement that Services are a strategic priority and no language directly describes Services as strategically important, whereas the reference says the 10-K highlights Services as a key growth driver with higher margins and recurring revenue.\"]}",
+     "stop_reason": "max_steps",
+     "error": null,
+     "truncated": false,
+     "model_calls": 9,
+     "finish_reasons": [
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "run_sql",
+      "search_filings",
+      "search_filings",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 60136,
+     "completion_tokens": 3150,
+     "reasoning_tokens": 1761,
+     "elapsed": 25.38,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 0,
+   "consistent": true,
+   "routing_passes": 3,
+   "retrieval_hits": 3,
+   "mean_elapsed": 25.62,
+   "max_elapsed": 33.11,
+   "mean_tokens": 71134,
+   "max_tokens": 86834,
+   "runs_with_unsupported_terms": 0
+  }
+ ],
+ "summary": {
+  "questions": 10,
+  "runs_per_question": 3,
+  "passes": "20/30",
+  "pass_rate": 0.667,
+  "all_runs_passed": 5,
+  "consistent": 7,
+  "by_tier": {
+   "1": "7/9",
+   "2": "13/15",
+   "3": "0/6"
+  },
+  "by_evaluation": {
+   "exact_match_entity": "6/6",
+   "fuzzy_numeric": "6/6",
+   "llm_judge": "8/18"
+  },
+  "routing": "30/30",
+  "retrieval": "15/15",
+  "judge_agreement": null,
+  "runs_with_unsupported_terms": 0,
+  "mean_elapsed": 8.3,
+  "max_elapsed": 33.11,
+  "mean_tokens": 21054,
+  "total_tokens": 631625
+ },
+ "elapsed": 344.3,
+ "judge_sanity": null,
+ "config": {
+  "chat_model": "accounts/fireworks/models/gpt-oss-120b",
+  "embedding_model": "accounts/fireworks/models/qwen3-embedding-8b",
+  "judge_model": "accounts/fireworks/models/deepseek-v4p1-flash",
+  "second_judge_model": null,
+  "runs": 3,
+  "max_steps": 8,
+  "reasoning_effort": null,
+  "questions": "questions/dev_questions_with_answers.json",
+  "finished_at": "2026-11-09 18:17:30"
+ }
+}

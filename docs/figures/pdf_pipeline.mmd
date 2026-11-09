@@ -1,0 +1,42 @@
+%% PDF tool pipeline at function level: extract_pages -> chunk_pages -> build_index -> run_search/search.
+%% Author's own diagram, 2026-11-06. Checked against app/tools/pdf_tool.py the same day;
+%% the details it flattens are listed under "Report assets" in docs/decisions.md.
+flowchart TD
+    subgraph EXTRACT["1. extract_pages: Extract and Clean Documents"]
+        A["PDF path"] --> B["pymupdf.open()<br/>Create a Document object"]
+        B --> C["First pass: extract full text from every page<br/>page_texts: list[str]"]
+        C --> D["boilerplate_lines()<br/>Identify repeated lines across pages<br/>Return set[str]"]
+        D --> E["Second pass: read structured page content<br/>page → block → line → span"]
+        E --> F["Join spans into line_text<br/>Remove empty lines and boilerplate"]
+        F --> G["Handle table-of-contents pages<br/>Keep only body text from the first bold Item header"]
+        G --> H["Detect section changes from bold Item headers<br/>Collect lines into Segment objects"]
+        H --> I["render_tables()<br/>Append table rows to the last segment<br/>on non-TOC pages"]
+        I --> J["list[Page]<br/>Each page contains number, is_toc, and segments"]
+    end
+
+    subgraph CHUNK["2. chunk_pages: Split Text and Preserve Sources"]
+        J --> K["Traverse pages and segments in source order<br/>Combine consecutive segments from the same section"]
+        K --> L["Track character offsets and source pages<br/>spans: start offset, end offset, page number"]
+        L --> M["Choose split boundaries recursively<br/>Paragraph → newline → hard character cut"]
+        M --> N["Preserve overlap within each section<br/>Produce list[Chunk] with metadata and page ranges"]
+    end
+
+    subgraph INDEX["3. build_index: Build the Search Index"]
+        N --> O["Embed document text in batches<br/>Validate and normalize vectors"]
+        N --> P["tokenize()<br/>Build the BM25 index"]
+        O --> R["FilingsIndex<br/>chunks + embeddings + bm25 + meta"]
+        P --> R
+        R --> S["Save the disk cache<br/>chunks.jsonl / embeddings.npy / meta.json"]
+    end
+
+    subgraph SEARCH["4. run_search / search: Retrieve Evidence"]
+        S --> T["load_index() on subsequent runs<br/>Validate and restore the cached index"]
+        R --> U["Obtain a valid index<br/>Reuse memory, then disk, otherwise rebuild"]
+        T --> U
+        Q["User query + company / fiscal year / section"] --> V["Validate arguments<br/>Filter candidate chunks"]
+        U --> V
+        V --> W["Embed the query and compute cosine similarity<br/>Also compute BM25 keyword scores"]
+        W --> X["Fuse rankings with RRF<br/>Optionally apply a reranker"]
+        X --> Y["SearchResult<br/>Top-k excerpts with citation metadata"]
+        Y --> Z["format_result()<br/>Serialize as a JSON string"]
+    end

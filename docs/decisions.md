@@ -1,0 +1,797 @@
+# Decision log
+
+Working notes that feed the report's "trade-offs" and "future improvements"
+sections. One entry per decision: what was chosen, what was rejected, why, what
+it costs, and the evidence a reviewer can check. The "report sentence" is a
+draft of the one or two sentences the 1–2 page report will carry.
+
+Reconciled with the shipped code (tag `v1.0-submission`, commit 49d3a11) on
+2026-11-09; tag `v1.1-submission` adds this log, the report and the
+comparison results without touching the code. Numbers come from `data/index/`, `eval/dev_results.json`,
+`eval/extra_results.json` and the two ablation files unless an entry says
+otherwise. The report, `docs/report.md`, was written from this log the same
+day. The agent-model comparison in D16 and the quotation check in D15 were run
+after the code freeze and are the only results here that postdate the tag.
+
+Framing for the trade-off section: where no hard constraint exists, pick the
+simplest approximation that can be calibrated, and spend the complexity budget
+where the constraints are hard. In this project the hard constraints are the
+read-only SQL policy, the rule that a chunk never crosses a 10-K section, and
+the rule that every fact in an answer comes from a tool result. The token
+count of a chunk is not one.
+
+Future-improvement items are held to a different bar: each must name an
+observed result from evaluation, the change, and the metric it should move.
+Design niceties without an observed failure belong here, not there.
+
+How the report uses these entries (about 1,000 words and two tables):
+structure from D8, D9 and D12; SQL from D17; filings retrieval in pipeline
+order, extract (D2, D3, D4), chunk (D1), index (D5, D7), search (D6);
+evaluation from D14, with D10 and D15 as the observed-failure stories.
+Trade-off rows: D15, D16, D13, D6; D8, D17 and D5 are told in the text or
+left to this log for want of space. "Two things I got wrong" comes from D16
+and D1. Improvements: only the items under "Improvement candidates". Test
+names are for our own traceability, not for the report.
+
+## D1. Chunk length by an assumed character ratio, not a tokenizer
+
+- **Chosen.** Chunk sizes are stated in tokens (target 800, overlap 100) but
+  enforced in characters through one constant, `CHARS_PER_TOKEN = 5.7`, in
+  `app/tools/pdf_tool.py`. The chunker loads no tokenizer. The ratio is part of
+  the index signature in `meta.json`, so changing it invalidates and rebuilds
+  the index.
+- **Rejected.** Exact token counting with the embedding model's tokenizer
+  (a Hugging Face download at runtime, or counting through API usage fields)
+  plus a budget-aware cut search.
+- **Why.** Nothing hard is near the limit. Every chunk is at most 4,560
+  characters (the built index's longest is 4,558), far below the embedding
+  model's context window. Chunk size here is a retrieval-quality and cost
+  knob, not a limit.
+- **Cost, and what the logs showed.** The ratio is too high for this
+  tokenizer. Logged prompt tokens of the final evaluation imply about 1,270
+  tokens per excerpt of risk-factor prose (q_006: 12.5k to 12.7k tokens for
+  ten excerpts) and about 1,750 per excerpt of financial-statement pages
+  (x_011: 8.7k for five), against the nominal 800. That is roughly 3.4 and
+  2.5 characters per token as serialised in the tool message, not 5.7.
+  Nothing breaks, but a five-excerpt search costs 6k to 9k prompt tokens, and
+  prompt tokens are 93% of all tokens in the dev round (445k of 478k). There
+  is also no drop-in seam for a real tokenizer: the cut search works on
+  character offsets.
+- **Evidence.** `eval/dev_results.json` and `eval/extra_results.json`: prompt
+  tokens of two-call runs minus two base prompts of about 2.8k tokens each.
+  The figure includes JSON escaping and each hit's metadata, so it is the cost
+  the agent pays, not a pure tokenizer ratio. A probe against the embeddings
+  endpoint on 2026-11-06 gave 2.3 characters per token for a table row plus
+  one sentence. The code comment "measured on 10-K text with the Qwen3
+  tokenizer" has no recorded measurement behind it. Decided on 2026-11-09:
+  the code and the README keep the label, and the report states this estimate
+  and how it was made.
+- **Report sentence (draft).** Chunks are capped at 4,560 characters and cut
+  at paragraph boundaries inside one section. The code sizes them with an
+  assumed characters-per-token ratio instead of a tokenizer; the evaluation
+  logs show the assumption was optimistic (an excerpt costs about 1,300
+  tokens of prose or 1,750 of table text, not the nominal 800). No limit is
+  near, so nothing breaks, but excerpt size turns out to be the main cost
+  lever.
+
+## D2. Boilerplate removal by repetition, with a letters-only guard
+
+- **Chosen.** A line is boilerplate when its key (the line with a trailing page
+  number or item code stripped) appears on at least 30% of a filing's pages
+  and on at least two pages, and the key contains a letter. Keys without
+  letters never qualify. A bold `Item N` header is recognised before the
+  boilerplate test runs, so a running header can never swallow a real section
+  header.
+- **Rejected.** Per-filer header and footer patterns (a regex per company),
+  and position-based removal (anything in the top or bottom margin).
+- **Why.** One rule covers all three filers without per-filer code: it removes
+  `Apple Inc. | 2025 Form 10-K |`, `Alphabet Inc.`, `Table of Contents`, and
+  Microsoft's `PART I` / `PART II` / `Item 7` running headers (the item code is
+  stripped, so every `Item N` running header shares the key `Item`).
+- **Cost.** The first version also deleted the year headers of every financial
+  table: `2025` and `2024` repeat on about a third of the pages, as often as
+  the footers. Without them no table says which column is which year. The
+  letters-only guard fixed it. Residual risk: a recurring letter-bearing line
+  that is not boilerplate (a repeated table caption) would be removed; none
+  observed on the six filings.
+- **Evidence.** Tests pin the Apple segment table on page 24 of the FY2025
+  filing and the Alphabet revenue table on page 36 keeping their `2025` /
+  `2024` lines, the Microsoft running headers being detected, no four-digit
+  line ever being boilerplate, and no chunk containing the Apple footer or
+  `Table of Contents` (`test_boilerplate_lines_are_the_running_headers_and_footers`,
+  `test_table_year_headers_survive_boilerplate_removal`,
+  `test_chunks_contain_no_boilerplate`).
+- **Report sentence (draft).** Running headers and footers are detected by
+  repetition (a line on at least 30% of a filing's pages, page numbers and
+  item codes stripped) rather than by per-filer patterns. The first version
+  also deleted the year headers of every financial table, which repeat just as
+  often; lines without letters are now exempt, and tests pin the year rows of
+  the Apple segment table and the Alphabet revenue table.
+
+## D3. Tables re-rendered as `label | value | value` rows
+
+- **Chosen.** Each page's tables are re-extracted with pymupdf `find_tables`
+  and appended to the page as one `label | value | value` line per row. Cells
+  with letters (row labels, column headers) are re-read from their cell box
+  using the page's word coordinates, because the extractor squashes spaces
+  (`YouTubeads`). Numbers with displaced separators or newlines are
+  normalised (`36147 ,` to `36,147`, `(11596) ,` to `(11,596)`); plain
+  integers such as year headers are left alone; a lone `%` cell is glued to
+  the number before it; `$` cells are dropped. The narrative text, including
+  the header row, stays on the page so the model can read the column order.
+- **Rejected.** Narrative text only (the text layer separates a row's label
+  from its numbers, so BM25 cannot match "YouTube ads 40,367"); a dedicated
+  table-extraction model or service; skipping tables because the database has
+  the numbers (it does not have all of them).
+- **Why.** Some figures exist only in the filings. YouTube advertising revenue
+  (q_017) is not in `financials.db`; the row `YouTube ads | 36,147 | 40,367`
+  on page 36 of Alphabet's FY2025 filing is the evidence, and it is matchable
+  only when label and numbers sit on one line.
+- **Cost.** `find_tables` is the slow step of extraction (about two minutes for the six filings; the test suite caches
+  extracted pages per session, which cut its run from 4:52 to 2:57). Year order differs by
+  filer (Alphabet oldest first, Apple and Microsoft newest first), so the
+  model must read the header row rather than assume an order. A naive number
+  cleaner turns the column header `2025` into `2,025`; the test on Microsoft's
+  page 37 exists because that happened. Table detection depends on pymupdf's
+  heuristics and is verified only on the pages the tests name.
+- **Evidence.** Rows asserted on the real filings: `YouTube ads | 36,147 |
+  40,367` and `Google subscriptions, platforms, and devices |` (Alphabet
+  FY2025 page 36), `Other Americas (1) |` (page 37), `Greater China | 64,377
+  | (4)% | 66,952` and `Wearables, Home and Accessories |` (Apple FY2025 page
+  24), `| 2025 | 2024 | Percentage Change` with no `2,025` (Microsoft FY2025
+  page 37); eleven cell-cleaning cases; the YouTube query returning that row
+  as the top hit with the offline fake embedder and, opt-in, with real
+  embeddings (`test_tables_are_rendered_as_rows_with_labels_and_numbers`,
+  `test_clean_cell_fixes_displaced_commas_but_leaves_years`,
+  `test_q017_youtube_ads_is_the_top_hit`,
+  `test_integration_q017_with_real_embeddings`). 247 of the 639 chunks
+  contain table rows.
+- **Report sentence (draft).** Tables are re-extracted with pymupdf and
+  appended as `label | value | value` rows, because the text layer separates
+  labels from numbers. The extractor squashes label spaces and displaces
+  thousands separators, so labels are re-read from their cell boxes and
+  numbers reformatted, with plain integers left alone so a column header 2025
+  never becomes "2,025". The row `YouTube ads | 36,147 | 40,367` is what lets
+  lexical search answer the YouTube question, a figure the database does not
+  hold.
+
+## D4. Section boundaries from bold `Item N` headers only
+
+- **Chosen.** A line matching `Item <code>` whose first non-empty span is bold
+  starts a section. The same bold test drives contents-page detection (a page
+  with five or more non-bold `Item` lines), section starts and extraction. A
+  contents page keeps only the text from its first bold header onward. Chunks
+  never cross a section. The search filter exposes Items 1, 1A, 7, 7A and 8;
+  other codes keep their own label so nothing is lost.
+- **Rejected.** Skipping contents pages entirely (Apple's and Microsoft's
+  FY2024 filings print the bold Item 1 header at the foot of the contents
+  page, so that text would be lost); matching `Item N` without font
+  information (contents entries, running headers and cross-references all
+  match); relying on PDF bookmarks (not used; the PDFs are rendered by the
+  provided scripts).
+- **Why.** Filtering before scoring needs a reliable section label. The two
+  fiscal years' filings read nearly identically, and the same keywords occur
+  in Risk Factors (1A) and MD&A (7); the section is what tells "what could go
+  wrong" from "what changed and why".
+- **Cost.** The rule depends on font flags in these rendered PDFs; a filer
+  whose headers are not bold would collapse into `other`. Verified on three
+  filers and two years only. Items outside the filter enum are indexed but not
+  filterable: Item 15 (exhibit index) contributes 44 chunks and `other` 13.
+- **Evidence.** Start pages of Items 1, 1A, 1B, 7, 7A and 8 are asserted for
+  all six filings, 36 boundaries read off the PDFs by hand: Apple FY2025 4 /
+  7 / 19 / 22 / 28 / 29, Apple FY2024 3 / 7 / 19 / 23 / 29 / 29, Alphabet
+  FY2025 4 / 9 / 26 / 29 / 44 / 46, Alphabet FY2024 5 / 12 / 28 / 32 / 48 /
+  51, Microsoft FY2025 3 / 16 / 29 / 33 / 47 / 47, Microsoft FY2024 3 / 20 /
+  35 / 39 / 54 / 55. Also: the contents page is never a section start;
+  Microsoft FY2025 page 47 carries both the 7A and 8 headers and yields two
+  segments; chunks open with the header line of their section
+  (`test_section_starts_come_from_bold_headers_only`,
+  `test_toc_pages_are_recognised`,
+  `test_toc_page_keeps_text_after_its_first_bold_header`,
+  `test_section_header_opens_a_new_segment`,
+  `test_chunks_start_at_section_headers`, `test_section_filter_is_exact`).
+- **Report sentence (draft).** Section boundaries come from bold "Item N"
+  headers only; contents entries, running headers and cross-references are
+  never bold in any of the three filers. Start pages of Items 1, 1A, 1B, 7, 7A
+  and 8 are asserted for all six filings (36 boundaries), including the two
+  FY2024 filings whose Item 1 starts at the foot of the contents page. Chunks
+  never cross a section, so the section filter is exact.
+
+## D5. Prebuilt index shipped, validated by content hash and checksums
+
+- **Chosen.** `data/index/` ships with the submission: `chunks.jsonl` (2.5
+  MB), `embeddings.npy` (5.2 MB, 639 × 4096 float16) and `meta.json` (index
+  version 3). The index is reused only when the embedding model, the chunk
+  parameters, and every PDF's size and SHA-256 match, and when the index
+  files pass their own checksums. Anything else is rebuilt automatically and
+  the reason is logged (INFO when absent or stale, WARNING when damaged). A
+  build writes to a temporary directory and publishes metadata last. A
+  rebuild whose chunk texts and model are unchanged reuses the stored
+  embeddings. `python -m app.tools.pdf_tool --build` builds or verifies it.
+- **Rejected.** Rebuilding on the reviewer's machine (about two minutes of
+  PDF extraction plus three embedding requests before the first question, and
+  a different index from the one the dev answers came from); staleness by
+  file mtime (a git checkout or an unzip gives every PDF a new mtime, so the
+  shipped index would always miss); no validation (a damaged or mismatched
+  index would silently return wrong chunks).
+- **Why.** The reviewer searches exactly the index the development answers
+  were produced with, with no first-run delay and no API spend. A corrupt or
+  stale copy fails loudly into a rebuild rather than quietly into bad results.
+- **Cost.** About 7.7 MB in the repository. Every change to the chunk
+  parameters or the model invalidates the index, which must then be rebuilt
+  and re-committed. Validation hashes about 7 MB of PDFs at process start
+  (cached per process by path, size and mtime).
+- **Evidence.** Touching a PDF's mtime keeps the cache hit; appending one
+  byte, changing the model name, or corrupting `embeddings.npy` forces a
+  rebuild; a process embeds documents once and then one query per search
+  (`test_load_index_roundtrip_and_meta_validation`,
+  `test_small_index_rejects_corrupt_cache_and_rebuilds`,
+  `test_index_files_dtype_and_normalisation`,
+  `test_run_search_loads_builds_and_reuses_memory_cache`). The page-marker
+  change (index version 3) rebuilt the index without one embedding request.
+  The submission zip was checked from a clean extraction on 2026-11-09:
+  setup, 206 offline tests, server start, one JSON and one SSE question, with
+  the shipped index reused.
+- **Report sentence (draft).** The index (639 chunks, 5.2 MB of float16
+  embeddings) ships with the submission. It is reused only when the embedding
+  model, the chunk parameters and the PDFs' content hashes match and its own
+  files pass their checksums, so an unzipped copy answers its first question
+  without embedding anything, while a stale or damaged index is rebuilt
+  automatically with the reason logged.
+
+## D6. Hybrid retrieval: filters first, reciprocal rank fusion, five excerpts, no reranker
+
+- **Chosen.** Candidates are the chunks matching every given filter (company,
+  fiscal year, section). Cosine similarity uses qwen3-embedding-8b vectors,
+  with the query embedded behind an instruction prefix and documents embedded
+  bare. BM25 (rank_bm25, lowercase alphanumeric tokens, digits kept) runs over
+  the same candidates. The top 20 from each list are fused by reciprocal rank
+  fusion, 2/(60 + rank) for the vector list and 1/(60 + rank) for the lexical
+  list. A chunk whose BM25 score is zero gets no lexical rank credit. Five
+  excerpts are returned by default (the model may ask for up to ten), each
+  with `[p. N]` page markers. A reranker hook exists and is off. Bad
+  arguments return `rejected: ...`; any other failure returns `search failed:
+  ...`; the tool never raises.
+- **Rejected.** Vector only (misses exact labels and numbers); BM25 only
+  (misses paraphrase, such as "supply chain risk" against "single-source
+  suppliers"); score-level fusion (cosine and BM25 scales are not comparable);
+  filtering after retrieval (the other fiscal year's near-identical text takes
+  the slots); a cross-encoder reranker (one more model call per search, no
+  observed need on the dev set); three excerpts per search (ablation below).
+- **Why.** Numbers and segment names are lexical, narrative questions are
+  semantic, and rank fusion needs no score calibration. The weights 2:1,
+  k = 60 and 20 candidates per list are defaults; no tuning run exists.
+- **Cost.** One embedding request per search, and 6k to 9k prompt tokens for
+  the five excerpts (D1). BM25 scores every candidate, so without the
+  zero-score exclusion a query with no term overlap would hand lexical credit
+  to arbitrary chunks in index order; with it, such a query is vector-only.
+- **Evidence.** Final evaluation: a filing hit on the hand-labelled pages in
+  15 of 15 dev runs and 15 of 15 extra runs. A group of expected pages counts
+  as hit when any of its alternatives is reached, so the metric does not prove
+  that every needed passage was read: x_010 passes retrieval and fails the
+  answer. Ablation with a default of three excerpts, on an earlier prompt,
+  five filing questions × 3 runs: 11/15 against 12/15, retrieval 14/15
+  against 15/15, mean tokens 27,526 against 26,922. Fewer excerpts saved no
+  tokens, because the model searched again, and lost a fact (GitHub in the
+  Intelligent Cloud definition). Unit tests: with no query term present, hits
+  are ordered by cosine alone and score exactly 2/61, 2/62, 2/63; filters
+  hold before ranking; the section filter is exact; the reranker is off by
+  default and honoured when given.
+- **Report sentence (draft).** Retrieval filters by company, fiscal year and
+  section before scoring, then fuses cosine and BM25 ranks with reciprocal
+  rank fusion (weights 2:1, k = 60, untuned); chunks with a BM25 score of
+  zero earn no lexical credit. Five excerpts per search is the default: with
+  three, the model searched again, tokens per question did not fall (27.5k
+  against 26.9k) and one definition lost a fact.
+
+## D7. Numbers from the shipped index (version 3)
+
+- 639 chunks: Apple FY2024 78, FY2025 80; Alphabet FY2024 119, FY2025 123;
+  Microsoft FY2024 126, FY2025 113.
+- By section: Item 8 200, Item 1A 132, Item 7 72, Item 1 57, Item 15 44,
+  `other` 13, Items 1C and 7A 10 each, Items 5 and 9A 8 each, Item 3 7, and
+  6 each (one stub per filing) for Items 1B, 2, 4, 6, 9, 9B, 9C, 10 to 14
+  and 16.
+- Chunk length in characters: minimum 18, median 4,192, 95th percentile 4,545,
+  maximum 4,558, mean 3,578; 2.29 million characters in all. 247 chunks
+  contain table rows; 504 span a page boundary.
+- As the chat model counts them, an excerpt costs about 1,270 tokens (prose)
+  to 1,750 tokens (financial-statement pages); see D1.
+- Files: `chunks.jsonl` 2.5 MB, `embeddings.npy` 5.2 MB (4096-dim float16),
+  `meta.json` 1.4 KB. Building takes about two minutes of extraction and
+  three embedding requests (256 inputs per request).
+- **Report sentence (draft).** The six filings yield 639 chunks of at most
+  4,560 characters; Item 8 holds 200 of them and Item 1A 132, which is why
+  the section filter exists.
+
+## D8. Agent loop: one tool-calling loop, `tool_choice="auto"`, eight model calls, forced finish
+
+- **Chosen.** (`app/agent.py`) A single loop over chat completions with both
+  tools offered and `tool_choice="auto"`, at most eight model calls. Past the
+  cap or the 120-second budget, one more call with `tool_choice="none"` and a
+  note makes the model answer from the evidence it has and state what could
+  not be determined. A reply with no tool call before any tool has run is
+  asked again once with `tool_choice="required"`. An empty reply is asked
+  again once. Several tool calls in one message are executed in order and
+  answered one by one under their `tool_call_id`. Text that accompanies tool
+  calls is a progress note, never the answer. The loop never raises: every
+  failure ends in a result with `stop_reason` "error" and a one-line answer.
+- **Rejected.** A planner/executor split or a fixed router: both add a model
+  call or a classifier to maintain, and the mixed questions need re-planning
+  after the SQL result anyway. `required` as the default: in the probes it
+  made the model run an extra filings search to "confirm" a number the
+  database had already returned.
+- **Why.** The simplest shape that handles one to N steps; evidence
+  accumulates in the message history; the cap plus the forced finish bound
+  latency and guarantee an answer with a stated gap instead of a timeout.
+- **Cost.** Latency grows with model calls. The zero-call retry forces a tool
+  call on a question that needs none. Routing quality is prompt quality (D9).
+- **Evidence.** Final evaluation, 63 runs (dev 30, extra 33): every run ended
+  with `stop_reason` "answer"; no forced finish, no error, no truncated
+  answer. Dev mean 2.4 model calls and 2.2 tool calls per question. SQL-only
+  questions take two model calls, about 2 s and 6k tokens; the heaviest
+  (q_025) takes two to four calls, 12.6 to 15.9 s and 20k to 45k tokens.
+  Routing covered the key's required sources in 30 of 30 and 33 of 33 runs.
+  The forced finish did fire once outside the final runs: with thinking off,
+  one q_025 run made nine model calls and 163k prompt tokens before the cap
+  ended it (D13). `tests/test_agent.py` drives the loop with a scripted model
+  and never touches the network.
+- **Report sentence (draft).** The agent is one tool-calling loop over the
+  Fireworks chat API with both tools offered and `tool_choice` auto, capped
+  at eight model calls and 120 seconds; past either limit a final tool-free
+  call answers from the evidence gathered and states what is missing. In the
+  final evaluation all 63 runs finished on their own, in 2.4 model calls on
+  average. Forcing a tool call on every turn was tried and dropped: it made
+  the model re-check database figures in the filings.
+
+## D9. Prompt-driven routing: six rules; schema and section guide stay in the tool descriptions
+
+- **Chosen.** The system prompt states the data boundary (three companies;
+  FY2023 to FY2025 in SQLite; FY2024 and FY2025 filings; fiscal years ending
+  in September, June and December) and six rules: (1) every number, name,
+  product, quotation and explanation must come from a tool result in the
+  conversation; (2) amounts, ratios, growth rates, rankings and breakdowns go
+  through SQL, including arithmetic on figures taken from a filing through a
+  SELECT over literals, while explanations, risks, strategy, definitions and
+  figures the database lacks go through the filings; (3) stop when the
+  evidence answers the question, with no cross-checking and no unasked
+  context; (4) say plainly what the data cannot answer; (5) one thing per
+  call, never repeat a call; (6) for theme questions, gather what the filing
+  states in Items 1 and 7 before reporting that it lacks a statement. Answer
+  format: billions with one decimal plus the fiscal year, percentages with
+  one decimal, ratios with two, a formula for anything computed, a citation
+  by table or by filing and page. The schema document with the dataset notes
+  stays inside `run_sql`'s description and the section guide inside
+  `search_filings`'s.
+- **Rejected.** A separate routing classifier; moving the schema into the
+  system prompt (same tokens, but tool-scoped text is read when the tool is
+  considered and keeps the system prompt about behaviour); few-shot
+  trajectories (long, and a risk of echoing dev answers).
+- **Why.** "Decide when to query SQLite versus the filings" is an explicit
+  assignment criterion; a prompt rule is inspectable and cheap to change.
+- **Cost.** Every model call carries the system prompt and both tool
+  descriptions, about 2.8k prompt tokens (an upper bound read off two-call
+  SQL runs). Rule wording is empirical (D10, D15). Rule 6 names Items 1 and
+  7 only, which is where x_010 falls short: its definition sits in an Item 8
+  note.
+- **Evidence.** Routing 30/30 (dev) and 33/33 (extra) against the key's
+  `required_modalities`; a figure found only in a filing plus arithmetic on
+  it (x_007) 3/3; out-of-scope and out-of-range questions (x_001 to x_003)
+  9/9.
+- **Report sentence (draft).** Routing is prompt-driven: the system prompt
+  fixes the data boundary and six rules, chiefly that every figure and fact
+  must come from a tool result, that numbers and arithmetic go through SQL
+  (including arithmetic on figures read from a filing) and narrative through
+  the filings, and that the search stops when the evidence suffices. Table
+  semantics live in the SQL tool's description and the section guide in the
+  search tool's. The tools used covered the answer key's required sources in
+  all 63 final runs.
+
+## D10. Stop and length rules against over-eager behaviour
+
+- **Chosen.** Rule 3 ("stop as soon as the evidence answers the question; do
+  not verify a database figure against the filing; do not add context, trends
+  or commentary the question did not ask for") and a format rule ("direct
+  questions: one to three sentences; multi-part or comparison questions: a
+  short list or table, no headings and no closing summary").
+- **Rejected.** A step cap alone (bounds cost, not verbosity);
+  post-processing that trims answers (hides the behaviour instead of fixing
+  it).
+- **Why.** Under the first prompt the model, given a SQL result, went on to
+  confirm it in the filings and to compute an unasked year-over-year change.
+  Unasked work costs steps and invites errors unrelated to the question; the
+  assignment prefers concise, well-supported answers.
+- **Cost.** A stop rule can be over-applied, with the model skipping a step
+  it needed. The two-tool dev questions show no sign of it (q_012 and q_014
+  pass 6 of 6 runs; q_025's one failure is a reference-wording issue, D15).
+- **Evidence.** Lookups comply: q_001, q_008, q_011 and q_018 answer in two
+  model calls and 22 to 45 words. Narrative and synthesis answers do not:
+  q_006 runs 579 to 641 words for a reference of under 50; q_014 347 to 406,
+  q_017 274 to 353, q_025 328 to 440. q_014, q_017, q_022 and q_025 open
+  blocks with bold sub-headings although the rule says "no headings". q_012,
+  q_017 and q_025 still add context nobody asked for (the only declining
+  segment; YouTube's share of Services; combined two-year growth). The step
+  count of q_001 under the first prompt was not recorded, so there is no
+  before-and-after number for the stop rule. Length is not specific to the
+  shipped model: glm-5p3-flash wrote 557 to 666 words on q_006 (D16).
+- **Report sentence (draft).** The first prompt produced over-eager
+  trajectories: after a SQL result the model re-confirmed it in the filings
+  and computed unasked growth rates. A stop rule fixed the trajectories
+  (lookups now take two model calls and 22 to 45 words). Length on narrative
+  questions is still the weakest point: the supply-chain answer runs about
+  600 words where the reference has under 50, and synthesis answers keep
+  bold sub-headings the format rule forbids.
+
+## D11. Guards and budgets: duplicate-call guard, errors as messages, retries, time and token limits
+
+- **Chosen.** A tool call identical to an earlier executed one (same tool,
+  same arguments, ignoring `purpose`) is not executed; the model gets
+  "duplicate call: identical arguments already ran at step N; reuse that
+  result". Tools never raise. Arguments that are not a JSON object, or an
+  unknown tool name, go back as a tool message. The Fireworks adapter retries
+  429, 5xx, connection and timeout errors twice with exponential backoff
+  (2 s, then 4 s), with SDK retries off and a 60-second timeout per request.
+  A question has a 120-second budget. `max_tokens` is 4,096 per completion
+  (q_025's final answer used 1,460); a final answer cut at the limit is
+  returned with `truncated` set.
+- **Rejected.** Executing duplicates (a wasted step and query); raising on
+  tool errors (ends the question on a recoverable mistake); no time budget
+  (an ad hoc question must come back).
+- **Why.** Observed in a probe on q_022: step 3 re-sent step 2's SQL
+  verbatim. The guard costs nothing and turns a wasted step into a nudge.
+- **Cost.** The guard also blocks an identical retry after a transient tool
+  error, so the model must rephrase. The time budget can cut a tier-3
+  question short, in which case the forced finish answers from partial
+  evidence.
+- **Evidence.** Final evaluation: 0 errors, 0 truncated answers and 0 forced
+  finishes in 63 runs; mean latency 6.0 s (dev) and 4.6 s (extra), maximum
+  15.9 s, so the 120-second budget is loose by a factor of seven. Offline
+  tests cover backoff, duplicates among parallel calls, bad JSON, unknown
+  tools, both budgets and the truncation flag.
+- **Report sentence (draft).** Guards keep a question bounded: an identical
+  call is not executed twice, tool and argument errors return to the model as
+  messages, transport errors are retried twice with backoff, and each
+  question has a 120-second budget. None of the limits was reached in the 63
+  final runs (maximum 15.9 s).
+
+## D12. Result structure: answer with grouped evidence, steps, usage, elapsed, stop reason
+
+- **Chosen.** `AgentResult` carries question, answer, evidence (sql: purpose,
+  statement, columns, rows, truncated, error; filings: purpose, query,
+  filters, hits with company, fiscal year, section, pages, text with `[p. N]`
+  markers, score), steps (every model call and tool call with timing, finish
+  reason and usage), usage (prompt, completion, reasoning and cached tokens,
+  model calls), elapsed, stop_reason, error and truncated. `POST /api/chat`
+  returns it unchanged as JSON with a top-level `answer`, or as a
+  server-sent event stream (`status` per step, `answer` with `{"content"}`,
+  `result`, `done`). The answer field is present even when the agent failed.
+  The single-page UI streams progress and lists every query with its rows
+  and every excerpt.
+- **Rejected.** An answer-only API (fails "easy to inspect evidence");
+  evidence embedded in the answer text (not parseable).
+- **Why.** The assignment asks for grounded answers whose evidence is easy to
+  inspect; the same structure feeds the harness (routing from the evidence
+  groups, retrieval from the filings hits).
+- **Cost.** Response size, since filings hits carry full chunk text.
+  Single-turn only: no conversation memory. No request rate limiting.
+- **Evidence.** `tests/test_server.py` against a fake agent: JSON fields,
+  validation (422), failures still answered, SSE event order, keep-alive,
+  health states. The README documents the contract with curl examples; the
+  clean-extraction check ran one JSON and one SSE question.
+- **Report sentence (draft).** Every answer returns with its evidence: each
+  SQL call's purpose, statement, columns and rows; each filings search's
+  query, filters and excerpts with page markers; plus the step list, token
+  usage, elapsed time and stop reason. The API returns this structure
+  unchanged, as JSON or as a server-sent event stream, and the UI renders
+  steps as progress and evidence as panels.
+
+## D13. Thinking mode on by default, reasoning not echoed, switchable
+
+- **Chosen.** The chat model's thinking stays on (model default);
+  `REASONING_EFFORT=none` switches it off. Reasoning content is logged in the
+  step list but not passed back in the history (qwen3p8-max accepts tool
+  history without it).
+- **Rejected.** Off by default; always on with no switch.
+- **Evidence.** Ablation on the prompt of commit 0416bb8, dev set × 3 runs.
+  Thinking on: 28/30, mean 5.4 s and 15.4k tokens per question. Off: 27/30,
+  3.9 s and 17.7k tokens. Off was not cheaper in tokens, because one q_025
+  run without thinking made nine model calls and 163k prompt tokens until the
+  step cap stopped it; q_025 went 0/3. On the final runs reasoning is about
+  300 tokens per question, 2% of all tokens.
+- **Caveat.** One pair of rounds on an earlier prompt. Near-identical prompts
+  scored 28 to 30 out of 30 across rounds, so a one-run gap in the pass count
+  is inside the noise. The latency gap and the runaway run are the solid
+  part. The thinking-on results file for that commit was later overwritten;
+  its numbers survive in `eval/dev_no_reasoning_summary.md`.
+- **Report sentence (draft).** Thinking mode stays on. On the same prompt it
+  cost about 1.5 s per question (5.4 s against 3.9 s) and scored 28/30
+  against 27/30; without it one synthesis run looped through nine model calls
+  and 163k prompt tokens until the step cap ended it, so thinking-off was not
+  cheaper in tokens either (17.7k against 15.4k per question). The pass-count
+  gap is within run-to-run noise; the latency gap and the runaway run are
+  not.
+
+## D14. Evaluation: three runs, deterministic scorers where the key allows, a cross-family judge that is itself checked
+
+- **Chosen.** `app/eval.py` and `scripts/eval_dev.py`. Each question runs
+  three times, because temperature 0 does not make the API deterministic.
+  Scoring follows the key's `evaluation` field: `fuzzy_numeric` by a number
+  of the reference's kind (percent, money or ratio) within 0.5% or 0.05;
+  `exact_match_entity` by the first company named plus the number;
+  `llm_judge` by a judge from another model family (`deepseek-v4p1-flash`)
+  returning pass or fail with missing facts and contradictions; `declines`
+  (extra set) by "no figure for what was asked" plus the judge confirming the
+  statement of absence. The judge is checked on the key itself (must pass)
+  and on a corrupted copy (directions flipped, numbers doubled, half the
+  clauses dropped; must fail). A second judge (`kimi-k3`) measures agreement.
+  Every run also records routing against `required_modalities`, retrieval
+  against hand-labelled pages, latency, tokens, finish reasons, and
+  capitalised terms of the answer found in neither the question nor any
+  source.
+- **Rejected.** Judge-only scoring (numbers deserve exact checks); a judge
+  from the answering model's family (shared blind spots); one run per
+  question (a 1-in-3 failure would be invisible); a phrase list for refusals
+  (it failed in both directions on real answers).
+- **Why.** The assignment ships references and no scorer, and says deciding
+  how to measure is part of the task. A reviewer can rerun one command and
+  read per-question evidence.
+- **Cost.** A dev round is about 480k answering tokens and 450 s, plus judge
+  calls; evaluation dominated API spend (about 3.7M answering tokens in the
+  heaviest round, part of it reruns caused by wrong references of our own).
+  The judge reads the reference, not the filings, so it enforces the
+  reference's wording and cannot see errors the reference does not cover.
+  The extra questions were written after seeing the dev set and revised after
+  a first run: a regression set, not a held-out set. Judge agreement drops
+  from 94% on the dev set to 78% on the extra set.
+- **Evidence.** Final code, dev: 29/30 runs, 9 of 10 questions passing every
+  run; numeric 6/6, entity 6/6, judge 17/18; tiers 9/9, 15/15, 5/6; judge
+  sanity 6/6 and 6/6. Extra: 30/33; declines 9/9, numeric 12/12, entity 3/3,
+  judge 6/9; sanity 3/3 and 3/3. Across four rounds on near-identical prompts
+  the dev score was 29, 29, 30 and 28. The evaluation corrected us twice: one
+  extra question expected a refusal for Apple's FY2022 revenue, but the
+  FY2024 10-K carries it as a comparative column and the agent was right; the
+  same false claim ("FY2023 figures exist only in SQL") sat in the search
+  tool's description and was removed.
+- **Report sentence (draft).** Each question runs three times and is scored
+  by the key's own mode: numbers by tolerance on a value of the right kind,
+  entity answers by the first company named plus the number, and the rest by
+  a judge from a different model family, which must pass the reference itself
+  and fail a corrupted copy before its verdicts count (6/6 and 6/6). A second
+  judge agreed on 94% of verdicts. On the final code the dev set scores 29/30
+  with routing 30/30 and retrieval 15/15; across four rounds on
+  near-identical prompts it scored 28 to 30, so the figure is a sample, not a
+  constant.
+
+## D15. Grounding over reference-matching: facts only from tool results, pages from markers
+
+- **Chosen.** Rule 1 forbids any figure, name, product, quotation or
+  explanation that is not in a tool result, "even as an example or a
+  comparison". Each chunk records where every page begins; excerpts carry
+  `[p. N]` markers, and a citation must use the marker that precedes the
+  quoted text, never a range.
+- **Rejected.** Letting the model enrich answers from what it knows about the
+  companies (it reads better and matches references more often); citing a
+  chunk's page range.
+- **Why.** The customer asked for answers that "stay grounded in the provided
+  documents and data". An earlier run named products the filings never
+  mention, and page ranges put quotations on the wrong page.
+- **Cost.** The one dev failure is this rule at work. q_025's reference lists
+  "recurring revenue from subscriptions" and iCloud among the reasons
+  Services matters; the word "recurring" appears nowhere in Apple's FY2025
+  10-K, and iCloud only in an Item 8 note (p. 36–37). A grounded answer omits
+  them and the judge marks them missing (1 of 3 runs). A hidden set scored
+  against similar references will cost points the same way.
+- **Evidence.** Unsupported-term check: 0 of 63 final runs flagged.
+  Quotation check (`scripts/check_quotes.py`, offline, against the index):
+  of the shipped model's 111 cited quotations in the 63 final runs, 110 are
+  verbatim on a page their paragraph cites and none sits on another page
+  (dev 74 of 75, the odd one a reworded quotation in q_014 run 3; extra 36 of
+  36). Before the page markers, the audit recorded in commit c524f50 found 16
+  of 22 on the cited page in one dev run. The check sees double-quoted
+  passages of five or more words whose paragraph carries a citation in a form
+  it parses; it does not judge paraphrase. A manual audit of
+  `dev_answers.json` found every number, quotation and page consistent with
+  the sources and one counting slip (q_025 says "six offerings" and lists
+  five), kept as produced.
+- **Report sentence (draft).** Grounding was chosen over matching the
+  references: every figure, name and quotation must come from a tool result,
+  and each excerpt marks its page starts so a citation names the exact page
+  (quotations on the cited page: 16 of 22 before, 110 of 111 after). The
+  price shows in the
+  one dev failure: the reference credits Services with "recurring revenue
+  from subscriptions", wording Apple's FY2025 10-K never uses, so the
+  grounded answer omits it and the judge marks it missing.
+
+## D16. Model choice: qwen3p8-max shipped; glm-5p3-flash, measured afterwards, equal or better at 1/13 the price
+
+- **Shipped.** Chat `qwen3p8-max`; embeddings `qwen3-embedding-8b` (4096
+  dimensions, stored as float16); judges `deepseek-v4p1-flash` and `kimi-k3`.
+  All are overridable through environment variables (`FIREWORKS_MODEL` for
+  the agent).
+- **How it was chosen.** From a five-model tool-calling smoke test
+  (`scripts/smoke_test_models.py`; output recorded on 2026-11-09 in
+  `eval/model_smoke_test.txt`: all five candidates return a well-formed
+  `run_sql` call, in 0.5 to 4.0 s). No answer-quality comparison had been run
+  when the code was frozen.
+- **Comparison after the freeze (2026-11-09).** Same code and prompt, agent
+  switched through `FIREWORKS_MODEL`, three runs per question, primary judge
+  only. The two alternatives are the smoke-test candidates from families other
+  than both judges'.
+
+  | Agent model | List price per 1M tokens, input / output | Dev | Extra | Mean latency, dev / extra | Mean tokens, dev / extra | Mean cost per question, dev / extra | Cited quotations verbatim on a cited page |
+  |---|---|---|---|---|---|---|---|
+  | qwen3p8-max (shipped) | $2.00 / $6.00 | 29/30 | 30/33 | 6.0 s / 4.6 s | 15.9k / 14.1k | 3.6¢ / 3.1¢ | 110 of 111 |
+  | glm-5p3-flash | $0.15 / $0.50 | 30/30 | 33/33 | 9.0 s / 5.9 s | 16.6k / 11.9k | 0.28¢ / 0.20¢ | 99 of 99 |
+  | gpt-oss-120b | $0.15 / $0.60 | 20/30 | not run | 8.3 s | 21.1k | 0.38¢ | none in a form the check parses |
+
+  Routing and retrieval were complete in every run of every row. Cost is
+  prompt tokens at the input price plus completion tokens at the output
+  price, with no cache discount.
+- **What the alternatives did.** glm-5p3-flash passed everything, including
+  the two cases the shipped model fails: q_025 3 of 3 without the wording the
+  filing lacks ("recurring" and "iCloud" appear in none of its answers), and
+  x_010 3 of 3, quoting the Item 8 note on p. 88 that the shipped model's
+  answers never reach. Its answers are as long as the shipped model's (q_006:
+  557 to 666 words). It is slower: SQL lookups 3.4 s against 2.2 s, filing
+  questions 13.3 s against 8.6 s. gpt-oss-120b failed every tier-3 run (q_022
+  and q_025 0 of 3), hit the step cap in 3 of 30 runs, made an arithmetic slip
+  the SQL calculator would have prevented (11.3% for 11.7%) and ignored the
+  citation format (bracketed page ranges, no quotation with its page).
+- **Reading.** On 21 questions × 3 runs the cheaper model is not worse and
+  costs about one thirteenth per question. The four-run gap (63/63 against
+  59/63) is one judge-noise run plus one systematic question, so "equal or
+  better" is the honest reading, not "better". Not covered: a manual audit of
+  glm-5p3-flash's answers like the one `dev_answers.json` got; the thinking
+  and top_k ablations, run on the shipped model only; any question outside
+  these 21. The prompt was tuned on qwen3p8-max and ran unchanged on the
+  others.
+- **Cost of the choice as shipped.** About 3.6¢ per dev question against
+  0.28¢. The price buys 30% to 50% lower latency and nothing measurable in
+  accuracy.
+- **Decided on 2026-11-09: keep the shipped default.** Every manual audit and
+  both ablations were done on qwen3p8-max, and the comparison came after the
+  code freeze. The report states the finding and names the switch
+  (`FIREWORKS_MODEL`); changing the default is the first improvement, to be
+  done with a manual audit of glm-5p3-flash's answers, a regenerated
+  `dev_answers.json` and updated README numbers.
+- **Sources.** `eval/dev_agent_glm-5p3-flash_*`,
+  `eval/extra_agent_glm-5p3-flash_*`, `eval/dev_agent_gpt-oss-120b_*`,
+  `eval/model_smoke_test.txt`; prices from the Fireworks pricing page and
+  model pages on 2026-11-09; quotation counts from `scripts/check_quotes.py`.
+  The three comparison rounds used about 1.5M answering tokens, almost all at
+  the cheaper models' prices.
+- **In the report.** Table 1 rows, the second trade-off row, the first of
+  "Two things I got wrong" and the first improvement.
+
+## D17. Model-written SQL behind a read-only policy, not query templates
+
+- **Chosen.** The model writes one SQLite SELECT or WITH statement. A lexical
+  validator (comments, quoted identifiers and string literals are tokenised
+  before the policy applies; one statement; forbidden keywords), a read-only
+  connection (`mode=ro`, `query_only`), an authorizer that permits reads and
+  safe functions only, a 5-second timeout and a 50-row cap enforce the
+  policy. Results come back as JSON with the statement, columns, raw rows, a
+  truncation flag and a units note. The tool description carries the live
+  schema plus dataset notes (annual rows in raw USD; compare by fiscal_year;
+  Alphabet's hedging line is a reconciliation item; Apple reports Americas,
+  not United States; LAG before filtering; no integer division). The same
+  tool is the calculator for figures read from a filing.
+- **Rejected.** Hand-written parameterised queries per question type (they
+  cannot cover unseen questions); a text-to-SQL framework; schema
+  introspection by the model (PRAGMA is blocked; the schema sits in the
+  description).
+- **Why.** The hidden set asks questions templates would not anticipate;
+  free-form SQL generalises, and on a 49 KB database a strict read-only
+  sandbox is cheap.
+- **Cost.** A wrong query returns a wrong number with full confidence; the
+  mitigation is that every statement and its rows are returned as evidence.
+  The dataset notes were learned while validating four dev questions by hand
+  (`queries/`), so they are fitted to this dataset, though they state facts
+  about the data, not answers.
+- **Evidence.** SQL-only dev questions: 15 of 15 runs (q_001, q_008, q_011,
+  q_018, q_022); extra x_004 to x_006 9 of 9; arithmetic on filing figures
+  (x_007) 3 of 3. q_022 reconciles the segment changes to the consolidated
+  change, hedging line included. `tests/test_sql_tool.py` covers writes,
+  PRAGMA, ATTACH, load_extension, a recursive-query timeout, a missing
+  database not being created, and table-only reads being allowed.
+  `queries/README.md` holds the hand-validated reference queries.
+- **Report sentence (draft).** The model writes SQL itself; a lexical
+  validator, a read-only connection with an authorizer, a 5-second timeout
+  and a 50-row cap make that safe, and the tool description carries the
+  schema plus the dataset's traps (fiscal-year alignment, raw-dollar units,
+  Alphabet's hedging line as a reconciliation item). All 15 runs of the
+  SQL-only dev questions passed, and the same tool does the arithmetic on
+  figures read from a filing.
+
+## Open notes
+
+- Decided on 2026-11-09: the default agent model stays qwen3p8-max; the
+  report presents glm-5p3-flash as the first improvement (D16).
+- Decided on 2026-11-09: the "800-token" label and its comment stay as they
+  are in the code and the README; the report states the estimate from the
+  logs (D1).
+- Added after tag `v1.0-submission`, in one commit: `docs/report.md`,
+  `docs/decisions.md`, `docs/figures/pdf_pipeline.mmd`,
+  `scripts/check_quotes.py`, `eval/model_smoke_test.txt`, and the results and
+  summaries of three comparison rounds (`eval/dev_agent_glm-5p3-flash_*`,
+  `eval/dev_agent_gpt-oss-120b_*`, `eval/extra_agent_glm-5p3-flash_*`). The
+  submission tag that includes them is `v1.1-submission`. No existing file
+  changed between the two tags, and the offline suite passes with the new
+  files present (206 passed, 2 skipped).
+- The README does not mention `scripts/check_quotes.py` or the comparison
+  files. Its numbers (29/30, 30/33, 206 tests) are unchanged.
+- Report length: `docs/report.md` renders to two pages at 11 pt Helvetica,
+  1-inch margins and single spacing, with three lines to spare, in a scratch
+  Markdown-to-PDF render. GitHub shows no pages.
+- Known, accepted defects to disclose: q_025 says "six offerings" and lists
+  five; x_010 misses the Item 8 definition on every run of the shipped model.
+- Item 15 (44 chunks) and `other` (13) are indexed but not filterable. No
+  failed run in the final evaluation traces to them, so this stays a
+  limitation, not an improvement item.
+- The tests pin page numbers and table rows read off the shipped PDFs; the
+  README says so.
+
+## Improvement candidates, each tied to an observed result
+
+1. Default agent model. glm-5p3-flash scored 63/63 against 59/63 at about one
+   thirteenth of the cost per question (D16). Change: make it the default
+   after a manual audit of its answers like the shipped model's, or route
+   SQL-only lookups to it first. Metric: cost per question from 3.6¢ to about
+   0.3¢ with the pass rate unchanged; expect 30% to 50% more latency.
+2. Definitions that live only in financial-statement notes. x_010 fails 3 of
+   3 with the shipped model: "Other Bets is a combination of multiple
+   operating segments that are not individually material" appears only in
+   Item 8 (p. 86–88), and rule 6 sends theme questions to Items 1 and 7.
+   glm-5p3-flash finds the note, so part of the failure is the shipped model
+   following the rule to the letter. Change: name the Item 8 notes in rule 6
+   for definition questions, or widen the candidate set and rerank (the hook
+   exists). Metric: x_010 from 0/3.
+3. Answer length on narrative questions, for both models. q_006 runs about
+   600 words against a reference of under 50, and synthesis answers keep bold
+   sub-headings the format rule forbids (D10). Change: a word budget per
+   question type, or a final tightening call that could also catch the
+   counting slip in q_025. Metric: answer words, with judge passes unchanged.
+4. Prompt-token cost. Prompt tokens are 93% of all tokens (445k of 478k in
+   the dev round); a five-excerpt search adds 6k to 9k; filing questions cost
+   13k to 36k tokens against 6k for SQL lookups. Returning fewer excerpts
+   does not help (D6). Change: smaller excerpts or a sentence window around
+   the matching passage, and check whether prompt caching applies to the
+   2.8k-token static prefix. Metric: tokens per filing question with
+   retrieval and pass rate unchanged.
+5. Evaluation that reads the evidence. The judge sees only the reference: it
+   failed a grounded answer for omitting wording the filing does not contain
+   (q_025) and cannot see errors the reference does not cover. Change: give
+   the judge the cited excerpts, and add a held-out set written without sight
+   of the dev set, with references verified against the data. Metric: judge
+   agreement, 78% on the extra set today.
+
+Limitations without an observed failure, to state rather than list as
+improvements: single-turn questions only; section and table rules verified on
+three filers and two years; fusion weights untuned; no request rate limiting.
+
+## Report assets
+
+- `docs/figures/pdf_pipeline.mmd` (Mermaid, author's own, 2026-11-06): the
+  PDF tool at function level in four stages, `extract_pages` →
+  `chunk_pages` → `build_index` → `run_search` / `search`. Checked against the
+  code on 2026-11-06: accurate at that level. Details it flattens, in case a
+  caption or the text needs them: per line, the bold `Item` header test runs
+  before the boilerplate test and also turns text on for a contents page, so
+  nodes F, G and H are one step with that precedence; the next chunk starts
+  at a word boundary (node N); zero-BM25 chunks earn no rank credit (node X);
+  reuse of the disk index is gated by the signature (model, chunk parameters,
+  PDF SHA-256) and the index files' checksums (nodes S and T); table rows are
+  appended only on non-contents pages that kept text (node I is right).
+- Where it fits: it is a code walkthrough, so the README's "how the filings
+  tool works" section or an appendix, not the body of the 1–2 page report. If
+  the report carries one figure, it should be the system-level picture (API →
+  agent loop → `run_sql` / `search_filings` → evidence → answer, with index
+  building as an offline box), and this pipeline collapses to one row of four
+  boxes inside it. Decide at assembly time from the page budget.
+- The four stage names are also the order for the retrieval paragraph:
+  extract (D2, D3, D4), chunk (D1), index (D5, D7), search (D6).
+- Logistics: Mermaid does not render in a PDF export; export to SVG or PNG
+  (mermaid CLI or mermaid.live) before the report is rendered.
+- The README carries a text diagram of the system (question, agent loop, two
+  tools, evidence, server, UI); it is the starting point if the report gets
+  one system-level figure.
