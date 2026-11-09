@@ -104,7 +104,8 @@ def test_tools_are_the_two_specs_with_the_live_schema(tools):
 
 def test_system_prompt_states_data_bounds_rules_and_format():
     for must in ("run_sql", "search_filings", "2023-2025", "2024 and 2025", "September", "June", "December",
-                 "memory", "arithmetic in SQL", "Stop as soon as", "say so", "billion", "10-K, p."):
+                 "figure or a fact from memory", "arithmetic in SQL", "Stop as soon as", "say so", "billion",
+                 "10-K, p.", "[p. N]"):
         assert must in agent.SYSTEM_PROMPT, must
 
 

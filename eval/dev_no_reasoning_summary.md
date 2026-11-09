@@ -1,5 +1,7 @@
 # Evaluation: dev_no_reasoning (dev_questions_with_answers.json, reasoning_effort=none)
 
+Run on the prompt of commit 0416bb8, before the grounding rule and the [p. N] page markers. Its reasoning-on counterpart is that commit's dev run (28/30, mean 15,359 tokens, 5.4 s), not the final `dev_summary.md`.
+
 10 questions × 3 runs. Passes 27/30 (90%); 9 questions passed every run; 10 were consistent across runs. Routing 30/30, retrieval 15/15.
 
 | id | tier | scoring | required | passes | routing | retrieval | consistent | mean s | mean tokens |

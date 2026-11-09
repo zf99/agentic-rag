@@ -133,10 +133,26 @@ class Chunk:
     page_start: int
     page_end: int
     text: str
+    page_marks: list[list[int]] = field(default_factory=list)   # [offset in text, page] where each page's text begins
 
     @property
     def pages(self) -> str:
         return str(self.page_start) if self.page_start == self.page_end else f"{self.page_start}-{self.page_end}"
+
+    def marked_text(self) -> str:
+        """The text with "[p. N]" where each page begins, so a citation can name the exact page.
+
+        A chunk that spans pages gives the model only a range otherwise, and it
+        guessed the wrong page in about half the cases measured on the dev answers.
+        """
+        marks = self.page_marks or [[0, self.page_start]]
+        out, previous = [], 0
+        for offset, page in marks:
+            out.append(self.text[previous:offset])
+            out.append(f"[p. {page}] ")
+            previous = offset
+        out.append(self.text[previous:])
+        return "".join(out)
 
 
 @dataclass
@@ -398,7 +414,8 @@ def chunk_pages(pages: Sequence[Page], *, company: str, fiscal_year: int, file: 
     split hard at the target. The next chunk starts at the first whitespace
     inside the overlap, so chunks begin on a word boundary and the overlap is
     at most the nominal size. page_start/page_end are the pages the chunk's
-    text came from. Chunks never mix sections.
+    text came from, and page_marks records the offset in the chunk's text where
+    each page begins. Chunks never mix sections.
     """
     target = min(int(CHUNK_TOKENS * CHARS_PER_TOKEN), MAX_CHUNK_CHARS)
     overlap = int(CHUNK_OVERLAP_TOKENS * CHARS_PER_TOKEN)
@@ -438,11 +455,15 @@ def chunk_pages(pages: Sequence[Page], *, company: str, fiscal_year: int, file: 
             if content_start < content_end:
                 first = bisect_right(ends, content_start)
                 last = bisect_left(starts, content_end) - 1
+                marks: list[list[int]] = []
+                for k in range(first, last + 1):
+                    if not marks or marks[-1][1] != spans[k][2]:
+                        marks.append([max(spans[k][0], content_start) - content_start, spans[k][2]])
                 chunks.append(Chunk(
                     company=company, fiscal_year=fiscal_year, file=file,
                     section=section,
                     page_start=spans[first][2], page_end=spans[last][2],
-                    text=window.strip(),
+                    text=window.strip(), page_marks=marks,
                 ))
             if end == len(text):
                 break
@@ -501,7 +522,7 @@ def _index_signature(pdf_dir: Path, model_name: str) -> dict[str, Any]:
         size, digest = _file_digest(path)
         files[path.name] = {"size": size, "sha256": digest}
     return {
-        "version": 2, "model_name": model_name, "files": files,
+        "version": 3, "model_name": model_name, "files": files,
         "chunk_tokens": CHUNK_TOKENS, "chunk_overlap_tokens": CHUNK_OVERLAP_TOKENS,
         "chars_per_token": CHARS_PER_TOKEN, "max_chunk_chars": MAX_CHUNK_CHARS,
         "boilerplate_fraction": BOILERPLATE_PAGE_FRACTION,
@@ -550,13 +571,18 @@ def build_index(
                                   company=company, fiscal_year=year, file=name))
     if not chunks:
         raise ValueError("PDF filings contain no indexable text")
-    log.info("building index at %s: %d chunks from %d PDFs, embedding with %s",
-             index_dir, len(chunks), len(signature["files"]), model_name)
-    batches = []
-    for start in range(0, len(chunks), EMBED_BATCH_SIZE):
-        texts = [chunk.text for chunk in chunks[start:start + EMBED_BATCH_SIZE]]
-        batches.append(_normalise_vectors(embed_fn(texts), len(texts)))
-    vectors = np.concatenate(batches, axis=0)
+    vectors = _stored_vectors_for(index_dir, chunks, model_name)
+    if vectors is not None:
+        log.info("rebuilding index at %s: %d chunks with unchanged texts, stored embeddings reused",
+                 index_dir, len(chunks))
+    else:
+        log.info("building index at %s: %d chunks from %d PDFs, embedding with %s",
+                 index_dir, len(chunks), len(signature["files"]), model_name)
+        batches = []
+        for start in range(0, len(chunks), EMBED_BATCH_SIZE):
+            texts = [chunk.text for chunk in chunks[start:start + EMBED_BATCH_SIZE]]
+            batches.append(_normalise_vectors(embed_fn(texts), len(texts)))
+        vectors = np.concatenate(batches, axis=0)
     if signature != _index_signature(pdf_dir, model_name):
         raise ValueError("PDF files changed during index construction; retry the build")
     meta = {**signature, "embedding_dim": vectors.shape[1], "chunk_count": len(chunks)}
@@ -578,6 +604,45 @@ def build_index(
         for name in (CHUNKS_FILE, EMBEDDINGS_FILE, META_FILE):
             os.replace(staging / name, index_dir / name)
     return index
+
+
+def _stored_vectors_for(index_dir: Path, chunks: Sequence[Chunk], model_name: str) -> np.ndarray | None:
+    """Embeddings already on disk for exactly these chunk texts and this model, else None.
+
+    A metadata-only change (page marks, a new index version) then costs no
+    embedding call. The stored index may be stale by its own signature; only the
+    texts, their order and the model have to match.
+    """
+    try:
+        meta = json.loads((index_dir / META_FILE).read_text(encoding="utf-8"))
+        if meta.get("model_name") != model_name:
+            return None
+        stored_texts = [json.loads(line)["text"] for line in
+                        (index_dir / CHUNKS_FILE).read_text(encoding="utf-8").splitlines()]
+        if len(stored_texts) != len(chunks) or any(a != c.text for a, c in zip(stored_texts, chunks)):
+            return None
+        stored = np.load(index_dir / EMBEDDINGS_FILE, allow_pickle=False)
+        if stored.shape[0] != len(chunks):
+            return None
+        return _normalise_vectors(stored, len(chunks))
+    except (OSError, ValueError, TypeError, KeyError, EOFError):
+        return None
+
+
+def _valid_marks(chunk: Chunk) -> bool:
+    """page_marks: offsets strictly increasing from 0 inside the text, pages within the chunk's range, in order."""
+    marks = chunk.page_marks
+    if not marks:
+        return True
+    previous_offset, previous_page = -1, chunk.page_start - 1
+    for mark in marks:
+        if not (isinstance(mark, (list, tuple)) and len(mark) == 2 and all(type(v) is int for v in mark)):
+            return False
+        offset, page = mark
+        if not (previous_offset < offset < len(chunk.text)) or not (previous_page < page <= chunk.page_end):
+            return False
+        previous_offset, previous_page = offset, page
+    return marks[0][0] == 0 and marks[0][1] == chunk.page_start
 
 
 def _reject(level: int, message: str, *args) -> None:
@@ -616,7 +681,8 @@ def load_index(index_dir: Path, pdf_dir: Path, *, model_name: str) -> FilingsInd
             company, year = parse_filename(chunk.file)
             if (chunk.file not in signature["files"] or chunk.company != company
                     or chunk.fiscal_year != year or not chunk.section
-                    or not chunk.text.strip() or not 1 <= chunk.page_start <= chunk.page_end):
+                    or not chunk.text.strip() or not 1 <= chunk.page_start <= chunk.page_end
+                    or not _valid_marks(chunk)):
                 return _reject(logging.WARNING, "malformed chunk %s p%s", chunk.file, chunk.pages)
         stored = np.load(index_dir / EMBEDDINGS_FILE, allow_pickle=False)
         if stored.dtype != EMBEDDING_DTYPE or stored.shape != (len(chunks), meta["embedding_dim"]):
@@ -665,8 +731,9 @@ def search(
        VECTOR_WEIGHT/(RRF_K + rank) + BM25_WEIGHT/(RRF_K + rank).
     5. If rerank_fn is given, call it once with (query, candidate texts) and
        order by its scores instead. Default None: no rerank call is ever made.
-    6. hits = top_k dicts with keys company, fiscal_year, section, pages, text,
-       score (rounded to 4 places), best first.
+    6. hits = top_k dicts with keys company, fiscal_year, section, pages, text
+       (Chunk.marked_text: "[p. N]" where each page begins), score (rounded to
+       4 places), best first.
     """
     result = SearchResult(query=query, filters={
         key: value for key, value in
@@ -709,7 +776,7 @@ def search(
             c = index.chunks[i]
             result.hits.append({
                 "company": c.company, "fiscal_year": c.fiscal_year,
-                "section": c.section, "pages": c.pages, "text": c.text,
+                "section": c.section, "pages": c.pages, "text": c.marked_text(),
                 "score": round(float(scores[i]), 4),
             })
     except Exception as exc:
@@ -734,7 +801,8 @@ def search_tool_spec() -> dict[str, Any]:
             "name": "search_filings",
             "description": (
                 "Search the six 10-K filings (AAPL, MSFT, GOOGL; fiscal years 2024 and 2025) "
-                "and return verbatim excerpts with page numbers. Use it for narrative content: "
+                "and return verbatim excerpts in which every page start is marked as [p. N]. "
+                "Use it for narrative content: "
                 "risk factors, strategy, segment and geography definitions, management's "
                 "explanation of why a number changed, and figures that are not in the SQL "
                 "database such as YouTube ads revenue. Use run_sql for any number that is in "
@@ -752,7 +820,9 @@ def search_tool_spec() -> dict[str, Any]:
                 "Write the query in the filing's own vocabulary and include specific names "
                 "(segment, region, product). If results are off-topic, rephrase or drop the "
                 "section filter. Quote or closely paraphrase the excerpts and cite company, "
-                "fiscal year and page. " + UNITS_NOTE
+                "fiscal year and the page whose [p. N] marker precedes the quoted text, e.g. "
+                "\"AAPL FY2025 10-K, p. 24\"; never cite a range when a marker names the page. "
+                + UNITS_NOTE
             ),
             "parameters": {
                 "type": "object",

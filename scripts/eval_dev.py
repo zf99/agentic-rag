@@ -25,6 +25,7 @@ from app import agent  # noqa: E402
 from app import eval as ev  # noqa: E402
 from app.config import load_settings  # noqa: E402
 from app.llm import LLM  # noqa: E402
+from app.tools import pdf_tool  # noqa: E402
 
 KEY_FILE = ROOT / "questions" / "dev_questions_with_answers.json"
 TEMPLATE_FILE = ROOT / "questions" / "dev_answers_example.json"
@@ -72,11 +73,14 @@ def main() -> int:
               f"tools={record['modalities']} routing={'ok' if record['routing_ok'] else 'MISS'} "
               f"retrieval={record['retrieval_hit']} | {record['elapsed']}s "
               f"{record['prompt_tokens'] + record['completion_tokens']} tokens"
+              + (f" | unsupported={record['unsupported_terms']}" if record.get("unsupported_terms") else "")
               + ("" if record["passed"] else f"\n    {record['detail'][:300]}"), flush=True)
 
     started = time.time()
+    chunks_file = settings.index_dir / pdf_tool.CHUNKS_FILE
+    known = ev.known_text(chunks_file, settings.db_path) if chunks_file.exists() else None
     report = ev.evaluate(items, lambda q: agent.answer_question(q, reasoning_effort=args.reasoning_effort), judge,
-                         runs=args.runs, second_judge=second, on_progress=progress)
+                         runs=args.runs, second_judge=second, on_progress=progress, known=known)
     report["judge_sanity"] = sanity
     report["config"] = {"chat_model": settings.chat_model, "embedding_model": settings.embedding_model,
                         "judge_model": args.judge_model, "second_judge_model": args.second_judge_model if second else None,

@@ -278,6 +278,36 @@ def test_chunks_start_on_word_boundaries(index):
     assert checked > len(index.chunks) // 2
 
 
+def test_chunk_pages_records_where_each_page_begins():
+    pages = [pdf_tool.Page(4, False, [pdf_tool.Segment("1", "First section")]),
+             pdf_tool.Page(5, False, [pdf_tool.Segment("1", "Continuation")])]
+    (chunk,) = pdf_tool.chunk_pages(pages, company="AAPL", fiscal_year=2025, file=AAPL25)
+    assert chunk.text == "First section\n\nContinuation" and chunk.page_marks == [[0, 4], [15, 5]]
+    assert chunk.marked_text() == "[p. 4] First section\n\n[p. 5] Continuation"
+    assert Chunk("AAPL", 2025, AAPL25, "1", 9, 9, "one page").marked_text() == "[p. 9] one page"
+
+
+def test_page_marks_point_at_text_that_is_really_on_that_page(index):
+    doc = pymupdf.open(PDF_DIR / AAPL25)
+    squeeze = lambda s: re.sub(r"\s+", "", s)
+    page_text = {i + 1: squeeze(doc.load_page(i).get_text("text")) for i in range(doc.page_count)}
+    checked = 0
+    for chunk in by_file(index, AAPL25):
+        assert chunk.page_marks[0] == [0, chunk.page_start] and chunk.page_marks[-1][1] == chunk.page_end
+        for offset, page in chunk.page_marks[1:]:
+            probe = squeeze(chunk.text[offset:offset + 60])
+            assert probe[:40] in page_text[page], (chunk.pages, page, probe)
+            checked += 1
+    assert checked > 50
+
+
+def test_hits_mark_every_page_start(index):
+    result = pdf_tool.search(index, "Greater China net sales", fake_embed, company="AAPL", fiscal_year=2025, section="7")
+    assert result.ok and all(h["text"].startswith("[p. ") for h in result.hits)
+    spanning = [h for h in result.hits if "-" in h["pages"]]
+    assert spanning and all(h["text"].count("[p. ") >= 2 for h in spanning)
+
+
 def test_pages_label_is_a_range_when_a_chunk_spans_pages():
     assert Chunk("AAPL", 2025, AAPL25, "1A", 10, 10, "x").pages == "10"
     assert Chunk("AAPL", 2025, AAPL25, "1A", 10, 11, "x").pages == "10-11"
@@ -413,7 +443,8 @@ def test_rerank_hook_is_off_by_default_and_honoured_when_given(index):
     assert result.ok and len(seen) == 1
     query, docs = seen[0]
     assert query == "supply chain" and 3 <= len(docs) <= 2 * pdf_tool.CANDIDATES_PER_RETRIEVER
-    assert result.hits[0]["text"] == docs[-1]
+    chunk = next(c for c in index.chunks if c.text == docs[-1])      # the reranker sees raw text
+    assert result.hits[0]["text"] == chunk.marked_text()
 
 
 # ---- output and tool spec ----------------------------------------------------
@@ -443,7 +474,7 @@ def test_tool_spec_is_complete():
     assert params["properties"]["fiscal_year"]["enum"] == list(pdf_tool.FISCAL_YEARS)
     assert params["properties"]["section"]["enum"] == list(pdf_tool.SECTIONS)
     assert params["properties"]["top_k"]["maximum"] == pdf_tool.MAX_TOP_K
-    for must in ("run_sql", "fiscal_year", "millions", "1A", "page", "comparative"):
+    for must in ("run_sql", "fiscal_year", "millions", "1A", "page", "comparative", "[p. N]"):
         assert must in fn["description"], must
     assert "TODO" not in fn["description"]
 
@@ -528,6 +559,52 @@ def test_chunk_pages_empty_input():
     assert pdf_tool.chunk_pages(
         [pdf_tool.Page(3, True, [])], company='AAPL', fiscal_year=2025, file=AAPL25,
     ) == []
+
+
+def test_build_reuses_stored_embeddings_when_texts_are_unchanged(tmp_path, monkeypatch):
+    pdfs, idx = tmp_path / 'pdfs', tmp_path / 'index'
+    pdfs.mkdir()
+    (pdfs / AAPL25).write_bytes(b'fake PDF for stub extraction')
+    pages = [pdf_tool.Page(4, False, [pdf_tool.Segment('1', 'Apple products and revenue')]),
+             pdf_tool.Page(5, False, [pdf_tool.Segment('1A', 'Supply chain risk factors')])]
+    monkeypatch.setattr(pdf_tool, 'extract_pages', lambda path: pages)
+    rec = RecordingEmbedder()
+    built = pdf_tool.build_index(pdfs, idx, rec, model_name='test')
+    assert len(rec.calls) == 1
+    # A metadata-only change: the stored index is stale by its signature, the texts are not.
+    meta = json.loads((idx / pdf_tool.META_FILE).read_text())
+    meta["version"] = 1
+    (idx / pdf_tool.META_FILE).write_text(json.dumps(meta))
+    assert pdf_tool.load_index(idx, pdfs, model_name='test') is None
+    again = pdf_tool.build_index(pdfs, idx, rec, model_name='test')
+    assert len(rec.calls) == 1 and np.allclose(again.embeddings, built.embeddings)
+    assert pdf_tool.load_index(idx, pdfs, model_name='test') is not None
+    # Another model's vectors are never reused.
+    assert pdf_tool.build_index(pdfs, idx, rec, model_name='other', force=True) and len(rec.calls) == 2
+    # A changed text is embedded again.
+    pages[0].segments[0].text = 'Apple products, services and revenue'
+    pdf_tool.build_index(pdfs, idx, rec, model_name='test', force=True)
+    assert len(rec.calls) == 3
+
+
+def test_load_index_rejects_inconsistent_page_marks(tmp_path, monkeypatch):
+    pdfs, idx = tmp_path / 'pdfs', tmp_path / 'index'
+    pdfs.mkdir()
+    (pdfs / AAPL25).write_bytes(b'fake PDF for stub extraction')
+    monkeypatch.setattr(pdf_tool, 'extract_pages', lambda path: [
+        pdf_tool.Page(4, False, [pdf_tool.Segment('1', 'Apple products and revenue')]),
+        pdf_tool.Page(5, False, [pdf_tool.Segment('1', 'Supply chain risk factors')]),
+    ])
+    pdf_tool.build_index(pdfs, idx, RecordingEmbedder(), model_name='test')
+    assert pdf_tool.load_index(idx, pdfs, model_name='test').chunks[0].page_marks == [[0, 4], [28, 5]]
+    for bad in ([[0, 4], [500, 5]], [[0, 4], [28, 7]], [[3, 4], [28, 5]], [[0, 4], [28, 5], [20, 5]]):
+        lines = [json.loads(l) for l in (idx / pdf_tool.CHUNKS_FILE).read_text().splitlines()]
+        lines[0]["page_marks"] = bad
+        (idx / pdf_tool.CHUNKS_FILE).write_text("".join(json.dumps(l) + "\n" for l in lines))
+        meta = json.loads((idx / pdf_tool.META_FILE).read_text())
+        meta["checksums"][pdf_tool.CHUNKS_FILE] = __import__("hashlib").sha256((idx / pdf_tool.CHUNKS_FILE).read_bytes()).hexdigest()
+        (idx / pdf_tool.META_FILE).write_text(json.dumps(meta))
+        assert pdf_tool.load_index(idx, pdfs, model_name='test') is None, bad
 
 
 def test_small_index_rejects_corrupt_cache_and_rebuilds(tmp_path, monkeypatch):

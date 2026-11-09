@@ -210,6 +210,45 @@ def test_fireworks_judge_retries_when_reasoning_eats_the_budget():
     assert calls == [ev.JUDGE_MAX_TOKENS] * 2
 
 
+# ---- grounding ---------------------------------------------------------------
+
+KNOWN = "other bets waymo isomorphic labs autonomous transportation and internet services. google cloud platform. apple services"
+
+
+@pytest.mark.parametrize("answer,expected", [
+    ("Revenues come chiefly from Waymo's ride-hailing, plus internet services such as Fiber/Verily-type offerings.", ["fiber", "verily"]),
+    ("Waymo and Isomorphic Labs are named; FY2025 revenue was $1.5 billion.", []),
+    ("- Caveat from the same table.\nFormulas: growth = a / b. Source: Google Cloud Platform.", []),   # line-initial and generic
+    ("Figures in millions of USD from the filing (Google Cloud).", []),
+    ("Tesla is not included, so there is no Tesla revenue data to report.", []),                    # named in the question
+])
+def test_unsupported_terms_flags_names_absent_from_question_and_sources(answer, expected):
+    assert ev.unsupported_terms(answer, "What was Tesla's revenue?", KNOWN) == expected
+
+
+def test_known_text_reads_chunks_and_database_names(tmp_path):
+    chunks = tmp_path / "chunks.jsonl"
+    chunks.write_text(json.dumps({"text": "Other Bets includes Waymo."}) + "\n" + json.dumps({"text": "Second chunk"}) + "\n")
+    import sqlite3
+    db = tmp_path / "f.db"
+    with sqlite3.connect(db) as con:
+        con.execute("CREATE TABLE companies (ticker TEXT, name TEXT)"); con.execute("INSERT INTO companies VALUES ('AAPL', 'Apple Inc.')")
+        con.execute("CREATE TABLE segment_revenue (segment_name TEXT)"); con.execute("INSERT INTO segment_revenue VALUES ('Intelligent Cloud')")
+        con.execute("CREATE TABLE geographic_revenue (region TEXT)"); con.execute("INSERT INTO geographic_revenue VALUES ('Greater China')")
+    known = ev.known_text(chunks, db)
+    assert "waymo" in known and "second chunk" in known and "apple inc." in known and "intelligent cloud" in known and "greater china" in known
+
+
+def test_evaluate_lists_unsupported_terms_per_run_when_known_text_is_given():
+    answer_fn = lambda q: make_result("Apple's revenue was $416.2 billion in FY2025, like Verily's.", sql=True)
+    report = ev.evaluate(KEY[:1], answer_fn, runs=2, known="apple revenue fy2025 billion")
+    row = report["questions"][0]
+    assert row["runs"][0]["unsupported_terms"] == ["verily"] and row["runs_with_unsupported_terms"] == 2
+    assert report["summary"]["runs_with_unsupported_terms"] == 2 and "verily" in ev.render_summary(report)
+    report = ev.evaluate(KEY[:1], answer_fn, runs=1)
+    assert report["questions"][0]["runs"][0]["unsupported_terms"] is None and report["summary"]["runs_with_unsupported_terms"] is None
+
+
 # ---- routing and retrieval ---------------------------------------------------
 
 def test_routing_uses_the_evidence_the_run_produced():

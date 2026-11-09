@@ -10,7 +10,9 @@ Scorers mirror the answer key's `evaluation` field:
 - declines (our extra set only): the answer states no figure for what was asked,
   and the judge confirms it says the data does not cover the question.
 Every run also records routing (the tools used cover required_modalities),
-retrieval (a filing hit on the expected pages), latency and tokens. Questions
+retrieval (a filing hit on the expected pages), latency, tokens and the
+capitalised terms of the answer that appear in no source (names a model can
+only have supplied from memory). Questions
 run several times because temperature 0 does not make the API deterministic;
 the summary reports passes per run and whether the runs agreed. The judge is
 checked on the key itself (must pass) and on a corrupted key (must fail), and
@@ -26,6 +28,7 @@ import re
 import statistics
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Callable, Sequence
 
 from app import agent
@@ -236,6 +239,52 @@ def score_answer(item: dict[str, Any], answer: str, judge: JudgeFn | None) -> Sc
     return Score(False, f"unknown evaluation mode {mode!r}")
 
 
+# ---- grounding ---------------------------------------------------------------
+
+GENERIC_TERMS = {"usd", "gaap", "sec", "md&a", "eps", "yoy", "formula", "formulas", "note", "notes", "source",
+                 "sources", "caveat", "total", "totals", "segment", "segments", "revenue", "revenues", "item"}
+_CAPITALISED = re.compile(r"(?<![\w.&])[A-Z][A-Za-z0-9+&’'-]{2,}")
+_INITIAL = re.compile(r"(^|[\n.!?:|*#•\-]\s*|[\(\[\"“])$")
+
+
+def known_text(chunks_file: Path | str, db_path: Path | str) -> str:
+    """Everything the agent could have read: all chunk texts plus the database's names, lower-cased."""
+    import sqlite3
+    parts = [json.loads(line)["text"] for line in Path(chunks_file).read_text(encoding="utf-8").splitlines()]
+    with sqlite3.connect(f"file:{Path(db_path).resolve()}?mode=ro", uri=True) as db:
+        for table, column in (("companies", "*"), ("segment_revenue", "segment_name"), ("geographic_revenue", "region")):
+            parts.append(" ".join(str(v) for row in db.execute(f"SELECT DISTINCT {column} FROM {table}") for v in row))
+    return "\n".join(parts).lower()
+
+
+def unsupported_terms(answer: str, question: str, known: str) -> list[str]:
+    """Capitalised terms inside sentences that occur in neither the question nor the sources.
+
+    A heuristic for the clearest kind of unsupported content, a product or
+    company the sources never name ("Fiber", "Verily"). Sentence-, line- and
+    cell-initial words, fiscal-year labels and a few generic words are skipped.
+    It cannot see a wrong count or a wrong attribution.
+    """
+    asked = {t.lower().rstrip("’'s") for t in _CAPITALISED.findall(question or "")}
+    flagged = []
+    for match in _CAPITALISED.finditer(answer or ""):
+        term = match.group(0).rstrip("’'s").rstrip("’'")
+        low = term.lower()
+        if len(term) < 3 or re.fullmatch(r"fy\d{2,4}", low) or low in GENERIC_TERMS or low in asked or low in flagged:
+            continue
+        if _INITIAL.search(answer[max(0, match.start() - 3):match.start()]):
+            continue
+        if low in known:
+            continue
+        parts = [p for p in re.split(r"[-’']", term) if len(p) > 2]
+        if len(parts) > 1:                               # "Verily-type", "Google-owned": judge each capitalised part
+            unknown = [p.lower() for p in parts if p[:1].isupper() and p.lower() not in known]
+            flagged.extend(u for u in unknown if u not in flagged)
+        else:
+            flagged.append(low)
+    return flagged
+
+
 # ---- routing and retrieval ---------------------------------------------------
 
 def modalities_used(result: agent.AgentResult) -> set[str]:
@@ -331,8 +380,12 @@ def evaluate(
     second_judge: JudgeFn | None = None,
     expected_pages: dict[str, list[list[tuple[str, int, int, int]]]] = EXPECTED_PAGES,
     on_progress: Callable[[str, dict[str, Any]], None] | None = None,
+    known: str | None = None,
 ) -> dict[str, Any]:
-    """Run every question `runs` times, score each run, and aggregate. JSON-serialisable."""
+    """Run every question `runs` times, score each run, and aggregate. JSON-serialisable.
+
+    known is known_text(); when given, each run lists its unsupported terms.
+    """
     started = time.time()
     rows: list[dict[str, Any]] = []
     agreements: list[bool] = []
@@ -354,6 +407,7 @@ def evaluate(
                 "retrieval_hit": retrieval_hit(result, expected),
                 "prompt_tokens": result.usage.prompt_tokens, "completion_tokens": result.usage.completion_tokens,
                 "reasoning_tokens": result.usage.reasoning_tokens, "elapsed": round(result.elapsed, 2),
+                "unsupported_terms": unsupported_terms(result.answer, item["question"], known) if known is not None else None,
             }
             if item.get("evaluation") == "llm_judge" and second_judge is not None:
                 second = score_judge(item["question"], item["gold_answer"], result.answer, second_judge)
@@ -373,6 +427,7 @@ def evaluate(
             "mean_elapsed": round(statistics.mean(r["elapsed"] for r in records), 2),
             "max_elapsed": max(r["elapsed"] for r in records),
             "mean_tokens": round(statistics.mean(tokens)), "max_tokens": max(tokens),
+            "runs_with_unsupported_terms": sum(bool(r["unsupported_terms"]) for r in records) if known is not None else None,
         })
     return {"runs": runs, "questions": rows, "summary": summarise(rows, runs, agreements),
             "elapsed": round(time.time() - started, 1)}
@@ -403,6 +458,8 @@ def summarise(rows: Sequence[dict[str, Any]], runs: int, agreements: Sequence[bo
         "routing": _ratio(sum(r["routing_passes"] for r in rows), total),
         "retrieval": _ratio(sum(r["retrieval_hits"] for r in applicable), runs * len(applicable)),
         "judge_agreement": round(sum(agreements) / len(agreements), 3) if agreements else None,
+        "runs_with_unsupported_terms": (sum(r["runs_with_unsupported_terms"] for r in rows)
+                                        if rows and rows[0]["runs_with_unsupported_terms"] is not None else None),
         "mean_elapsed": round(statistics.mean(r["mean_elapsed"] for r in rows), 1) if rows else None,
         "max_elapsed": max((r["max_elapsed"] for r in rows), default=None),
         "mean_tokens": round(statistics.mean(r["mean_tokens"] for r in rows)) if rows else None,
@@ -436,6 +493,10 @@ def render_summary(report: dict[str, Any]) -> str:
         lines.append(f"Judge sanity: reference answers passed {sanity['gold_passes']}/{sanity['judged']}, "
                      f"corrupted answers failed {sanity['corrupted_fails']}/{sanity['judged']}."
                      + (f" Failures: {'; '.join(sanity['failures'])}" if sanity["failures"] else ""))
+    if s.get("runs_with_unsupported_terms") is not None:
+        flagged = [(r["id"], x["run"], x["unsupported_terms"]) for r in report["questions"] for x in r["runs"] if x.get("unsupported_terms")]
+        lines.append(f"Runs with terms found in no source: {s['runs_with_unsupported_terms']}"
+                     + (": " + "; ".join(f"{qid} run {run} {terms}" for qid, run, terms in flagged) if flagged else "."))
     failures = [(r["id"], x["run"], x["detail"]) for r in report["questions"] for x in r["runs"] if not x["passed"]]
     if failures:
         lines += ["", "Failed runs:"] + [f"- {qid} run {run}: {detail}" for qid, run, detail in failures]

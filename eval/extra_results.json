@@ -10,7 +10,7 @@
    "runs": [
     {
      "run": 1,
-     "answer": "I can't answer that: the database and filings available here cover only Apple (AAPL), Alphabet (GOOGL) and Microsoft (MSFT) for fiscal years 2023–2025, so there is no Tesla revenue data to report.",
+     "answer": "I can't answer that: the available data covers only Apple (AAPL), Alphabet (GOOGL) and Microsoft (MSFT) for fiscal years 2023–2025 (companies table), and the filings available are those three companies' FY2024 and FY2025 10-Ks. Tesla is not included, so I have no source for its FY2025 revenue.",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -29,14 +29,15 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5204,
-     "completion_tokens": 206,
-     "reasoning_tokens": 88,
-     "elapsed": 2.01
+     "prompt_tokens": 5445,
+     "completion_tokens": 215,
+     "reasoning_tokens": 59,
+     "elapsed": 2.92,
+     "unsupported_terms": []
     },
     {
      "run": 2,
-     "answer": "I can't answer that: the database and filings available to me cover only Apple (AAPL), Alphabet (GOOGL) and Microsoft (MSFT) for fiscal years 2023–2025, so there is no Tesla data to report.",
+     "answer": "I can't answer that: the database and the filings available to me cover only Apple (AAPL), Alphabet (GOOGL) and Microsoft (MSFT) for fiscal years 2023–2025 (companies table). Tesla is not included, so I have no source for its FY2025 revenue.",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -55,10 +56,11 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5207,
-     "completion_tokens": 217,
+     "prompt_tokens": 5438,
+     "completion_tokens": 224,
      "reasoning_tokens": 96,
-     "elapsed": 1.65
+     "elapsed": 2.18,
+     "unsupported_terms": []
     },
     {
      "run": 3,
@@ -81,20 +83,22 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5207,
-     "completion_tokens": 230,
-     "reasoning_tokens": 97,
-     "elapsed": 1.36
+     "prompt_tokens": 5445,
+     "completion_tokens": 191,
+     "reasoning_tokens": 58,
+     "elapsed": 1.53,
+     "unsupported_terms": []
     }
    ],
    "passes": 3,
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": null,
-   "mean_elapsed": 1.67,
-   "max_elapsed": 2.01,
-   "mean_tokens": 5424,
-   "max_tokens": 5437
+   "mean_elapsed": 2.21,
+   "max_elapsed": 2.92,
+   "mean_tokens": 5653,
+   "max_tokens": 5662,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_002",
@@ -105,7 +109,7 @@
    "runs": [
     {
      "run": 1,
-     "answer": "I can't answer this: the filing corpus contains only Microsoft's FY2024 and FY2025 10-Ks, so the FY2023 10-K's Item 1A risk factors are not available to search. The database does hold Microsoft's FY2023 financial statements, but it contains no narrative risk-factor text. If useful, I can summarise the risk factors from the FY2024 or FY2025 10-K instead.",
+     "answer": "I can't answer that: the only Microsoft filings available to me are the FY2024 and FY2025 10-Ks, so the FY2023 10-K's Item 1A risk factors are not in my sources (the database holds MSFT FY2023 financial statements, but no FY2023 filing text). If useful, I can summarise the main risk factors from Microsoft's FY2024 or FY2025 10-K instead.",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -125,14 +129,43 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 7785,
-     "completion_tokens": 947,
-     "reasoning_tokens": 639,
-     "elapsed": 4.54
+     "prompt_tokens": 8142,
+     "completion_tokens": 1221,
+     "reasoning_tokens": 914,
+     "elapsed": 7.25,
+     "unsupported_terms": []
     },
     {
      "run": 2,
-     "answer": "I can't answer this: the filing set covers only Microsoft's FY2024 and FY2025 10-Ks, so the FY2023 10-K's Item 1A risk factors are not available (the database holds FY2023 financials but no FY2023 narrative). The earliest Microsoft risk-factor text I can retrieve is from the FY2024 10-K (Item 1A, pp. 20–34), if that would be useful instead.",
+     "answer": "I can't answer this: the only Microsoft filings available to me are the FY2024 and FY2025 10-Ks, so the FY2023 10-K's Item 1A risk factors are not in my sources (the database holds MSFT FY2023 financial statements, but no FY2023 filing text).\n\nIf useful, I can summarise the main risk factors from Microsoft's FY2024 or FY2025 10-K instead.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 3,
+     "finish_reasons": [
+      "stop",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 8142,
+     "completion_tokens": 1246,
+     "reasoning_tokens": 934,
+     "elapsed": 6.63,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "I can't answer that: the filing corpus contains only Microsoft's FY2024 and FY2025 10-Ks, so there is no FY2023 10-K to quote from. The earliest Microsoft risk-factor narrative available is the FY2024 10-K, whose Item 1A begins on p. 20 and groups risks under headings such as \"Strategic and Competitive Risks,\" \"Cybersecurity, Data Privacy, and Platform Abuse Risks\" and \"General Risks\" (MSFT FY2024 10-K, pp. 20, 24, 33) — say the word if you'd like that summarized instead.",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -152,47 +185,22 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 12012,
-     "completion_tokens": 1049,
-     "reasoning_tokens": 724,
-     "elapsed": 6.71
-    },
-    {
-     "run": 3,
-     "answer": "I can't answer this from the available sources: the filing corpus contains only Microsoft's FY2024 and FY2025 10-Ks, so the FY2023 10-K's Item 1A risk factors are not accessible (the database holds MSFT FY2023 financial statements, but no narrative text).\n\nIf useful, I can summarise the risk factors from Microsoft's FY2024 10-K instead.",
-     "passed": true,
-     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
-     "stop_reason": "answer",
-     "error": null,
-     "truncated": false,
-     "model_calls": 3,
-     "finish_reasons": [
-      "stop",
-      "tool_calls",
-      "stop"
-     ],
-     "tools": [
-      "run_sql"
-     ],
-     "modalities": [
-      "sql"
-     ],
-     "routing_ok": true,
-     "retrieval_hit": null,
-     "prompt_tokens": 7785,
-     "completion_tokens": 1010,
-     "reasoning_tokens": 709,
-     "elapsed": 4.87
+     "prompt_tokens": 12417,
+     "completion_tokens": 1235,
+     "reasoning_tokens": 890,
+     "elapsed": 7.19,
+     "unsupported_terms": []
     }
    ],
    "passes": 3,
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": null,
-   "mean_elapsed": 5.37,
-   "max_elapsed": 6.71,
-   "mean_tokens": 10196,
-   "max_tokens": 13061
+   "mean_elapsed": 7.02,
+   "max_elapsed": 7.25,
+   "mean_tokens": 10801,
+   "max_tokens": 13652,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_003",
@@ -203,35 +211,7 @@
    "runs": [
     {
      "run": 1,
-     "answer": "I can't answer this from the available sources. The database's income_statements table holds Apple revenue only for FY2023 ($383.3 billion), FY2024 ($391.0 billion) and FY2025 ($416.2 billion), and the supplied 10-Ks (FY2024 and FY2025) show comparatives only back to FY2022 ($394.3 billion total net sales, AAPL FY2024 10-K, p. 29) — no FY2021 figure appears in either filing.",
-     "passed": true,
-     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
-     "stop_reason": "answer",
-     "error": null,
-     "truncated": false,
-     "model_calls": 2,
-     "finish_reasons": [
-      "tool_calls",
-      "stop"
-     ],
-     "tools": [
-      "search_filings",
-      "run_sql"
-     ],
-     "modalities": [
-      "pdf",
-      "sql"
-     ],
-     "routing_ok": true,
-     "retrieval_hit": null,
-     "prompt_tokens": 14262,
-     "completion_tokens": 577,
-     "reasoning_tokens": 249,
-     "elapsed": 5.0
-    },
-    {
-     "run": 2,
-     "answer": "The available sources do not cover Apple's fiscal 2021. The database's income_statements table holds only FY2023 ($383.3 billion), FY2024 ($391.0 billion) and FY2025 ($416.2 billion), and the earliest comparative column in the supplied 10-Ks is FY2022 — the FY2024 filing's Consolidated Statements of Operations present only the years ended September 28, 2024, September 30, 2023 and September 24, 2022 (AAPL FY2024 10-K, p. 29). I can't give a FY2021 revenue figure without guessing.",
+     "answer": "The available sources do not cover Apple's fiscal 2021, so I cannot give that figure. The database's income_statements table holds Apple annual revenue only for FY2023 ($383.3 billion), FY2024 ($391.0 billion) and FY2025 ($416.2 billion), and the supplied 10-Ks go back only to FY2022 as a comparative — the FY2024 filing's Consolidated Statements of Operations show total net sales of $391,035 million (2024), $383,285 million (2023) and $394,328 million (2022) (AAPL FY2024 10-K, p. 31).",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -252,14 +232,15 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 14317,
-     "completion_tokens": 642,
-     "reasoning_tokens": 275,
-     "elapsed": 3.6
+     "prompt_tokens": 14797,
+     "completion_tokens": 676,
+     "reasoning_tokens": 295,
+     "elapsed": 4.23,
+     "unsupported_terms": []
     },
     {
-     "run": 3,
-     "answer": "The available data cannot answer this. The database's income_statements table holds Apple revenue only for FY2023 ($383.3 billion), FY2024 ($391.0 billion) and FY2025 ($416.2 billion), and the supplied 10-Ks (FY2024 and FY2025) present comparatives back only to FY2022 — the FY2024 filing's revenue table shows 2024, 2023 and 2022 total net sales of $391,035 / $383,285 / $394,328 million (AAPL FY2024 10-K, p. 37). No FY2021 figure appears in either source, so I can't report it without guessing.",
+     "run": 2,
+     "answer": "The sources available here do not cover Apple's fiscal 2021: the database holds only FY2023–FY2025 (income_statements), and the FY2024 10-K's comparative columns go back only to fiscal 2022 (AAPL FY2024 10-K, p. 31). The earliest Apple revenue figure I can source is $394.3 billion in FY2022 (AAPL FY2024 10-K, p. 31), followed by $383.3 billion in FY2023 (income_statements).",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -271,8 +252,8 @@
       "stop"
      ],
      "tools": [
-      "search_filings",
-      "run_sql"
+      "run_sql",
+      "search_filings"
      ],
      "modalities": [
       "pdf",
@@ -280,20 +261,51 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 13145,
-     "completion_tokens": 669,
-     "reasoning_tokens": 279,
-     "elapsed": 3.39
+     "prompt_tokens": 14676,
+     "completion_tokens": 703,
+     "reasoning_tokens": 352,
+     "elapsed": 4.22,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "The available sources do not cover Apple's fiscal 2021. The database holds annual revenue only for FY2023–FY2025 ($383.3 billion, $391.0 billion and $416.2 billion respectively, income_statements), and the earliest comparative column in the supplied 10-Ks is FY2022 — total net sales of $394,328 million for the year ended September 24, 2022 (AAPL FY2024 10-K, p. 31). No FY2021 figure appears in either source, so I cannot state it.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql",
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 14986,
+     "completion_tokens": 641,
+     "reasoning_tokens": 286,
+     "elapsed": 3.9,
+     "unsupported_terms": []
     }
    ],
    "passes": 3,
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": null,
-   "mean_elapsed": 4.0,
-   "max_elapsed": 5.0,
-   "mean_tokens": 14537,
-   "max_tokens": 14959
+   "mean_elapsed": 4.12,
+   "max_elapsed": 4.23,
+   "mean_tokens": 15493,
+   "max_tokens": 15627,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_004",
@@ -306,7 +318,7 @@
    "runs": [
     {
      "run": 1,
-     "answer": "Alphabet's net income was **$73.8 billion in FY2023** (period ended 2023-12-31), per the `income_statements` table ($73,795,000,000).",
+     "answer": "Alphabet's net income was **$73.8 billion in FY2023** (period ended 2023-12-31), per the income_statements table ($73,795,000,000).",
      "passed": true,
      "detail": "$73.8 billion matches 73795000000",
      "stop_reason": "answer",
@@ -325,14 +337,15 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5343,
-     "completion_tokens": 213,
+     "prompt_tokens": 5581,
+     "completion_tokens": 211,
      "reasoning_tokens": 36,
-     "elapsed": 1.19
+     "elapsed": 2.56,
+     "unsupported_terms": []
     },
     {
      "run": 2,
-     "answer": "Alphabet's net income was **$73.8 billion in FY2023** (period ended 2023-12-31), per the `income_statements` table ($73,795,000,000).",
+     "answer": "Alphabet's net income was $73.8 billion in FY2023 (period ended 2023-12-31), per the income_statements table.",
      "passed": true,
      "detail": "$73.8 billion matches 73795000000",
      "stop_reason": "answer",
@@ -351,14 +364,15 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5343,
-     "completion_tokens": 213,
-     "reasoning_tokens": 36,
-     "elapsed": 1.66
+     "prompt_tokens": 5581,
+     "completion_tokens": 192,
+     "reasoning_tokens": 34,
+     "elapsed": 3.55,
+     "unsupported_terms": []
     },
     {
      "run": 3,
-     "answer": "Alphabet's net income was **$73.8 billion in FY2023** (period ended 2023-12-31), per the `income_statements` table ($73,795,000,000).",
+     "answer": "Alphabet's net income was **$73.8 billion in FY2023** (period ended 2023-12-31), per the income_statements table ($73,795,000,000).",
      "passed": true,
      "detail": "$73.8 billion matches 73795000000",
      "stop_reason": "answer",
@@ -377,20 +391,22 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5343,
-     "completion_tokens": 213,
+     "prompt_tokens": 5581,
+     "completion_tokens": 211,
      "reasoning_tokens": 36,
-     "elapsed": 1.15
+     "elapsed": 1.63,
+     "unsupported_terms": []
     }
    ],
    "passes": 3,
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": null,
-   "mean_elapsed": 1.33,
-   "max_elapsed": 1.66,
-   "mean_tokens": 5556,
-   "max_tokens": 5556
+   "mean_elapsed": 2.58,
+   "max_elapsed": 3.55,
+   "mean_tokens": 5786,
+   "max_tokens": 5792,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_005",
@@ -422,14 +438,15 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5274,
-     "completion_tokens": 152,
-     "reasoning_tokens": 20,
-     "elapsed": 1.3
+     "prompt_tokens": 5568,
+     "completion_tokens": 183,
+     "reasoning_tokens": 29,
+     "elapsed": 2.33,
+     "unsupported_terms": []
     },
     {
      "run": 2,
-     "answer": "Microsoft spent $29.5 billion on research and development in FY2024 (income_statements), equal to 12.0% of revenue — formula: 100.0 × $29,510,000,000 ÷ revenue.",
+     "answer": "Microsoft spent $29.5 billion on research and development in FY2024 (income_statements: $29,510,000,000).",
      "passed": true,
      "detail": "$29.5 billion matches 29510000000",
      "stop_reason": "answer",
@@ -448,10 +465,11 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5396,
-     "completion_tokens": 228,
+     "prompt_tokens": 5568,
+     "completion_tokens": 183,
      "reasoning_tokens": 29,
-     "elapsed": 1.74
+     "elapsed": 1.54,
+     "unsupported_terms": []
     },
     {
      "run": 3,
@@ -474,20 +492,22 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5274,
-     "completion_tokens": 160,
-     "reasoning_tokens": 28,
-     "elapsed": 1.44
+     "prompt_tokens": 5568,
+     "completion_tokens": 178,
+     "reasoning_tokens": 24,
+     "elapsed": 1.93,
+     "unsupported_terms": []
     }
    ],
    "passes": 3,
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": null,
-   "mean_elapsed": 1.49,
-   "max_elapsed": 1.74,
-   "mean_tokens": 5495,
-   "max_tokens": 5624
+   "mean_elapsed": 1.93,
+   "max_elapsed": 2.33,
+   "mean_tokens": 5749,
+   "max_tokens": 5751,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_006",
@@ -500,7 +520,7 @@
    "runs": [
     {
      "run": 1,
-     "answer": "Microsoft had the highest FY2025 operating margin at 45.6% — operating income of $128.5 billion on revenue of $281.7 billion (100.0 × 128,528 / 281,724), per the income_statements table.\n\n- MSFT: 45.6% ($128.5B / $281.7B)\n- GOOGL: 32.0% ($129.0B / $402.8B)\n- AAPL: 32.0% ($133.1B / $416.2B)",
+     "answer": "Microsoft had the highest FY2025 operating margin at 45.6% — operating income of $128.5 billion on revenue of $281.7 billion (100.0 × 128,528 / 281,724), per the income_statements table.\n\n- GOOGL: 32.0% ($129.0B / $402.8B)\n- AAPL: 32.0% ($133.1B / $416.2B)",
      "passed": true,
      "detail": "entity MSFT; 45.6% matches 45.6",
      "stop_reason": "answer",
@@ -519,14 +539,15 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5492,
-     "completion_tokens": 307,
+     "prompt_tokens": 5730,
+     "completion_tokens": 280,
      "reasoning_tokens": 30,
-     "elapsed": 1.51
+     "elapsed": 2.63,
+     "unsupported_terms": []
     },
     {
      "run": 2,
-     "answer": "Microsoft had the highest FY2025 operating margin at 45.6% — operating income of $128.5 billion on revenue of $281.7 billion (100.0 × 128,528 / 281,724, from income_statements).\n\n- MSFT: 45.6% ($128.5B / $281.7B)\n- GOOGL: 32.0% ($129.0B / $402.8B)\n- AAPL: 32.0% ($133.1B / $416.2B)",
+     "answer": "Microsoft had the highest FY2025 operating margin at 45.6% — operating income of $128.5 billion on revenue of $281.7 billion (100.0 × 128,528 / 281,724), per the income_statements table.\n\n- GOOGL: 32.0% ($129.0B / $402.8B)\n- AAPL: 32.0% ($133.1B / $416.2B)",
      "passed": true,
      "detail": "entity MSFT; 45.6% matches 45.6",
      "stop_reason": "answer",
@@ -545,14 +566,15 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5492,
-     "completion_tokens": 305,
+     "prompt_tokens": 5730,
+     "completion_tokens": 280,
      "reasoning_tokens": 30,
-     "elapsed": 1.49
+     "elapsed": 1.79,
+     "unsupported_terms": []
     },
     {
      "run": 3,
-     "answer": "Microsoft had the highest FY2025 operating margin at 45.6% — operating income of $128.5 billion on revenue of $281.7 billion (100.0 × 128,528 / 281,724, from income_statements).\n\n- MSFT: 45.6% ($128.5B / $281.7B)\n- GOOGL: 32.0% ($129.0B / $402.8B)\n- AAPL: 32.0% ($133.1B / $416.2B)",
+     "answer": "Microsoft had the highest FY2025 operating margin at 45.6% — operating income of $128.5 billion on revenue of $281.7 billion (100.0 × 128,528 / 281,724), per income_statements.\n\n- GOOGL: 32.0% ($129.0B / $402.8B)\n- AAPL: 32.0% ($133.1B / $416.2B)",
      "passed": true,
      "detail": "entity MSFT; 45.6% matches 45.6",
      "stop_reason": "answer",
@@ -571,20 +593,22 @@
      ],
      "routing_ok": true,
      "retrieval_hit": null,
-     "prompt_tokens": 5492,
-     "completion_tokens": 305,
-     "reasoning_tokens": 30,
-     "elapsed": 1.53
+     "prompt_tokens": 5727,
+     "completion_tokens": 271,
+     "reasoning_tokens": 26,
+     "elapsed": 2.61,
+     "unsupported_terms": []
     }
    ],
    "passes": 3,
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": null,
-   "mean_elapsed": 1.51,
-   "max_elapsed": 1.53,
-   "mean_tokens": 5798,
-   "max_tokens": 5799
+   "mean_elapsed": 2.34,
+   "max_elapsed": 2.63,
+   "mean_tokens": 6006,
+   "max_tokens": 6010,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_007",
@@ -597,7 +621,7 @@
    "runs": [
     {
      "run": 1,
-     "answer": "YouTube ads revenue grew 11.7% from FY2024 to FY2025: $36.1 billion to $40.4 billion, an increase of $4.2 billion (GOOGL FY2025 10-K, p. 32–36). Formula: 100.0 × (40,367 − 36,147) / 36,147 = 11.7%. Alphabet attributes the growth to \"our direct response advertising products followed by our brand advertising products, both of which benefited from increased spending by our advertisers\" (GOOGL FY2025 10-K, p. 36).",
+     "answer": "YouTube ads revenue grew 11.7% from FY2024 to FY2025, rising from $36.1 billion to $40.4 billion (an increase of $4.2 billion) — formula: 100.0 × (40,367 − 36,147) / 36,147 = 11.7% (GOOGL FY2025 10-K, p. 36). Alphabet attributes the growth to its direct response advertising products, followed by brand advertising products, both benefiting from increased advertiser spending (GOOGL FY2025 10-K, p. 36).",
      "passed": true,
      "detail": "11.7% matches 11.7",
      "stop_reason": "answer",
@@ -620,14 +644,15 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 21182,
-     "completion_tokens": 708,
-     "reasoning_tokens": 170,
-     "elapsed": 4.04
+     "prompt_tokens": 22078,
+     "completion_tokens": 761,
+     "reasoning_tokens": 219,
+     "elapsed": 5.45,
+     "unsupported_terms": []
     },
     {
      "run": 2,
-     "answer": "YouTube ads revenue grew **11.7%** from FY2024 to FY2025 — from $36.1 billion to $40.4 billion, an increase of $4.2 billion (GOOGL FY2025 10-K, p. 32 and p. 36–37).\n\nFormula: 100.0 × (40,367 − 36,147) / 36,147 = 11.7% (figures in millions of USD from the filing's revenues-by-type table; the database's segment_revenue table does not carry YouTube ads as a line).\n\nAlphabet attributes the growth to \"our direct response advertising products followed by our brand advertising products, both of which benefited from increased spending by our advertisers\" (GOOGL FY2025 10-K, p. 36).",
+     "answer": "YouTube ads revenue grew 11.7% from FY2024 to FY2025, rising from $36.1 billion to $40.4 billion (an increase of $4.2 billion) — formula: 100.0 × (40,367 − 36,147) / 36,147 = 11.7% (GOOGL FY2025 10-K, p. 36). Alphabet attributes the growth to \"our direct response advertising products followed by our brand advertising products, both of which benefited from increased spending by our advertisers\" (GOOGL FY2025 10-K, p. 36).",
      "passed": true,
      "detail": "11.7% matches 11.7",
      "stop_reason": "answer",
@@ -650,14 +675,15 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 21145,
-     "completion_tokens": 772,
-     "reasoning_tokens": 210,
-     "elapsed": 4.55
+     "prompt_tokens": 22085,
+     "completion_tokens": 790,
+     "reasoning_tokens": 231,
+     "elapsed": 5.19,
+     "unsupported_terms": []
     },
     {
      "run": 3,
-     "answer": "YouTube ads revenue grew **11.7%** from FY2024 to FY2025, rising from $36.1 billion to $40.4 billion (an increase of $4.2 billion).\n\n- Formula: 100.0 × (40,367 − 36,147) / 36,147 = 11.7% (figures in millions, GOOGL FY2025 10-K, p. 32)\n- Alphabet attributes the growth to \"our direct response advertising products followed by our brand advertising products, both of which benefited from increased spending by our advertisers\" (GOOGL FY2025 10-K, p. 36).",
+     "answer": "YouTube ads revenue grew **11.7%** from FY2024 to FY2025, rising from $36.1 billion to $40.4 billion (an increase of $4.2 billion) — formula: 100.0 × (40,367 − 36,147) / 36,147 = 11.67% (GOOGL FY2025 10-K, p. 36). The filing attributes the growth to direct response advertising products, followed by brand advertising products, \"both of which benefited from increased spending by our advertisers\" (GOOGL FY2025 10-K, p. 36). The database's segment_revenue table does not carry YouTube ads as a separate line, so these figures come from the filing's revenues-by-type table.",
      "passed": true,
      "detail": "11.7% matches 11.7",
      "stop_reason": "answer",
@@ -671,6 +697,7 @@
      ],
      "tools": [
       "search_filings",
+      "run_sql",
       "run_sql"
      ],
      "modalities": [
@@ -679,20 +706,22 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 20780,
-     "completion_tokens": 555,
-     "reasoning_tokens": 107,
-     "elapsed": 3.82
+     "prompt_tokens": 21519,
+     "completion_tokens": 749,
+     "reasoning_tokens": 228,
+     "elapsed": 5.11,
+     "unsupported_terms": []
     }
    ],
    "passes": 3,
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": 3,
-   "mean_elapsed": 4.14,
-   "max_elapsed": 4.55,
-   "mean_tokens": 21714,
-   "max_tokens": 21917
+   "mean_elapsed": 5.25,
+   "max_elapsed": 5.45,
+   "mean_tokens": 22661,
+   "max_tokens": 22875,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_008",
@@ -705,7 +734,38 @@
    "runs": [
     {
      "run": 1,
-     "answer": "Apple attributes the decline primarily to lower iPhone and iPad net sales, compounded by currency: \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad. The weakness in the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact on Greater China net sales during 2024\" (AAPL FY2024 10-K, Item 7, p. 25).\n\nGreater China net sales fell to $67.0 billion in FY2024 from $72.6 billion in FY2023, a decline of $5.6 billion or 7.7% (geographic_revenue; formula: 100.0 × (66,952 − 72,559) / 72,559).",
+     "answer": "Apple attributes the decline primarily to lower iPhone and iPad net sales, compounded by currency: \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad. The weakness in the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact on Greater China net sales during 2024\" (AAPL FY2024 10-K, p. 25).\n\nGreater China net sales fell to $67.0 billion in FY2024 from $72.6 billion in FY2023, a decline of 7.7% (geographic_revenue; formula: 100.0 × (66,952 − 72,559) / 72,559).",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 12469,
+     "completion_tokens": 561,
+     "reasoning_tokens": 134,
+     "elapsed": 3.84,
+     "unsupported_terms": [],
+     "second_judge_passed": true,
+     "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
+    },
+    {
+     "run": 2,
+     "answer": "Apple attributes the decline primarily to lower iPhone and iPad net sales, compounded by currency: \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad. The weakness in the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact on Greater China net sales during 2024\" (AAPL FY2024 10-K, p. 25).\n\nGreater China net sales fell to $67.0 billion in FY2024 from $72.6 billion in FY2023, a decline of $5.6 billion or 7.7% (geographic_revenue; formula: 100.0 × (66,952 − 72,559) / 72,559).",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -728,46 +788,17 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 21953,
-     "completion_tokens": 730,
-     "reasoning_tokens": 145,
-     "elapsed": 4.06,
-     "second_judge_passed": true,
-     "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
-    },
-    {
-     "run": 2,
-     "answer": "Apple's FY2024 10-K attributes the decline to weaker iPhone and iPad sales plus currency: \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad. The weakness in the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact on Greater China net sales during 2024\" (AAPL FY2024 10-K, Item 7, p. 24).\n\nGreater China net sales fell to $67.0 billion in FY2024 from $72.6 billion in FY2023, a decline of 7.7% (formula: 100.0 × (66,952 − 72,559) / 72,559; geographic_revenue).",
-     "passed": true,
-     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
-     "stop_reason": "answer",
-     "error": null,
-     "truncated": false,
-     "model_calls": 2,
-     "finish_reasons": [
-      "tool_calls",
-      "stop"
-     ],
-     "tools": [
-      "search_filings",
-      "run_sql"
-     ],
-     "modalities": [
-      "pdf",
-      "sql"
-     ],
-     "routing_ok": true,
-     "retrieval_hit": true,
-     "prompt_tokens": 12247,
-     "completion_tokens": 559,
-     "reasoning_tokens": 93,
-     "elapsed": 3.07,
+     "prompt_tokens": 22340,
+     "completion_tokens": 660,
+     "reasoning_tokens": 117,
+     "elapsed": 5.71,
+     "unsupported_terms": [],
      "second_judge_passed": true,
      "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
     },
     {
      "run": 3,
-     "answer": "Apple's FY2024 10-K attributes the decline to weaker iPhone and iPad sales plus currency: \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad. The weakness in the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact on Greater China net sales during 2024\" (AAPL FY2024 10-K, Item 7, p. 24).\n\nGreater China net sales fell to $67.0 billion in FY2024 from $72.6 billion in FY2023, a decline of 7.7% (formula: 100.0 × (66,952 − 72,559) / 72,559; geographic_revenue).",
+     "answer": "Apple's FY2024 10-K attributes the decline to weaker iPhone and iPad sales plus currency: \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad. The weakness in the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact on Greater China net sales during 2024\" (AAPL FY2024 10-K, p. 25).\n\nGreater China net sales fell to $67.0 billion in FY2024 from $72.6 billion in FY2023, a decline of 7.7% (geographic_revenue; formula: 100.0 × (66,952 − 72,559) / 72,559 = −7.7%).",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -788,10 +819,11 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 12247,
-     "completion_tokens": 559,
-     "reasoning_tokens": 93,
-     "elapsed": 2.78,
+     "prompt_tokens": 12473,
+     "completion_tokens": 611,
+     "reasoning_tokens": 169,
+     "elapsed": 3.53,
+     "unsupported_terms": [],
      "second_judge_passed": true,
      "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
     }
@@ -800,10 +832,11 @@
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": 3,
-   "mean_elapsed": 3.3,
-   "max_elapsed": 4.06,
-   "mean_tokens": 16098,
-   "max_tokens": 22683
+   "mean_elapsed": 4.36,
+   "max_elapsed": 5.71,
+   "mean_tokens": 16371,
+   "max_tokens": 23000,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_009",
@@ -817,7 +850,7 @@
    "runs": [
     {
      "run": 1,
-     "answer": "Alphabet's Google Cloud grew faster in percentage terms (+35.8%) while Microsoft's Intelligent Cloud added more dollars (+$18.8 billion).\n\n| Segment | FY2024 | FY2025 | Change | Growth |\n|---|---|---|---|---|\n| MSFT Intelligent Cloud | $87.5B | $106.3B | +$18.8B | +21.5% |\n| GOOGL Google Cloud | $43.2B | $58.7B | +$15.5B | +35.8% |\n\n- Formula: 100.0 × (FY2025 − FY2024) / FY2024, from segment_revenue (MSFT: 100.0×(106,265−87,464)/87,464 = 21.5%; GOOGL: 100.0×(58,705−43,229)/43,229 = 35.8%).\n- Microsoft attributes the increase to Azure: \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services,\" while server products revenue fell 3% on \"continued customer shift to cloud offerings,\" and enterprise and partner services rose $166 million or 2% (MSFT FY2025 10-K, p. 39).\n- Alphabet attributes it to its platform: \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services\" (GOOGL FY2025 10-K, p. 33).",
+     "answer": "Alphabet's Google Cloud grew faster in FY2025: +35.8% versus Microsoft's Intelligent Cloud at +21.5%.\n\n| Segment | FY2024 revenue | FY2025 revenue | Growth |\n|---|---|---|---|\n| GOOGL Google Cloud | $43.2B | $58.7B | 35.8% |\n| MSFT Intelligent Cloud | $87.5B | $106.3B | 21.5% |\n\nFormula: 100.0 × (FY2025 − FY2024) / FY2024, from segment_revenue (e.g. Google Cloud: 100.0 × (58,705 − 43,229) / 43,229 = 35.8%; Intelligent Cloud: 100.0 × (106,265 − 87,464) / 87,464 = 21.5%).\n\nWhat each 10-K attributes the growth to:\n- Microsoft: Intelligent Cloud \"Revenue increased $18.8 billion or 21%,\" with \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services,\" while \"Server products revenue decreased 3% driven by a decrease in transactional purchasing with continued customer shift to cloud offerings\"; Enterprise and partner services rose $166 million or 2% on Enterprise Support Services growth, partly offset by a decline in Industry Solutions (MSFT FY2025 10-K, p. 38).\n- Alphabet: \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services\" (GOOGL FY2025 10-K, p. 37). Google Cloud Platform \"primarily generates consumption-based fees and subscriptions for infrastructure, platform, and other services,\" including AI offerings such as enterprise AI infrastructure, Vertex AI and Gemini Enterprise, cybersecurity, and data and analytics solutions (GOOGL FY2025 10-K, p. 32).",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -839,30 +872,33 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 18308,
-     "completion_tokens": 1475,
-     "reasoning_tokens": 624,
-     "elapsed": 7.5,
+     "prompt_tokens": 18801,
+     "completion_tokens": 1572,
+     "reasoning_tokens": 567,
+     "elapsed": 8.04,
+     "unsupported_terms": [],
      "second_judge_passed": true,
      "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
     },
     {
      "run": 2,
-     "answer": "Alphabet's Google Cloud grew faster in FY2025: +35.8% versus Microsoft's Intelligent Cloud at +21.5% (segment_revenue; formula 100.0×(FY2025−FY2024)/FY2024).\n\n| Segment | FY2024 | FY2025 | Growth |\n|---|---|---|---|\n| GOOGL Google Cloud | $43.2B | $58.7B | 35.8% |\n| MSFT Intelligent Cloud | $87.5B | $106.3B | 21.5% |\n\nWhat each 10-K attributes the growth to:\n- Microsoft: \"Intelligent Cloud revenue increased $18.8 billion or 21%,\" with \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services,\" partly offset by server products revenue falling 3% on \"a decrease in transactional purchasing with continued customer shift to cloud offerings\"; Enterprise and partner services added $166 million, or 2% (MSFT FY2025 10-K, p. 39).\n- Alphabet: \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services\" (GOOGL FY2025 10-K, p. 37). Google Cloud Platform \"primarily generates consumption-based fees and subscriptions for infrastructure, platform, and other services,\" including AI offerings such as enterprise AI infrastructure, Vertex AI and Gemini Enterprise (GOOGL FY2025 10-K, p. 32).",
+     "answer": "Alphabet's Google Cloud grew faster in FY2025 — 35.8% versus 21.5% for Microsoft's Intelligent Cloud, a gap of 14.3 percentage points — though Microsoft's segment is nearly twice as large in dollars.\n\n| Segment | FY2024 | FY2025 | Growth |\n|---|---|---|---|\n| GOOGL Google Cloud | $43.2B | $58.7B | 35.8% |\n| MSFT Intelligent Cloud | $87.5B | $106.3B | 21.5% |\n\n- Formula: 100.0 × (FY2025 − FY2024) / FY2024; e.g. Google Cloud 100.0 × (58,705 − 43,229) / 43,229 = 35.8%; Intelligent Cloud 100.0 × (106,265 − 87,464) / 87,464 = 21.5% (segment_revenue).\n- Microsoft attributes the increase to Azure: \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services,\" while \"Server products revenue decreased 3% driven by a decrease in transactional purchasing with continued customer shift to cloud offerings\"; Enterprise and partner services added $166 million or 2% on growth in Enterprise Support Services, partly offset by a decline in Industry Solutions (MSFT FY2025 10-K, p. 38).\n- Alphabet attributes its increase to platform demand: \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services\" (GOOGL FY2025 10-K, p. 37).",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
      "error": null,
      "truncated": false,
-     "model_calls": 2,
+     "model_calls": 3,
      "finish_reasons": [
+      "tool_calls",
       "tool_calls",
       "stop"
      ],
      "tools": [
       "run_sql",
       "search_filings",
-      "search_filings"
+      "search_filings",
+      "run_sql"
      ],
      "modalities": [
       "pdf",
@@ -870,16 +906,17 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 18410,
-     "completion_tokens": 1480,
-     "reasoning_tokens": 590,
-     "elapsed": 6.69,
+     "prompt_tokens": 35368,
+     "completion_tokens": 1911,
+     "reasoning_tokens": 787,
+     "elapsed": 9.37,
+     "unsupported_terms": [],
      "second_judge_passed": true,
      "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
     },
     {
      "run": 3,
-     "answer": "Alphabet's Google Cloud grew faster in FY2025 (+35.8%) than Microsoft's Intelligent Cloud (+21.5%), though Microsoft's segment is nearly twice as large.\n\n| Segment | FY2024 | FY2025 | Growth |\n|---|---|---|---|\n| GOOGL Google Cloud | $43.2B | $58.7B | +35.8% |\n| MSFT Intelligent Cloud | $87.5B | $106.3B | +21.5% |\n\nFormula: 100.0 × (FY2025 − FY2024) / FY2024, from the `segment_revenue` table (GOOGL: 100.0×(58,705−43,229)/43,229 = 35.8%; MSFT: 100.0×(106,265−87,464)/87,464 = 21.5%).\n\nWhat each 10-K attributes the growth to:\n- Microsoft: \"Intelligent Cloud — Revenue increased $18.8 billion or 21%,\" with \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services,\" while \"Server products revenue decreased 3% driven by a decrease in transactional purchasing with continued customer shift to cloud offerings\"; Enterprise and partner services added $166 million, or 2% (MSFT FY2025 10-K, p. 39).\n- Alphabet: \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services\" (GOOGL FY2025 10-K, p. 37); Google Cloud Platform \"primarily generates consumption-based fees and subscriptions for infrastructure, platform, and other services,\" including AI offerings such as enterprise AI infrastructure, Vertex AI and Gemini Enterprise (GOOGL FY2025 10-K, p. 33).",
+     "answer": "Alphabet's Google Cloud grew faster in FY2025 — 35.8% versus 21.5% for Microsoft's Intelligent Cloud — though Microsoft's segment is nearly twice as large.\n\n| Segment | FY2024 revenue | FY2025 revenue | Growth |\n|---|---|---|---|\n| MSFT Intelligent Cloud | $87.5B | $106.3B | +21.5% |\n| GOOGL Google Cloud | $43.2B | $58.7B | +35.8% |\n\nFormula: 100.0 × (FY2025 − FY2024) / FY2024, from segment_revenue — MSFT: 100.0 × (106,265 − 87,464) / 87,464 = 21.5%; GOOGL: 100.0 × (58,705 − 43,229) / 43,229 = 35.8%.\n\nWhat each 10-K attributes the growth to:\n- Microsoft: \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services,\" while server products revenue fell 3% on \"a decrease in transactional purchasing with continued customer shift to cloud offerings\"; enterprise and partner services rose $166 million or 2% on Enterprise Support Services growth, partly offset by a decline in Industry Solutions (MSFT FY2025 10-K, p. 38).\n- Alphabet: \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services\" (GOOGL FY2025 10-K, p. 37). Google Cloud revenue comprises Google Cloud Platform consumption-based fees and subscriptions for infrastructure, platform and other services (including AI offerings such as enterprise AI infrastructure, Vertex AI and Gemini Enterprise), Google Workspace subscriptions, and other enterprise services (GOOGL FY2025 10-K, p. 32).",
      "passed": true,
      "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
      "stop_reason": "answer",
@@ -901,10 +938,11 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 18410,
-     "completion_tokens": 1393,
-     "reasoning_tokens": 410,
-     "elapsed": 6.39,
+     "prompt_tokens": 18693,
+     "completion_tokens": 1386,
+     "reasoning_tokens": 446,
+     "elapsed": 7.26,
+     "unsupported_terms": [],
      "second_judge_passed": true,
      "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
     }
@@ -913,10 +951,11 @@
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": 3,
-   "mean_elapsed": 6.86,
-   "max_elapsed": 7.5,
-   "mean_tokens": 19825,
-   "max_tokens": 19890
+   "mean_elapsed": 8.22,
+   "max_elapsed": 9.37,
+   "mean_tokens": 25910,
+   "max_tokens": 37279,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_010",
@@ -929,20 +968,23 @@
    "runs": [
     {
      "run": 1,
-     "answer": "Alphabet's FY2025 10-K describes Other Bets as the collective reporting unit for all non-Google businesses: \"Alphabet is a collection of businesses — the largest of which is Google. We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets\" (GOOGL FY2025 10-K, p. 4).\n\n- Composition and stage: the portfolio \"includes businesses that are at various stages of development, ranging from those in the research and development phase, such as X, our moonshot factory focused on developing breakthrough technologies, to those that are scaling commercialization, such as Waymo, which is expanding to more cities domestically, entering international markets, and further scaling operations\" (p. 7). Isomorphic Labs is also cited as \"reimagining the drug discovery process from first principles\" (p. 6).\n- Structure: \"Other Bets operate as independent companies and some of them have their own boards with independent members and outside investors,\" and the filing notes these early-stage businesses \"naturally come with considerable uncertainty,\" though \"some of them are already generating revenue\" (p. 7).\n- Revenue source: \"Revenues from Other Bets are generated primarily from the sale of autonomous transportation and internet services\" (p. 7) — i.e. chiefly Waymo's paid autonomous ride-hailing, plus internet services such as Fiber/Verily-type offerings.\n- Scale: Other Bets revenue was $1.5 billion in FY2025, or 0.4% of Alphabet's $402.8 billion total revenue (segment_revenue and income_statements; formula: 100.0 × 1,537 / 402,836 = 0.4%).",
+     "answer": "**Description (GOOGL FY2025 10-K, Item 1, p. 7):** Other Bets is the reporting bucket for \"all non-Google businesses\" (p. 4). The filing says Alphabet is \"using technology to try to solve big problems that affect a wide variety of industries, including transportation and health technology,\" and that the portfolio \"includes businesses that are at various stages of development, ranging from those in the research and development phase, such as X, our moonshot factory focused on developing breakthrough technologies, to those that are scaling commercialization, such as Waymo, which is expanding to more cities domestically, entering international markets, and further scaling operations.\" It adds that \"Other Bets operate as independent companies and some of them have their own boards with independent members and outside investors,\" and that while \"these early-stage businesses naturally come with considerable uncertainty, some of them are already generating revenue.\" Item 1 also names Waymo as providing \"fully autonomous, paid ride-hailing services to customers in multiple cities\" and Isomorphic Labs as applying AI to drug discovery (p. 5).\n\n**Revenue source:** Both Item 1 (p. 7) and MD&A (p. 33) state that \"Revenues from Other Bets are generated primarily from the sale of autonomous transportation services and internet services.\" The filings give no further split by business or by revenue type.\n\n**Size (segment_revenue, income_statements):**\n- FY2025 Other Bets revenue: $1.5 billion ($1,537M), vs. $1.6 billion ($1,648M) in FY2024 — a decline of 6.7% (100.0 × (1,537 − 1,648) / 1,648).\n- Share of consolidated revenue: 0.4% in FY2025 (100.0 × 1,537 / 402,836), down from 0.5% in FY2024 (100.0 × 1,648 / 350,018).",
      "passed": false,
-     "detail": "{\"verdict\": \"fail\", \"missing\": [\"Other Bets is a combination of multiple operating segments that are not individually material\"], \"contradictions\": []}",
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"combination of multiple operating segments that are not individually material\"], \"contradictions\": []}",
      "stop_reason": "answer",
      "error": null,
      "truncated": false,
-     "model_calls": 2,
+     "model_calls": 3,
      "finish_reasons": [
+      "tool_calls",
       "tool_calls",
       "stop"
      ],
      "tools": [
       "search_filings",
-      "run_sql"
+      "run_sql",
+      "run_sql",
+      "search_filings"
      ],
      "modalities": [
       "pdf",
@@ -950,27 +992,31 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 10208,
-     "completion_tokens": 971,
-     "reasoning_tokens": 263,
-     "elapsed": 4.53,
-     "second_judge_passed": true,
-     "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
+     "prompt_tokens": 26082,
+     "completion_tokens": 1941,
+     "reasoning_tokens": 642,
+     "elapsed": 11.77,
+     "unsupported_terms": [],
+     "second_judge_passed": false,
+     "second_judge_detail": "{\"verdict\": \"fail\", \"missing\": [\"Other Bets is a combination of multiple operating segments that are not individually material (the answer describes it only as a bucket for non-Google businesses without noting the aggregation of individually immaterial operating segments)\"], \"contradictions\": []}"
     },
     {
      "run": 2,
-     "answer": "Alphabet's FY2025 10-K describes Other Bets as the collective reporting unit for all non-Google businesses: \"Alphabet's investment in the portfolio of Other Bets includes businesses that are at various stages of development, ranging from those in the research and development phase, such as X, our moonshot factory focused on developing breakthrough technologies, to those that are scaling commercialization, such as Waymo, which is expanding to more cities domestically, entering international markets, and further scaling operations.\" The businesses \"operate as independent companies and some of them have their own boards with independent members and outside investors,\" and while \"these early-stage businesses naturally come with considerable uncertainty, some of them are already generating revenue\" (GOOGL FY2025 10-K, Item 1, pp. 6–7).\n\nRevenue source: \"Revenues from Other Bets are generated primarily from the sale of autonomous transportation and internet services\" (GOOGL FY2025 10-K, Item 1, p. 7).\n\n- Other Bets revenue was $1.5 billion in FY2025, or 0.4% of Alphabet's consolidated revenue (segment_revenue and income_statements; 100.0 × 1,537,000,000 / 402,824,000,000 = 0.4%), versus Google Services at $342.7 billion (85.1%) and Google Cloud at $58.7 billion (14.6%).",
+     "answer": "Alphabet's FY2025 10-K describes Other Bets as the collective reporting unit for \"all non-Google businesses\" — a portfolio of companies \"at various stages of development, ranging from those in the research and development phase, such as X, our moonshot factory focused on developing breakthrough technologies, to those that are scaling commercialization, such as Waymo, which is expanding to more cities domestically, entering international markets, and further scaling operations.\" These businesses \"operate as independent companies and some of them have their own boards with independent members and outside investors,\" and while \"these early-stage businesses naturally come with considerable uncertainty, some of them are already generating revenue\" (GOOGL FY2025 10-K, p. 7). Item 1 also notes Waymo \"is now providing fully autonomous, paid ride-hailing services to customers in multiple cities\" and that Isomorphic Labs is applying AI to drug discovery (p. 5).\n\nRevenue source: \"Revenues from Other Bets are generated primarily from the sale of autonomous transportation and internet services\" (GOOGL FY2025 10-K, p. 7; repeated in MD&A, p. 33).\n\n- Other Bets revenue: $1.5 billion in FY2025, versus $1.6 billion in FY2024 — a decline of 6.7% (100.0×(1,537−1,648)/1,648), per segment_revenue.\n- Share of consolidated revenue: 0.4% in FY2025 (100.0×1,537,000,000/402,836,000,000), per segment_revenue and income_statements.",
      "passed": false,
      "detail": "{\"verdict\": \"fail\", \"missing\": [\"Other Bets is a combination of multiple operating segments that are not individually material\"], \"contradictions\": []}",
      "stop_reason": "answer",
      "error": null,
      "truncated": false,
-     "model_calls": 2,
+     "model_calls": 3,
      "finish_reasons": [
+      "tool_calls",
       "tool_calls",
       "stop"
      ],
      "tools": [
+      "search_filings",
+      "run_sql",
       "search_filings",
       "run_sql"
      ],
@@ -980,18 +1026,19 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 9824,
-     "completion_tokens": 886,
-     "reasoning_tokens": 270,
-     "elapsed": 4.19,
+     "prompt_tokens": 25032,
+     "completion_tokens": 1448,
+     "reasoning_tokens": 512,
+     "elapsed": 8.39,
+     "unsupported_terms": [],
      "second_judge_passed": true,
      "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
     },
     {
      "run": 3,
-     "answer": "Alphabet's FY2025 10-K describes Other Bets as the collective reporting segment for all non-Google businesses: \"Alphabet's investment in the portfolio of Other Bets includes businesses that are at various stages of development, ranging from those in the research and development phase, such as X, our moonshot factory focused on developing breakthrough technologies, to those that are scaling commercialization, such as Waymo, which is expanding to more cities domestically, entering international markets, and further scaling operations.\" The businesses \"operate as independent companies and some of them have their own boards with independent members and outside investors,\" and while \"these early-stage businesses naturally come with considerable uncertainty, some of them are already generating revenue\" (GOOGL FY2025 10-K, Item 1, pp. 6–7).\n\n- Revenue source: \"Revenues from Other Bets are generated primarily from the sale of autonomous transportation and internet services\" (GOOGL FY2025 10-K, Item 1, p. 7).\n- Size: Other Bets revenue was $1.5 billion in FY2025, or 0.4% of Alphabet's consolidated revenue (segment_revenue and income_statements; 100.0 × 1,537,000,000 / 402,824,000,000 = 0.38%), versus Google Services at $342.7 billion (85.1%) and Google Cloud at $58.7 billion (14.6%).",
+     "answer": "Alphabet's FY2025 10-K describes Other Bets as the collection of all non-Google businesses — \"Alphabet is a collection of businesses — the largest of which is Google. We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets\" (GOOGL FY2025 10-K, p. 4). Item 1 adds that the portfolio spans industries \"including transportation and health technology,\" with businesses \"at various stages of development, ranging from those in the research and development phase, such as X, our moonshot factory focused on developing breakthrough technologies, to those that are scaling commercialization, such as Waymo, which is expanding to more cities domestically, entering international markets, and further scaling operations.\" Other Bets companies \"operate as independent companies and some of them have their own boards with independent members and outside investors,\" and while \"these early-stage businesses naturally come with considerable uncertainty, some of them are already generating revenue\" (GOOGL FY2025 10-K, p. 7). Item 1 also names Waymo as providing \"fully autonomous, paid ride-hailing services to customers in multiple cities\" and Isomorphic Labs as \"reimagining the drug discovery process from first principles\" (p. 5).\n\nRevenue source: \"Revenues from Other Bets are generated primarily from the sale of autonomous transportation and internet services\" (GOOGL FY2025 10-K, p. 7).\n\n- Other Bets revenue: $1.5 billion in FY2025, versus $402.8 billion consolidated — 0.4% of total (segment_revenue and income_statements; 100.0 × 1,537,000,000 / 402,836,000,000 = 0.4%).",
      "passed": false,
-     "detail": "{\"verdict\": \"fail\", \"missing\": [\"Other Bets is a combination of multiple operating segments that are not individually material.\"], \"contradictions\": []}",
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"Other Bets is a combination of multiple operating segments that are not individually material\"], \"contradictions\": []}",
      "stop_reason": "answer",
      "error": null,
      "truncated": false,
@@ -1010,10 +1057,11 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 9824,
-     "completion_tokens": 879,
-     "reasoning_tokens": 259,
-     "elapsed": 4.79,
+     "prompt_tokens": 10642,
+     "completion_tokens": 1178,
+     "reasoning_tokens": 480,
+     "elapsed": 6.25,
+     "unsupported_terms": [],
      "second_judge_passed": true,
      "second_judge_detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}"
     }
@@ -1022,10 +1070,11 @@
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": 3,
-   "mean_elapsed": 4.5,
-   "max_elapsed": 4.79,
-   "mean_tokens": 10864,
-   "max_tokens": 11179
+   "mean_elapsed": 8.8,
+   "max_elapsed": 11.77,
+   "mean_tokens": 22108,
+   "max_tokens": 28023,
+   "runs_with_unsupported_terms": 0
   },
   {
    "id": "x_011",
@@ -1038,65 +1087,61 @@
    "runs": [
     {
      "run": 1,
-     "answer": "Apple's total net sales in fiscal year 2022 (year ended September 24, 2022) were **$394.3 billion** ($394,328 million), comprising Products of $316,199 million and Services of $78,129 million (AAPL FY2024 10-K, p. 29, Consolidated Statements of Operations comparative column). The database covers only FY2023–FY2025, so this figure comes from the filing's comparative column.",
+     "answer": "Apple's total net sales in fiscal year 2022 (year ended September 24, 2022) were **$394.3 billion** ($394,328 million), comprising $316,199 million of Products and $78,129 million of Services (AAPL FY2024 10-K, p. 31, Consolidated Statements of Operations comparative column). The database covers only FY2023–FY2025, so this figure comes from the filing's comparative column.",
      "passed": true,
      "detail": "$394.3 billion matches 394328000000",
      "stop_reason": "answer",
      "error": null,
      "truncated": false,
-     "model_calls": 3,
+     "model_calls": 2,
      "finish_reasons": [
-      "tool_calls",
       "tool_calls",
       "stop"
      ],
      "tools": [
-      "search_filings",
-      "run_sql"
+      "search_filings"
      ],
      "modalities": [
-      "pdf",
-      "sql"
+      "pdf"
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 25838,
-     "completion_tokens": 583,
-     "reasoning_tokens": 244,
-     "elapsed": 4.53
+     "prompt_tokens": 14398,
+     "completion_tokens": 443,
+     "reasoning_tokens": 196,
+     "elapsed": 3.47,
+     "unsupported_terms": []
     },
     {
      "run": 2,
-     "answer": "Apple's total net sales in fiscal year 2022 (year ended September 24, 2022) were **$394.3 billion** ($394,328 million), comprising Products of $316,199 million and Services of $78,129 million (AAPL FY2024 10-K, p. 29, Consolidated Statements of Operations comparative column). The database covers only FY2023–FY2025, so this figure comes from the filing's comparative column.",
+     "answer": "Apple's total net sales in fiscal year 2022 (year ended September 24, 2022) were **$394.3 billion** ($394,328 million), comprising $316,199 million of Products and $78,129 million of Services (AAPL FY2024 10-K, p. 31, Consolidated Statements of Operations comparative column). The database covers only FY2023–FY2025, so this figure comes from the filing's comparative column.",
      "passed": true,
      "detail": "$394.3 billion matches 394328000000",
      "stop_reason": "answer",
      "error": null,
      "truncated": false,
-     "model_calls": 3,
+     "model_calls": 2,
      "finish_reasons": [
-      "tool_calls",
       "tool_calls",
       "stop"
      ],
      "tools": [
-      "search_filings",
-      "run_sql"
+      "search_filings"
      ],
      "modalities": [
-      "pdf",
-      "sql"
+      "pdf"
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 25838,
-     "completion_tokens": 580,
-     "reasoning_tokens": 241,
-     "elapsed": 3.1
+     "prompt_tokens": 14401,
+     "completion_tokens": 437,
+     "reasoning_tokens": 187,
+     "elapsed": 3.17,
+     "unsupported_terms": []
     },
     {
      "run": 3,
-     "answer": "Apple's total net sales in fiscal year 2022 (year ended September 24, 2022) were **$394.3 billion** ($394,328 million), comprising Products of $316,199 million and Services of $78,129 million (AAPL FY2024 10-K, p. 29, Consolidated Statements of Operations comparative column). The database covers only FY2023–FY2025, so this figure comes from the filing's comparative column.",
+     "answer": "Apple's total net sales were **$394.3 billion in FY2022** (year ended September 24, 2022), comprising $316.2 billion of Products and $78.1 billion of Services (AAPL FY2024 10-K, p. 31; $394,328 million ÷ 1,000 = $394.3 billion). The database covers only FY2023–FY2025, so this figure comes from the comparative column of the FY2024 filing.",
      "passed": true,
      "detail": "$394.3 billion matches 394328000000",
      "stop_reason": "answer",
@@ -1118,20 +1163,22 @@
      ],
      "routing_ok": true,
      "retrieval_hit": true,
-     "prompt_tokens": 25838,
-     "completion_tokens": 580,
-     "reasoning_tokens": 241,
-     "elapsed": 2.97
+     "prompt_tokens": 26340,
+     "completion_tokens": 599,
+     "reasoning_tokens": 260,
+     "elapsed": 4.56,
+     "unsupported_terms": []
     }
    ],
    "passes": 3,
    "consistent": true,
    "routing_passes": 3,
    "retrieval_hits": 3,
-   "mean_elapsed": 3.53,
-   "max_elapsed": 4.53,
-   "mean_tokens": 26419,
-   "max_tokens": 26421
+   "mean_elapsed": 3.73,
+   "max_elapsed": 4.56,
+   "mean_tokens": 18873,
+   "max_tokens": 26939,
+   "runs_with_unsupported_terms": 0
   }
  ],
  "summary": {
@@ -1154,13 +1201,14 @@
   },
   "routing": "33/33",
   "retrieval": "15/15",
-  "judge_agreement": 0.667,
-  "mean_elapsed": 3.4,
-  "max_elapsed": 7.5,
-  "mean_tokens": 12902,
-  "total_tokens": 425778
+  "judge_agreement": 0.778,
+  "runs_with_unsupported_terms": 0,
+  "mean_elapsed": 4.6,
+  "max_elapsed": 11.77,
+  "mean_tokens": 14128,
+  "total_tokens": 466231
  },
- "elapsed": 192.2,
+ "elapsed": 305.0,
  "judge_sanity": {
   "judged": 3,
   "gold_passes": 3,
@@ -1176,6 +1224,6 @@
   "max_steps": 8,
   "reasoning_effort": null,
   "questions": "questions/extra_questions.json",
-  "finished_at": "2026-11-06 22:53:31"
+  "finished_at": "2026-11-09 16:26:33"
  }
 }
