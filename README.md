@@ -1,161 +1,157 @@
-# Fireworks AI AMLE Take-Home: Agentic RAG for 10-K Analysis
+# 10-K Research Assistant
 
-This take-home is meant to mirror part of the Applied Machine Learning Engineer role: supporting customers in their journey to build GenAI applications on Fireworks.
+A local agentic RAG system that answers analyst questions about Apple, Microsoft and
+Alphabet from two sources: a SQLite database of annual financials (FY2023–FY2025) and
+the six 10-K filings (FY2024 and FY2025) as PDFs. One chat model decides, per question,
+whether to query SQL, search the filings, or both, and every figure and quotation in an
+answer is traceable to a query or an excerpt that the API and the UI return alongside it.
 
-In this exercise, you should approach the problem like a Fireworks engineer supporting a customer who needs an agentic RAG workflow over structured financial data and 10-K filings.
+The original assignment text is in [ASSIGNMENT.md](ASSIGNMENT.md). The report is in
+`docs/`.
 
-## What We're Looking For
+## Run it
 
-1. Customer-oriented problem solving: translate the customer's needs into a practical system design.
-2. Agent and tool design: decide when to query SQL, search PDFs, or combine both.
-3. Evaluation discipline: show how you measured quality and where the system still fails.
-4. Practical trade-offs: explain choices around models, latency, cost, reliability, and complexity.
-5. Communication: provide clear instructions, clear answers, and a concise technical report.
-
-## Customer Scenario
-
-**From:** Natalie Brooks <natalie.brooks@acmecorp.example.com>  
-**To:** Solutions Team <solutions@fireworks.ai>  
-**Subject:** Help Needed: Local Research Assistant for 10-K Analysis
-
-Hi Fireworks team,
-
-Our research team spends a lot of time reading annual reports, cross-checking management commentary against financial tables, and building simple comparisons across companies. We have a local dataset that combines structured financial data with the original 10-K filings, and we want a local AI assistant that can help analysts answer increasingly complex questions over that material.
-
-Our current prototype can handle simple lookups, but it breaks down when a question requires planning, multiple retrieval steps, or combining narrative disclosures with structured financials. In particular, we need a system that can:
-
-- decide when to query the SQLite database versus the filings
-- gather evidence from the right sources
-- answer questions that range from direct lookup to multi-step synthesis
-- stay grounded in the provided documents and data
-
-We are providing:
-
-- six 10-K filings for Apple, Microsoft, and Alphabet across FY2024 and FY2025
-- a local SQLite database with structured financial data
-- a 10-question development set
-
-We would like a local proof of concept that a reviewer can run on their machine and interact with directly.
-
-Thanks,  
-Natalie Brooks  
-Director of Research Systems, Acme Corp
-
-## Project Structure
-
-- `data/`: generated or provided assignment data, including the SQLite DB and 10-K PDFs
-- `questions/`: the development-set questions, public dev answer key, and the `dev_answers.json` example template
-- `scripts/`: helper scripts that can fetch the SEC source data, render PDFs, and build `financials.db`
-- `starter/`: lightweight starter dependencies for setup and experimentation
-- `setup.sh`: end-to-end local setup script
-
-## What You Receive
-
-- `questions/dev_questions.json`: 10 development-set questions
-- `questions/dev_questions_with_answers.json`: the public dev-set answer key
-- `questions/dev_answers_example.json`: template for your `dev_answers.json`
-- `setup.sh`: local bootstrap script
-- `starter/requirements.txt`: setup and starter dependencies
-- `scripts/`: scripts that can fetch or rebuild the data if it is not already present
-
-If `data/financials.db` and the 10-K PDFs are already present, `setup.sh` will reuse them. It only fetches SEC data if it needs to rebuild missing assets.
-
-The dev-set answer key is public so you can evaluate your system locally. We intentionally do not provide an evaluation harness; part of the assignment is deciding how to measure correctness against the provided questions, answers, and data. Fireworks keeps a separate held-out set for the hidden final evaluation.
-
-## Data Overview
-
-The SQLite database includes these tables:
-
-- `companies`: company metadata
-- `income_statements`: revenue, gross profit, operating income, net income, EPS, and R&D
-- `balance_sheets`: assets, liabilities, equity, cash, debt, and current balance metrics
-- `segment_revenue`: revenue by business segment
-- `geographic_revenue`: revenue by geography
-
-The filings provide the narrative context needed for questions about risks, strategy, segment definitions, geographic commentary, and management discussion.
-
-## Your Task
-
-Build a local agentic RAG system that can answer increasingly complex questions about the provided companies and filings.
-
-Your system should:
-
-- run locally on a reviewer's machine
-- support interactive use (e.g., with a simple UI)
-- expose an HTTP API at `http://localhost:8000/api/chat` that accepts `POST` requests with `{"question": "..."}` and returns the answer either as JSON with a top-level `answer` or `content` field (for example, `{"answer": "..."}`) or as an SSE stream with an `answer` event whose data is `{"content": "..."}`.
-- route questions to the right source or sources
-- return grounded answers that make it easy to inspect evidence
-- handle both straightforward retrieval and multi-step reasoning
-
-## Submission Guidelines
-
-- Submit within the deadline provided by your recruiter.
-- You may use any Fireworks model and additional framework, database, or vector store.
-- You may use the internet, documentation, third-party packages, and AI coding tools.
-- If you use AI assistance, mention how in your report.
-- Keep external API usage to a reasonable prototype budget.
-
-## Required Deliverables
-
-- A zip file containing your implementation.
-- A `README` in your submission with exact local run instructions, required environment variables, and any setup steps.
-- A local interactive entry point so a reviewer can ask ad hoc questions.
-- A `dev_answers.json` file with your answers to the 10 development questions.
-- A short report, about 1 to 2 pages, covering:
-  - what you built
-  - how the system is structured
-  - how you retrieve from SQL and PDFs
-  - how you evaluate the system
-  - what trade-offs you made and why
-  - what you would improve with more time
-
-## `dev_answers.json` Format
-
-Create `dev_answers.json` by copying `questions/dev_answers_example.json`, then fill in your answers as a JSON object keyed by question ID:
-
-```json
-{
-  "q_001": "<your answer>",
-  "q_006": "<your answer>",
-  "q_008": "<your answer>"
-}
-```
-
-Answers may be short or long depending on the question. For synthesis questions, concise but well-supported answers are preferred.
-
-Because the dev answer key is public, `dev_answers.json` is not the hidden evaluation target. We still ask you to submit it so we can see the exact outputs your final system produced on the public development set.
-
-## Getting Started
-
-Run:
+Prerequisites: Python 3.11 or newer (developed and tested with 3.13), [uv](https://github.com/astral-sh/uv),
+a Fireworks API key, macOS or Linux.
 
 ```bash
-./setup.sh
+./setup.sh                                             # creates .venv, installs the starter deps, checks the data
+uv pip install --python .venv/bin/python -r requirements.txt   # the project's own dependencies
+cp .env.example .env                                   # then put your key in FIREWORKS_API_KEY=
+.venv/bin/python -m pytest -q                          # 206 offline tests, about 2 minutes (PDF extraction)
+.venv/bin/python -m uvicorn app.server:app --host 127.0.0.1 --port 8000
 ```
 
-What `setup.sh` does:
+Then open <http://localhost:8000/> for the UI, or call the API:
 
-- creates a local virtual environment with `uv`
-- installs setup and starter dependencies
-- downloads the SEC companyfacts JSON if needed
-- renders the six 10-K PDFs if needed
-- builds `data/financials.db` if needed
+```bash
+curl -s -X POST http://localhost:8000/api/chat -H 'Content-Type: application/json' \
+  -d '{"question": "What was Apple'\''s total net revenue in fiscal year 2025?"}'
+```
 
-Then inspect:
+The JSON response has a top-level `answer`, plus `evidence` (`sql`: every query with its
+rows; `filings`: every search with its excerpts, each excerpt marking page starts as
+`[p. N]`), `steps` (every model call and tool call), `usage`, `elapsed`, `stop_reason`,
+`error` and `truncated`. The answer field is present even when the agent failed; `error`
+then says why.
 
-- `data/financials.db`
-- `data/pdfs/`
-- `questions/dev_questions.json`
-- `questions/dev_questions_with_answers.json`
+For server-sent events, send `Accept: text/event-stream` or `"stream": true`:
 
-You should use the public answer key to design your own evaluation approach for the dev set.
+```bash
+curl -s -N -X POST http://localhost:8000/api/chat -H 'Content-Type: application/json' \
+  -H 'Accept: text/event-stream' -d '{"question": "How did Apple'\''s Greater China revenue change between fiscal year 2024 and fiscal year 2025, and does the 10-K filing explain why?"}'
+```
 
-## How We Will Review
+Events: `status` per model or tool call as it happens, `answer` with `{"content": "..."}`,
+`result` with the full JSON above, `done`. `GET /api/health` reports the models and the
+index size (503 without an API key). A command-line entry point prints the same JSON:
 
-We will review your submission using:
+```bash
+.venv/bin/python -m app.agent "Which company has the highest current ratio in its most recent fiscal year?"
+```
 
-- the quality of the local interactive system
-- your ability to route between SQL and PDF-based evidence
-- how thoughtfully you evaluate your system against the public dev set
-- the clarity of your report and trade-off discussion
-- an internal held-out evaluation set
+### Environment variables
+
+Read from `.env` (loaded by `app/config.py`) or the environment.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `FIREWORKS_API_KEY` | required | Fireworks API key |
+| `FIREWORKS_MODEL` | `accounts/fireworks/models/qwen3p8-max` | chat model for the agent |
+| `FIREWORKS_EMBEDDING_MODEL` | `accounts/fireworks/models/qwen3-embedding-8b` | embedding model for the filings index |
+| `REASONING_EFFORT` | model default | `none` switches the chat model's thinking off |
+| `FINANCIALS_DB`, `PDF_DIR`, `INDEX_DIR` | `data/financials.db`, `data/pdfs`, `data/index` | data locations |
+
+### The filings index
+
+`data/index/` ships with the repository (639 chunks, 4096-dim float16 embeddings, 7 MB), so
+a fresh checkout answers its first question without embedding anything. The index is reused
+only when the embedding model, the chunking parameters and every PDF's SHA-256 match and its
+own files pass their checksums; otherwise the first search rebuilds it (about two minutes of
+PDF extraction plus three embedding requests) and logs why. To build or verify it explicitly:
+
+```bash
+.venv/bin/python -m app.tools.pdf_tool --build            # add --force to rebuild
+.venv/bin/python -m app.tools.pdf_tool "YouTube ads revenues" --company GOOGL --fiscal-year 2025
+```
+
+## How it works
+
+```
+question ──> agent loop (app/agent.py) ──> run_sql (app/tools/sql_tool.py) ──> data/financials.db
+                 │   qwen3p8-max, tool_choice auto,
+                 │   up to 8 tool-calling steps      ──> search_filings (app/tools/pdf_tool.py) ──> data/index
+                 └──> answer + evidence ──> app/server.py (JSON or SSE) ──> app/static/index.html
+```
+
+- **Agent** (`app/agent.py`): a single tool-calling loop. The prompt fixes the data bounds
+  (fiscal years, which years the filings cover), routes numbers and arithmetic to SQL and
+  narrative to the filings, forbids any figure or fact that does not come from a tool result,
+  and asks for citations by table or by filing and page. A reply with no tool call is asked
+  again with tools required; identical calls are not executed twice; when the step or time
+  budget runs out, one last call must answer from the evidence gathered.
+- **SQL tool**: the model writes one read-only SELECT; a lexical validator, a read-only
+  connection with an authorizer, a timeout and a row cap enforce the policy. The tool
+  description carries the live schema and dataset notes (fiscal-year alignment, units,
+  reconciliation items). It also serves as the calculator for figures taken from a filing.
+- **PDF tool**: pymupdf extraction with section boundaries from bold `Item N` headers,
+  running-header removal by repetition, tables re-rendered as `label | value | value`
+  rows, ~800-token chunks that never cross a section and record where each page begins.
+  Retrieval filters by company, fiscal year and section before scoring, then fuses BM25 and
+  cosine ranks (reciprocal rank fusion, 2:1).
+- **Server and UI**: FastAPI; a dependency-free page that streams progress, renders the answer
+  and shows every query and excerpt behind it.
+
+## Evaluation
+
+The assignment provides questions and reference answers but no scorer; `app/eval.py` and
+`scripts/eval_dev.py` are ours. Each question runs three times. Scoring follows the key's
+`evaluation` field: numeric answers by tolerance on the number of the reference's kind,
+entity answers by the first company named plus the number, and the rest by a judge model
+from a different family (`deepseek-v4p1-flash`, with `kimi-k3` as a second judge for
+agreement). The judge is checked on the key itself (must pass) and on a corrupted key (must
+fail). Routing, retrieval of hand-labelled target pages, latency, tokens and names that
+appear in no source are recorded per run.
+
+```bash
+.venv/bin/python scripts/eval_dev.py --runs 3                                   # eval/dev_summary.md
+.venv/bin/python scripts/eval_dev.py --runs 3 --questions questions/extra_questions.json --name extra
+.venv/bin/python scripts/eval_dev.py --runs 1 --write-answers dev_answers.json  # regenerate the submission file
+```
+
+Results on the final code (details in `eval/`): dev set 29/30 runs, 9 of 10 questions
+passing every run, routing 30/30, retrieval 15/15, judge agreement 94%, mean 6.0 s and
+about 16k tokens per question. Eleven self-written questions covering refusals,
+FY2023-only figures, FY2024 filings and cross-company comparisons: 30/33. The one dev
+failure is a judge verdict that asks for reference wording the filing does not use; the
+one extra question that fails on every run misses a definition that sits only in a
+financial-statement note. `dev_answers.json` is the first run of the final dev evaluation,
+kept as produced; a manual audit of its ten answers against the database and the PDFs
+found every number, quotation and page citation consistent and one counting slip
+(q_025 says "six offerings" and lists five).
+
+## Layout
+
+```
+app/            config, Fireworks client, agent loop, server, static UI, tools/ (sql_tool, pdf_tool), eval
+data/           financials.db, pdfs/ (six 10-Ks), index/ (prebuilt filings index)
+questions/      dev questions, public answer key, our extra questions
+eval/           evaluation results and summaries, ablations
+scripts/        data download and build scripts (from the assignment), eval_dev.py, model smoke test
+tests/          206 offline tests; two real-API tests run with RUN_INTEGRATION=1
+docs/           decision log, figures, report
+ASSIGNMENT.md   the original assignment text
+```
+
+## Assumptions and limitations
+
+- The PDFs are the six renders shipped under `data/pdfs/`; section and table tests pin page
+  numbers read off those files, and the index is keyed to their content hashes.
+- Fiscal years follow each company's own calendar (Apple September, Microsoft June, Alphabet
+  December); comparisons use `fiscal_year`, never calendar dates.
+- The judge compares answers with the reference only; it does not read the filings, so it
+  enforces the reference's wording and cannot see errors the reference does not cover. The
+  extra questions were written after the dev set and revised after a first run; they are a
+  regression set, not a held-out set.
+- Single-turn questions only; no conversation memory. No request rate limiting.
+- The implementation was developed with AI assistance (Claude Code); the report says how.
