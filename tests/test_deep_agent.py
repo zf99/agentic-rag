@@ -412,6 +412,64 @@ def test_single_mode_gives_the_lead_the_data_tools_and_no_task_tool(settings, qu
     assert {"run_sql", "search_filings", "verify_quote", "check_report", "write_todos", "write_file"} <= set(model.calls[0]["tools"])
 
 
+def test_the_command_refuses_a_company_outside_the_data_before_any_model_call(tmp_path, capsys, monkeypatch):
+    from app.deep import report
+
+    def no_agent(*args, **kwargs):
+        raise AssertionError("an agent was built for a company that is not in the data")
+    monkeypatch.setattr(report, "build_agent", no_agent)
+    for companies in ("TSLA", "AAPL,TSLA", ""):
+        assert report.main(["--companies", companies, "--data", "v1", "--runs-dir", str(tmp_path), "--no-mlflow"]) == 2
+        assert "--companies must be among ['AAPL', 'GOOGL', 'MSFT'] for dataset v1" in capsys.readouterr().out
+    assert list(tmp_path.iterdir()) == []                                 # no run directory, so nothing was spent
+
+
+FORK_MARK = "[The messages above are a prior conversation"
+FORK_ROLES = (("You are the financial analyst", "financial_analyst"), ("You read ONE 10-K filing", "filing_reader"),
+              ("You are the fact checker", "fact_checker"))
+
+
+def fork_view(messages):
+    """(role, the fork's own messages). A fork runs under the lead's system prompt; its task message says who it is."""
+    last_human = next((m for m in reversed(messages) if isinstance(m, HumanMessage)), None)
+    text = str(last_human.content) if last_human is not None else ""
+    if FORK_MARK not in text:
+        return LEAD, list(messages)
+    own = messages[max(i for i, m in enumerate(messages) if m is last_human):]
+    return next(role for start, role in FORK_ROLES if start in text), own
+
+
+def test_fork_mode_hands_a_subagent_the_leads_conversation_and_puts_its_own_instructions_in_the_task(settings, quote_index, tmp_path):
+    def forked(who, messages, tools):
+        role, own = fork_view(messages)
+        return happy_path(role, own, tools)
+    _, run, model, _ = run_scripted(settings, quote_index, tmp_path, forked, mode="fork")
+    assert (tmp_path / "report.md").exists() and not run.forced and not run.failed_tasks
+
+    lead_prompt = model.calls[0]["messages"][0].text
+    assert {c["who"] for c in model.calls} == {LEAD}                      # every request carries the lead's system prompt
+    assert all(c["messages"][0].text == lead_prompt for c in model.calls)
+
+    forks = [(fork_view(c["messages"]), c) for c in model.calls if fork_view(c["messages"])[0] != LEAD]
+    (role, own), first = next(item for item in forks if item[0][0] == "filing_reader")
+    task = str(own[0].content)
+    assert task.startswith(FORK_MARK) and "You read ONE 10-K filing" in task and task.endswith("Read the MSFT FY2025 10-K")
+    inherited = first["messages"][:len(first["messages"]) - len(own)]
+    assert str(inherited[1].content) == str(model.calls[0]["messages"][1].content)      # the request the lead was given
+    assert not any(isinstance(m, AIMessage) and any(t["name"] == "task" for t in m.tool_calls) for m in inherited)
+
+    (_, checker_own), checker = next(item for item in forks if item[0][0] == "fact_checker")
+    seen_by_checker = checker["messages"][:len(checker["messages"]) - len(checker_own)]
+    assert len(seen_by_checker) > len(inherited)                           # the later fork inherits more of the lead's history
+    assert any(isinstance(m, ToolMessage) and "Apple's revenue was $416.2 billion" in str(m.content) for m in seen_by_checker)
+
+    assert {"search_filings", "verify_quote"} <= set(first["tools"]) and "run_sql" not in first["tools"]   # its own data tools
+    by_agent = run.usage.to_dict()["by_agent"]
+    assert set(by_agent) == {LEAD, "financial_analyst", "filing_reader", "fact_checker"}                  # metered by agent
+    records = ev.load(tmp_path / "evidence.jsonl")
+    assert {(r["agent"], r["tool"]) for r in records} == {("filing_reader", "verify_quote"), ("financial_analyst", "run_sql")}
+
+
 # ---- prompts for the extended data (v2) --------------------------------------------
 
 V2_DB = Path(__file__).resolve().parents[1] / "data" / "v2" / "financials.db"
