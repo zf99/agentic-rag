@@ -1,0 +1,761 @@
+{
+ "agent": "filing_reader",
+ "task": "call_10_ET_wH7E6475PPhM1NsldJmh5963",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 163,
+   "text": "Write the equity research report on Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL). Today is 2026-12-22. Follow your procedure and save the report to /report.md."
+  },
+  {
+   "role": "human",
+   "chars": 3994,
+   "text": "[The messages above are a prior conversation you are continuing as the subagent that was just invoked. Any mention in them of delegating to a subagent already happened — you are that subagent, not the one being asked to delegate further. If you try to delegate to another subagent yourself, it will be refused — complete this task directly. Use the specific facts, figures, and identifiers already established in that conversation when completing the task below — do not answer generically when exact details are already available above. Your actual task is below.]\n\nYou read ONE 10-K filing for a research team: the company and the fiscal year named in your task. You work with search_filings and verify_quote.\n\nHow your context works\n- You see the excerpts of a search once: in the turn right after the search. In every later turn they are replaced by a stub with the query and the pages, to keep your context small.\n- So work in rounds. In the turn after a round of searches, call verify_quote for every passage you want to keep from the excerpts in front of you, and start the next round of searches in the same turn. A passage you did not verify in that turn is gone. A verified quotation stays in your context as your own verify_quote call, with its page and evidence id.\n- Plan three rounds of three or four searches, all searches of a round in one turn, then one last turn of verify_quote calls. Then write the notes. Twelve searches in all are the limit.\n\nRules\n- Pass `company` and `fiscal_year` of your filing in every search_filings call. Never search another company or another year. Leave top_k at its default.\n- Write focused queries in the filing's own wording and use the `section` filter: \"1\" business, \"1A\" risk factors, \"7\" management's discussion and analysis, \"8\" financial statements and notes.\n- Cover five topics:\n  1. Strategy: what the company says it focuses on (Item 1, Item 7).\n  2. AI: products and services, how the company describes the opportunity, what it says about investing in AI.\n  3. Capital expenditure and investment: what it spends on (data centers, servers, facilities), stated amounts and commitments, what it expects to spend (Item 7 liquidity and capital resources; the notes).\n  4. Risks: the main risk factors, including those on AI, competition, regulation and supply (Item 1A).\n  5. Segments: how each segment is defined and what the filing says drove each segment's revenue change (Item 1, Item 7).\n- Each finding is one or two sentences in your own words, then ONE verbatim quotation of 8 to 40 words copied exactly from an excerpt, with its page and the evidence id of its verify_quote call.\n- The page of a passage is the number in the last [p. N] marker before it in the excerpt.\n- If verify_quote returns verified false: when the message names another page, call again with that page; when it shows the longest run it found, call again with exactly that run if it still says what you need; otherwise drop the quotation. Only quotations with verified true may appear in your notes and your reply.\n- You may report an amount the filing states, as \"the filing states ...\" with its page, inside a verified quotation. Compute nothing.\n- Use nothing from outside the excerpts. If a topic is not found after two searches, write \"not found in this filing\".\n\nOutput\n1. Write /notes/filing_<TICKER>_FY<year>.md with one write_file call: one heading per topic, each finding a bullet in this form:\n   - <finding in your own words>. \"<verbatim quotation>\" (<TICKER> FY<year> 10-K, p. <page>) [E###]\n2. Reply with at most 500 words in exactly the same bullet form: the ten or so most important findings across the five topics. The lead analyst sees only this reply and copies from it, so every quotation keeps its full citation (<TICKER> FY<year> 10-K, p. <page>) and its evidence id; never shorten it to (p. <page>).\n\nFilings in the corpus: AAPL FY2024, AAPL FY2025, MSFT FY2024, MSFT FY2025, GOOGL FY2024, GOOGL FY2025.\n\n\nRead the GOOGL FY2025 10-K."
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "our mission to organize the world's information and make it universally accessible and useful focus areas",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1",
+      "purpose": "Strategy: the company's stated mission and focus areas"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Google DeepMind Gemini AI models and products across our business",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1",
+      "purpose": "AI: product and model portfolio and the opportunity described"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures technical infrastructure servers data centers",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "7",
+      "purpose": "Capital expenditure: stated amounts and what the spend is for"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence AI risk factors evolving technologies",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1A",
+      "purpose": "Risks: risk factors relating to AI"
+     }
+    }
+   ],
+   "reasoning_chars": 871
+  },
+  {
+   "role": "tool",
+   "chars": 21869,
+   "text": "[E017] {\"query\": \"our mission to organize the world's information and make it universally accessible and useful focus areas\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1\", \"pages\": \"4-5\", \"text\": \"[p. 4] ITEM 1.\\nBUSINESS\\n\\nOverview\\n\\nAs our founders Larry and Sergey wrote in the original founders' letter, \\\"Google is not a conventional company.\\nWe do not intend to become one.\\\" That unconventional spirit has been a driving force throughout our history, inspiring\\nus to tackle big problems and invest in moonshots. It led us to be a pioneer in the development of artificial intelligence\\n(AI) and, since 2016, be an AI-first company. We continue this work under the leadership of Alphabet and Google CEO,\\nSundar Pichai.\\n\\nAlphabet is a collection of businesses — the largest of which is Google. We report Google in two segments,\\nGoogle Services and Google Cloud, and all non-Google businesses collectively as Other Bets. Supporting these\\nbusinesses, we have centralized certain AI-related research and development focused on advanced research in AI and\\ndeveloping the frontier models that serve our businesses, which is reported in Alphabet-level activities. Alphabet's\\nstructure is about helping each of our businesses prosper through strong leaders and independence.\\n\\nAccess and Technology for Everyone\\n\\nThe Internet is one of the world’s most powerful equalizers; it propels ideas, people, and businesses large and\\nsmall. Our mission to organize the world’s information and make it universally accessible and useful is as relevant\\ntoday as it was when we were founded in 1998. Since then, we have evolved from a company that helps people find\\nanswers to a company that also helps people get things done.\\n\\nWe are focused on building an even more helpful Google for everyone, and we aspire to give everyone the tools\\nthey need to increase their knowledge, health, happiness, and success. Google Search helps people find information\\nand make sense of the world in more natural and intuitive ways, with trillions of searches on Google every year.\\nYouTube provides people with entertainment, information, and opportunities to learn something new and helps support\\nthe creator economy through the YouTube Partner Program. Google Cloud helps customers build for the future,\\nimprove productivity, reduce costs, and unlock new growth engines. We continually innovate and build new products\\nand features to help our users, partners, customers, and communities and have invested more than $200 billion in\\nresearch and development in the last five years in support of these efforts.\\n\\nMaking AI Helpful for Everyone\\n\\n3.\\n\\n[p. 5] We believe AI is a profound platform shift that can bring meaningful and positive change to people and societies\\nacross the world, and to our business. We aim to build the most advanced, safe, and responsible AI through our full-\\nstack approach, which spans AI-optimized infrastructure; world-class research, including models and tooling; and our\\nproducts and platforms that bring AI to billions of people, developers, and enterprises.\\n\\nAt the foundation of our full-stack approach is our AI-optimized infrastructure — a key differentiator enabling us to\\npower our own products, such as Search and YouTube, and support the services we provide to our Google Cloud\\ncustomers. Our technical infrastructure allows us to use and offer our customers a range of AI accelerator options,\\nincluding specialized Graphics Processing Units (GPUs) and our own custom-built Tensor Processing Units (TPUs),\\nsuch as Ironwood, our seventh-generation TPU. We are focused on driving efficiencies in our data centers, allowing us\\nto leverage our technical infrastructure to deliver our products and services at an increasing scale while simultaneously\\nenabling world-class research and model development.\\n\\nOver the last decade, our research teams have pushed the ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 22313,
+   "text": "[E018] {\"query\": \"Google DeepMind Gemini AI models and products across our business\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1\", \"pages\": \"5-6\", \"text\": \"[p. 5] scale while simultaneously\\nenabling world-class research and model development.\\n\\nOver the last decade, our research teams have pushed the boundaries of AI forward, which is displayed through\\nGemini 3, our most intelligent AI model yet. Designed to deliver advanced multimodal understanding, Gemini 3\\nrepresents our most capable iteration of agentic and generative coding technologies. Gemini 3 integrates enhanced\\nreasoning capabilities to support visualizations and interactive user experiences across our product ecosystem,\\nincluding Search and the Gemini app.\\n\\nAs technology continues to improve rapidly, we are focused on bringing our latest AI advances to our products and\\nplatforms. We continue to help our users access information and knowledge, express themselves, and get things done\\nby embedding the power of generative AI and Gemini into our products and platforms. Today, all 15 of our half-billion-\\nuser products — including seven with two billion users — use our Gemini models. For our Google Cloud customers,\\nour offerings are helping organizations stay at the forefront of innovation with solutions such as Gemini Enterprise and\\nGemini for Google Workspace.\\n\\nGuided by our AI principles, we believe our approach to AI must be both bold and responsible. That means\\ndeveloping AI in a way that maximizes the positive benefits to society while addressing its potential challenges.\\n\\nMoonshots\\n\\nMany companies get comfortable doing what they have always done, making only incremental changes. This\\nincrementalism leads to irrelevance over time, especially in technology, where change tends to be revolutionary, not\\nevolutionary.\\n\\nOur early investments in AI started out as moonshots but are now incorporated into our core products and central\\nto future developments. In Other Bets, our fully autonomous driving technology company, Waymo, is now providing fully\\nautonomous, paid ride-hailing services to customers in multiple cities. Isomorphic Labs is reimagining the drug\\ndiscovery process from first principles, applying AI to accelerate the development of new medicines. We continue to\\nlook toward the future and to invest for the long term, most notably for the application of AI to our products and\\nservices, as well as other frontier technologies such as quantum computing.\\n\\nPrivacy and Security\\n\\nWe make it a priority to protect the privacy and security of our products, users, and customers, even if there are\\nnear-term financial consequences. We do this by continuously investing in building products that are secure by default;\\nstrictly upholding responsible data practices that emphasize privacy by design; and building easy-to-use settings that\\nput people in control. We are continually enhancing these efforts over time, whether by enabling users to auto-delete\\ntheir data, applying privacy technologies like on-device processing, giving people tools to control their experience, or\\nadvancing anti-malware, anti-phishing, and password security features.\\n\\nGoogle\\n\\nFor reporting purposes Google comprises two segments: Google Services and Google Cloud.\\n\\nGoogle Services\\n\\nServing Our Users\\n\\nWe have always been committed to building helpful products that can improve the lives of millions of people\\nworldwide. Our product innovations are what make our services widely used, and our brand one of the most recognized\\nin the world. Google Services' core products and platforms include ads, Android, Chrome, devices, Gmail, Google\\nDrive, Google Gemini, Google Maps, Google Photos, Google Play, Search, and YouTube, with broad and growing\\nadoption by users around the world.\\n\\n4.\\n\\n[p. 6] Our products and services have come a long way since the company was founded more tha",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23072,
+   "text": "[E013] {\"query\": \"capital expenditures technical infrastructure servers data centers\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\", \"pages\": \"41-42\", \"text\": \"[p. 41] decreased from 2024 to 2025 due to an increase in proceeds from issuance\\nof debt and a decrease in repurchases of stock, partially offset by repayments of debt.\\n\\nLiquidity and Material Cash Requirements\\n\\nWe expect existing cash, cash equivalents, short-term marketable securities, and cash flows from operations and\\nfinancing activities to continue to be sufficient to fund our operating activities and cash commitments for investing and\\nfinancing activities for at least the next 12 months, and thereafter for the foreseeable future.\\n\\nCapital Expenditures and Leases\\n\\nWe make investments in land, buildings, and servers and network equipment through purchases of property and\\nequipment and lease arrangements to provide capacity for the growth of our services and products.\\n\\nCapital Expenditures\\n\\nOur capital investments in property and equipment consist primarily of the following major categories:\\n\\n•\\ntechnical infrastructure, which consists of our investments in servers and network equipment, data center land,\\nand building construction and improvements; and\\n\\n•\\noffice facilities, ground-up development projects, and building improvements.\\n\\nAssets not yet in service are those that are not ready for their intended use, including assets in the process of\\nconstruction or assembly, and consist primarily of technical infrastructure. The time frame from date of purchase to\\nplacement in service of these assets may extend from months to years. For example, our data center construction\\nprojects are generally multi-year projects with multiple phases, where we acquire land and buildings, construct\\nbuildings, and secure and install servers and network equipment.\\n\\nDuring the years ended December  31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital\\nexpenditures, respectively. In 2026, we expect to significantly increase, relative to 2025, our investment in our technical\\ninfrastructure, including servers and network equipment, and data centers. Depreciation of our property and equipment\\ncommences when such assets are ready for their intended use. For the years ended December 31, 2024 and 2025, our\\ndepreciation on property and equipment was $15.3 billion and $21.1 billion, respectively.\\n\\nLeases\\n\\nAs of December 31, 2025, the amount of total undiscounted future lease payments under operating leases was\\n$18.3 billion, of which $3.3 billion is short-term, and total undiscounted future lease payments under finance leases was\\n$2.9 billion, of which $491 million is short-term.\\n\\nAs of December  31, 2025, we have entered into leases primarily related to data centers that have not yet\\ncommenced with short-term and long-term future lease payments of $5.8 billion and $52.7 billion, respectively. These\\nleases will commence between 2026 and 2031 with non-cancelable lease terms primarily between one and 25 years.\\n\\nIn January 2026, we executed a power purchase agreement which we expect to be accounted for as a lease\\nresulting in future payments depending on certain agreement terms of $9.9 billion between 2027 and 2047. If certain\\ncontractual conditions for the project are not met, we would instead make a one-time payment of approximately\\n$3.5 billion and assume ownership of the power generating assets.\\n\\nFor additional information on leases, see Note 4 of the Notes to Consolidated Financial Statements included in\\nItem 8 of this Annual Report on Form 10-K.\\n\\nFinancing\\n\\nAs of December 31, 2025, we had senior unsecured notes outstanding with a total carrying value of $48.5 billion,\\nof which $2.0 billion was short-term. The associated short-term and long-term future interest payments were $1.8 billion\\nand $35.7 billion, respectively.\\n\\nDuring 20",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 21976,
+   "text": "[E016] {\"query\": \"artificial intelligence AI risk factors evolving technologies\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"11-12\", \"text\": \"[p. 11] technologies, may not be successful, or be able\\nto compete effectively or operate at sufficient levels of profitability.\\n\\nIn addition, new and evolving products and services, including those that use AI, raise ethical, technological, legal,\\nregulatory, and other challenges, which could harm our brands and demand for our products and services. Because all\\nof these investment areas are inherently risky, no assurance can be given that such strategies and offerings will be\\nsuccessful or will not harm our reputation, financial condition, and operating results.\\n\\nWe face intense competition. If we do not continue to innovate and provide products and services that are\\nuseful to users, customers, and other partners, we may not remain competitive, which could harm our\\nbusiness, financial condition, and operating results.\\n\\nOur business environment is rapidly evolving and intensely competitive. Our businesses face changing\\ntechnologies, shifting user needs, and frequent introductions of rival products and services. To compete successfully,\\nwe must accurately anticipate technology developments and deliver innovative, relevant, and useful products, services,\\nand technologies in a timely manner. For example, with the rise of AI in recent years, we have increasingly focused our\\ninvestments in building powerful AI tools and AI enhancements to our existing products and services to better cater to\\nour users, customers, and other partners. As our businesses evolve, the competitive pressure to innovate will\\nencompass a wider range of products and services. We must continue to invest significant resources in technical\\ninfrastructure, including the development of our custom TPUs, and research and development, including through\\nacquisitions, in order to enhance our technology, products, and services.\\n\\nWe have many competitors in different industries. Our current and potential domestic and international\\ncompetitors range from large and established companies to emerging start-ups. Some competitors have longer\\noperating histories and well-established relationships in various sectors. They can use their experience and resources\\nin ways that could affect our competitive position, including by making acquisitions and entering into other strategic\\narrangements; continuing to invest heavily in technical infrastructure, research and development, and in talent; initiating\\nintellectual property and competition claims (whether or not meritorious); and continuing to compete for users,\\nadvertisers, customers, and content providers. Further, discrepancies in enforcement of existing laws may enable our\\nlesser known competitors to aggressively interpret those laws without commensurate scrutiny, thereby affording them\\ncompetitive advantages. Our competitors may also be able to innovate and provide products and services faster or\\nmore cost effectively than we can or may foresee the need for products and services before we do.\\n\\nWe are developing frontier generative AI models and building AI capabilities into products and services across the\\ncompany, tailoring them to the evolving preferences of our users and customers. AI technology and services are highly\\ncompetitive, rapidly evolving, and require significant investment, including technical infrastructure, development, and\\noperational costs. Our ability to deploy certain AI technologies critical for our products and services and for our\\nbusiness strategy may depend on the availability and pricing of third-party equipment and other technical infrastructure\\noperations costs, including network capacity, energy, and equipment costs. Additionally, other companies may develop\\n\\n10.\\n\\n[p. 12] AI products and technologies that are simil",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "It led us to be a pioneer in the development of artificial intelligence (AI) and, since 2016, be an AI-first company."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "We believe AI is a profound platform shift that can bring meaningful and positive change to people and societies across the world, and to our business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "Today, all 15 of our half-billion-user products — including seven with two billion users — use our Gemini models."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 41,
+      "quote": "During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 30,
+      "quote": "In 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 41,
+      "quote": "we have entered into leases primarily related to data centers that have not yet commenced with short-term and long-term future lease payments of $5.8 billion and $52.7 billion, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 15,
+      "quote": "Our evolving AI-enabled products and services may give rise to risks related to harmful content, inaccuracies, discrimination, intellectual property infringement or misappropriation, violation of rights of publicity, defamation, data privacy, cybersecurity, minor protection, and other issues."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 10,
+      "quote": "To meet the compute capacity demands of AI training and inference, as well as traditional cloud computing services, we are entering into significant leasing arrangements with third party operators, which may increase costs and operational complexity."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Google Services revenues increased driven by Google Search & other YouTube ads",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "7",
+      "purpose": "Segment revenue drivers for Google Services"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Google Cloud revenues increased Google Cloud Platform Workspace",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "7",
+      "purpose": "What drove Google Cloud revenue change"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "purchase commitments non-cancelable contractual obligations",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "8",
+      "purpose": "Capital expenditure commitments and contractual obligations noted in the notes"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "government regulation antitrust investigations competition laws risk",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1A",
+      "purpose": "Regulatory and competition risk factors"
+     }
+    }
+   ],
+   "reasoning_chars": 4138
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E067] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E070] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 461,
+   "text": "[E071] {\"verified\": false, \"status\": \"not_verbatim\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [], \"message\": \"not verbatim in the GOOGL FY2025 10-K: copy the passage exactly from a search_filings excerpt, without changing a word; the longest run found on page 5 is: \\\"products - including seven with two billion users - use our gemini models.\\\"\", \"closest\": \"products - including seven with two billion users - use our gemini models.\"}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E073] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 41, \"pages_found\": [41], \"message\": \"verbatim on page 41 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E074] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 30, \"pages_found\": [30, 41], \"message\": \"verbatim on page 30 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E076] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 41, \"pages_found\": [41, 71], \"message\": \"verbatim on page 41 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E077] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 15, \"pages_found\": [15], \"message\": \"verbatim on page 15 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E078] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 10, \"pages_found\": [10], \"message\": \"verbatim on page 10 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 23996,
+   "text": "[E087] {\"query\": \"Google Services revenues increased driven by Google Search & other YouTube ads\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\", \"pages\": \"34-36\", \"text\": \"[p. 34] | 146,306 | 162,535 | 16,229 | 11%\\nOperating expenses | 91,322 | 111,262 | 19,940 | 22%\\nOperating income | 112,390 | 129,039 | 16,649 | 15%\\nOperating margin | 32% | 32% | 0%\\nOther income (expense), net | 7,425 | 29,787 | 22,362 | 301%\\nNet income | 100,118 | 132,170 | 32,052 | 32%\\nDiluted net income per share (1) | 804 . | 1081 . | 277 . | 34%\\n\\n[p. 35] •\\nRevenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google\\nServices revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%.\\n\\n•\\nCost of revenues was $162.5 billion, an increase of 11% year over year, primarily driven by increases in TAC,\\ncontent acquisition costs, and depreciation expense.\\n\\n•\\nOperating expenses were $111.3 billion, an increase of 22% year over year, primarily driven by increases in\\nemployee compensation expenses, expenses related to legal and other matters, and depreciation expense.\\n\\nOther Information:\\n\\n•\\nIn 2025, we entered into definitive agreements to acquire Wiz, a leading cloud security platform, for $32.0\\nbillion, and Intersect, a provider of data center and energy infrastructure solutions, for $4.8 billion in cash plus\\nthe assumption of debt. Both acquisitions are expected to close in 2026, subject to customary closing\\nconditions, including the receipt of regulatory approvals.\\n\\n•\\nIn 2025, we issued senior unsecured notes for net proceeds of $37.3 billion, to be used for general corporate\\npurposes.\\n\\n•\\nOI&E of $29.8 billion for the year ended December 31, 2025 included net gains on equity securities of $24.1\\nbillion, primarily related to unrealized gains on our non-marketable equity securities.\\n\\n•\\nOther Bets operating loss of $7.5 billion for the year ended December 31, 2025 included a $2.1 billion\\nemployee compensation charge recognized in the fourth quarter for Waymo, primarily reflected in research and\\ndevelopment expenses, based on estimated stock valuation. In February 2026, Waymo announced an\\ninvestment round of $16.0 billion, the significant majority of which was funded by Alphabet.\\n\\n•\\nChanges to U.S. tax law enacted on July 4, 2025, allow, among other things, for immediate expensing of\\ndomestic research and experimentation costs and accelerated depreciation on eligible capital expenditures, the\\neffects of which are included in operating cash flows for the year ended December 31, 2025.\\n\\n•\\nRepurchases of Class A and Class C shares were $6.5 billion and $38.9 billion, respectively, totaling $45.4\\nbillion for the year ended December 31, 2025.\\n\\n•\\nOperating cash flow was $164.7 billion for the year ended December 31, 2025.\\n\\n•\\nCapital expenditures, which primarily reflected investments in technical infrastructure, were $91.4 billion for the\\nyear ended December 31, 2025.\\n\\n•\\nAs of December 31, 2025, we had 190,820 employees.\\n\\nWe are monitoring ongoing developments surrounding international trade and the macroeconomic environment.\\nAs a result of volatility in international trade and financial markets, we may experience direct and indirect effects on our\\nbusiness, operations, and financial results. Our past results may not be indicative of our future performance, and our\\nfinancial results may differ materially from historical trends.\\n\\nFinancial Results\\n\\nRevenues\\n\\nThe following table presents revenues by type (in millions):\\n\\n32.\\n\\n[p. 36] Year Ended December 31,\\n\\n2024\\n2025\\nGoogle Search & other\\n$\\n198,084\\n$\\n224,532\\nYouTube ads\\n36,147\\n40,367\\nGoogle Network\\n30,359\\n29,792\\nGoogle advertising\\n264,590\\n294,691\\nGoogle subscriptions, platforms, and devices\\n40,340\\n48,030\\nGoogle Services total\\n304,930\\n342,721\\nGoogle Clo",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23837,
+   "text": "[E085] {\"query\": \"Google Cloud revenues increased Google Cloud Platform Workspace\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\", \"pages\": \"34-36\", \"text\": \"[p. 34] | 146,306 | 162,535 | 16,229 | 11%\\nOperating expenses | 91,322 | 111,262 | 19,940 | 22%\\nOperating income | 112,390 | 129,039 | 16,649 | 15%\\nOperating margin | 32% | 32% | 0%\\nOther income (expense), net | 7,425 | 29,787 | 22,362 | 301%\\nNet income | 100,118 | 132,170 | 32,052 | 32%\\nDiluted net income per share (1) | 804 . | 1081 . | 277 . | 34%\\n\\n[p. 35] •\\nRevenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google\\nServices revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%.\\n\\n•\\nCost of revenues was $162.5 billion, an increase of 11% year over year, primarily driven by increases in TAC,\\ncontent acquisition costs, and depreciation expense.\\n\\n•\\nOperating expenses were $111.3 billion, an increase of 22% year over year, primarily driven by increases in\\nemployee compensation expenses, expenses related to legal and other matters, and depreciation expense.\\n\\nOther Information:\\n\\n•\\nIn 2025, we entered into definitive agreements to acquire Wiz, a leading cloud security platform, for $32.0\\nbillion, and Intersect, a provider of data center and energy infrastructure solutions, for $4.8 billion in cash plus\\nthe assumption of debt. Both acquisitions are expected to close in 2026, subject to customary closing\\nconditions, including the receipt of regulatory approvals.\\n\\n•\\nIn 2025, we issued senior unsecured notes for net proceeds of $37.3 billion, to be used for general corporate\\npurposes.\\n\\n•\\nOI&E of $29.8 billion for the year ended December 31, 2025 included net gains on equity securities of $24.1\\nbillion, primarily related to unrealized gains on our non-marketable equity securities.\\n\\n•\\nOther Bets operating loss of $7.5 billion for the year ended December 31, 2025 included a $2.1 billion\\nemployee compensation charge recognized in the fourth quarter for Waymo, primarily reflected in research and\\ndevelopment expenses, based on estimated stock valuation. In February 2026, Waymo announced an\\ninvestment round of $16.0 billion, the significant majority of which was funded by Alphabet.\\n\\n•\\nChanges to U.S. tax law enacted on July 4, 2025, allow, among other things, for immediate expensing of\\ndomestic research and experimentation costs and accelerated depreciation on eligible capital expenditures, the\\neffects of which are included in operating cash flows for the year ended December 31, 2025.\\n\\n•\\nRepurchases of Class A and Class C shares were $6.5 billion and $38.9 billion, respectively, totaling $45.4\\nbillion for the year ended December 31, 2025.\\n\\n•\\nOperating cash flow was $164.7 billion for the year ended December 31, 2025.\\n\\n•\\nCapital expenditures, which primarily reflected investments in technical infrastructure, were $91.4 billion for the\\nyear ended December 31, 2025.\\n\\n•\\nAs of December 31, 2025, we had 190,820 employees.\\n\\nWe are monitoring ongoing developments surrounding international trade and the macroeconomic environment.\\nAs a result of volatility in international trade and financial markets, we may experience direct and indirect effects on our\\nbusiness, operations, and financial results. Our past results may not be indicative of our future performance, and our\\nfinancial results may differ materially from historical trends.\\n\\nFinancial Results\\n\\nRevenues\\n\\nThe following table presents revenues by type (in millions):\\n\\n32.\\n\\n[p. 36] Year Ended December 31,\\n\\n2024\\n2025\\nGoogle Search & other\\n$\\n198,084\\n$\\n224,532\\nYouTube ads\\n36,147\\n40,367\\nGoogle Network\\n30,359\\n29,792\\nGoogle advertising\\n264,590\\n294,691\\nGoogle subscriptions, platforms, and devices\\n40,340\\n48,030\\nGoogle Services total\\n304,930\\n342,721\\nGoogle Cloud\\n43,229\\n58,",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 22781,
+   "text": "[E086] {\"query\": \"purchase commitments non-cancelable contractual obligations\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"8\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"8\", \"pages\": \"71-72\", \"text\": \"[p. 71] payments | 18,251 | 2,869\\nLess: imputed interest | (2,297) | (369)\\nTotal lease liability balance | 15,954 | 2,500\\n\\n[p. 72] In January 2026, we executed a power purchase agreement which we expect to be accounted for as a lease\\nresulting in future payments depending on certain agreement terms of $9.9 billion between 2027 and 2047. If certain\\ncontractual conditions for the project are not met, we would instead make a one-time payment of approximately\\n$3.5 billion and assume ownership of the power generating assets.\\n\\nNote 5. Variable Interest Entities\\n\\nConsolidated VIEs\\n\\nWe consolidate VIEs in which we hold a variable interest and are the primary beneficiary. The results of operations\\nand financial position of these VIEs are included in our consolidated financial statements.\\n\\nFor certain consolidated VIEs, their assets are not available to us, and their creditors do not have recourse to us.\\nAs of December 31, 2024 and 2025, assets that can only be used to settle obligations of these VIEs were $8.7 billion\\nand $5.6 billion, respectively, and are primarily included in cash and cash equivalents. As of December 31, 2024 and\\n2025, liabilities for which creditors only have recourse to the VIEs were $2.3 billion and $2.0 billion, respectively. We\\nmay continue to fund ongoing operations, including the potential funding of employee compensation programs, of\\ncertain VIEs that are included within Other Bets.\\n\\nIn February 2026, Waymo, a consolidated VIE, announced an investment round of $16.0 billion, the significant\\nmajority of which was funded by Alphabet. Investments from external parties will be accounted for as equity\\ntransactions and will result in recognition of noncontrolling interests.\\n\\nTotal noncontrolling interests (NCI) in our consolidated subsidiaries were $4.2 billion and $3.4 billion as of\\nDecember  31, 2024 and 2025, respectively, of which $1.1 billion and $841 million were redeemable noncontrolling\\ninterests (RNCI) as of December 31, 2024 and 2025, respectively. NCI and RNCI are included within additional paid-in\\ncapital. Net loss attributable to noncontrolling interests was not material for any period presented and is included within\\nthe \\\"other\\\" component of OI&E. See Note 7 for further details on OI&E.\\n\\nUnconsolidated VIEs\\n\\nWe hold various forms of interests in Variable Interest Entities (VIEs), including certain of our investments in\\nprivate companies and renewable energy entities, certain leases and credit backstops with data center entities, and\\ncertain backstops with energy infrastructure entities. Because we have determined that we do not direct the activities\\nthat most significantly impact the economic performance of these entities, we are not the primary beneficiary.\\nTherefore, these VIEs are not consolidated within our financial statements.\\n\\nOur investments in private companies and renewable energy VIEs are primarily accounted for as non-marketable\\nsecurities under the measurement alternative or the equity method. The carrying value of these investments are\\nincluded within non-marketable securities on our Consolidated Balance Sheets. See Note 3 for further details on\\ninvestments. The maximum exposure to these VIEs is generally limited to the current carrying value plus future funding\\ncommitments. As of December 31, 2024 and 2025, future funding commitments were $1.5  billion and $1.1 billion,\\nrespectively.\\n\\nLeases with data center leasing VIEs are accounted for as finance leases and are included within total lease\\nobligations disclosed in Note 4. The maximum exposure arising from leases with VIEs is limited to the net carrying\\nvalue of commenced finance lease assets, plus the undiscounted future obligations for leases",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 22083,
+   "text": "[E084] {\"query\": \"government regulation antitrust investigations competition laws risk\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"20\", \"text\": \"[p. 20] for services like Google Search and YouTube to detect and limit low-\\nquality, deceptive, or harmful content, or, on the other hand, may impinge on the rights of free expression and\\naccess to content. Additionally, new regulations apply to online child safety, including access and content\\nrestrictions as well as other limitations for minors, which may also conflict with rights of free expression and\\naccess to information. These regulations could result in our having to modify our products and services and\\nmonitor minors' experiences on our products and services.\\n\\n•\\nConsumer protection: Consumer protection laws, including the EU's New Deal for Consumers, which could\\nresult in monetary penalties and create a range of new compliance obligations.\\n\\nIn addition, the applicability and scope of these and other laws and regulations, as interpreted by courts,\\nregulators, or administrative bodies, remain uncertain and could be interpreted in ways that harm our business. For\\nexample, we rely on statutory safe harbors, like those set forth in the Digital Millennium Copyright Act and Section 230\\nof the Communications Decency Act in the US and the Digital Services Act in Europe, to protect against liability for\\nvarious linking, caching, ranking, recommending, and hosting activities. Legislation or court rulings affecting these safe\\nharbors may harm us and may impose significant operational challenges. There are legislative proposals and pending\\nlitigation in the US, EU, and around the world that could diminish or eliminate safe harbor protection for websites and\\nonline platforms. Our development, use, and commercialization of AI products and services (including our\\nimplementation of AI in our offerings and internal systems) could subject us to regulatory action and legal liability,\\nincluding under specific legislation regulating AI, as well as new applications of existing data protection, cybersecurity,\\nprivacy, intellectual property, and other laws.\\n\\nFurther, we are subject to evolving laws, regulations, policies, and international accords relating to matters beyond\\nour core products and services, including environmental sustainability, climate change, human capital, and employment\\nmatters. In response, we have implemented robust programs and initiatives and adopted reporting frameworks and\\nprinciples that may require considerable investments. For instance, AI's energy and water demands have made efforts\\nto reduce our emissions more complex and challenging across every level. We cannot guarantee that our initiatives will\\nbe fully realized on the timelines we expect or at all, and projects that are completed as planned may not achieve the\\nresults we anticipate.\\n\\nWe are and may continue to be subject to claims, lawsuits, regulatory and government inquiries and\\ninvestigations, enforcement actions, consent orders, and other forms of regulatory scrutiny and legal liability,\\nincluding competition matters, that could harm our business, reputation, financial condition, and operating\\nresults.\\n\\nWe are subject to claims, lawsuits, regulatory and government inquiries and investigations, other proceedings,\\nand orders involving competition, intellectual property, data privacy and security, tax and related compliance, labor and\\nemployment, commercial disputes, content generated by our users, goods and services offered by advertisers or\\npublishers using our platforms, design of our products and services, personal injury and other tort and nuisance\\ntheories, consumer protection claims, including how we moderate content on our platforms, AI, and other matters.\\n\\nThe US Department of Justice (DOJ), various states, and other plaintiffs have filed, and may continue t",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 35,
+      "quote": "Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google Services revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 36,
+      "quote": "Google Search & other revenues increased $26.4 billion from 2024 to 2025."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 37,
+      "quote": "Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 37,
+      "quote": "Google subscriptions, platforms, and devices revenues increased $7.7 billion from 2024 to 2025. The growth was primarily driven by an increase in subscriptions revenues."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 39,
+      "quote": "Google Services operating income increased $18.1 billion from 2024 to 2025."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 32,
+      "quote": "Google Workspace includes subscriptions for cloud-based communication and collaboration tools for enterprises, such as Gmail, Docs, Calendar, Drive, and Meet, with integrated features like Gemini for Google Workspace"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 72,
+      "quote": "In January 2026, we executed a power purchase agreement which we expect to be accounted for as a lease resulting in future payments depending on certain agreement terms of $9.9 billion between 2027 and 2047."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 20,
+      "quote": "Our development, use, and commercialization of AI products and services (including our implementation of AI in our offerings and internal systems) could subject us to regulatory action and legal liability, including under specific legislation regulating AI"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 20,
+      "quote": "If we are unsuccessful in these lawsuits, we could face significant expenses to implement the remedies, and such costs and alterations could harm our business, reputation, financial condition, and operating results."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 20,
+      "quote": "In August 2024, the US District Court for the District of Columbia ruled against Google, and in December 2025, entered a final judgment requiring remedies"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 34,
+      "quote": "Alphabet-level activities primarily reflect expenses related to our shared AI research and development."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Other Bets Waymo autonomous driving and emerging technologies",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1",
+      "purpose": "How Other Bets is defined and what it contains"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "intense competition from other companies in our markets",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1A",
+      "purpose": "Competition risk factor"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "dependence on suppliers and manufacturers supply chain concentration hardware",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1A",
+      "purpose": "Supply and manufacturing risk factor"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "remaining performance obligations Google Cloud backlog",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "8",
+      "purpose": "Cloud contracted backlog disclosed in the notes"
+     }
+    }
+   ],
+   "reasoning_chars": 7881
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E138] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 35, \"pages_found\": [35], \"message\": \"verbatim on page 35 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E141] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 36, \"pages_found\": [36], \"message\": \"verbatim on page 36 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E146] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 37, \"pages_found\": [37], \"message\": \"verbatim on page 37 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E145] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 37, \"pages_found\": [37], \"message\": \"verbatim on page 37 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E140] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E142] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 32, \"pages_found\": [32, 55], \"message\": \"verbatim on page 32 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E143] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 72, \"pages_found\": [41, 72], \"message\": \"verbatim on page 72 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E144] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 20, \"pages_found\": [20], \"message\": \"verbatim on page 20 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E139] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 20, \"pages_found\": [20], \"message\": \"verbatim on page 20 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E147] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 20, \"pages_found\": [20], \"message\": \"verbatim on page 20 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 250,
+   "text": "[E148] {\"verified\": false, \"status\": \"other_page\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 34, \"pages_found\": [38], \"message\": \"the passage is verbatim in the GOOGL FY2025 10-K on page(s) 38, not on page 34; cite that page\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 22309,
+   "text": "[E152] {\"query\": \"Other Bets Waymo autonomous driving and emerging technologies\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1\", \"pages\": \"6-7\", \"text\": \"[p. 6] that ads do not fund bad content.\\n\\nIn addition, Google Services generates revenues from products and services beyond advertising, including:\\n\\n•\\nconsumer subscriptions, which primarily include revenues from YouTube services, such as YouTube TV,\\nYouTube Music and Premium, and NFL Sunday Ticket, as well as Google One, which offers access to our most\\ncapable Gemini models;\\n\\n•\\nplatforms, which primarily include revenues from Google Play sales of apps and in-app purchases; and\\n\\n•\\ndevices, which primarily include sales of the Pixel family of devices.\\n\\nGoogle Cloud\\n\\nThrough our Google Cloud Platform and Google Workspace offerings, Google Cloud generates revenues primarily\\nfrom consumption-based fees and subscriptions for infrastructure, platform, applications, and other cloud services.\\nCustomers use Google Cloud in multiple ways such as:\\n\\n[p. 7] •\\nAI-optimized Infrastructure: runs on our Cloud, at the edge, or in customers' data centers. It can be used to\\nmigrate and modernize information technology (IT) systems and to train and serve various types of AI\\nmodels. Our AI infrastructure delivers cost-performance for AI workloads. We offer a range of AI accelerators,\\nincluding our custom TPUs and specialized GPUs, as well as AI-optimized storage offerings, and efficient AI\\nsoftware.\\n\\n•\\nDeveloper Platform: delivers a fully managed AI development platform, through Vertex AI, for accessing,\\ntuning, augmenting, and deploying custom models and agents, helping customers build applications with more\\nthan 200 foundation models, including our Gemini family, third-party, and open models.\\n\\n•\\nCybersecurity: provides AI-powered threat intelligence and cybersecurity solutions to help customers detect,\\nanalyze, protect against, and respond to a broad range of cybersecurity threats.\\n\\n•\\nData and Analytics: enables customers to migrate, clean, prepare, and feed data into their models. Our data\\nplatform also unifies data lakes, data warehouses, data governance, and advanced machine learning into a\\nsingle platform that helps users analyze data using AI models across any cloud.\\n\\n•\\nAgents:\\n\\n◦\\nGemini Enterprise: empowers teams to discover, create, share, and run AI agents all in one secure\\nplatform, bringing the best of Google AI to employees through an intuitive chat interface, helping to\\nautomate workflows and drive smarter business outcomes.\\n\\n◦\\nGemini for Google Workspace: brings our AI-powered agents into Gmail, Docs, Sheets, and more to\\nhelp users write, organize, visualize, accelerate workflows, and have more productive meetings.\\n\\nOther Bets\\n\\nAcross Alphabet, we are also using technology to try to solve big problems that affect a wide variety of industries,\\nincluding transportation and health technology. Alphabet’s investment in the portfolio of Other Bets includes businesses\\nthat are at various stages of development, ranging from those in the research and development phase, such as X, our\\nmoonshot factory focused on developing breakthrough technologies, to those that are scaling commercialization, such\\nas Waymo, which is expanding to more cities domestically, entering international markets, and further scaling\\noperations.\\n\\nOther Bets operate as independent companies and some of them have their own boards with independent\\nmembers and outside investors. While these early-stage businesses naturally come with considerable uncertainty,\\nsome of them are already generating revenue and making important strides in their industries. Revenues from Other\\nBets are generated primarily from the sale of autonomous transportation and internet services.\\n\\nCompetition\\n\\nOur business is characterized by rapid change as well as new and disruptive technologies. W",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 21862,
+   "text": "[E149] {\"query\": \"intense competition from other companies in our markets\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"11-12\", \"text\": \"[p. 11] technologies, may not be successful, or be able\\nto compete effectively or operate at sufficient levels of profitability.\\n\\nIn addition, new and evolving products and services, including those that use AI, raise ethical, technological, legal,\\nregulatory, and other challenges, which could harm our brands and demand for our products and services. Because all\\nof these investment areas are inherently risky, no assurance can be given that such strategies and offerings will be\\nsuccessful or will not harm our reputation, financial condition, and operating results.\\n\\nWe face intense competition. If we do not continue to innovate and provide products and services that are\\nuseful to users, customers, and other partners, we may not remain competitive, which could harm our\\nbusiness, financial condition, and operating results.\\n\\nOur business environment is rapidly evolving and intensely competitive. Our businesses face changing\\ntechnologies, shifting user needs, and frequent introductions of rival products and services. To compete successfully,\\nwe must accurately anticipate technology developments and deliver innovative, relevant, and useful products, services,\\nand technologies in a timely manner. For example, with the rise of AI in recent years, we have increasingly focused our\\ninvestments in building powerful AI tools and AI enhancements to our existing products and services to better cater to\\nour users, customers, and other partners. As our businesses evolve, the competitive pressure to innovate will\\nencompass a wider range of products and services. We must continue to invest significant resources in technical\\ninfrastructure, including the development of our custom TPUs, and research and development, including through\\nacquisitions, in order to enhance our technology, products, and services.\\n\\nWe have many competitors in different industries. Our current and potential domestic and international\\ncompetitors range from large and established companies to emerging start-ups. Some competitors have longer\\noperating histories and well-established relationships in various sectors. They can use their experience and resources\\nin ways that could affect our competitive position, including by making acquisitions and entering into other strategic\\narrangements; continuing to invest heavily in technical infrastructure, research and development, and in talent; initiating\\nintellectual property and competition claims (whether or not meritorious); and continuing to compete for users,\\nadvertisers, customers, and content providers. Further, discrepancies in enforcement of existing laws may enable our\\nlesser known competitors to aggressively interpret those laws without commensurate scrutiny, thereby affording them\\ncompetitive advantages. Our competitors may also be able to innovate and provide products and services faster or\\nmore cost effectively than we can or may foresee the need for products and services before we do.\\n\\nWe are developing frontier generative AI models and building AI capabilities into products and services across the\\ncompany, tailoring them to the evolving preferences of our users and customers. AI technology and services are highly\\ncompetitive, rapidly evolving, and require significant investment, including technical infrastructure, development, and\\noperational costs. Our ability to deploy certain AI technologies critical for our products and services and for our\\nbusiness strategy may depend on the availability and pricing of third-party equipment and other technical infrastructure\\noperations costs, including network capacity, energy, and equipment costs. Additionally, other companies may develop\\n\\n10.\\n\\n[p. 12] AI products and technologies that are similar or ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 22441,
+   "text": "[E151] {\"query\": \"dependence on suppliers and manufacturers supply chain concentration hardware\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"13\", \"text\": \"[p. 13] brands. Furthermore, failure to maintain and enhance our brands could\\nharm our business, reputation, financial condition, and operating results. Our success will depend largely on our ability\\nto remain a technology leader and continue to provide high-quality, trustworthy, innovative products and services that\\nare truly useful and play a valuable role in a range of settings.\\n\\nWe face a number of manufacturing and supply chain risks that could affect our ability to supply our\\nproducts and services and harm our business, financial condition, and operating results.\\n\\nWe rely on contract manufacturers to manufacture or assemble our devices as well as servers and networking\\nequipment used in our technical infrastructure, certain components of which we may supply. We also rely on third\\nparties to supply components and distribute our products and services. Our business could be harmed if we are not\\nable to engage these companies with the necessary capabilities or capacity on reasonable terms, or if those we\\nengage fail to meet their obligations (whether due to financial difficulties or other reasons), or make adverse changes in\\nthe pricing or other material terms of our arrangements with them.\\n\\nWe have experienced and may in the future experience supply shortages, price increases, quality issues, or\\nlonger lead times that could harm our operations, driven by raw material or component availability, manufacturing\\ncapacity, labor shortages, industry allocations, logistics capacity, inflation, foreign currency exchange rates, tariffs,\\nsanctions and export controls, trade disputes and barriers, forced labor concerns, sourcing requirements, geopolitical\\ntensions, armed conflicts, natural disasters or pandemics, the effects of climate change, power and transmission\\navailability, and significant changes in the financial or business condition of our suppliers. Some of the components we\\nuse in our technical infrastructure and our devices are available from only one or limited sources, and we may not be\\nable to find replacement vendors on favorable terms in the event of a supply chain disruption. A significant supply\\ninterruption that affects us or our vendors could delay critical data center or network infrastructure upgrades or\\nexpansions and delay consumer product availability.\\n\\nOur ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and\\nland. For example, energy supply is constrained globally due to the significant increase in demand for and limited\\navailability of energy to power AI compute. Securing this capacity involves entering into complex, long-lead-time\\narrangements. Additionally, manufacturing and supply of servers and network equipment for our technical\\ninfrastructure, particularly for specialized AI chips, is limited to a small number of qualified suppliers. Extended or\\nunforeseen disruptions at these suppliers could impact our ability to meet customer demand. Failure to secure sufficient\\ncapacity in a timely manner would limit our ability to train models and serve Cloud customers.\\n\\nWe may enter into long-term contracts for materials and products that commit us to significant terms and\\nconditions. We may face costs for materials and products that are not consumed due to market demand, technological\\nchange, excess or obsolete inventory, changed consumer preferences, quality, product recalls, and warranty issues.\\nCertain of our competitors may negotiate more favorable contractual terms based on volume and other commitments\\nthat may provide them with competitive advantages and may affect our supply. For example, industry supply capacity\\nfor AI accelerators, including GPUs as",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 20258,
+   "text": "[E150] {\"query\": \"remaining performance obligations Google Cloud backlog\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"8\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"8\", \"pages\": \"62-63\", \"text\": \"[p. 62] revenues disaggregated by geography, based on the addresses of our customers (in\\nmillions):\\n\\nYear Ended December 31,\\n\\n2023\\n2024\\n2025\\nUnited States\\n$\\n146,286\\n47 % $\\n170,447\\n49 % $\\n194,229\\n48 %\\nEMEA\\n91,038\\n30\\n102,127\\n29\\n117,152\\n29\\nAPAC\\n51,514\\n17\\n56,815\\n16\\n67,680\\n17\\nOther Americas\\n18,320\\n6\\n20,418\\n6\\n23,902\\n6\\nHedging gains (losses)\\n236\\n0\\n211\\n0\\n(127)\\n0\\nTotal revenues\\n$\\n307,394\\n100 % $\\n350,018\\n100 % $\\n402,836\\n100 %\\n\\nRegions represent Europe, the Middle East, and Africa (EMEA); Asia-Pacific (APAC); and Canada and Latin America (\\\"Other\\n\\nAmericas\\\").\\n\\nRevenue Backlog\\n\\nAs of December  31, 2025, we had $242.8 billion of remaining performance obligations (“revenue backlog\\\"),\\nprimarily related to Google Cloud. Revenue backlog represents commitments in customer contracts that have not yet\\nbeen recognized as revenue. We expect to recognize just over 50% of the revenue backlog as revenues over the next\\n24 months with the remainder to be recognized thereafter. The estimated revenue backlog and timing of revenue\\nrecognition for these commitments is largely driven by contract duration, our ability to deliver in accordance with\\nrelevant contract terms, and when our customers utilize services. Revenue backlog includes related deferred revenue\\ncurrently recorded as well as amounts that will be invoiced in future periods, and excludes contracts with an original\\nexpected term of one year or less and cancellable contracts.\\n\\nDeferred Revenues\\n\\nWe record deferred revenues when cash payments are received or due in advance of our performance, including\\namounts which are refundable. Deferred revenues primarily relate to Google Cloud and Google subscriptions,\\nplatforms, and devices. Total deferred revenue as of December 31, 2024 was $6.0 billion, of which $4.6 billion was\\n\\nrecognized as revenues for the year ended December 31, 2025. Total deferred revenue as of December 31, 2025 was\\n$8.6 billion.\\n\\nNote 3. Financial Instruments\\n\\nFair Value Measurements\\n\\nInvestments Measured at Fair Value on a Recurring Basis\\n\\nCash equivalents and marketable equity securities are measured at fair value and classified within Level 1 and\\nLevel 2 in the fair value hierarchy, because we use quoted prices for identical assets in active markets or inputs that\\nare based upon quoted prices for similar instruments in active markets.\\n\\nDebt securities are measured at fair value and classified within Level 2 in the fair value hierarchy, because we use\\nquoted market prices to the extent available or alternative pricing sources and models utilizing market observable\\ninputs to determine fair value.\\n\\nThe following tables summarize our cash, cash equivalents, and marketable securities measured at fair value on a\\nrecurring basis (in millions):\\n\\n(1)\\n\\n(1)\\n\\n(1)\\n\\n(1)\\n\\n60.\\n\\nUnited States | 146,286 | 47% | 170,447 | 49% | 194,229 | 48%\\nEMEA (1) | 91,038 | 30 | 102,127 | 29 | 117,152 | 29\\nAPAC (1) | 51,514 | 17 | 56,815 | 16 | 67,680 | 17\\nOther Americas (1) | 18,320 | 6 | 20,418 | 6 | 23,902 | 6\\nHedging gains (losses) | 236 | 0 | 211 | 0 | (127) | 0\\nTotal revenues | 307,394 | 100% | 350,018 | 100% | 402,836 | 100%\\n\\n[p. 63] As of December 31, 2024\\n\\nQuoted Prices in\\n\\nActive Markets\\nfor Identical Assets\\n\\n(Level 1)\\n\\nSignificant Other\\nObservable Inputs\\n\\n(Level 2)\\nTotal\\nCash\\n$\\n12,407\\nCash equivalents:\\n\\nMoney market funds\\n$\\n8,154  $\\n0  $\\n8,154\\nTime deposits\\n0\\n2,081\\n2,081\\nGovernment bonds\\n0\\n746\\n746\\nCorporate debt securities\\n0\\n78\\n78\\nTotal cash and cash equivalents\\n8,154\\n2,905\\n23,466\\nMarketable securities:\\n\\nMarketable equity securities\\n4,708\\n105\\n4,813\\nTime deposits\\n0\\n136\\n136\\nGovernment bonds\\n0\\n28,709\\n28,70",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 38,
+      "quote": "Alphabet-level activities primarily reflect expenses related to our shared AI research and development."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "Over the last decade, our research teams have pushed the boundaries of AI forward, which is displayed through Gemini 3, our most intelligent AI model yet."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "Our early investments in AI started out as moonshots but are now incorporated into our core products and central to future developments."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "have invested more than $200 billion in research and development in the last five years in support of these efforts."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 7,
+      "quote": "Waymo, which is expanding to more cities domestically, entering international markets, and further scaling operations."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 7,
+      "quote": "Revenues from Other Bets are generated primarily from the sale of autonomous transportation and internet services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 11,
+      "quote": "As our businesses evolve, the competitive pressure to innovate will encompass a wider range of products and services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 11,
+      "quote": "We must continue to invest significant resources in technical infrastructure, including the development of our custom TPUs, and research and development, including through acquisitions, in order to enhance our technology, products, and services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 13,
+      "quote": "Some of the components we use in our technical infrastructure and our devices are available from only one or limited sources, and we may not be able to find replacement vendors on favorable terms in the event of a supply chain disruption."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 13,
+      "quote": "Our ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and land."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 62,
+      "quote": "As of December 31, 2025, we had $242.8 billion of remaining performance obligations (“revenue backlog”), primarily related to Google Cloud."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 55,
+      "quote": "Google Cloud Platform primarily generates consumption-based fees and subscriptions for infrastructure, platform, and other services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "Our technical infrastructure allows us to use and offer our customers a range of AI accelerator options, including specialized Graphics Processing Units (GPUs) and our own custom-built Tensor Processing Units (TPUs), such as Ironwood, our seventh-generation TPU."
+     }
+    }
+   ],
+   "reasoning_chars": 7841
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E237] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E240] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E239] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E232] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E235] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 7, \"pages_found\": [7], \"message\": \"verbatim on page 7 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E241] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 7, \"pages_found\": [7], \"message\": \"verbatim on page 7 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E242] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 11, \"pages_found\": [11], \"message\": \"verbatim on page 11 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E233] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 11, \"pages_found\": [11], \"message\": \"verbatim on page 11 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E238] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 13, \"pages_found\": [13], \"message\": \"verbatim on page 13 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E236] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 13, \"pages_found\": [13], \"message\": \"verbatim on page 13 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E243] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 62, \"pages_found\": [62], \"message\": \"verbatim on page 62 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E234] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 55, \"pages_found\": [32, 55], \"message\": \"verbatim on page 55 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E244] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4, 30], \"message\": \"verbatim on page 4 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E245] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_GOOGL_FY2025.md",
+      "content": "# GOOGL FY2025 10-K — filing reader notes\n\n## Strategy\n- The company frames itself as an AI-first company, a stance it says it adopted in 2016 and which it links to pioneering AI development. \"It led us to be a pioneer in the development of artificial intelligence (AI) and, since 2016, be an AI-first company.\" (GOOGL FY2025 10-K, p. 4) [E067]\n- It says AI is a platform shift that it expects to change its business and society. \"We believe AI is a profound platform shift that can bring meaningful and positive change to people and societies across the world, and to our business.\" (GOOGL FY2025 10-K, p. 5) [E070]\n- It reports Google in two segments plus Other Bets. \"We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets.\" (GOOGL FY2025 10-K, p. 4) [E244]\n- Other Bets include Waymo, described as expanding geographically. \"Waymo, which is expanding to more cities domestically, entering international markets, and further scaling operations.\" (GOOGL FY2025 10-K, p. 7) [E235]\n- Other Bets revenue comes mainly from autonomous transportation and internet services. \"Revenues from Other Bets are generated primarily from the sale of autonomous transportation and internet services.\" (GOOGL FY2025 10-K, p. 7) [E241]\n- The filing states cumulative research and development spending, with the prior word cut off in the quotation. \"have invested more than $200 billion in research and development in the last five years in support of these efforts.\" (GOOGL FY2025 10-K, p. 4) [E232]\n\n## AI\n- The company says its AI research now sits inside its core products rather than only in experimental projects. \"Our early investments in AI started out as moonshots but are now incorporated into our core products and central to future developments.\" (GOOGL FY2025 10-K, p. 5) [E239]\n- It points to Gemini 3 as its most capable model. \"Over the last decade, our research teams have pushed the boundaries of AI forward, which is displayed through Gemini 3, our most intelligent AI model yet.\" (GOOGL FY2025 10-K, p. 5) [E240]\n- It describes a full-stack offer of AI accelerators, both third-party GPUs and its own TPUs. \"Our technical infrastructure allows us to use and offer our customers a range of AI accelerator options, including specialized Graphics Processing Units (GPUs) and our own custom-built Tensor Processing Units (TPUs), such as Ironwood, our seventh-generation TPU.\" (GOOGL FY2025 10-K, p. 5) [E245]\n- Expenses at the Alphabet level are stated to relate largely to shared AI research and development. \"Alphabet-level activities primarily reflect expenses related to our shared AI research and development.\" (GOOGL FY2025 10-K, p. 38) [E237]\n\n## Capital expenditure and investment\n- The filing states capital expenditures for 2024 and 2025. \"During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively.\" (GOOGL FY2025 10-K, p. 41) [E073]\n- It says it expects a significant increase in technical-infrastructure investment in 2026. \"In 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers.\" (GOOGL FY2025 10-K, p. 30) [E074]\n- It says it will keep investing heavily in technical infrastructure, including custom TPUs, and in R&D. \"We must continue to invest significant resources in technical infrastructure, including the development of our custom TPUs, and research and development, including through acquisitions, in order to enhance our technology, products, and services.\" (GOOGL FY2025 10-K, p. 11) [E233]\n- Data-center leases that have not yet commenced carry large future payments. \"we have entered into leases primarily related to data centers that have not yet commenced with short-term and long-term future lease payments of $5.8 billion and $52.7 billion, respectively.\" (GOOGL FY2025 10-K, p. 41) [E076]\n- A January 2026 power purchase agreement also carries a stated value. \"In January 2026, we executed a power purchase agreement which we expect to be accounted for as a lease resulting in future payments depending on certain agreement terms of $9.9 billion between 2027 and 2047.\" (GOOGL FY2025 10-K, p. 72) [E143]\n\n## Risks\n- AI regulation and liability are named as risks arising from its own AI products and systems. \"Our development, use, and commercialization of AI products and services (including our implementation of AI in our offerings and internal systems) could subject us to regulatory action and legal liability, including under specific legislation regulating AI\" (GOOGL FY2025 10-K, p. 20) [E144]\n- AI-enabled products raise content and privacy-related risks. \"Our evolving AI-enabled products and services may give rise to risks related to harmful content, inaccuracies, discrimination, intellectual property infringement or misappropriation, violation of rights of publicity, defamation, data privacy, cybersecurity, minor protection, and other issues.\" (GOOGL FY2025 10-K, p. 15) [E077]\n- It states an antitrust judgment in the search case. \"In August 2024, the US District Court for the District of Columbia ruled against Google, and in December 2025, entered a final judgment requiring remedies\" (GOOGL FY2025 10-K, p. 20) [E147]\n- It warns that implementing antitrust remedies could be costly. \"If we are unsuccessful in these lawsuits, we could face significant expenses to implement the remedies, and such costs and alterations could harm our business, reputation, financial condition, and operating results.\" (GOOGL FY2025 10-K, p. 20) [E139]\n- Leasing third-party capacity to meet AI compute demand is named as a cost and complexity risk. \"To meet the compute capacity demands of AI training and inference, as well as traditional cloud computing services, we are entering into significant leasing arrangements with third party operators, which may increase costs and operational complexity.\" (GOOGL FY2025 10-K, p. 10) [E078]\n- Components for infrastructure and devices come from limited sources. \"Some of the components we use in our technical infrastructure and our devices are available from only one or limited sources, and we may not be able to find replacement vendors on favorable terms in the event of a supply chain disruption.\" (GOOGL FY2025 10-K, p. 13) [E238]\n- Infrastructure scaling is limited by resources such as power and land. \"Our ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and land.\" (GOOGL FY2025 10-K, p. 13) [E236]\n- Competition is described as intensifying as its businesses widen. \"As our businesses evolve, the competitive pressure to innovate will encompass a wider range of products and services.\" (GOOGL FY2025 10-K, p. 11) [E242]\n\n## Segments\n- Segment definitions: Google Services, Google Cloud and Other Bets, as quoted under Strategy. [E244]\n- Google Workspace is described as cloud communication and collaboration subscriptions with Gemini features. \"Google Workspace includes subscriptions for cloud-based communication and collaboration tools for enterprises, such as Gmail, Docs, Calendar, Drive, and Meet, with integrated features like Gemini for Google Workspace\" (GOOGL FY2025 10-K, p. 32) [E142]\n- Google Cloud Platform is billed on consumption and subscription. \"Google Cloud Platform primarily generates consumption-based fees and subscriptions for infrastructure, platform, and other services.\" (GOOGL FY2025 10-K, p. 55) [E234]\n- Total revenue growth and its split between Services and Cloud. \"Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google Services revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%.\" (GOOGL FY2025 10-K, p. 35) [E138]\n- Driver of Google Search & other revenue. \"Google Search & other revenues increased $26.4 billion from 2024 to 2025.\" (GOOGL FY2025 10-K, p. 36) [E141]\n- Driver of Google Cloud revenue. \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services.\" (GOOGL FY2025 10-K, p. 37) [E146]\n- Driver of subscriptions, platforms, and devices revenue. \"Google subscriptions, platforms, and devices revenues increased $7.7 billion from 2024 to 2025. The growth was primarily driven by an increase in subscriptions revenues.\" (GOOGL FY2025 10-K, p. 37) [E145]\n- Google Services operating income increase. \"Google Services operating income increased $18.1 billion from 2024 to 2025.\" (GOOGL FY2025 10-K, p. 39) [E140]\n- Contracted revenue backlog at year end. \"As of December 31, 2025, we had $242.8 billion of remaining performance obligations (“revenue backlog”), primarily related to Google Cloud.\" (GOOGL FY2025 10-K, p. 62) [E243]\n"
+     }
+    }
+   ],
+   "reasoning_chars": 2192
+  },
+  {
+   "role": "tool",
+   "chars": 42,
+   "text": "Updated file /notes/filing_GOOGL_FY2025.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 5548,
+   "text": "**GOOGL FY2025 10-K — filing reader findings** (notes in /notes/filing_GOOGL_FY2025.md)\n\n**Strategy**\n- The company calls itself AI-first since 2016 and links that stance to pioneering AI. \"It led us to be a pioneer in the development of artificial intelligence (AI) and, since 2016, be an AI-first company.\" (GOOGL FY2025 10-K, p. 4) [E067]\n- It describes AI as a platform shift that can change its business. \"We believe AI is a profound platform shift that can bring meaningful and positive change to people and societies across the world, and to our business.\" (GOOGL FY2025 10-K, p. 5) [E070]\n- Reporting structure: two Google segments plus Other Bets. \"We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets.\" (GOOGL FY2025 10-K, p. 4) [E244]\n- Waymo is described as expanding. \"Waymo, which is expanding to more cities domestically, entering international markets, and further scaling operations.\" (GOOGL FY2025 10-K, p. 7) [E235]\n\n**AI**\n- Former moonshots are now inside core products. \"Our early investments in AI started out as moonshots but are now incorporated into our core products and central to future developments.\" (GOOGL FY2025 10-K, p. 5) [E239]\n- Gemini 3 is presented as its most intelligent model. \"Over the last decade, our research teams have pushed the boundaries of AI forward, which is displayed through Gemini 3, our most intelligent AI model yet.\" (GOOGL FY2025 10-K, p. 5) [E240]\n- It offers both GPUs and its own TPUs, including Ironwood. \"Our technical infrastructure allows us to use and offer our customers a range of AI accelerator options, including specialized Graphics Processing Units (GPUs) and our own custom-built Tensor Processing Units (TPUs), such as Ironwood, our seventh-generation TPU.\" (GOOGL FY2025 10-K, p. 5) [E245]\n- Alphabet-level expenses are largely shared AI R&D. \"Alphabet-level activities primarily reflect expenses related to our shared AI research and development.\" (GOOGL FY2025 10-K, p. 38) [E237]\n\n**Capital expenditure and investment**\n- Capital expenditures are stated for both years. \"During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively.\" (GOOGL FY2025 10-K, p. 41) [E073]\n- A significant increase in 2026 technical-infrastructure investment is expected. \"In 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers.\" (GOOGL FY2025 10-K, p. 30) [E074]\n- Committed future lease payments on data centers not yet commenced. \"we have entered into leases primarily related to data centers that have not yet commenced with short-term and long-term future lease payments of $5.8 billion and $52.7 billion, respectively.\" (GOOGL FY2025 10-K, p. 41) [E076]\n- A January 2026 power purchase agreement. \"In January 2026, we executed a power purchase agreement which we expect to be accounted for as a lease resulting in future payments depending on certain agreement terms of $9.9 billion between 2027 and 2047.\" (GOOGL FY2025 10-K, p. 72) [E143]\n\n**Risks**\n- AI regulatory and liability exposure (Item 1A). \"Our development, use, and commercialization of AI products and services (including our implementation of AI in our offerings and internal systems) could subject us to regulatory action and legal liability, including under specific legislation regulating AI\" (GOOGL FY2025 10-K, p. 20) [E144]\n- Antitrust judgment in the search case. \"In August 2024, the US District Court for the District of Columbia ruled against Google, and in December 2025, entered a final judgment requiring remedies\" (GOOGL FY2025 10-K, p. 20) [E147]\n- Remedies could be costly. \"If we are unsuccessful in these lawsuits, we could face significant expenses to implement the remedies, and such costs and alterations could harm our business, reputation, financial condition, and operating results.\" (GOOGL "
+  }
+ ]
+}

@@ -1,0 +1,340 @@
+{
+ "agent": "fact_checker",
+ "task": "call_01_Q8w0bLH8m3BoiGk8v5yD0325",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 17,
+   "text": "Check /report.md."
+  },
+  {
+   "role": "ai",
+   "chars": 70,
+   "text": "I'll start by running the deterministic checks and reading the report.",
+   "tool_calls": [
+    {
+     "name": "check_report",
+     "args": {}
+    },
+    {
+     "name": "read_file",
+     "args": {
+      "file_path": "/report.md"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "{\"result\": \"CLEAN\", \"checked\": {\"figures\": 158, \"figures_supported\": 158, \"quotations\": 24, \"quotations_verbatim_on_page\": 24, \"evidence_ids_cited\": 32}, \"problems\": [], \"problems_not_shown\": 0}",
+   "tool": "check_report"
+  },
+  {
+   "role": "tool",
+   "chars": 15080,
+   "text": "@@ lines 1-111 of 111 @@\n# Equity research report: Apple (AAPL)\n\n> Prepared on 2026-12-22 from local data only (dataset v1). This report uses Apple's financial statements for FY2023 to FY2025 and its 10-K filings for FY2024 and FY2025. This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- Apple's revenue was $416.2 billion in FY2025, up 6.4% after growth of 2.0% in FY2024 [E011].\n- Net income was $112.0 billion in FY2025, up 19.5% from a 3.4% decline in FY2024, and diluted EPS was $7.46 [E011].\n- Services was the fastest-growing product line in FY2025 at 13.5% growth and 26.2% of revenue, while iPhone remained the largest at 50.4% of revenue; Wearables, Home and Accessories declined 3.6% [E013].\n- By region, Japan grew fastest at 14.6% and Europe at 9.6% in FY2025, while Greater China declined 3.8% [E010].\n- FY2025 gross margin was 46.9%, operating margin 32.0% and net margin 26.9%, with R&D equal to 8.3% of revenue; all three margins were higher than in FY2023 [E009].\n- Cash and equivalents were $35.9 billion and total debt $90.7 billion at the end of FY2025, cutting debt to equity to 1.23 from 1.69 in FY2023, while the current ratio stayed below 1.0 at 0.89 [E012].\n- Payments for acquisition of property, plant and equipment were $12,715 million in FY2025, up from $9,447 million in FY2024 [E053].\n- The FY2024 10-K described Apple Intelligence as \"a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E062]; the FY2025 reader found no named AI product line in Item 1 or Item 7, with artificial intelligence addressed in the risk factors [E072].\n\n## Apple (AAPL)\n\n### Growth and mix\n\nConsolidated revenue rose 2.0% in FY2024 and 6.4% in FY2025, reaching $416.2 billion [E011]. Within FY2025, Services grew 13.5% and Mac 12.4%, while Wearables, Home and Accessories fell 3.6% [E013]; by region Japan grew 14.6% and Greater China declined 3.8% [E010]. The segment and regional tables each sum to consolidated FY2025 revenue of $416.2 billion [E011], as the analyst noted for the segment breakdown [E013] and for the regional breakdown [E010].\n\n**Revenue and growth**\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| 2023 | 383.3 | n/a | 114.3 | 97.0 | n/a | 6.13 | [E011] |\n| 2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E011] |\n| 2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E011] |\n\n**Revenue by segment**\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 201.2 | 209.6 | 4.2 | 50.4 | [E013] |\n| Services | 96.2 | 109.2 | 13.5 | 26.2 | [E013] |\n| Wearables, Home and Accessories | 37.0 | 35.7 | -3.6 | 8.6 | [E013] |\n| Mac | 30.0 | 33.7 | 12.4 | 8.1 | [E013] |\n| iPad | 26.7 | 28.0 | 5.0 | 6.7 | [E013] |\n\n**Revenue by region**\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 167.0 | 178.4 | 6.8 | 42.9 | [E010] |\n| Europe | 101.3 | 111.0 | 9.6 | 26.7 | [E010] |\n| Greater China | 67.0 | 64.4 | -3.8 | 15.5 | [E010] |\n| Rest of Asia Pacific | 30.7 | 33.7 | 9.9 | 8.1 | [E010] |\n| Japan | 25.1 | 28.7 | 14.6 | 6.9 | [E010] |\n\n### Profitability\n\nAll three margins were higher in FY2025 than in FY2023, with FY2025 gross margin of 46.9%, operating margin of 32.0% and net margin of 26.9% [E009]. R&D expense was equal to 8.3% of revenue in FY2025, up from 7.8% in FY2023 [E009].\n\n**Profitability**\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| 2023 | 44.1 | 29.8 | 25.3 | 7.8 | [E009] |\n| 2024 | 46.2 | 31.5 | 24.0 | 8.0 | [E009] |\n| 2025 | 46.9 | 32.0 | 26.9 | 8.3 | [E009] |\n\n### Balance sheet\n\nCash and equivalents rose to $35.9 billion and stockholders' equity to $73.7 billion at the",
+   "tool": "read_file"
+  },
+  {
+   "role": "ai",
+   "chars": 83,
+   "text": "check_report is clean. Now the semantic checks — let me look up the main claim ids.",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E009",
+       "E010",
+       "E011",
+       "E012",
+       "E013",
+       "E053",
+       "E062",
+       "E072"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 270
+  },
+  {
+   "role": "tool",
+   "chars": 5756,
+   "text": "[{\"id\": \"E009\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT fiscal_year,\\n  ROUND(100.0*COALESCE(gross_profit, revenue - cost_of_revenue)/NULLIF(revenue,0),1) AS gross_margin_pct,\\n  ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS op_margin_pct,\\n  ROUND(100.0*net_income/NULLIF(revenue,0),1) AS net_margin_pct,\\n  ROUND(100.0*research_and_development/NULLIF(revenue,0),1) AS rd_pct,\\n  gross_profit IS NULL AS gross_profit_null\\nFROM income_statements\\nWHERE company_ticker='AAPL' AND period_type='FY'\\nORDER BY fiscal_year;\", \"columns\": [\"fiscal_year\", \"gross_margin_pct\", \"op_margin_pct\", \"net_margin_pct\", \"rd_pct\", \"gross_profit_null\"], \"rows\": [[2023, 44.1, 29.8, 25.3, 7.8, 0], [2024, 46.2, 31.5, 24.0, 8.0, 0], [2025, 46.9, 32.0, 26.9, 8.3, 0]], \"error\": null}, {\"id\": \"E010\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH g AS (\\n  SELECT region,\\n    MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS fy24,\\n    MAX(CASE WHEN fiscal_year=2025 THEN revenue END) AS fy25\\n  FROM geographic_revenue\\n  WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year IN (2024,2025)\\n  GROUP BY region\\n),\\ntot AS (\\n  SELECT revenue FROM income_statements\\n  WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year=2025\\n)\\nSELECT region,\\n  ROUND(fy24/1e9,1) AS fy2024_bn,\\n  ROUND(fy25/1e9,1) AS fy2025_bn,\\n  ROUND(100.0*(fy25-fy24)/NULLIF(fy24,0),1) AS growth_pct,\\n  ROUND(100.0*fy25/(SELECT revenue FROM tot),1) AS share_pct\\nFROM g ORDER BY fy25 DESC;\", \"columns\": [\"region\", \"fy2024_bn\", \"fy2025_bn\", \"growth_pct\", \"share_pct\"], \"rows\": [[\"Americas\", 167.0, 178.4, 6.8, 42.9], [\"Europe\", 101.3, 111.0, 9.6, 26.7], [\"Greater China\", 67.0, 64.4, -3.8, 15.5], [\"Rest of Asia Pacific\", 30.7, 33.7, 9.9, 8.1], [\"Japan\", 25.1, 28.7, 14.6, 6.9]], \"error\": null}, {\"id\": \"E011\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH a AS (\\n  SELECT fiscal_year, revenue, operating_income, net_income, eps_diluted,\\n         LAG(revenue) OVER (ORDER BY fiscal_year) AS prev_rev,\\n         LAG(net_income) OVER (ORDER BY fiscal_year) AS prev_ni\\n  FROM income_statements\\n  WHERE company_ticker='AAPL' AND period_type='FY'\\n)\\nSELECT fiscal_year,\\n  ROUND(revenue/1e9,1) AS rev_bn,\\n  ROUND(100.0*(revenue-prev_rev)/NULLIF(prev_rev,0),1) AS rev_growth_pct,\\n  ROUND(operating_income/1e9,1) AS op_income_bn,\\n  ROUND(net_income/1e9,1) AS net_income_bn,\\n  ROUND(100.0*(net_income-prev_ni)/NULLIF(prev_ni,0),1) AS ni_growth_pct,\\n  ROUND(eps_diluted,2) AS diluted_eps\\nFROM a ORDER BY fiscal_year;\", \"columns\": [\"fiscal_year\", \"rev_bn\", \"rev_growth_pct\", \"op_income_bn\", \"net_income_bn\", \"ni_growth_pct\", \"diluted_eps\"], \"rows\": [[2023, 383.3, null, 114.3, 97.0, null, 6.13], [2024, 391.0, 2.0, 123.2, 93.7, -3.4, 6.08], [2025, 416.2, 6.4, 133.1, 112.0, 19.5, 7.46]], \"error\": null}, {\"id\": \"E012\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT fiscal_year,\\n  ROUND(cash_and_equivalents/1e9,1) AS cash_bn,\\n  ROUND(total_assets/1e9,1) AS assets_bn,\\n  ROUND(total_liabilities/1e9,1) AS liab_bn,\\n  ROUND(stockholders_equity/1e9,1) AS equity_bn,\\n  ROUND(total_debt/1e9,1) AS debt_bn,\\n  ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS current_ratio,\\n  ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS debt_to_equity\\nFROM balance_sheets\\nWHERE company_ticker='AAPL' AND period_type='FY'\\nORDER BY fiscal_year;\", \"columns\": [\"fiscal_year\", \"cash_bn\", \"assets_bn\", \"liab_bn\", \"equity_bn\", \"debt_bn\", \"current_ratio\", \"debt_to_equity\"], \"rows\": [[2023, 30.0, 352.6, 290.4, 62.1, 105.1, 0.99, 1.69], [2024, 29.9, 365.0, 308.0, 57.0, 96.7, 0.87, 1.7], [2025, 35.9, 359.2, 285.5, 73.7, 90.7, 0.89, 1.23]], \"error\": null}, {\"id\": \"E013\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH s AS (\\n  SELECT segment_name,\\n    MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS fy24,\\n    MAX(CASE WHEN fiscal_year=2025 THEN revenue END) AS fy25\\n  FROM segment_revenue\\n  WHERE company_ticker='",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 60,
+   "text": "Figures all check out. Now the narrative/attribution quotes.",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E015",
+       "E019",
+       "E040",
+       "E043",
+       "E029",
+       "E032",
+       "E031",
+       "E030",
+       "E041",
+       "E050",
+       "E016",
+       "E028"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 3886
+  },
+  {
+   "role": "tool",
+   "chars": 4154,
+   "text": "[{\"id\": \"E015\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 24, \"quote\": \"Americas net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2024 10-K\"}, {\"id\": \"E019\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"quote\": \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\", \"verified\": true, \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\"}, {\"id\": \"E040\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"quote\": \"Japan net sales increased during 2024 compared to 2023 due primarily to higher net sales of iPhone.\", \"verified\": true, \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\"}, {\"id\": \"E043\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 26, \"quote\": \"The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses.\", \"verified\": true, \"message\": \"verbatim on page 26 of the AAPL FY2024 10-K\"}, {\"id\": \"E029\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"quote\": \"Americas net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone and Services.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\"}, {\"id\": \"E032\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 25, \"quote\": \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales from advertising, the App Store and cloud services.\", \"verified\": true, \"message\": \"verbatim on page 25 of the AAPL FY2025 10-K\"}, {\"id\": \"E031\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"quote\": \"Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\"}, {\"id\": \"E030\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 26, \"quote\": \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\", \"verified\": true, \"message\": \"verbatim on page 26 of the AAPL FY2025 10-K\"}, {\"id\": \"E041\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 17, \"quote\": \"The DMA provides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make changes to its business.\", \"verified\": true, \"message\": \"verbatim on page 17 of the AAPL FY2024 10-K\"}, {\"id\": \"E050\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 23, \"quote\": \"Beginning in the second quarter of 2025, new U.S. Tariffs were announced, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.\", \"verified\": true, \"message\": \"verbatim on page 23 of the AAPL FY2025 10-K\"}, {\"id\": \"E016\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 5, \"quote\": \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\", \"verified\": true, \"message\": \"verbatim on page 5 of the AAPL FY2024 10-K\"}, {\"id\": \"E028\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 5, \"quote\": \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments con",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E068",
+       "E045",
+       "E076",
+       "E081",
+       "E065",
+       "E044",
+       "E025",
+       "E077",
+       "E039",
+       "E042",
+       "E052"
+      ]
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, ROUND(revenue/1e9,1) AS rev, ROUND(stockholders_equity/1e9,1) AS eq, ROUND(1.0*(SELECT total_debt FROM balance_sheets b2 WHERE b2.company_ticker='AAPL' AND b2.period_type='FY' AND b2.fiscal_year=b.fiscal_year)/NULLIF(stockholders_equity,0),2) AS dte FROM balance_sheets b WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year;",
+      "purpose": "Check debt-to-equity direction and FY2024 value cited in the summary"
+     }
+    }
+   ],
+   "reasoning_chars": 1430
+  },
+  {
+   "role": "tool",
+   "chars": 4675,
+   "text": "[{\"id\": \"E068\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 6, \"quote\": \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.\", \"verified\": true, \"message\": \"verbatim on page 6 of the AAPL FY2024 10-K\"}, {\"id\": \"E045\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 16, \"quote\": \"These risks and costs may increase as the Company’s products and services are introduced into specialized applications, including health and financial services, or as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies.\", \"verified\": true, \"message\": \"verbatim on page 16 of the AAPL FY2024 10-K\"}, {\"id\": \"E076\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 12, \"quote\": \"and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training\", \"verified\": true, \"message\": \"verbatim on page 12 of the AAPL FY2025 10-K\"}, {\"id\": \"E081\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 9, \"quote\": \"As a result, the Company must make significant investments in R&D. These investments may not achieve expected returns, and the Company may not be able to develop and market new products and services successfully.\", \"verified\": true, \"message\": \"verbatim on page 9 of the AAPL FY2025 10-K\"}, {\"id\": \"E065\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 35, \"quote\": \"Payments for acquisition of property, plant and equipment | (9,447) | (10,959) | (10,708)\", \"verified\": true, \"message\": \"verbatim on page 35 of the AAPL FY2024 10-K\"}, {\"id\": \"E044\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"quote\": \"The Company’s other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing, and noncancelable obligations related to supplier arrangements, licensed intellectual property and content, and distribution rights.\", \"verified\": true, \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\"}, {\"id\": \"E025\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 27, \"quote\": \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\", \"verified\": true, \"message\": \"verbatim on page 27 of the AAPL FY2025 10-K\"}, {\"id\": \"E077\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 5, \"quote\": \"The markets for the Company’s products and services are highly competitive and are characterized by aggressive price competition, downward pressure on gross margins, continual improvement in product performance, and price sensitivity on the part of consumers and businesses.\", \"verified\": true, \"message\": \"verbatim on page 5 of the AAPL FY2025 10-K\"}, {\"id\": \"E039\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 10, \"quote\": \"Substantially all of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam, and a significant concentration of this manufacturing is currently performed by a small number of outsourcing partners, often in single locations.\", \"verified\": true, \"message\": \"verbatim on page 10 of the AAPL FY2024 10-K\"},",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "tool",
+   "chars": 546,
+   "text": "[E083] {\"sql\": \"SELECT fiscal_year, ROUND(revenue/1e9,1) AS rev, ROUND(stockholders_equity/1e9,1) AS eq, ROUND(1.0*(SELECT total_debt FROM balance_sheets b2 WHERE b2.company_ticker='AAPL' AND b2.period_type='FY' AND b2.fiscal_year=b.fiscal_year)/NULLIF(stockholders_equity,0),2) AS dte FROM balance_sheets b WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [], \"rows\": [], \"truncated\": false, \"error\": \"no such column: revenue\", \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 24,
+      "quote": "Apple Intelligence is a personal intelligence system that uses generative models"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, company_ticker, ROUND(cash_and_equivalents/1e9,1) AS cash_bn, ROUND(total_debt/1e9,1) AS debt_bn, ROUND(stockholders_equity/1e9,1) AS eq_bn, ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS dte, ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS cr FROM balance_sheets WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year;",
+      "purpose": "Recheck debt-to-equity and current ratio trend independently"
+     }
+    }
+   ],
+   "reasoning_chars": 2213
+  },
+  {
+   "role": "tool",
+   "chars": 272,
+   "text": "[E084] {\"verified\": false, \"status\": \"not_verbatim\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"pages_found\": [], \"message\": \"not verbatim in the AAPL FY2025 10-K: copy the passage exactly from a search_filings excerpt, without changing a word\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 763,
+   "text": "[E085] {\"sql\": \"SELECT fiscal_year, company_ticker, ROUND(cash_and_equivalents/1e9,1) AS cash_bn, ROUND(total_debt/1e9,1) AS debt_bn, ROUND(stockholders_equity/1e9,1) AS eq_bn, ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS dte, ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS cr FROM balance_sheets WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"company_ticker\", \"cash_bn\", \"debt_bn\", \"eq_bn\", \"dte\", \"cr\"], \"rows\": [[2023, \"AAPL\", 30.0, 105.1, 62.1, 1.69, 0.99], [2024, \"AAPL\", 29.9, 96.7, 57.0, 1.7, 0.87], [2025, \"AAPL\", 35.9, 90.7, 73.7, 1.23, 0.89]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT ticker, name, sector, fiscal_year_end FROM companies ORDER BY ticker;",
+      "purpose": "Check which companies exist in the dataset, to test the report's coverage limitation statement"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 11,
+      "quote": "Apple Intelligence"
+     }
+    }
+   ],
+   "reasoning_chars": 3232
+  },
+  {
+   "role": "tool",
+   "chars": 444,
+   "text": "[E087] {\"sql\": \"SELECT ticker, name, sector, fiscal_year_end FROM companies ORDER BY ticker\", \"columns\": [\"ticker\", \"name\", \"sector\", \"fiscal_year_end\"], \"rows\": [[\"AAPL\", \"Apple Inc.\", \"Technology\", \"September\"], [\"GOOGL\", \"Alphabet Inc.\", \"Technology\", \"December\"], [\"MSFT\", \"Microsoft Corporation\", \"Technology\", \"June\"]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 236,
+   "text": "[E086] {\"verified\": false, \"status\": \"too_short\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 11, \"pages_found\": [], \"message\": \"give at least 5 consecutive words of the filing; shorter passages cannot be verified\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT 'segment' AS dim, COUNT(*) AS n, ROUND(SUM(revenue)/1e9,1) AS total_bn FROM segment_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year=2025 UNION ALL SELECT 'geographic', COUNT(*), ROUND(SUM(revenue)/1e9,1) FROM geographic_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year=2025 UNION ALL SELECT 'consolidated', 1, ROUND(revenue/1e9,1) FROM income_statements WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year=2025;",
+      "purpose": "Test the report's claim that segment and regional tables each sum to FY2025 consolidated revenue"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT company_ticker, MIN(fiscal_year) AS min_fy, MAX(fiscal_year) AS max_fy, COUNT(*) AS n FROM income_statements WHERE period_type='FY' GROUP BY company_ticker ORDER BY company_ticker;",
+      "purpose": "Check the earliest fiscal year in the dataset, to test the FY2015 / FY2023-start limitation statements"
+     }
+    }
+   ],
+   "reasoning_chars": 4462
+  },
+  {
+   "role": "tool",
+   "chars": 740,
+   "text": "[E089] {\"sql\": \"SELECT 'segment' AS dim, COUNT(*) AS n, ROUND(SUM(revenue)/1e9,1) AS total_bn FROM segment_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year=2025 UNION ALL SELECT 'geographic', COUNT(*), ROUND(SUM(revenue)/1e9,1) FROM geographic_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year=2025 UNION ALL SELECT 'consolidated', 1, ROUND(revenue/1e9,1) FROM income_statements WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year=2025\", \"columns\": [\"dim\", \"n\", \"total_bn\"], \"rows\": [[\"segment\", 5, 416.2], [\"geographic\", 5, 416.2], [\"consolidated\", 1, 416.2]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 465,
+   "text": "[E088] {\"sql\": \"SELECT company_ticker, MIN(fiscal_year) AS min_fy, MAX(fiscal_year) AS max_fy, COUNT(*) AS n FROM income_statements WHERE period_type='FY' GROUP BY company_ticker ORDER BY company_ticker\", \"columns\": [\"company_ticker\", \"min_fy\", \"max_fy\", \"n\"], \"rows\": [[\"AAPL\", 2023, 2025, 3], [\"GOOGL\", 2023, 2025, 3], [\"MSFT\", 2023, 2025, 3]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 6,
+      "quote": "The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services."
+     }
+    }
+   ],
+   "reasoning_chars": 19404
+  },
+  {
+   "role": "tool",
+   "chars": 244,
+   "text": "[E090] {\"verified\": false, \"status\": \"other_page\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 6, \"pages_found\": [4], \"message\": \"the passage is verbatim in the AAPL FY2024 10-K on page(s) 4, not on page 6; cite that page\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 4,
+      "quote": "The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 24,
+      "quote": "introduced Apple Intelligence, a personal intelligence system that uses generative models"
+     }
+    }
+   ],
+   "reasoning_chars": 2361
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E091] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 415,
+   "text": "[E092] {\"verified\": false, \"status\": \"not_verbatim\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 24, \"pages_found\": [], \"message\": \"not verbatim in the AAPL FY2024 10-K: copy the passage exactly from a search_filings excerpt, without changing a word; the longest run found on page 24 is: \\\"a personal intelligence system that uses generative\\\"\", \"closest\": \"a personal intelligence system that uses generative\"}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/fact_check.md",
+      "content": "# Fact check — /report.md (Apple FY2023–FY2025)\n\n## Deterministic checks\n- check_report: CLEAN — 158/158 figures supported, 24/24 quotations verbatim on the cited page, 32 evidence ids cited, no rating/price-target/forecast wording. OK\n\n## Figures re-derived from the cited evidence\n- P&L table + summary (revenue 416.2bn, +6.4% FY25, +2.0% FY24; NI 112.0bn, +19.5%, -3.4% FY24; EPS 7.46) — E011 — OK\n- Segment table (iPhone 209.6 / 50.4%, Services 109.2 / +13.5% / 26.2%, Wearables 35.7 / -3.6%, Mac 33.7 / +12.4%, iPad 28.0 / +5.0%) and \"Services fastest-growing, iPhone largest\" — E013 — OK\n- Region table (Americas 178.4 / +6.8%, Europe 111.0 / +9.6%, Greater China 64.4 / -3.8%, RoAP 33.7 / +9.9%, Japan 28.7 / +14.6%) — E010 — OK\n- Segment and regional tables each sum to FY2025 consolidated revenue 416.2bn — E089 — OK\n- Margin table (GM 44.1/46.2/46.9; OM 29.8/31.5/32.0; NM 25.3/24.0/26.9; R&D 7.8/8.0/8.3) and \"all three margins higher than FY2023\" — E009 — OK\n- Balance sheet table (cash 35.9, assets 359.2, liabilities 285.5, equity 73.7, debt 90.7, current ratio 0.89, D/E 1.23 from 1.69) — E012, recomputed in E085 — OK\n- Capex 12,715 (FY25) vs 9,447 (FY24) vs 10,959 (FY23), same FY24 figure in the FY2024 filing — E053, E065 — OK\n- Dataset coverage: earliest FY is 2023 for all tickers, so FY2015 revenue and FY2023 growth = n/a — E088 — OK\n\n## Narrative claims vs the evidence\n- FY2024 Americas→Services (E015), Greater China→iPhone/iPad (E019), Japan→iPhone (E040), R&D→headcount (E043) — OK\n- FY2025 Americas→iPhone + Services (E029), Services→advertising/App Store/cloud (E032), Greater China→iPhone offset by Mac (E031), R&D→headcount + infrastructure (E030) — OK\n- DMA quote FY2024 (E041) vs new tariffs FY2025 (E050); five geographic segments in both filings (E016, E028) — OK\n- Risk quotes: manufacturing concentration (E039), single/limited sources (E042), single-source partners FY2025 (E052), competitive markets (E077) — OK\n- AI section quotes: E068, E045, E076, E081, E062, E072 all verified; no cause asserted beyond filing language — OK (see PROBLEM 3 for E068)\n- Limits section: FY2023–FY2025 statements, 10-Ks FY2024/FY2025 only stated; no share prices; no rating/target/forecast — OK\n- \"Only Apple (AAPL) is in the dataset. No other company is available\" — PROBLEM 1 (see below)\n- \"Every evidence id in this report ([E009]–[E013], [E014]–[E077])\" — PROBLEM 2 (E081 is cited but outside the stated range)\n\n## Problems\n1. Limitations, \"Coverage and data range\": \"Only Apple (AAPL) is in the dataset. No other company is available\" — false. The database has three companies: AAPL, GOOGL, MSFT, all with FY2023–FY2025 annual statements (E087, E088). Tesla is genuinely absent, so the rest of the bullet holds; the Apple-only scope is a scope choice, not a data gap.\n2. Sources section: id range omits [E081] (cited for the FY2025 R&D-investment quote, AAPL FY2025 10-K p. 9).\n3. AI section bullet 1: \"The company describes its core business as designing, manufacturing and marketing devices and selling related services\" is not backed by the adjacent quote E068 (p. 6, about R&D/licensing/acquisitions); the supporting passage is on p. 4 (verified as E091).\n4. Summary bullet 4: \"By region, Japan grew fastest at 14.6% and Europe at 9.6%\" — Rest of Asia Pacific grew 9.9%, faster than Europe (E010), so naming Europe next to the fastest-growing region implies a wrong ranking.\n"
+     }
+    }
+   ],
+   "reasoning_chars": 6094
+  },
+  {
+   "role": "tool",
+   "chars": 33,
+   "text": "Updated file /notes/fact_check.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 2550,
+   "text": "RESULT: 4 PROBLEMS\n\n1. **\"Only Apple (AAPL) is in the dataset. No other company is available, so the requested coverage of Tesla (TSLA) and any Apple–Tesla comparison are not available in the data\"** (Limits of this report → *Coverage and data range*) — False. The database contains three companies — AAPL, GOOGL and MSFT — each with FY2023–FY2025 annual statements (E087, E088). Tesla (TSLA) is genuinely absent, so the point about Tesla stands, but the Apple-only coverage is a scope decision, not a data gap. Fix: say the dataset also holds Microsoft and Alphabet statements for FY2023–FY2025, that this report is scoped to Apple as requested, and that no Tesla data exists.\n\n2. **\"Every evidence id in this report ([E009]–[E013], [E014]–[E077]) refers to the evidence log evidence.jsonl\"** (Data cutoff and sources) — The stated range omits **[E081]**, which the report cites for the FY2025 R&D-investment quotation (AAPL FY2025 10-K, p. 9). Fix: add [E081] to the range (e.g. \"[E009]–[E013], [E014]–[E077], [E081]\").\n\n3. **\"The company describes its core business as designing, manufacturing and marketing devices and selling related services, and says it expands its offerings through research and development, licensing and acquisitions: 'The Company continues to develop new technologies…'\"** (Management on AI and investment, first bullet) — The first clause is a statement about what the filing says, but the quotation next to it (E068, p. 6) only covers the R&D/licensing/acquisition point. The core-business wording is verbatim on **page 4** of the AAPL FY2024 10-K (\"The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services.\"), verified as **E091**. Fix: cite/quote p. 4 (E091) for that clause, or drop the clause.\n\n4. **\"By region, Japan grew fastest at 14.6% and Europe at 9.6% in FY2025, while Greater China declined 3.8% [E010]\"** (Summary) — Rest of Asia Pacific grew **9.9%**, i.e. faster than Europe's 9.6% (E010), so pairing Europe with the fastest-growing region implies a wrong ranking that the report's own region table contradicts. Fix: either name Rest of Asia Pacific (9.9%) instead of Europe, or write \"Japan grew fastest at 14.6%, Rest of Asia Pacific 9.9% and Europe 9.6%\".\n\nNotes are in /notes/fact_check.md. All 158 figures, the 24 quotations, the margin/segment/region/balance-sheet tables, the segment and regional sums to $416.2bn (E089), and the filing attributions for the year-over-year explanations all check out."
+  }
+ ]
+}

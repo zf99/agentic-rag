@@ -1,0 +1,625 @@
+{
+ "agent": "filing_reader",
+ "task": "call_05_ET_pKJPUxNgQgijjodYuyxY3147",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 26,
+   "text": "Read the AAPL FY2024 10-K."
+  },
+  {
+   "role": "ai",
+   "chars": 99,
+   "text": "I'll start with a first round of searches covering strategy, AI, capital expenditure, and segments.",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Company strategy and focus on innovation products services",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence machine learning Apple Intelligence generative",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures research and development data centers facilities",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "segment definitions Americas Europe Greater China Japan Rest of Asia Pacific",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1"
+     }
+    }
+   ],
+   "reasoning_chars": 272
+  },
+  {
+   "role": "tool",
+   "chars": 450,
+   "text": "[E026] {\"query\": \"Company strategy and focus on innovation products services\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [\"p. 5-6 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 3-5 (Item 1)\", \"p. 6-7 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 462,
+   "text": "[E013] {\"query\": \"artificial intelligence machine learning Apple Intelligence generative\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [\"p. 3-5 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 5-6 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 487,
+   "text": "[E022] {\"query\": \"capital expenditures research and development data centers facilities\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 26-28 (Item 7)\", \"p. 25-27 (Item 7)\", \"p. 23-25 (Item 7)\", \"p. 27-28 (Item 7)\", \"p. 28 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 468,
+   "text": "[E015] {\"query\": \"segment definitions Americas Europe Greater China Japan Rest of Asia Pacific\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [\"p. 3-5 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 6-7 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 90,
+   "text": "Now I'll verify the key passages from round 1 and launch round 2 (risks and capex detail).",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 5,
+      "quote": "The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 6,
+      "quote": "The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 24,
+      "quote": "Apple Intelligence™, a personal intelligence system that uses generative models."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 5,
+      "quote": "The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 24,
+      "quote": "Americas net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 25,
+      "quote": "Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "As of September 28, 2024, the Company had manufacturing purchase obligations of $53.0 billion, with $52.9 billion payable within 12 months."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risks related to artificial intelligence and machine learning technologies",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "significant and increasing competition pricing margin pressure",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "complex and changing laws and regulations App Store Digital Markets Act antitrust",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "outsourcing partners single source suppliers manufacturing concentrated; tariffs supply chain",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1A"
+     }
+    }
+   ],
+   "reasoning_chars": 5512
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E079] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E080] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E081] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E083] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 5, \"pages_found\": [5, 48], \"message\": \"verbatim on page 5 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E082] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E086] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E084] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27, 43], \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E085] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 497,
+   "text": "[E090] {\"query\": \"risks related to artificial intelligence and machine learning technologies\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [\"p. 16 (Item 1A)\", \"p. 15-16 (Item 1A)\", \"p. 14-15 (Item 1A)\", \"p. 11-12 (Item 1A)\", \"p. 9-10 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 484,
+   "text": "[E099] {\"query\": \"significant and increasing competition pricing margin pressure\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [\"p. 9-10 (Item 1A)\", \"p. 17-18 (Item 1A)\", \"p. 9 (Item 1A)\", \"p. 18-19 (Item 1A)\", \"p. 10-11 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 502,
+   "text": "[E092] {\"query\": \"complex and changing laws and regulations App Store Digital Markets Act antitrust\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [\"p. 17 (Item 1A)\", \"p. 16-17 (Item 1A)\", \"p. 16 (Item 1A)\", \"p. 15-16 (Item 1A)\", \"p. 12-13 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 514,
+   "text": "[E098] {\"query\": \"outsourcing partners single source suppliers manufacturing concentrated; tariffs supply chain\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [\"p. 10-11 (Item 1A)\", \"p. 10-11 (Item 1A)\", \"p. 8-9 (Item 1A)\", \"p. 9 (Item 1A)\", \"p. 11-12 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 105,
+   "text": "Round 1 quotes all verified. Now verifying round-2 risk passages and running the final round of searches.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 11,
+      "quote": "The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 16,
+      "quote": "as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 9,
+      "quote": "The Company’s products and services are offered in highly competitive global markets characterized by aggressive price competition and resulting downward pressure on gross margins"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 17,
+      "quote": "The Company is also currently subject to antitrust investigations and litigation in various jurisdictions around the world"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 17,
+      "quote": "The DMA provides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make changes to its business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 10,
+      "quote": "Substantially all of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 8,
+      "quote": "Restrictions on international trade, such as tariffs and other controls on imports or exports of goods, technology or data, can materially adversely affect the Company’s business and supply chain."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 9,
+      "quote": "The Company has a minority market share in the global smartphone, personal computer and tablet markets."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Europe net sales increased during 2024 compared to 2023 Japan Rest of Asia Pacific due primarily to higher net sales",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Services net sales increased during 2024 compared to 2023 due primarily to higher net sales of advertising, cloud services",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "payments for acquisition of property, plant and equipment capital expenditures",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "8"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "research and development expense increased during 2024 compared to 2023",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "7"
+     }
+    }
+   ],
+   "reasoning_chars": 9138
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E153] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 11, \"pages_found\": [11], \"message\": \"verbatim on page 11 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E157] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 16, \"pages_found\": [16], \"message\": \"verbatim on page 16 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E152] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E154] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 17, \"pages_found\": [17], \"message\": \"verbatim on page 17 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E158] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 17, \"pages_found\": [17], \"message\": \"verbatim on page 17 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E156] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 10, \"pages_found\": [8, 10], \"message\": \"verbatim on page 10 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E155] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 8, \"pages_found\": [8], \"message\": \"verbatim on page 8 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E159] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 534,
+   "text": "[E162] {\"query\": \"Europe net sales increased during 2024 compared to 2023 Japan Rest of Asia Pacific due primarily to higher net sales\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 23-25 (Item 7)\", \"p. 25-27 (Item 7)\", \"p. 26-28 (Item 7)\", \"p. 27-28 (Item 7)\", \"p. 28 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 540,
+   "text": "[E161] {\"query\": \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales of advertising, cloud services\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 23-25 (Item 7)\", \"p. 25-27 (Item 7)\", \"p. 26-28 (Item 7)\", \"p. 27-28 (Item 7)\", \"p. 28 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 499,
+   "text": "[E160] {\"query\": \"payments for acquisition of property, plant and equipment capital expenditures\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"8\"}, \"hits\": [\"p. 35-36 (Item 8)\", \"p. 36-37 (Item 8)\", \"p. 43-44 (Item 8)\", \"p. 44-45 (Item 8)\", \"p. 40-41 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 489,
+   "text": "[E163] {\"query\": \"research and development expense increased during 2024 compared to 2023\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 25-27 (Item 7)\", \"p. 26-28 (Item 7)\", \"p. 23-25 (Item 7)\", \"p. 27-28 (Item 7)\", \"p. 28 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 112,
+   "text": "Round 2 verified. Final turn: verifying round-3 passages on segment drivers, Services, R&D and capital spending.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 24,
+      "quote": "Europe net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services and iPhone."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 25,
+      "quote": "Japan net sales increased during 2024 compared to 2023 due primarily to higher net sales of iPhone."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 25,
+      "quote": "Rest of Asia Pacific net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 25,
+      "quote": "Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "The Company’s other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "As of September 28, 2024, the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 26,
+      "quote": "The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 26,
+      "quote": "Research and development $ 31,370 5 % $ 29,915 14 % $ 26,251"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 35,
+      "quote": "Payments for acquisition of property, plant and equipment | (9,447) | (10,959) | (10,708)"
+     }
+    }
+   ],
+   "reasoning_chars": 3832
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E216] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E221] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E222] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E223] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E224] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E219] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E217] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 26, \"pages_found\": [26], \"message\": \"verbatim on page 26 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E220] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 26, \"pages_found\": [26], \"message\": \"verbatim on page 26 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E218] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 35, \"pages_found\": [35], \"message\": \"verbatim on page 35 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 48,
+   "text": "All quotations verified. Writing the notes file.",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_AAPL_FY2024.md",
+      "content": "# AAPL FY2024 10-K — Notes\n\n## 1. Strategy\n\n- Apple frames its focus as widening market opportunities across its hardware categories and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2024 10-K, p. 5) [E079]\n- Growth is pursued organically through R&D plus licensing and acquisitions of third-party technology. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development\" (AAPL FY2024 10-K, p. 6) [E080]\n- The filing states research and development expense of $31,370 million in 2024, up 5% from $29,915 million in 2023. \"Research and development $ 31,370 5 % $ 29,915 14 % $ 26,251\" (AAPL FY2024 10-K, p. 26) [E220]\n- The increase in R&D spending is attributed to personnel rather than to any separately itemized program. \"The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses.\" (AAPL FY2024 10-K, p. 26) [E217]\n\n## 2. AI\n\n- Apple's AI offering in this filing is Apple Intelligence, described as a generative-model-based personal system embedded in its products. \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E081]\n- No separate AI investment figure or AI-specific capex line is disclosed; AI spending appears only inside total R&D expense (see p. 26 above). Not found in this filing as a standalone amount.\n- Apple flags product-safety exposure from AI features. \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2024 10-K, p. 11) [E153]\n- Expanding AI use is framed as a legal, regulatory and ethical exposure. The filing cites \"as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies\" (AAPL FY2024 10-K, p. 16) [E157]\n\n## 3. Capital Expenditure and Investment\n\n- Capital spending is shown in the cash flow statement as payments for property, plant and equipment, which fell year over year. \"Payments for acquisition of property, plant and equipment | (9,447) | (10,959) | (10,708)\" (AAPL FY2024 10-K, p. 35) [E218]\n- Physical footprint includes leased equipment and sites. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2024 10-K, p. 27) [E084]\n- The largest stated commitment is manufacturing purchase obligations. \"As of September 28, 2024, the Company had manufacturing purchase obligations of $53.0 billion, with $52.9 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E085]\n- A second bucket of obligations covers committed capital assets. \"The Company’s other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing\" (AAPL FY2024 10-K, p. 27) [E224]\n- That capital-asset obligation pool is quantified as follows: \"As of September 28, 2024, the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E219]\n\n## 4. Risks\n\n- Competition is described as price-driven and margin-dilutive. \"The Company’s products and services are offered in highly competitive global markets characterized by aggressive price competition and resulting downward pressure on gross margins\" (AAPL FY2024 10-K, p. 9) [E152]\n- Apple also notes it is not the volume leader in its core categories. \"The Company has a minority market share in the global smartphone, personal computer and tablet markets.\" (AAPL FY2024 10-K, p. 9) [E159]\n- Antitrust and platform-regulation exposure is active and global. \"The Company is also currently subject to antitrust investigations and litigation in various jurisdictions around the world\" (AAPL FY2024 10-K, p. 17) [E154]\n- The EU Digital Markets Act is singled out for penalty and forced-change risk. \"The DMA provides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make changes to its business.\" (AAPL FY2024 10-K, p. 17) [E158]\n- Supply is heavily outsourced and geographically concentrated. \"Substantially all of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2024 10-K, p. 10) [E156]\n- Trade policy is called out as a direct supply-chain threat. \"Restrictions on international trade, such as tariffs and other controls on imports or exports of goods, technology or data, can materially adversely affect the Company’s business and supply chain.\" (AAPL FY2024 10-K, p. 8) [E155]\n- AI risks (product safety and regulatory) are covered under Topic 2: p. 11 [E153] and p. 16 [E157].\n\n## 5. Segments\n\n- The company is organized and reported by five geographic regions. \"The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2024 10-K, p. 5) [E083]\n- Americas grew on Services. \"Americas net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services.\" (AAPL FY2024 10-K, p. 24) [E082]\n- Europe grew on Services and iPhone. \"Europe net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services and iPhone.\" (AAPL FY2024 10-K, p. 24) [E216]\n- Greater China was the decliner, on iPhone and iPad. \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\" (AAPL FY2024 10-K, p. 25) [E086]\n- Japan grew on iPhone. \"Japan net sales increased during 2024 compared to 2023 due primarily to higher net sales of iPhone.\" (AAPL FY2024 10-K, p. 25) [E221]\n- Rest of Asia Pacific grew on Services. \"Rest of Asia Pacific net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services.\" (AAPL FY2024 10-K, p. 25) [E222]\n- Within the Services line, the named drivers were advertising, the App Store and cloud. \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E223]\n"
+     }
+    }
+   ],
+   "reasoning_chars": 3683
+  },
+  {
+   "role": "tool",
+   "chars": 41,
+   "text": "Updated file /notes/filing_AAPL_FY2024.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 3825,
+   "text": "Notes written to `/notes/filing_AAPL_FY2024.md`. Key findings:\n\n**Strategy**\n- Apple defines its focus as widening market opportunities across hardware categories and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2024 10-K, p. 5) [E079]\n- Growth is pursued through R&D, IP licensing and acquisitions. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development\" (AAPL FY2024 10-K, p. 6) [E080]\n\n**AI**\n- The filing's AI product is Apple Intelligence, built on generative models. \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E081]\n- No standalone AI investment figure is disclosed; AI spend sits inside total R&D, which the filing states at $31,370 million in 2024, with growth attributed to headcount: \"The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses.\" (AAPL FY2024 10-K, p. 26) [E217]\n\n**Capital expenditure and investment**\n- Capital spending fell year over year: \"Payments for acquisition of property, plant and equipment | (9,447) | (10,959) | (10,708)\" (AAPL FY2024 10-K, p. 35) [E218]\n- Leased assets include data center and manufacturing space. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2024 10-K, p. 27) [E084]\n- Largest stated commitment: \"As of September 28, 2024, the Company had manufacturing purchase obligations of $53.0 billion, with $52.9 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E085]\n- Capital-asset commitments: \"the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months\" (AAPL FY2024 10-K, p. 27) — these \"primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing\" (AAPL FY2024 10-K, p. 27) [E219] [E224]\n\n**Risks**\n- Competition: \"The Company’s products and services are offered in highly competitive global markets characterized by aggressive price competition and resulting downward pressure on gross margins\" (AAPL FY2024 10-K, p. 9) [E152]; and \"The Company has a minority market share in the global smartphone, personal computer and tablet markets.\" (AAPL FY2024 10-K, p. 9) [E159]\n- Regulation: \"The Company is also currently subject to antitrust investigations and litigation in various jurisdictions around the world\" (AAPL FY2024 10-K, p. 17) [E154]\n- AI risk: \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2024 10-K, p. 11) [E153]\n- Supply: \"Substantially all of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2024 10-K, p. 10) [E156]\n\n**Segments**\n- Five geographic segments: \"The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2024 10-K, p. 5) [E083]\n- \"Americas net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services.\" (AAPL FY2024 10-K, p. 24) [E082]\n- \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\" (AAPL FY2024 10-K, p. 25) [E086]\n- Europe rose on Services and iPhone [E216]; Japan on iPhone [E221]; Rest of Asia Pacific on Services [E222], all AAPL FY2024 10-K, p. 24–25.",
+   "reasoning_chars": 129
+  }
+ ]
+}

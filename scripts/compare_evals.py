@@ -3,6 +3,7 @@
 Usage, from the project root:
     python scripts/compare_evals.py                      # prints the Markdown
     python scripts/compare_evals.py --out eval/phase1_deepseek_vs_fireworks.md
+    python scripts/compare_evals.py --rounds phase4 --out eval/phase4_regression_table.md
 
 Reads only files under eval/; calls no model. Costs of DeepSeek rounds are the
 per-call costs recorded at the time (list price, peak or off-peak). The
@@ -29,6 +30,16 @@ ROUNDS = [
      "extra_deepseek_think_high_results.json", None, None),
     ("DeepSeek deepseek-v4-pro, thinking off", "dev_deepseek_v4pro_results.json", None, None, None),
 ]
+
+
+# The regression at the end: the same configuration as the third round above, run again after the Deep Agent was added.
+PHASE4_ROUNDS = [
+    ROUNDS[0],
+    ("Phase 1: deepseek-flash, thinking high", "dev_deepseek_think_high_results.json",
+     "extra_deepseek_think_high_results.json", None, None),
+    ("Phase 4: the same configuration, run again", "dev_phase4_results.json", "extra_phase4_results.json", None, None),
+]
+ROUND_SETS = {"phase1": ROUNDS, "phase4": PHASE4_ROUNDS}
 
 
 def load(name: str | None) -> dict | None:
@@ -60,8 +71,8 @@ def row(label: str, which: str, report: dict | None, rejudged: dict | None) -> s
             f"{s['mean_elapsed']} | {s['mean_tokens']:,} | {cost(report)} |")
 
 
-def matrix(which: str, index: int) -> list[str]:
-    reports = [(label, load(files[index]), load(files[index + 2])) for label, *files in ROUNDS]
+def matrix(which: str, index: int, rounds: list[tuple]) -> list[str]:
+    reports = [(label, load(files[index]), load(files[index + 2])) for label, *files in rounds]
     reports = [(label, report, rejudged) for label, report, rejudged in reports if report]
     ids = [r["id"] for r in reports[0][1]["questions"]]
     lines = [f"### {which}: passes per question under gpt-6-luna", "",
@@ -81,14 +92,16 @@ def matrix(which: str, index: int) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--rounds", choices=sorted(ROUND_SETS), default="phase1")
     args = parser.parse_args()
+    rounds = ROUND_SETS[args.rounds]
     lines = ["| round | set | passes, original judge | passes, judge gpt-6-luna | routing | retrieval | mean s | "
              "mean tokens per question | cost per question run |", "|---|---|---|---|---|---|---|---|---|"]
-    for label, dev, extra, dev_rejudged, extra_rejudged in ROUNDS:
+    for label, dev, extra, dev_rejudged, extra_rejudged in rounds:
         lines.append(row(label, "dev", load(dev), load(dev_rejudged)))
         if extra:
             lines.append(row(label, "extra", load(extra), load(extra_rejudged)))
-    text = "\n".join(lines + [""] + matrix("dev", 0) + matrix("extra", 1))
+    text = "\n".join(lines + [""] + matrix("dev", 0, rounds) + matrix("extra", 1, rounds))
     if args.out:
         args.out.write_text(text, encoding="utf-8")
     print(text)
