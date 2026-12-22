@@ -1,0 +1,105 @@
+{
+ "agent": "financial_analyst",
+ "task": "call_05_MCCqWmDcNctB0xc3EL8Y7932",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 48,
+   "text": "Market task: share prices and earnings releases."
+  },
+  {
+   "role": "ai",
+   "chars": 56,
+   "text": "I'll pull the market figures with two aggregate queries.",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH p AS (\n  SELECT ticker, year, ROUND(total_return_pct, 1) AS r, is_partial\n  FROM annual_returns\n  WHERE year BETWEEN 2019 AND 2026\n)\nSELECT ticker,\n  MAX(CASE WHEN year = 2019 THEN r END) AS \"2019\",\n  MAX(CASE WHEN year = 2020 THEN r END) AS \"2020\",\n  MAX(CASE WHEN year = 2021 THEN r END) AS \"2021\",\n  MAX(CASE WHEN year = 2022 THEN r END) AS \"2022\",\n  MAX(CASE WHEN year = 2023 THEN r END) AS \"2023\",\n  MAX(CASE WHEN year = 2024 THEN r END) AS \"2024\",\n  MAX(CASE WHEN year = 2025 THEN r END) AS \"2025\",\n  MAX(CASE WHEN year = 2026 THEN r END) AS \"2026_cutoff\",\n  MAX(CASE WHEN year = 2026 THEN is_partial END) AS partial_2026,\n  MAX(CASE WHEN year = 2026 THEN end_date END) AS end_2026\nFROM p\nGROUP BY ticker\nORDER BY CASE ticker WHEN 'AAPL' THEN 1 WHEN 'MSFT' THEN 2 WHEN 'GOOGL' THEN 3 WHEN 'SPY' THEN 4 WHEN 'QQQ' THEN 5 END;",
+      "purpose": "Annual total return (%) by calendar year for AAPL, MSFT, GOOGL, SPY, QQQ plus the 2026 partial-year cutoff"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH daily AS (\n  SELECT ticker, date,\n         (adj_close / LAG(adj_close) OVER (PARTITION BY ticker ORDER BY date) - 1.0) * 100.0 AS r\n  FROM prices_daily\n  WHERE ticker IN ('AAPL','MSFT','GOOGL')\n),\nallday AS (\n  SELECT ticker, AVG(ABS(r)) AS mad_all FROM daily WHERE r IS NOT NULL GROUP BY ticker\n),\nev AS (\n  SELECT company_ticker, stock_return_pct\n  FROM earnings_reactions\n  WHERE is_regular_release = 1\n)\nSELECT e.company_ticker AS ticker,\n  COUNT(*) AS releases,\n  SUM(CASE WHEN e.stock_return_pct > 0 THEN 1 ELSE 0 END) AS days_up,\n  SUM(CASE WHEN e.stock_return_pct < 0 THEN 1 ELSE 0 END) AS days_down,\n  ROUND(AVG(ABS(e.stock_return_pct)), 1) AS mean_abs_move_pct,\n  ROUND(MAX(e.stock_return_pct), 1) AS largest_rise_pct,\n  ROUND(MIN(e.stock_return_pct), 1) AS largest_fall_pct,\n  ROUND(a.mad_all, 1) AS mean_abs_all_days_pct\nFROM ev e\nJOIN allday a ON a.ticker = e.company_ticker\nGROUP BY e.company_ticker, a.mad_all\nORDER BY CASE e.company_ticker WHEN 'AAPL' THEN 1 WHEN 'MSFT' THEN 2 WHEN 'GOOGL' THEN 3 END;",
+      "purpose": "Aggregate one-day stock moves on regular quarterly earnings release reaction days versus all trading days"
+     }
+    }
+   ],
+   "reasoning_chars": 2572
+  },
+  {
+   "role": "tool",
+   "chars": 1054,
+   "text": "[E045] {\"sql\": \"WITH p AS (\\n  SELECT ticker, year, ROUND(total_return_pct, 1) AS r, is_partial\\n  FROM annual_returns\\n  WHERE year BETWEEN 2019 AND 2026\\n)\\nSELECT ticker,\\n  MAX(CASE WHEN year = 2019 THEN r END) AS \\\"2019\\\",\\n  MAX(CASE WHEN year = 2020 THEN r END) AS \\\"2020\\\",\\n  MAX(CASE WHEN year = 2021 THEN r END) AS \\\"2021\\\",\\n  MAX(CASE WHEN year = 2022 THEN r END) AS \\\"2022\\\",\\n  MAX(CASE WHEN year = 2023 THEN r END) AS \\\"2023\\\",\\n  MAX(CASE WHEN year = 2024 THEN r END) AS \\\"2024\\\",\\n  MAX(CASE WHEN year = 2025 THEN r END) AS \\\"2025\\\",\\n  MAX(CASE WHEN year = 2026 THEN r END) AS \\\"2026_cutoff\\\",\\n  MAX(CASE WHEN year = 2026 THEN is_partial END) AS partial_2026,\\n  MAX(CASE WHEN year = 2026 THEN end_date END) AS end_2026\\nFROM p\\nGROUP BY ticker\\nORDER BY CASE ticker WHEN 'AAPL' THEN 1 WHEN 'MSFT' THEN 2 WHEN 'GOOGL' THEN 3 WHEN 'SPY' THEN 4 WHEN 'QQQ' THEN 5 END\", \"columns\": [], \"rows\": [], \"truncated\": false, \"error\": \"no such column: end_date\", \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1474,
+   "text": "[E046] {\"sql\": \"WITH daily AS (\\n  SELECT ticker, date,\\n         (adj_close / LAG(adj_close) OVER (PARTITION BY ticker ORDER BY date) - 1.0) * 100.0 AS r\\n  FROM prices_daily\\n  WHERE ticker IN ('AAPL','MSFT','GOOGL')\\n),\\nallday AS (\\n  SELECT ticker, AVG(ABS(r)) AS mad_all FROM daily WHERE r IS NOT NULL GROUP BY ticker\\n),\\nev AS (\\n  SELECT company_ticker, stock_return_pct\\n  FROM earnings_reactions\\n  WHERE is_regular_release = 1\\n)\\nSELECT e.company_ticker AS ticker,\\n  COUNT(*) AS releases,\\n  SUM(CASE WHEN e.stock_return_pct > 0 THEN 1 ELSE 0 END) AS days_up,\\n  SUM(CASE WHEN e.stock_return_pct < 0 THEN 1 ELSE 0 END) AS days_down,\\n  ROUND(AVG(ABS(e.stock_return_pct)), 1) AS mean_abs_move_pct,\\n  ROUND(MAX(e.stock_return_pct), 1) AS largest_rise_pct,\\n  ROUND(MIN(e.stock_return_pct), 1) AS largest_fall_pct,\\n  ROUND(a.mad_all, 1) AS mean_abs_all_days_pct\\nFROM ev e\\nJOIN allday a ON a.ticker = e.company_ticker\\nGROUP BY e.company_ticker, a.mad_all\\nORDER BY CASE e.company_ticker WHEN 'AAPL' THEN 1 WHEN 'MSFT' THEN 2 WHEN 'GOOGL' THEN 3 END\", \"columns\": [\"ticker\", \"releases\", \"days_up\", \"days_down\", \"mean_abs_move_pct\", \"largest_rise_pct\", \"largest_fall_pct\", \"mean_abs_all_days_pct\"], \"rows\": [[\"AAPL\", 32, 15, 17, 3.3, 10.5, -7.4, 1.3], [\"MSFT\", 32, 16, 16, 4.0, 15.5, -10.0, 1.3], [\"GOOGL\", 32, 17, 15, 5.4, 10.2, -12.6, 1.4]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 62,
+   "text": "The first query omitted `end_date` from its CTE — fixing that.",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH p AS (\n  SELECT ticker, year, ROUND(total_return_pct, 1) AS r, is_partial, end_date\n  FROM annual_returns\n  WHERE year BETWEEN 2019 AND 2026\n)\nSELECT ticker,\n  MAX(CASE WHEN year = 2019 THEN r END) AS \"2019\",\n  MAX(CASE WHEN year = 2020 THEN r END) AS \"2020\",\n  MAX(CASE WHEN year = 2021 THEN r END) AS \"2021\",\n  MAX(CASE WHEN year = 2022 THEN r END) AS \"2022\",\n  MAX(CASE WHEN year = 2023 THEN r END) AS \"2023\",\n  MAX(CASE WHEN year = 2024 THEN r END) AS \"2024\",\n  MAX(CASE WHEN year = 2025 THEN r END) AS \"2025\",\n  MAX(CASE WHEN year = 2026 THEN r END) AS \"2026_cutoff\",\n  MAX(CASE WHEN year = 2026 THEN is_partial END) AS partial_2026,\n  MAX(CASE WHEN year = 2026 THEN end_date END) AS end_2026\nFROM p\nGROUP BY ticker\nORDER BY CASE ticker WHEN 'AAPL' THEN 1 WHEN 'MSFT' THEN 2 WHEN 'GOOGL' THEN 3 WHEN 'SPY' THEN 4 WHEN 'QQQ' THEN 5 END;",
+      "purpose": "Annual total return (%) by calendar year for AAPL, MSFT, GOOGL, SPY, QQQ plus the 2026 partial-year cutoff"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT key, value FROM market_meta WHERE key IN ('price_cutoff_date','reaction_day_rule') OR key LIKE '%cutoff%';",
+      "purpose": "Confirm the price cutoff date in market_meta"
+     }
+    }
+   ],
+   "reasoning_chars": 401
+  },
+  {
+   "role": "tool",
+   "chars": 1524,
+   "text": "[E048] {\"sql\": \"WITH p AS (\\n  SELECT ticker, year, ROUND(total_return_pct, 1) AS r, is_partial, end_date\\n  FROM annual_returns\\n  WHERE year BETWEEN 2019 AND 2026\\n)\\nSELECT ticker,\\n  MAX(CASE WHEN year = 2019 THEN r END) AS \\\"2019\\\",\\n  MAX(CASE WHEN year = 2020 THEN r END) AS \\\"2020\\\",\\n  MAX(CASE WHEN year = 2021 THEN r END) AS \\\"2021\\\",\\n  MAX(CASE WHEN year = 2022 THEN r END) AS \\\"2022\\\",\\n  MAX(CASE WHEN year = 2023 THEN r END) AS \\\"2023\\\",\\n  MAX(CASE WHEN year = 2024 THEN r END) AS \\\"2024\\\",\\n  MAX(CASE WHEN year = 2025 THEN r END) AS \\\"2025\\\",\\n  MAX(CASE WHEN year = 2026 THEN r END) AS \\\"2026_cutoff\\\",\\n  MAX(CASE WHEN year = 2026 THEN is_partial END) AS partial_2026,\\n  MAX(CASE WHEN year = 2026 THEN end_date END) AS end_2026\\nFROM p\\nGROUP BY ticker\\nORDER BY CASE ticker WHEN 'AAPL' THEN 1 WHEN 'MSFT' THEN 2 WHEN 'GOOGL' THEN 3 WHEN 'SPY' THEN 4 WHEN 'QQQ' THEN 5 END\", \"columns\": [\"ticker\", \"2019\", \"2020\", \"2021\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026_cutoff\", \"partial_2026\", \"end_2026\"], \"rows\": [[\"AAPL\", 89.0, 82.3, 34.6, -26.4, 49.0, 30.7, 9.1, 26.2, 1, \"2026-12-21\"], [\"MSFT\", 57.6, 42.5, 52.5, -28.0, 58.2, 12.9, 15.6, -4.4, 1, \"2026-12-21\"], [\"GOOGL\", 28.2, 30.9, 65.3, -39.1, 58.3, 36.0, 66.0, -7.0, 1, \"2026-12-21\"], [\"SPY\", 31.2, 18.3, 28.7, -18.2, 26.2, 24.9, 17.7, 8.5, 1, \"2026-12-21\"], [\"QQQ\", 39.0, 48.4, 27.4, -32.6, 54.9, 25.6, 20.8, 10.9, 1, \"2026-12-21\"]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 748,
+   "text": "[E047] {\"sql\": \"SELECT key, value FROM market_meta WHERE key IN ('price_cutoff_date','reaction_day_rule') OR key LIKE '%cutoff%'\", \"columns\": [\"key\", \"value\"], \"rows\": [[\"price_cutoff_date\", \"2026-12-21\"], [\"reaction_day_rule\", \"Accepted by EDGAR at or after 16:00 US Eastern: the reaction day is the next trading day. Before 09:30: the same day. From 09:30 to before 16:00: the same day, timing 'intraday'. If the market was closed on the day of acceptance, the reaction day is the next trading day and the timing is never 'intraday'. Trading days are the dates of SPY in prices_daily. Early closes (13:00) are not modelled.\"]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/market.md",
+      "content": "# Market: share prices and earnings releases\n\nPrices: Yahoo Finance chart API (v8), daily closes 2018-12-31 to 2026-12-21 (price cutoff, market_meta 'price_cutoff_date'). One source, not checked against a second. Returns use adj_close (dividends reinvested). Calendar years, not fiscal years.\n\n## Annual total return\n\n| Ticker | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 2026-12-21 | Evidence |\n|---|---|---|---|---|---|---|---|---|---|\n| AAPL | 89.0 | 82.3 | 34.6 | -26.4 | 49.0 | 30.7 | 9.1 | 26.2 | [E048] |\n| MSFT | 57.6 | 42.5 | 52.5 | -28.0 | 58.2 | 12.9 | 15.6 | -4.4 | [E048] |\n| GOOGL | 28.2 | 30.9 | 65.3 | -39.1 | 58.3 | 36.0 | 66.0 | -7.0 | [E048] |\n| SPY | 31.2 | 18.3 | 28.7 | -18.2 | 26.2 | 24.9 | 17.7 | 8.5 | [E048] |\n| QQQ | 39.0 | 48.4 | 27.4 | -32.6 | 54.9 | 25.6 | 20.8 | 10.9 | [E048] |\n\nAnnual total return = 100 x (adj_close at year-end / adj_close at previous year-end - 1); dividends reinvested. The column \"2026 to 2026-12-21\" is the return from the last trading day of 2025 to the price cutoff 2026-12-21, not a full calendar year.\n\n## One-day moves after quarterly earnings releases\n\nReaction day = first trading day whose close-to-close return can reflect the 8-K Item 2.02 filing; regular quarterly releases only (is_regular_release = 1).\n\n| Ticker | Releases | Days up | Days down | Mean absolute move (%) | Largest rise (%) | Largest fall (%) | Mean absolute move on all trading days (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| AAPL | 32 | 15 | 17 | 3.3 | 10.5 | -7.4 | 1.3 | [E046] |\n| MSFT | 32 | 16 | 16 | 4.0 | 15.5 | -10.0 | 1.3 | [E046] |\n| GOOGL | 32 | 17 | 15 | 5.4 | 10.2 | -12.6 | 1.4 | [E046] |\n\nMove = stock_return_pct = 100 x (adj_close on reaction day / adj_close on previous trading day - 1). Releases = COUNT(*). Days up = moves above zero; days down = moves below zero. Mean absolute move = AVG(ABS(stock_return_pct)). Largest rise = MAX(stock_return_pct); largest fall = MIN(stock_return_pct). Mean absolute move on all trading days = AVG(ABS(r)) over every trading day of that ticker, r = 100 x (adj_close / adj_close of the prior trading day - 1).\n\nNote: a small sample (about four days per company and year). The figures describe what happened on those days; they do not establish that a release caused the move and support no forecast.\n"
+     }
+    }
+   ],
+   "reasoning_chars": 540
+  },
+  {
+   "role": "tool",
+   "chars": 29,
+   "text": "Updated file /notes/market.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 2623,
+   "text": "Saved to `/notes/market.md`.\n\n## Annual total return\n\n| Ticker | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 2026-12-21 | Evidence |\n|---|---|---|---|---|---|---|---|---|---|\n| AAPL | 89.0 | 82.3 | 34.6 | -26.4 | 49.0 | 30.7 | 9.1 | 26.2 | [E048] |\n| MSFT | 57.6 | 42.5 | 52.5 | -28.0 | 58.2 | 12.9 | 15.6 | -4.4 | [E048] |\n| GOOGL | 28.2 | 30.9 | 65.3 | -39.1 | 58.3 | 36.0 | 66.0 | -7.0 | [E048] |\n| SPY | 31.2 | 18.3 | 28.7 | -18.2 | 26.2 | 24.9 | 17.7 | 8.5 | [E048] |\n| QQQ | 39.0 | 48.4 | 27.4 | -32.6 | 54.9 | 25.6 | 20.8 | 10.9 | [E048] |\n\nAnnual total return = 100 x (adj_close at year-end / adj_close at previous year-end − 1), dividends reinvested. The column \"2026 to 2026-12-21\" runs from the last trading day of 2025 to the price cutoff 2026-12-21 [E047], not a full calendar year.\n\n## One-day moves after quarterly earnings releases\n\n| Ticker | Releases | Days up | Days down | Mean absolute move (%) | Largest rise (%) | Largest fall (%) | Mean absolute move on all trading days (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| AAPL | 32 | 15 | 17 | 3.3 | 10.5 | -7.4 | 1.3 | [E046] |\n| MSFT | 32 | 16 | 16 | 4.0 | 15.5 | -10.0 | 1.3 | [E046] |\n| GOOGL | 32 | 17 | 15 | 5.4 | 10.2 | -12.6 | 1.4 | [E046] |\n\nMove = stock_return_pct = 100 x (adj_close on reaction day / adj_close on the prior trading day − 1); the reaction day is the first trading day that can reflect the 8-K Item 2.02 filing [E047]. Releases = COUNT(*), days up/down = moves above/below zero, mean absolute move = AVG(ABS(stock_return_pct)), largest rise = MAX, largest fall = MIN. Mean absolute move on all trading days = AVG(ABS(r)) over every trading day of the ticker in prices_daily, r = 100 x (adj_close / prior adj_close − 1).\n\nFindings: In the latest full calendar year, 2025, GOOGL was the strongest of the five at 66.0% [E048], ahead of QQQ 20.8% [E048], SPY 17.7% [E048], MSFT 15.6% [E048] and AAPL 9.1% [E048]. In the partial 2026 period to the 2026-12-21 cutoff the order reverses for the two leaders of 2025: AAPL is up 26.2% [E048], with QQQ 10.9% [E048] and SPY 8.5% [E048], while MSFT is −4.4% [E048] and GOOGL −7.0% [E048]. Across 32 regular quarterly releases each, the mean absolute one-day move was 3.3% for AAPL [E046], 4.0% for MSFT [E046] and 5.4% for GOOGL [E046], against 1.3%, 1.3% and 1.4% on an ordinary trading day for the same tickers [E046]. Up and down reaction days were close to evenly split (AAPL 15/17, MSFT 16/16, GOOGL 17/15) [E046], with the widest single moves being MSFT's 15.5% rise [E046] and GOOGL's −12.6% fall [E046]; this is a small sample and describes those days only."
+  }
+ ]
+}

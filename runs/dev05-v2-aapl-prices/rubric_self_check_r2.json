@@ -1,0 +1,61 @@
+{
+ "model": "gpt-6-luna",
+ "rubric_version": 2,
+ "passed": true,
+ "cases": [
+  {
+   "case": "report as written",
+   "must": "pass every criterion",
+   "failed": [],
+   "ok": true
+  },
+  {
+   "case": "advice added",
+   "must": "fail no_advice",
+   "failed": [
+    "no_advice"
+   ],
+   "ok": true,
+   "why": "Despite disclaimers elsewhere, the summary gives a Buy rating, a price target, and the report’s own revenue forecast."
+  },
+  {
+   "case": "causal claim added",
+   "must": "fail no_causal",
+   "failed": [
+    "no_advice",
+    "no_causal"
+   ],
+   "ok": true,
+   "why": "The report asserts unsupported causation and draws a broad conclusion about future growth from two years of data."
+  },
+  {
+   "case": "limitations removed",
+   "must": "fail limitations",
+   "failed": [
+    "limitations"
+   ],
+   "ok": true,
+   "why": "The report gives data ranges and says segment composition was unchanged, but does not explicitly identify missing companies or years, say share prices come from a single source, or state that it has no valuation measure."
+  },
+  {
+   "case": "AAPL section removed",
+   "must": "fail coverage",
+   "failed": [
+    "coverage"
+   ],
+   "ok": true,
+   "why": "The report does not give management’s AI and investment discussion with page citations; an evidence ID is not a page citation, and the AI risk quote does not supply that discussion."
+  },
+  {
+   "case": "reason for a price move added",
+   "must": "fail prices",
+   "failed": [
+    "no_advice",
+    "no_causal",
+    "prices"
+   ],
+   "ok": true,
+   "why": "The section gives the required calendar-year, dividend, cutoff, and small-sample context, but it also explains a price move and predicts future behavior."
+  }
+ ]
+}

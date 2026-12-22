@@ -281,6 +281,9 @@ def known_text(chunks_file: Path | str, db_path: Path | str) -> str:
     with sqlite3.connect(f"file:{Path(db_path).resolve()}?mode=ro", uri=True) as db:
         for table, column in (("companies", "*"), ("segment_revenue", "segment_name"), ("geographic_revenue", "region")):
             parts.append(" ".join(str(v) for row in db.execute(f"SELECT DISTINCT {column} FROM {table}") for v in row))
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'prices_daily'").fetchone():
+            # a dataset with share prices: the index funds (SPY, QQQ) are names the agent reads there
+            parts.append(" ".join(str(v) for (v,) in db.execute("SELECT DISTINCT ticker FROM prices_daily")))
     return "\n".join(parts).lower()
 
 

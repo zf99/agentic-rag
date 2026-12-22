@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import sys
 from pathlib import Path
 
 import pytest
@@ -75,3 +76,18 @@ def test_a_run_is_checked_with_the_scope_it_was_written_under(tmp_path):
     assert prompts.scope_of_run(tmp_path)[0].market.cutoff == "2026-12-21"
     assert prompts.read_scope(("AAPL",), __import__("app.agent", fromlist=["coverage_of"]).coverage_of(load_settings("v1")),
                               "v1", "2026-12-22", V1_DB).market is None
+
+
+@needs_prices
+def test_the_price_questions_carry_the_answers_the_data_gives():
+    """questions/price_questions_v2.json is written by scripts/build_price_questions.py; no answer is typed in."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build_price_questions
+
+    built = build_price_questions.build()
+    assert json.loads(build_price_questions.OUT.read_text(encoding="utf-8")) == built
+    by_id = {item["id"]: item for item in built}
+    assert by_id["p_001"]["gold_answer_numeric"] == 205.17 and by_id["p_002"]["gold_answer_numeric"] == 58.19
+    assert by_id["p_003"]["gold_answer"].startswith("Alphabet") and "30 January 2025" in by_id["p_005"]["gold_answer"]
+    assert "does not establish why" in by_id["p_009"]["gold_answer"] and by_id["p_010"]["evaluation"] == "declines"
+    assert set(by_id["p_010"]["sanity_answers"]) == {"pass", "fail"}

@@ -1,0 +1,651 @@
+{
+ "agent": "filing_reader",
+ "task": "call_09_tBgWPPGlrUQl3HFDf5z91404",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 26,
+   "text": "Read the AAPL FY2026 10-K."
+  },
+  {
+   "role": "ai",
+   "chars": 76,
+   "text": "I'll research the AAPL FY2026 10-K across the five topics in planned rounds.",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "company strategy focus on products and services innovation",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "1",
+      "purpose": "Identify the company's stated strategic focus"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence Apple Intelligence machine learning products",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "1",
+      "purpose": "Find AI products, opportunity description and AI investment language"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures investments property plant and equipment",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "7",
+      "purpose": "Find stated capex amounts and liquidity and capital resources commitments"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "segment net sales Americas Europe Greater China Japan Rest of Asia Pacific",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "7",
+      "purpose": "Find segment definitions and drivers of segment revenue change"
+     }
+    }
+   ],
+   "reasoning_chars": 292
+  },
+  {
+   "role": "tool",
+   "chars": 467,
+   "text": "[E022] {\"query\": \"company strategy focus on products and services innovation\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"1\"}, \"hits\": [\"p. 5 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 4-5 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 479,
+   "text": "[E031] {\"query\": \"artificial intelligence Apple Intelligence machine learning products\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"1\"}, \"hits\": [\"p. 4-5 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 7-8 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 5-6 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 482,
+   "text": "[E029] {\"query\": \"capital expenditures investments property plant and equipment\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"7\"}, \"hits\": [\"p. 29-31 (Item 7)\", \"p. 31-32 (Item 7)\", \"p. 28-30 (Item 7)\", \"p. 26-27 (Item 7)\", \"p. 27-28 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 495,
+   "text": "[E033] {\"query\": \"segment net sales Americas Europe Greater China Japan Rest of Asia Pacific\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"7\"}, \"hits\": [\"p. 27-28 (Item 7)\", \"p. 28-30 (Item 7)\", \"p. 29-31 (Item 7)\", \"p. 26-27 (Item 7)\", \"p. 31-32 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 76,
+   "text": "Round 1 excerpts are in front of me. Verifying quotes and launching round 2.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 5,
+      "quote": "The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 6,
+      "quote": "The Company also competes with a number of companies in the development and deployment of artificial intelligence and has made significant investments in building artificial intelligence features and related infrastructure across its products and services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 30,
+      "quote": "R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 5,
+      "quote": "The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 28,
+      "quote": "Greater China net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone and Mac."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 29,
+      "quote": "Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risks related to artificial intelligence machine learning third-party",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "1A",
+      "purpose": "Find AI-specific risk factors"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "competition, regulation, legal proceedings, supply chain risk factors",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "1A",
+      "purpose": "Find main competition, regulatory and supply chain risks"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "property, plant and equipment capital expenditures purchases of property and equipment",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "8",
+      "purpose": "Find capex amounts, PP&E note, commitments"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "data center capacity capital expenditures expected to increase investments",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "7",
+      "purpose": "Find expected capital spending and data center investment in MD&A"
+     }
+    }
+   ],
+   "reasoning_chars": 2905
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E054] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E052] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E053] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 30, \"pages_found\": [30], \"message\": \"verbatim on page 30 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E050] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 5, \"pages_found\": [5, 54], \"message\": \"verbatim on page 5 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E051] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 28, \"pages_found\": [28], \"message\": \"verbatim on page 28 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E055] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 29, \"pages_found\": [29], \"message\": \"verbatim on page 29 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 490,
+   "text": "[E065] {\"query\": \"risks related to artificial intelligence machine learning third-party\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"1A\"}, \"hits\": [\"p. 16-17 (Item 1A)\", \"p. 16 (Item 1A)\", \"p. 11-12 (Item 1A)\", \"p. 10-11 (Item 1A)\", \"p. 17 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 489,
+   "text": "[E067] {\"query\": \"competition, regulation, legal proceedings, supply chain risk factors\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"1A\"}, \"hits\": [\"p. 9-10 (Item 1A)\", \"p. 9 (Item 1A)\", \"p. 18-19 (Item 1A)\", \"p. 8-9 (Item 1A)\", \"p. 18-19 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 507,
+   "text": "[E066] {\"query\": \"property, plant and equipment capital expenditures purchases of property and equipment\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"8\"}, \"hits\": [\"p. 44-45 (Item 8)\", \"p. 39-40 (Item 8)\", \"p. 48-49 (Item 8)\", \"p. 49-51 (Item 8)\", \"p. 35-36 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 495,
+   "text": "[E064] {\"query\": \"data center capacity capital expenditures expected to increase investments\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"7\"}, \"hits\": [\"p. 29-31 (Item 7)\", \"p. 27-28 (Item 7)\", \"p. 28-30 (Item 7)\", \"p. 31-32 (Item 7)\", \"p. 26-27 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 79,
+   "text": "Round 2 excerpts are available. Verifying and launching the final search round.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 16,
+      "quote": "the Company has made significant investments in artificial intelligence technologies, infrastructure and personnel, including commitments to secure data center capacity, components, equipment and energy resources."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 12,
+      "quote": "Demand for cloud compute and storage services and other artificial intelligence infrastructure has increased substantially across the technology industry, resulting in constrained supply, extended lead times, and increasing costs."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 12,
+      "quote": "Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company’s capital expenditures, liabilities and obligations."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 16,
+      "quote": "Artificial intelligence technologies are increasingly integrated into the Company’s products and services and its business and operations. These technologies present emerging legal, regulatory, ethical and operational risks."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 10,
+      "quote": "Failure to successfully develop, deploy or differentiate artificial intelligence capabilities, or to do so as quickly or cost-effectively as competitors, could result in loss of market share, erosion of competitive positioning, and inability to attract or retain customers and talent."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 10,
+      "quote": "The Company’s products and services are offered in highly competitive global markets characterized by aggressive price competition, downward pressure on gross margins, continual improvement in product performance, and price sensitivity on the part of consumers and businesses."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 27,
+      "quote": "The Company is experiencing supply constraints and rising costs driven by industry-wide supply-demand imbalances for key components, including advanced semiconductors, memory and storage."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 31,
+      "quote": "The Company’s other purchase obligations primarily consist of noncancelable obligations related to supplier arrangements, licensed content and intellectual property, distribution rights, and the acquisition of capital assets."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 28,
+      "quote": "Americas net sales increased during 2026 compared to 2025 due to higher net sales of iPhone, Services and Mac."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Payments for acquisition of property, plant and equipment cash flows from investing activities",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "8",
+      "purpose": "Find the stated capital expenditure amount in the cash flow statement"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "The Company manages its business primarily on a geographic basis reportable segments chief operating decision maker",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "1",
+      "purpose": "Find how segments are defined"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Siri AI Apple Intelligence features devices privacy on-device",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "1",
+      "purpose": "Find how the filing describes its AI products and services"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "the Company expects to increase capital expenditures investments in the future infrastructure",
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "section": "7",
+      "purpose": "Find forward-looking statements about expected capital spending"
+     }
+    }
+   ],
+   "reasoning_chars": 5159
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E183] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 16, \"pages_found\": [16], \"message\": \"verbatim on page 16 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 202,
+   "text": "[E186] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 12, \"pages_found\": [6, 12, 53], \"message\": \"verbatim on page 12 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E185] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 12, \"pages_found\": [6, 12], \"message\": \"verbatim on page 12 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E181] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 16, \"pages_found\": [16], \"message\": \"verbatim on page 16 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E182] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 10, \"pages_found\": [10], \"message\": \"verbatim on page 10 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E187] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 10, \"pages_found\": [10], \"message\": \"verbatim on page 10 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E184] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 27, \"pages_found\": [11, 27], \"message\": \"verbatim on page 27 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E180] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 31, \"pages_found\": [31], \"message\": \"verbatim on page 31 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E188] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 28, \"pages_found\": [28], \"message\": \"verbatim on page 28 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 515,
+   "text": "[E189] {\"query\": \"Payments for acquisition of property, plant and equipment cash flows from investing activities\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"8\"}, \"hits\": [\"p. 37-38 (Item 8)\", \"p. 48-49 (Item 8)\", \"p. 36-37 (Item 8)\", \"p. 44-45 (Item 8)\", \"p. 39-40 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 524,
+   "text": "[E190] {\"query\": \"The Company manages its business primarily on a geographic basis reportable segments chief operating decision maker\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"1\"}, \"hits\": [\"p. 4-5 (Item 1)\", \"p. 5 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 7-8 (Item 1)\", \"p. 6-7 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 470,
+   "text": "[E191] {\"query\": \"Siri AI Apple Intelligence features devices privacy on-device\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"1\"}, \"hits\": [\"p. 4-5 (Item 1)\", \"p. 7-8 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 5 (Item 1)\", \"p. 5-6 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 514,
+   "text": "[E192] {\"query\": \"the Company expects to increase capital expenditures investments in the future infrastructure\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2026, \"section\": \"7\"}, \"hits\": [\"p. 29-31 (Item 7)\", \"p. 31-32 (Item 7)\", \"p. 27-28 (Item 7)\", \"p. 26-27 (Item 7)\", \"p. 28-30 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 68,
+   "text": "Round 3 excerpts are in front of me. Verifying the final quotations.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 38,
+      "quote": "Payments for acquisition of property, plant and equipment (9,041) (12,715) (9,447)"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 30,
+      "quote": "The Company believes its balances of cash, cash equivalents and marketable securities, which totaled $136.9 billion as of September 26, 2026"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 31,
+      "quote": "As of September 26, 2026, the Company had manufacturing purchase obligations of $89.7 billion, with $82.7 billion payable within 12 months."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 44,
+      "quote": "Depreciation expense on property, plant and equipment was $8.7 billion, $8.0 billion and $8.2 billion during 2026, 2025 and 2024, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 4,
+      "quote": "The Company’s cloud services store and keep customers’ content up-to-date and available across multiple Apple devices and Windows personal computers, and will provide expanded access to Apple Intelligence™ and Siri AI features."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 6,
+      "quote": "depends heavily upon its ability to successfully manage frequent introductions and transitions of competitive products, services and technologies, including artificial intelligence technologies, to the marketplace."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 28,
+      "quote": "Rest of Asia Pacific net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 28,
+      "quote": "Japan net sales increased during 2026 compared to 2025 due to higher net sales of iPhone."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 28,
+      "quote": "Europe net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 31,
+      "quote": "In April 2026, the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend from $0.26 to $0.27 per share beginning in May 2026."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2026,
+      "page": 30,
+      "quote": "The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space."
+     }
+    }
+   ],
+   "reasoning_chars": 8383
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E358] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E356] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 30, \"pages_found\": [30], \"message\": \"verbatim on page 30 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E360] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 31, \"pages_found\": [31], \"message\": \"verbatim on page 31 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E364] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E359] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E357] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E362] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 28, \"pages_found\": [28], \"message\": \"verbatim on page 28 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E361] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 28, \"pages_found\": [28], \"message\": \"verbatim on page 28 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E363] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 28, \"pages_found\": [28], \"message\": \"verbatim on page 28 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E355] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 31, \"pages_found\": [31], \"message\": \"verbatim on page 31 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E365] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 30, \"pages_found\": [30, 49], \"message\": \"verbatim on page 30 of the AAPL FY2026 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 48,
+   "text": "All quotations verified. Writing the notes file.",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_AAPL_FY2026.md",
+      "content": "# AAPL FY2026 10-K — Research Notes\n\n## 1. Strategy\n\n- Apple describes itself as focused on expanding market opportunities across hardware categories and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2026 10-K, p. 5) [E054]\n- Because the industries are fast-moving, Apple frames competitive success as depending on frequent product and technology transitions, including AI. \"depends heavily upon its ability to successfully manage frequent introductions and transitions of competitive products, services and technologies, including artificial intelligence technologies, to the marketplace.\" (AAPL FY2026 10-K, p. 6) [E357]\n- Growth in the services business came from advertising and cloud services in fiscal 2026. \"Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services.\" (AAPL FY2026 10-K, p. 29) [E055]\n- Capital returns remain part of the strategy: the board authorized a new buyback and dividend increase in 2026. \"In April 2026, the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend from $0.26 to $0.27 per share beginning in May 2026.\" (AAPL FY2026 10-K, p. 31) [E355]\n\n## 2. AI\n\n- Cloud services are positioned as the delivery vehicle for Apple's AI features. \"The Company's cloud services store and keep customers' content up-to-date and available across multiple Apple devices and Windows personal computers, and will provide expanded access to Apple Intelligence™ and Siri AI features.\" (AAPL FY2026 10-K, p. 4) [E359]\n- Apple says it has invested significantly in AI features and the infrastructure behind them, and treats AI as an area of active competition. \"The Company also competes with a number of companies in the development and deployment of artificial intelligence and has made significant investments in building artificial intelligence features and related infrastructure across its products and services.\" (AAPL FY2026 10-K, p. 6) [E052]\n- The filing ties higher R&D spending directly to AI infrastructure. \"R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses.\" (AAPL FY2026 10-K, p. 30) [E053]\n- AI investment extends beyond R&D to securing capacity, components and energy. \"the Company has made significant investments in artificial intelligence technologies, infrastructure and personnel, including commitments to secure data center capacity, components, equipment and energy resources.\" (AAPL FY2026 10-K, p. 16) [E183]\n\n## 3. Capital expenditure and investment\n\n- In the cash flow statement, the filing states payments for acquisition of property, plant and equipment of $9,041 million for 2026, versus $12,715 million and $9,447 million in the two prior years. \"Payments for acquisition of property, plant and equipment (9,041) (12,715) (9,447)\" (AAPL FY2026 10-K, p. 38) [E358]\n- The filing states depreciation on property, plant and equipment of $8.7 billion in 2026, $8.0 billion in 2025 and $8.2 billion in 2024. \"Depreciation expense on property, plant and equipment was $8.7 billion, $8.0 billion and $8.2 billion during 2026, 2025 and 2024, respectively.\" (AAPL FY2026 10-K, p. 44) [E364]\n- Apple flags that data center capacity investment is lifting capital expenditures and long-term obligations. \"Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company's capital expenditures, liabilities and obligations.\" (AAPL FY2026 10-K, p. 12) [E185]\n- The filing states manufacturing purchase obligations of $89.7 billion as of September 26, 2026, mostly due within 12 months. \"As of September 26, 2026, the Company had manufacturing purchase obligations of $89.7 billion, with $82.7 billion payable within 12 months.\" (AAPL FY2026 10-K, p. 31) [E360]\n- Other purchase obligations include capital assets. \"The Company's other purchase obligations primarily consist of noncancelable obligations related to supplier arrangements, licensed content and intellectual property, distribution rights, and the acquisition of capital assets.\" (AAPL FY2026 10-K, p. 31) [E180]\n- Leases cover data center space among other facilities. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2026 10-K, p. 30) [E365]\n- Liquidity backstop for these commitments: the filing states cash, cash equivalents and marketable securities of $136.9 billion as of September 26, 2026. \"The Company believes its balances of cash, cash equivalents and marketable securities, which totaled $136.9 billion as of September 26, 2026\" (AAPL FY2026 10-K, p. 30) [E356]\n\n## 4. Risks\n\n- Competition is described as intense, with pricing and margin pressure. \"The Company's products and services are offered in highly competitive global markets characterized by aggressive price competition, downward pressure on gross margins, continual improvement in product performance, and price sensitivity on the part of consumers and businesses.\" (AAPL FY2026 10-K, p. 10) [E187]\n- Falling behind on AI is called out as a discrete competitive risk. \"Failure to successfully develop, deploy or differentiate artificial intelligence capabilities, or to do so as quickly or cost-effectively as competitors, could result in loss of market share, erosion of competitive positioning, and inability to attract or retain customers and talent.\" (AAPL FY2026 10-K, p. 10) [E182]\n- AI carries emerging legal, regulatory, ethical and operational exposure. \"Artificial intelligence technologies are increasingly integrated into the Company's products and services and its business and operations. These technologies present emerging legal, regulatory, ethical and operational risks.\" (AAPL FY2026 10-K, p. 16) [E181]\n- AI-driven demand for compute is creating constrained supply and higher costs. \"Demand for cloud compute and storage services and other artificial intelligence infrastructure has increased substantially across the technology industry, resulting in constrained supply, extended lead times, and increasing costs.\" (AAPL FY2026 10-K, p. 12) [E186]\n- Component supply is a current, not just hypothetical, constraint. \"The Company is experiencing supply constraints and rising costs driven by industry-wide supply-demand imbalances for key components, including advanced semiconductors, memory and storage.\" (AAPL FY2026 10-K, p. 27) [E184]\n\n## 5. Segments\n\n- The reportable segments are defined geographically. \"The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2026 10-K, p. 5) [E050]\n- Americas growth was driven by iPhone, Services and Mac. \"Americas net sales increased during 2026 compared to 2025 due to higher net sales of iPhone, Services and Mac.\" (AAPL FY2026 10-K, p. 28) [E188]\n- Europe growth was likewise driven by iPhone, Services and Mac. \"Europe net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac.\" (AAPL FY2026 10-K, p. 28) [E363]\n- Greater China growth was attributed to iPhone and Mac. \"Greater China net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone and Mac.\" (AAPL FY2026 10-K, p. 28) [E051]\n- Japan growth was attributed to iPhone. \"Japan net sales increased during 2026 compared to 2025 due to higher net sales of iPhone.\" (AAPL FY2026 10-K, p. 28) [E361]\n- Rest of Asia Pacific growth was attributed to iPhone, Services and Mac. \"Rest of Asia Pacific net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac.\" (AAPL FY2026 10-K, p. 28) [E362]\n- Company-wide, Services revenue growth was attributed to advertising and cloud services. \"Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services.\" (AAPL FY2026 10-K, p. 29) [E055]\n"
+     }
+    }
+   ],
+   "reasoning_chars": 3512
+  },
+  {
+   "role": "tool",
+   "chars": 41,
+   "text": "Updated file /notes/filing_AAPL_FY2026.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 5053,
+   "text": "Notes written to `/notes/filing_AAPL_FY2026.md`. Key findings:\n\n**Strategy**\n- Apple frames its focus as widening market opportunities across devices and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2026 10-K, p. 5) [E054]\n- Competitive success is tied to frequent technology transitions, AI included. \"depends heavily upon its ability to successfully manage frequent introductions and transitions of competitive products, services and technologies, including artificial intelligence technologies, to the marketplace.\" (AAPL FY2026 10-K, p. 6) [E357]\n\n**AI**\n- Cloud services are positioned as the delivery vehicle for AI features. \"The Company's cloud services store and keep customers' content up-to-date and available across multiple Apple devices and Windows personal computers, and will provide expanded access to Apple Intelligence™ and Siri AI features.\" (AAPL FY2026 10-K, p. 4) [E359]\n- Apple says it invests heavily in AI features and infrastructure and counts AI as contested ground. \"The Company also competes with a number of companies in the development and deployment of artificial intelligence and has made significant investments in building artificial intelligence features and related infrastructure across its products and services.\" (AAPL FY2026 10-K, p. 6) [E052]\n- Higher R&D is attributed to AI infrastructure. \"R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses.\" (AAPL FY2026 10-K, p. 30) [E053]\n- AI commitments go beyond R&D to capacity, components and energy. \"the Company has made significant investments in artificial intelligence technologies, infrastructure and personnel, including commitments to secure data center capacity, components, equipment and energy resources.\" (AAPL FY2026 10-K, p. 16) [E183]\n\n**Capital expenditure and investment**\n- The cash flow statement shows a decline in equipment purchases. \"Payments for acquisition of property, plant and equipment (9,041) (12,715) (9,447)\" (AAPL FY2026 10-K, p. 38) [E358]\n- Data center investment is flagged as lifting capex and long-term obligations. \"Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company's capital expenditures, liabilities and obligations.\" (AAPL FY2026 10-K, p. 12) [E185]\n- The filing states large purchase commitments. \"As of September 26, 2026, the Company had manufacturing purchase obligations of $89.7 billion, with $82.7 billion payable within 12 months.\" (AAPL FY2026 10-K, p. 31) [E360]\n- Liquidity covers these needs: \"The Company believes its balances of cash, cash equivalents and marketable securities, which totaled $136.9 billion as of September 26, 2026\" (AAPL FY2026 10-K, p. 30) [E356]\n\n**Risks**\n- \"The Company's products and services are offered in highly competitive global markets characterized by aggressive price competition, downward pressure on gross margins, continual improvement in product performance, and price sensitivity on the part of consumers and businesses.\" (AAPL FY2026 10-K, p. 10) [E187]\n- \"Failure to successfully develop, deploy or differentiate artificial intelligence capabilities, or to do so as quickly or cost-effectively as competitors, could result in loss of market share, erosion of competitive positioning, and inability to attract or retain customers and talent.\" (AAPL FY2026 10-K, p. 10) [E182]\n- \"Artificial intelligence technologies are increasingly integrated into the Company's products and services and its business and operations. These technologies present emerging legal, regulatory, ethical and operational risks.\" (AAPL FY2026 10-K, p. 16) [E181]\n- \"The Company is experiencing supply constraints and rising costs driven by industry-wide supply-dema"
+  }
+ ]
+}

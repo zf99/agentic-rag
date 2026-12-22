@@ -268,6 +268,10 @@ def test_known_text_reads_chunks_and_database_names(tmp_path):
         con.execute("CREATE TABLE geographic_revenue (region TEXT)"); con.execute("INSERT INTO geographic_revenue VALUES ('Greater China')")
     known = ev.known_text(chunks, db)
     assert "waymo" in known and "second chunk" in known and "apple inc." in known and "intelligent cloud" in known and "greater china" in known
+    assert "spy" not in known and ev.unsupported_terms("Apple did worse than SPY that year.", "How did Apple do?", known) == ["spy"]
+    with sqlite3.connect(db) as con:                          # a dataset with share prices: its tickers are names the agent read
+        con.execute("CREATE TABLE prices_daily (ticker TEXT, date TEXT)"); con.execute("INSERT INTO prices_daily VALUES ('SPY', '2026-12-21')")
+    assert ev.unsupported_terms("Apple did worse than SPY that year.", "How did Apple do?", ev.known_text(chunks, db)) == []
 
 
 def test_evaluate_lists_unsupported_terms_per_run_when_known_text_is_given():

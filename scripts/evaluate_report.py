@@ -1,6 +1,8 @@
 """Evaluate report runs: deterministic checks first, the rubric judge last.
 
-For every run directory given it collects, into runs/<run_id>/evaluation.json:
+For every run directory given it collects, into runs/<run_id>/evaluation_r2.json
+(the name carries the version of the rubric, so that the evaluation made under
+an earlier version, evaluation.json, is kept):
 
 1. the checks against the run's own evidence (app/deep/checks.py): figures
    found in the SQL result they cite, quotations verbatim on the cited page;
@@ -88,10 +90,16 @@ def evaluate(run_dir: Path, judge: bool, rejudge: bool) -> dict:
                    "missing_sections": checks.get("missing_sections"), "advice_phrases": checks.get("advice_phrases"),
                    "layout_problems": checks.get("layout_problems")},
         "truth": cells, "gold_facts": gold,
+        "rubric_version": rubric.RUBRIC_VERSION, "share_prices": bool(scope.market),
         "rubric": {key: verdict.get(key) for key in ("passed", "of", "failed", "error")} if verdict else None,
     }
-    (run_dir / "evaluation.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    evaluation_file(run_dir).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return result
+
+
+def evaluation_file(run_dir: Path) -> Path:
+    """One file per version of the rubric: a later version does not overwrite what an earlier one measured."""
+    return run_dir / ("evaluation.json" if rubric.RUBRIC_VERSION == 1 else f"evaluation_r{rubric.RUBRIC_VERSION}.json")
 
 
 def row(result: dict) -> list[str]:
@@ -102,7 +110,8 @@ def row(result: dict) -> list[str]:
     cost = "n/a" if result["cost_cny"] is None else f'{result["cost_cny"]:.2f}' + (" (peak)" if result["peak_hours"] else "")
     missing = f' ({cells["missing"]} missing)' if cells["missing"] else ""
     name = f'`{result["run_id"]}`' + (" †" if result.get("continued_from") else "")
-    return [name, str(result["dataset"]), str(result["mode"]), tokens, str(result["model_calls"] or "n/a"),
+    data = str(result["dataset"]) + (" + prices" if result.get("share_prices") else "")
+    return [name, data, str(result["mode"]), tokens, str(result["model_calls"] or "n/a"),
             minutes, cost, ratio(checks["figures_supported"], checks["figures"]),
             ratio(checks["quotations_verbatim_on_page"], checks["quotations"]),
             ratio(cells["correct"], cells["expected"]) + missing,
@@ -120,6 +129,8 @@ def table(results: list[dict]) -> str:
              for result in results if result.get("continued_from")]
     if any(result.get("peak_hours") for result in results):
         notes.append("(peak): started in DeepSeek's peak hours, when every token costs twice the normal price.")
+    notes.append(f"Rubric version {rubric.RUBRIC_VERSION} for every row (judge `{rubric.JUDGE_MODEL}`). The deterministic "
+                 "columns are computed again with today's code, so all rows are measured alike.")
     return "\n".join(lines + ([""] + notes if notes else [])) + "\n"
 
 
@@ -127,7 +138,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("run_dirs", nargs="+", type=Path)
     parser.add_argument("--judge", action="store_true", help="also run the rubric judge (OpenAI, charged to the ledger)")
-    parser.add_argument("--rejudge", action="store_true", help="judge again even if rubric.json exists")
+    parser.add_argument("--rejudge", action="store_true", help="judge again even if a verdict of this rubric version exists")
     parser.add_argument("--table", type=Path, help="write the table to this file")
     args = parser.parse_args()
     results = [evaluate(run_dir, args.judge, args.rejudge) for run_dir in args.run_dirs]

@@ -1,0 +1,418 @@
+{
+ "agent": "fact_checker",
+ "task": "call_01_cDBSBZy4DzFEhoULe4g95699",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 17,
+   "text": "Check /report.md."
+  },
+  {
+   "role": "ai",
+   "chars": 60,
+   "text": "I'll start by running the deterministic checks on the draft.",
+   "tool_calls": [
+    {
+     "name": "check_report",
+     "args": {}
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "{\"result\": \"CLEAN\", \"checked\": {\"figures\": 1175, \"figures_supported\": 1175, \"quotations\": 44, \"quotations_verbatim_on_page\": 44, \"evidence_ids_cited\": 100}, \"problems\": [], \"problems_not_shown\": 0}",
+   "tool": "check_report"
+  },
+  {
+   "role": "ai",
+   "chars": 67,
+   "text": "Deterministic checks are clean. Now let me read the report in full.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "args": {
+      "file_path": "/report.md"
+     }
+    }
+   ],
+   "reasoning_chars": 109
+  },
+  {
+   "role": "tool",
+   "chars": 44922,
+   "text": "@@ lines 1-490 of 490 @@\n# Equity research report: Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL)\n\n> Prepared on 2026-12-22 from local data only (dataset v2). The report uses the annual financial statements database for Apple and Microsoft FY2019–FY2026 and Alphabet FY2019–FY2025, revenue by segment and region from FY2021, and the 10-K filings of AAPL, MSFT and GOOGL for FY2023 through each company's latest fiscal year (FY2026 for Apple and Microsoft, FY2025 for Alphabet). This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- The three latest fiscal years differ: Apple and Microsoft report FY2026 (year ends 2026-09-26 and 2026-06-30) and Alphabet reports FY2025 (year end 2025-12-31); Alphabet's FY2026 annual report is not in the data [E321].\n- Latest-year revenue was 478.8 USD bn at Apple [E321], 402.8 USD bn at Alphabet [E321] and 331.8 USD bn at Microsoft [E321]; revenue growth was 17.8% at Microsoft and 15.1% at both Apple and Alphabet [E321].\n- Microsoft shows the highest margins of the three in its latest year — gross 67.9%, operating 46.8%, net 40.3% [E321] — against Alphabet's 59.7%, 32.0% and 32.8% and Apple's 48.8%, 33.0% and 27.6% [E321].\n- Capital expenditure is concentrated at Microsoft and Alphabet: 115.9 USD bn, or 34.9% of revenue, and 91.4 USD bn, or 22.7% of revenue [E321], against Apple's 9.0 USD bn, or 1.9% of revenue [E321].\n- Latest-year free cash flow was 136.1 USD bn at Apple (28.4% margin), 73.3 USD bn at Alphabet (18.2% margin) and 67.0 USD bn at Microsoft (20.2% margin) [E321].\n- Between FY2019 and each company's latest year, revenue rose 2.64x at Microsoft, 2.49x at Alphabet and 1.84x at Apple [E320], while capital expenditure rose 8.33x at Microsoft and 3.88x at Alphabet but was 0.86x at Apple [E320].\n- Total return by calendar year: in 2025 Alphabet returned 66.0% [E048]; from the end of 2025 to the 2026-12-21 cutoff Apple returned 26.2%, while Microsoft returned -4.4% and Alphabet -7.0% [E048].\n- One-day moves after quarterly earnings releases averaged 3.3% (Apple), 4.0% (Microsoft) and 5.4% (Alphabet) in absolute terms, against 1.3%, 1.3% and 1.4% on all trading days [E046].\n\n## Apple (AAPL)\n\n### Growth and mix\n\nApple's revenue rose 15.1% to 478.8 USD bn in FY2026 [E160], up from growth of 6.4% in FY2025 [E160]. iPhone was the fastest-growing product line in FY2026 at +21.2% [E165] and Greater China the fastest-growing region at +28.0% [E162], while Wearables, Home and Accessories and iPad each declined 0.3% [E165]. Across the segment history, Services grew from 68.4 USD bn in FY2021 to 123.3 USD bn in FY2026 [E167].\n\n**Revenue and growth**\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| 2019 | 260.2 | n/a | 63.9 | 55.3 | n/a | 2.97 | [E160] |\n| 2020 | 274.5 | 5.5 | 66.3 | 57.4 | 3.9 | 3.28 | [E160] |\n| 2021 | 365.8 | 33.3 | 108.9 | 94.7 | 64.9 | 5.61 | [E160] |\n| 2022 | 394.3 | 7.8 | 119.4 | 99.8 | 5.4 | 6.11 | [E160] |\n| 2023 | 383.3 | -2.8 | 114.3 | 97.0 | -2.8 | 6.13 | [E160] |\n| 2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E160] |\n| 2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E160] |\n| 2026 | 478.8 | 15.1 | 158.1 | 132.2 | 18.0 | 8.98 | [E160] |\n\n**Revenue by segment**\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 209.6 | 254.1 | 21.2 | 53.1 | [E165] |\n| Services | 109.2 | 123.3 | 13.0 | 25.8 | [E165] |\n| Mac | 33.7 | 37.9 | 12.5 | 7.9 | [E165] |\n| Wearables, Home and Accessories | 35.7 | 35.6 | -0.3 | 7.4 | [E165] |\n| iPad | 28.0 | 27.9 | -0.3 | 5.8 | [E165] |\n\n**Revenue by region**\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 178.4 | 198.1 | 11.1 | 41.4 | [E162] |\n| Europe | 111.0 | 127.6 | 14.9 | 26.6 | [E162] |\n| Gr",
+   "tool": "read_file"
+  },
+  {
+   "role": "ai",
+   "chars": 85,
+   "text": "Now let me examine the main evidence ids cited for the summary and comparison claims.",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E321",
+       "E320",
+       "E048",
+       "E046",
+       "E047",
+       "E195"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 178
+  },
+  {
+   "role": "tool",
+   "chars": 10342,
+   "text": "[{\"id\": \"E321\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH fin AS (\\n  SELECT i.company_ticker, i.fiscal_year, i.period_end, i.revenue, i.cost_of_revenue, i.gross_profit,\\n         i.research_and_development, i.operating_income, i.net_income,\\n         LAG(i.revenue) OVER (PARTITION BY i.company_ticker ORDER BY i.fiscal_year) AS prev_revenue\\n  FROM income_statements i\\n  WHERE i.period_type = 'FY'\\n),\\nlatest AS (\\n  SELECT fin.*, ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn\\n  FROM fin\\n),\\nj AS (\\n  SELECT l.*, b.total_current_assets, b.total_current_liabilities, b.total_debt, b.stockholders_equity,\\n         c.operating_cash_flow, c.capital_expenditures\\n  FROM latest l\\n  JOIN balance_sheets b ON b.company_ticker = l.company_ticker AND b.fiscal_year = l.fiscal_year AND b.period_type = 'FY'\\n  JOIN cash_flows c ON c.company_ticker = l.company_ticker AND c.fiscal_year = l.fiscal_year AND c.period_type = 'FY'\\n  WHERE l.rn = 1\\n),\\nm AS (\\n  SELECT 1 AS ord, 'Latest fiscal year' AS metric, company_ticker AS ticker,\\n         printf('%d', fiscal_year) AS val FROM j\\n  UNION ALL SELECT 2, 'Fiscal year end', company_ticker, period_end FROM j\\n  UNION ALL SELECT 3, 'Revenue (USD bn)', company_ticker,\\n         CASE WHEN revenue IS NULL THEN 'n/a' ELSE printf('%.1f', ROUND(revenue/1e9,1)) END FROM j\\n  UNION ALL SELECT 4, 'Revenue growth (%)', company_ticker,\\n         CASE WHEN prev_revenue IS NULL THEN 'n/a' ELSE printf('%.1f', ROUND(100.0*(revenue-prev_revenue)/NULLIF(prev_revenue,0),1)) END FROM j\\n  UNION ALL SELECT 5, 'Revenue increase (USD bn)', company_ticker,\\n         CASE WHEN prev_revenue IS NULL THEN 'n/a' ELSE printf('%.1f', ROUND((revenue-prev_revenue)/1e9,1)) END FROM j\\n  UNION ALL SELECT 6, 'Net income (USD bn)', company_ticker,\\n         CASE WHEN net_income IS NULL THEN 'n/a' ELSE printf('%.1f', ROUND\", \"columns\": [\"Metric\", \"AAPL\", \"MSFT\", \"GOOGL\"], \"rows\": [[\"Latest fiscal year\", \"2026\", \"2026\", \"2025\"], [\"Fiscal year end\", \"2026-09-26\", \"2026-06-30\", \"2025-12-31\"], [\"Revenue (USD bn)\", \"478.8\", \"331.8\", \"402.8\"], [\"Revenue growth (%)\", \"15.1\", \"17.8\", \"15.1\"], [\"Revenue increase (USD bn)\", \"62.7\", \"50.1\", \"52.8\"], [\"Net income (USD bn)\", \"132.2\", \"133.7\", \"132.2\"], [\"Gross margin (%)\", \"48.8\", \"67.9\", \"59.7\"], [\"Operating margin (%)\", \"33.0\", \"46.8\", \"32.0\"], [\"Net margin (%)\", \"27.6\", \"40.3\", \"32.8\"], [\"R&D as % of revenue\", \"9.6\", \"10.7\", \"15.2\"], [\"Current ratio\", \"1.02\", \"1.23\", \"2.01\"], [\"Debt to equity\", \"0.70\", \"0.09\", \"0.12\"], [\"Capital expenditures (USD bn)\", \"9.0\", \"115.9\", \"91.4\"], [\"CapEx as % of revenue\", \"1.9\", \"34.9\", \"22.7\"], [\"Free cash flow (USD bn)\", \"136.1\", \"67.0\", \"73.3\"], [\"FCF margin (%)\", \"28.4\", \"20.2\", \"18.2\"]], \"error\": null}, {\"id\": \"E320\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH inc AS (\\n  SELECT company_ticker, fiscal_year, revenue, net_income\\n  FROM income_statements WHERE period_type = 'FY'\\n),\\ncf AS (\\n  SELECT company_ticker, fiscal_year, capital_expenditures,\\n         operating_cash_flow - capital_expenditures AS fcf\\n  FROM cash_flows WHERE period_type = 'FY'\\n),\\nlatest AS (\\n  SELECT company_ticker, MAX(fiscal_year) AS ly FROM inc GROUP BY company_ticker\\n),\\nbase AS (\\n  SELECT l.company_ticker AS ticker, l.ly,\\n         i19.revenue AS rev19, il.revenue AS revl,\\n         i19.net_income AS ni19, il.net_income AS nil,\\n         c19.capital_expenditures AS cap19, cl.capital_expenditures AS capl,\\n         c19.fcf AS fcf19, cl.fcf AS fcfl\\n  FROM latest l\\n  JOIN inc i19 ON i19.company_ticker = l.company_ticker AND i19.fiscal_year = 2019\\n  JOIN inc il  ON il.company_ticker  = l.company_ticker AND il.fiscal_year  = l.ly\\n  JOIN cf c19  ON c19.company_ticker = l.company_ticker AND c19.fiscal_year = 2019\\n  JOIN cf cl   ON cl.company_ticker  = l.company_ticker AND cl.fiscal_year  = l.ly\\n),\\nm AS (\\n  SELECT 1 AS ord, 'Revenue, FY2019 (USD bn)' AS metric, ticker,\\n         CASE WHEN rev19 IS NULL THE",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 50,
+   "text": "Now let me check the Apple section's evidence ids.",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E160",
+       "E165",
+       "E162",
+       "E167",
+       "E161",
+       "E163",
+       "E159",
+       "E166"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 929
+  },
+  {
+   "role": "tool",
+   "chars": 9839,
+   "text": "[{\"id\": \"E160\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH a AS (\\n  SELECT fiscal_year, revenue, operating_income, net_income, eps_diluted,\\n         LAG(revenue) OVER (ORDER BY fiscal_year) AS prev_rev,\\n         LAG(net_income) OVER (ORDER BY fiscal_year) AS prev_ni\\n  FROM income_statements WHERE company_ticker='AAPL' AND period_type='FY'\\n)\\nSELECT fiscal_year AS \\\"Fiscal year\\\",\\n       ROUND(revenue/1e9,1) AS \\\"Revenue (USD bn)\\\",\\n       ROUND(100.0*(revenue-prev_rev)/NULLIF(prev_rev,0),1) AS \\\"Revenue growth (%)\\\",\\n       ROUND(operating_income/1e9,1) AS \\\"Operating income (USD bn)\\\",\\n       ROUND(net_income/1e9,1) AS \\\"Net income (USD bn)\\\",\\n       ROUND(100.0*(net_income-prev_ni)/NULLIF(prev_ni,0),1) AS \\\"Net income growth (%)\\\",\\n       ROUND(eps_diluted,2) AS \\\"Diluted EPS (USD)\\\"\\nFROM a ORDER BY fiscal_year\", \"columns\": [\"Fiscal year\", \"Revenue (USD bn)\", \"Revenue growth (%)\", \"Operating income (USD bn)\", \"Net income (USD bn)\", \"Net income growth (%)\", \"Diluted EPS (USD)\"], \"rows\": [[2019, 260.2, null, 63.9, 55.3, null, 2.97], [2020, 274.5, 5.5, 66.3, 57.4, 3.9, 3.28], [2021, 365.8, 33.3, 108.9, 94.7, 64.9, 5.61], [2022, 394.3, 7.8, 119.4, 99.8, 5.4, 6.11], [2023, 383.3, -2.8, 114.3, 97.0, -2.8, 6.13], [2024, 391.0, 2.0, 123.2, 93.7, -3.4, 6.08], [2025, 416.2, 6.4, 133.1, 112.0, 19.5, 7.46], [2026, 478.8, 15.1, 158.1, 132.2, 18.0, 8.98]], \"error\": null}, {\"id\": \"E165\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH s AS (\\n  SELECT segment_name, fiscal_year, revenue\\n  FROM segment_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year IN (2025,2026)\\n)\\nSELECT c.segment_name AS \\\"Segment\\\",\\n       ROUND(p.revenue/1e9,1) AS \\\"FY2025 (USD bn)\\\",\\n       ROUND(c.revenue/1e9,1) AS \\\"FY2026 (USD bn)\\\",\\n       ROUND(100.0*(c.revenue-p.revenue)/NULLIF(p.revenue,0),1) AS \\\"Growth (%)\\\",\\n       ROUND(100.0*c.revenue/NULLIF(i.revenue,0),1) AS \\\"Share of FY2026 revenue (%)\\\"\\nFROM s c\\nJOIN s p ON p.segment_name=c.segment_name AND p.fiscal_year=2025\\nJOIN income_statements i ON i.company_ticker='AAPL' AND i.period_type='FY' AND i.fiscal_year=2026\\nWHERE c.fiscal_year=2026\\nORDER BY c.revenue DESC\", \"columns\": [\"Segment\", \"FY2025 (USD bn)\", \"FY2026 (USD bn)\", \"Growth (%)\", \"Share of FY2026 revenue (%)\"], \"rows\": [[\"iPhone\", 209.6, 254.1, 21.2, 53.1], [\"Services\", 109.2, 123.3, 13.0, 25.8], [\"Mac\", 33.7, 37.9, 12.5, 7.9], [\"Wearables, Home and Accessories\", 35.7, 35.6, -0.3, 7.4], [\"iPad\", 28.0, 27.9, -0.3, 5.8]], \"error\": null}, {\"id\": \"E162\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH g AS (\\n  SELECT region, fiscal_year, revenue\\n  FROM geographic_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year IN (2025,2026)\\n)\\nSELECT c.region AS \\\"Region\\\",\\n       ROUND(p.revenue/1e9,1) AS \\\"FY2025 (USD bn)\\\",\\n       ROUND(c.revenue/1e9,1) AS \\\"FY2026 (USD bn)\\\",\\n       ROUND(100.0*(c.revenue-p.revenue)/NULLIF(p.revenue,0),1) AS \\\"Growth (%)\\\",\\n       ROUND(100.0*c.revenue/NULLIF(i.revenue,0),1) AS \\\"Share of FY2026 revenue (%)\\\"\\nFROM g c\\nJOIN g p ON p.region=c.region AND p.fiscal_year=2025\\nJOIN income_statements i ON i.company_ticker='AAPL' AND i.period_type='FY' AND i.fiscal_year=2026\\nWHERE c.fiscal_year=2026\\nORDER BY c.revenue DESC\", \"columns\": [\"Region\", \"FY2025 (USD bn)\", \"FY2026 (USD bn)\", \"Growth (%)\", \"Share of FY2026 revenue (%)\"], \"rows\": [[\"Americas\", 178.4, 198.1, 11.1, 41.4], [\"Europe\", 111.0, 127.6, 14.9, 26.6], [\"Greater China\", 64.4, 82.4, 28.0, 17.2], [\"Rest of Asia Pacific\", 33.7, 39.9, 18.3, 8.3], [\"Japan\", 28.7, 30.9, 7.7, 6.5]], \"error\": null}, {\"id\": \"E167\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT segment_name AS \\\"Segment\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2021 THEN revenue END)/1e9,1) AS \\\"FY2021\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2022 THEN revenue END)/1e9,1) AS \\\"FY2022\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \\\"FY2023\\\",\\n       ROUND(SU",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E127",
+       "E424",
+       "E292",
+       "E071",
+       "E269",
+       "E144",
+       "E145",
+       "E147",
+       "E146",
+       "E095",
+       "E122",
+       "E068"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 3810
+  },
+  {
+   "role": "tool",
+   "chars": 4057,
+   "text": "[{\"id\": \"E127\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"quote\": \"Americas net sales decreased 4% or $7.1 billion during 2023 compared to 2022 due to lower net sales of iPhone and Mac, partially offset by higher net sales of Services.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2023 10-K\"}, {\"id\": \"E424\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"quote\": \"Mac net sales decreased 27% or $10.8 billion during 2023 compared to 2022 due primarily to lower net sales of laptops.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2023 10-K\"}, {\"id\": \"E292\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 25, \"quote\": \"Services net sales increased 9% or $7.1 billion during 2023 compared to 2022 due to higher net sales across all lines of business.\", \"verified\": true, \"message\": \"verbatim on page 25 of the AAPL FY2023 10-K\"}, {\"id\": \"E071\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"quote\": \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\", \"verified\": true, \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\"}, {\"id\": \"E269\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"quote\": \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\", \"verified\": true, \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\"}, {\"id\": \"E144\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"quote\": \"Americas net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone and Services.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\"}, {\"id\": \"E145\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"quote\": \"Europe net sales increased during 2025 compared to 2024 primarily due to higher net sales of Services, iPhone and Mac.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\"}, {\"id\": \"E147\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"quote\": \"Rest of Asia Pacific net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone, Services and Mac.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\"}, {\"id\": \"E146\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"quote\": \"Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\"}, {\"id\": \"E095\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 28, \"quote\": \"Greater China net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone and Mac.\", \"verified\": true, \"message\": \"verbatim on page 28 of the AAPL FY2026 10-K\"}, {\"id\": \"E122\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 5, \"quote\": \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\", \"verified\": true, \"message\": \"verbatim on page 5 of the AAPL FY2023 10-K\"}, {\"id\": \"E068\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 5, \"quote\": \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\", \"verified\": true, ",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E190",
+       "E192",
+       "E193",
+       "E186",
+       "E194",
+       "E191",
+       "E187",
+       "E188",
+       "E189"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 1158
+  },
+  {
+   "role": "tool",
+   "chars": 9761,
+   "text": "[{\"id\": \"E190\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH a AS (\\n SELECT fiscal_year, revenue, operating_income, net_income, eps_diluted,\\n        LAG(revenue) OVER (ORDER BY fiscal_year) AS prev_rev,\\n        LAG(net_income) OVER (ORDER BY fiscal_year) AS prev_ni\\n FROM income_statements WHERE company_ticker='MSFT' AND period_type='FY'\\n)\\nSELECT fiscal_year,\\n ROUND(revenue/1e9,1) AS revenue_bn,\\n ROUND(100.0*(revenue-prev_rev)/NULLIF(prev_rev,0),1) AS revenue_growth_pct,\\n ROUND(operating_income/1e9,1) AS operating_income_bn,\\n ROUND(net_income/1e9,1) AS net_income_bn,\\n ROUND(100.0*(net_income-prev_ni)/NULLIF(prev_ni,0),1) AS net_income_growth_pct,\\n ROUND(eps_diluted,2) AS diluted_eps\\nFROM a ORDER BY fiscal_year;\", \"columns\": [\"fiscal_year\", \"revenue_bn\", \"revenue_growth_pct\", \"operating_income_bn\", \"net_income_bn\", \"net_income_growth_pct\", \"diluted_eps\"], \"rows\": [[2019, 125.8, null, 43.0, 39.2, null, 5.06], [2020, 143.0, 13.6, 53.0, 44.3, 12.8, 5.76], [2021, 168.1, 17.5, 69.9, 61.3, 38.4, 8.05], [2022, 198.3, 18.0, 83.4, 72.7, 18.7, 9.65], [2023, 211.9, 6.9, 88.5, 72.4, -0.5, 9.68], [2024, 245.1, 15.7, 109.4, 88.1, 21.8, 11.8], [2025, 281.7, 14.9, 128.5, 101.8, 15.5, 13.64], [2026, 331.8, 17.8, 155.2, 133.7, 31.3, 17.95]], \"error\": null}, {\"id\": \"E192\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH latest AS (SELECT MAX(fiscal_year) AS y FROM segment_revenue WHERE company_ticker='MSFT' AND period_type='FY'),\\npiv AS (\\n SELECT segment_name,\\n  SUM(CASE WHEN fiscal_year=(SELECT y FROM latest)-1 THEN revenue END) AS prev_raw,\\n  SUM(CASE WHEN fiscal_year=(SELECT y FROM latest) THEN revenue END) AS latest_raw\\n FROM segment_revenue WHERE company_ticker='MSFT' AND period_type='FY'\\n GROUP BY segment_name\\n),\\ntot AS (SELECT revenue FROM income_statements WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=(SELECT y FROM latest))\\nSELECT segment_name AS \\\"Segment\\\",\\n ROUND(prev_raw/1e9,1) AS prev_fy_bn,\\n ROUND(latest_raw/1e9,1) AS latest_fy_bn,\\n ROUND(100.0*(latest_raw-prev_raw)/NULLIF(prev_raw,0),1) AS growth_pct,\\n ROUND(100.0*latest_raw/(SELECT revenue FROM tot),1) AS share_latest_pct\\nFROM piv ORDER BY segment_name;\", \"columns\": [\"Segment\", \"prev_fy_bn\", \"latest_fy_bn\", \"growth_pct\", \"share_latest_pct\"], \"rows\": [[\"Intelligent Cloud\", 106.3, 137.8, 29.7, 41.5], [\"More Personal Computing\", 54.6, 54.1, -1.1, 16.3], [\"Productivity and Business Processes\", 120.8, 140.0, 15.9, 42.2]], \"error\": null}, {\"id\": \"E193\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH latest AS (SELECT MAX(fiscal_year) AS y FROM geographic_revenue WHERE company_ticker='MSFT' AND period_type='FY'),\\npiv AS (\\n SELECT region,\\n  SUM(CASE WHEN fiscal_year=(SELECT y FROM latest)-1 THEN revenue END) AS prev_raw,\\n  SUM(CASE WHEN fiscal_year=(SELECT y FROM latest) THEN revenue END) AS latest_raw\\n FROM geographic_revenue WHERE company_ticker='MSFT' AND period_type='FY'\\n GROUP BY region\\n),\\ntot AS (SELECT revenue FROM income_statements WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=(SELECT y FROM latest))\\nSELECT region AS \\\"Region\\\",\\n ROUND(prev_raw/1e9,1) AS prev_fy_bn,\\n ROUND(latest_raw/1e9,1) AS latest_fy_bn,\\n ROUND(100.0*(latest_raw-prev_raw)/NULLIF(prev_raw,0),1) AS growth_pct,\\n ROUND(100.0*latest_raw/(SELECT revenue FROM tot),1) AS share_latest_pct\\nFROM piv ORDER BY region;\", \"columns\": [\"Region\", \"prev_fy_bn\", \"latest_fy_bn\", \"growth_pct\", \"share_latest_pct\"], \"rows\": [[\"Other countries\", 137.2, 161.0, 17.4, 48.5], [\"United States\", 144.5, 170.8, 18.2, 51.5]], \"error\": null}, {\"id\": \"E186\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT segment_name AS \\\"Segment\\\",\\n ROUND(SUM(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS FY2023,\\n ROUND(SUM(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS FY2024,\\n ROUND(SUM(CASE WHEN fiscal_year=2025 THEN revenue END)/1e9,1) AS FY2025,\\n ROUND(SUM(CASE WHEN fiscal_year=2026 THEN revenue END)/1e9,1) AS",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E113",
+       "E111",
+       "E112",
+       "E110",
+       "E168"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 3017
+  },
+  {
+   "role": "tool",
+   "chars": 7296,
+   "text": "[{\"id\": \"E113\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT fiscal_year, period_end,\\n ROUND(revenue/1e9,1) AS revenue_bn,\\n ROUND(100.0*(revenue - LAG(revenue) OVER (ORDER BY fiscal_year))/NULLIF(LAG(revenue) OVER (ORDER BY fiscal_year),0),1) AS rev_growth_pct,\\n ROUND(operating_income/1e9,1) AS operating_income_bn,\\n ROUND(net_income/1e9,1) AS net_income_bn,\\n ROUND(100.0*(net_income - LAG(net_income) OVER (ORDER BY fiscal_year))/NULLIF(LAG(net_income) OVER (ORDER BY fiscal_year),0),1) AS ni_growth_pct,\\n ROUND(eps_diluted,2) AS eps_diluted,\\n ROUND(100.0*(revenue - cost_of_revenue)/NULLIF(revenue,0),1) AS gross_margin_pct,\\n ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS operating_margin_pct,\\n ROUND(100.0*net_income/NULLIF(revenue,0),1) AS net_margin_pct,\\n ROUND(100.0*research_and_development/NULLIF(revenue,0),1) AS rd_pct\\nFROM income_statements\\nWHERE company_ticker='GOOGL' AND period_type='FY'\\nORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"period_end\", \"revenue_bn\", \"rev_growth_pct\", \"operating_income_bn\", \"net_income_bn\", \"ni_growth_pct\", \"eps_diluted\", \"gross_margin_pct\", \"operating_margin_pct\", \"net_margin_pct\", \"rd_pct\"], \"rows\": [[2019, \"2019-12-31\", 161.9, null, 34.2, 34.3, null, null, 55.6, 21.1, 21.2, 16.1], [2020, \"2020-12-31\", 182.5, 12.8, 41.2, 40.3, 17.3, 2.93, 53.6, 22.6, 22.1, 15.1], [2021, \"2021-12-31\", 257.6, 41.2, 78.7, 76.0, 88.8, 5.61, 56.9, 30.6, 29.5, 12.3], [2022, \"2022-12-31\", 282.8, 9.8, 74.8, 60.0, -21.1, 4.56, 55.4, 26.5, 21.2, 14.0], [2023, \"2023-12-31\", 307.4, 8.7, 84.3, 73.8, 23.0, 5.8, 56.6, 27.4, 24.0, 14.8], [2024, \"2024-12-31\", 350.0, 13.9, 112.4, 100.1, 35.7, 8.04, 58.2, 32.1, 28.6, 14.1], [2025, \"2025-12-31\", 402.8, 15.1, 129.0, 132.2, 32.0, 10.81, 59.7, 32.0, 32.8, 15.2]], \"error\": null}, {\"id\": \"E111\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH s AS (\\n SELECT segment_name, fiscal_year, revenue\\n FROM segment_revenue WHERE company_ticker='GOOGL' AND period_type='FY'\\n),\\np AS (\\n SELECT segment_name,\\n  MAX(CASE WHEN fiscal_year=2021 THEN revenue END) AS y2021,\\n  MAX(CASE WHEN fiscal_year=2022 THEN revenue END) AS y2022,\\n  MAX(CASE WHEN fiscal_year=2023 THEN revenue END) AS y2023,\\n  MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS y2024,\\n  MAX(CASE WHEN fiscal_year=2025 THEN revenue END) AS y2025\\n FROM s GROUP BY segment_name\\n),\\nrev AS (SELECT revenue FROM income_statements WHERE company_ticker='GOOGL' AND period_type='FY' AND fiscal_year=2025)\\nSELECT p.segment_name,\\n ROUND(y2021/1e9,1) AS fy2021_bn, ROUND(y2022/1e9,1) AS fy2022_bn, ROUND(y2023/1e9,1) AS fy2023_bn,\\n ROUND(y2024/1e9,1) AS fy2024_bn, ROUND(y2025/1e9,1) AS fy2025_bn,\\n ROUND(100.0*(y2025-y2024)/NULLIF(y2024,0),1) AS growth_2025_pct,\\n ROUND(100.0*y2025/NULLIF((SELECT revenue FROM rev),0),1) AS share_2025_pct\\nFROM p\\nORDER BY CASE WHEN p.segment_name LIKE 'Hedging%' THEN 1 ELSE 0 END, y2025 DESC\", \"columns\": [\"segment_name\", \"fy2021_bn\", \"fy2022_bn\", \"fy2023_bn\", \"fy2024_bn\", \"fy2025_bn\", \"growth_2025_pct\", \"share_2025_pct\"], \"rows\": [[\"Google Services\", 237.5, 253.5, 272.5, 304.9, 342.7, 12.4, 85.1], [\"Google Cloud\", 19.2, 26.3, 33.1, 43.2, 58.7, 35.8, 14.6], [\"Other Bets\", 0.8, 1.1, 1.5, 1.6, 1.5, -6.7, 0.4], [\"Hedging gains (losses)\", 0.1, 2.0, 0.2, 0.2, -0.1, -160.2, -0.0]], \"error\": null}, {\"id\": \"E112\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH g AS (\\n SELECT region, fiscal_year, revenue\\n FROM geographic_revenue WHERE company_ticker='GOOGL' AND period_type='FY'\\n),\\np AS (\\n SELECT region,\\n  MAX(CASE WHEN fiscal_year=2021 THEN revenue END) AS y2021,\\n  MAX(CASE WHEN fiscal_year=2022 THEN revenue END) AS y2022,\\n  MAX(CASE WHEN fiscal_year=2023 THEN revenue END) AS y2023,\\n  MAX(CASE WHEN fiscal_year=2024 THEN revenue END) AS y2024,\\n  MAX(CASE WHEN fiscal_year=2025 THEN revenue END) AS y2025\\n FROM g GROUP BY region\\n)\\nSELECT p.region,\\n ROUND(y2021/1e9,1) AS fy2021_bn, ROUND(y2022/1e9,1) AS fy2022_bn, ROUND(y2023/1e9,1) AS fy2023_bn,\\n",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E422",
+       "E063",
+       "E265",
+       "E252",
+       "E148",
+       "E092",
+       "E336",
+       "E093",
+       "E094",
+       "E408",
+       "E090",
+       "E510"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 3781
+  },
+  {
+   "role": "tool",
+   "chars": 4676,
+   "text": "[{\"id\": \"E422\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 26, \"quote\": \"The year-over-year growth in R&D expense in 2023 was driven primarily by increases in headcount-related expenses.\", \"verified\": true, \"message\": \"verbatim on page 26 of the AAPL FY2023 10-K\"}, {\"id\": \"E063\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 24, \"quote\": \"Apple Intelligence™, a personal intelligence system that uses generative models.\", \"verified\": true, \"message\": \"verbatim on page 24 of the AAPL FY2024 10-K\"}, {\"id\": \"E265\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 35, \"quote\": \"Payments for acquisition of property, plant and equipment | (9,447) | (10,959) | (10,708)\", \"verified\": true, \"message\": \"verbatim on page 35 of the AAPL FY2024 10-K\"}, {\"id\": \"E252\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 11, \"quote\": \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\", \"verified\": true, \"message\": \"verbatim on page 11 of the AAPL FY2025 10-K\"}, {\"id\": \"E148\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 26, \"quote\": \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\", \"verified\": true, \"message\": \"verbatim on page 26 of the AAPL FY2025 10-K\"}, {\"id\": \"E092\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 6, \"quote\": \"The Company also competes with a number of companies in the development and deployment of artificial intelligence and has made significant investments in building artificial intelligence features and related infrastructure across its products and services.\", \"verified\": true, \"message\": \"verbatim on page 6 of the AAPL FY2026 10-K\"}, {\"id\": \"E336\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 6, \"quote\": \"Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company's capital expenditures, liabilities and obligations.\", \"verified\": true, \"message\": \"verbatim on page 6 of the AAPL FY2026 10-K\"}, {\"id\": \"E093\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 30, \"quote\": \"R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses.\", \"verified\": true, \"message\": \"verbatim on page 30 of the AAPL FY2026 10-K\"}, {\"id\": \"E094\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 10, \"quote\": \"Failure to successfully develop, deploy or differentiate artificial intelligence capabilities, or to do so as quickly or cost-effectively as competitors, could result in loss of market share, erosion of competitive positioning, and inability to attract or retain customers and talent.\", \"verified\": true, \"message\": \"verbatim on page 10 of the AAPL FY2026 10-K\"}, {\"id\": \"E408\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 5, \"quote\": \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\", \"verified\": true, \"message\": \"verbatim on page 5 of the AAPL FY2025 10-K\"}, {\"id\": \"E090\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2026, \"page\": 5, \"quote\": \"The Company is focused on expanding its market opportunities related to smartphones, per",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E169",
+       "E171",
+       "E370",
+       "E134",
+       "E311",
+       "E075",
+       "E403",
+       "E107",
+       "E376",
+       "E375",
+       "E380",
+       "E282"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 660
+  },
+  {
+   "role": "tool",
+   "chars": 4601,
+   "text": "[{\"id\": \"E169\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 6, \"quote\": \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the new AI wave across our solution areas.\", \"verified\": true, \"message\": \"verbatim on page 6 of the MSFT FY2023 10-K\"}, {\"id\": \"E171\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 5, \"quote\": \"We have a long-term partnership with OpenAI, a leading AI research and deployment company. We deploy OpenAI’s models across our consumer and enterprise products.\", \"verified\": true, \"message\": \"verbatim on page 5 of the MSFT FY2023 10-K\"}, {\"id\": \"E370\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 6, \"quote\": \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\", \"verified\": true, \"message\": \"verbatim on page 6 of the MSFT FY2024 10-K\"}, {\"id\": \"E134\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 5, \"quote\": \"We have introduced purpose-built cloud infrastructure for AI workloads including a custom AI accelerator, Azure Maia, and a custom in-house central processing unit, Azure Cobalt.\", \"verified\": true, \"message\": \"verbatim on page 5 of the MSFT FY2024 10-K\"}, {\"id\": \"E311\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 34, \"quote\": \"Microsoft and OpenAI maintain a long-term strategic partnership originally established in 2019. Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\", \"verified\": true, \"message\": \"verbatim on page 34 of the MSFT FY2025 10-K\"}, {\"id\": \"E075\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 44, \"quote\": \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\", \"verified\": true, \"message\": \"verbatim on page 44 of the MSFT FY2025 10-K\"}, {\"id\": \"E403\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 7, \"quote\": \"Azure AI Foundry is a unified platform for developers to design, customize, and manage AI applications and agents.\", \"verified\": true, \"message\": \"verbatim on page 7 of the MSFT FY2026 10-K\"}, {\"id\": \"E107\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 42, \"quote\": \"Cash used in investing increased $66.9 billion to $139.5 billion for fiscal year 2026, primarily due to a $51.4 billion increase in additions to property and equipment\", \"verified\": true, \"message\": \"verbatim on page 42 of the MSFT FY2026 10-K\"}, {\"id\": \"E376\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 38, \"quote\": \"Intelligent Cloud revenue increased driven by Azure and other cloud services. Productivity and Business Processes revenue increased driven by Office 365 Commercial and LinkedIn. More Personal Computing revenue decreased driven by Windows and Devices.\", \"verified\": true, \"message\": \"verbatim on page 38 of the MSFT FY2023 10-K\"}, {\"id\": \"E375\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 39, \"quote\": \"Azure and other cloud services revenue grew 29% driven by growth in our consumption-based services.\", \"verified\": true, \"message\": \"verbatim on page 39 of the MSFT FY2023 10-K\"}, {\"id\": \"E380\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 39, \"quote\": \"Revenue decreased $5.2 billion or 9%. ... Windows OEM revenue decreased 25% as elevated channel inventory levels continued to drive additional we",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E280",
+       "E080",
+       "E081",
+       "E102",
+       "E398",
+       "E101",
+       "E105",
+       "E170",
+       "E106",
+       "E304",
+       "E393",
+       "E397"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 2001
+  },
+  {
+   "role": "tool",
+   "chars": 4352,
+   "text": "[{\"id\": \"E280\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 44, \"quote\": \"Server products and cloud services revenue increased $17.8 billion or 22% driven by Azure and other cloud services. Azure and other cloud services revenue grew 30% driven by growth in our consumption-based services.\", \"verified\": true, \"message\": \"verbatim on page 44 of the MSFT FY2024 10-K\"}, {\"id\": \"E080\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 38, \"quote\": \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services.\", \"verified\": true, \"message\": \"verbatim on page 38 of the MSFT FY2025 10-K\"}, {\"id\": \"E081\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 39, \"quote\": \"Gaming revenue increased $2.0 billion or 9% driven by growth in Xbox content and services, offset in part by a decline in Xbox hardware.\", \"verified\": true, \"message\": \"verbatim on page 39 of the MSFT FY2025 10-K\"}, {\"id\": \"E102\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 38, \"quote\": \"Server products and cloud services revenue increased $31.0 billion or 31% driven by Azure and other cloud services.\", \"verified\": true, \"message\": \"verbatim on page 38 of the MSFT FY2026 10-K\"}, {\"id\": \"E398\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 37, \"quote\": \"Microsoft 365 Commercial cloud revenue grew 17% with growth in revenue per user driven by Microsoft 365 Copilot and Microsoft 365 E5.\", \"verified\": true, \"message\": \"verbatim on page 37 of the MSFT FY2026 10-K\"}, {\"id\": \"E101\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 38, \"quote\": \"XBOX revenue decreased $1.7 billion or 7% driven by declines in XBOX content and services and XBOX hardware.\", \"verified\": true, \"message\": \"verbatim on page 38 of the MSFT FY2026 10-K\"}, {\"id\": \"E105\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 4, \"quote\": \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\", \"verified\": true, \"message\": \"verbatim on page 4 of the MSFT FY2026 10-K\"}, {\"id\": \"E170\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 45, \"quote\": \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure.\", \"verified\": true, \"message\": \"verbatim on page 45 of the MSFT FY2023 10-K\"}, {\"id\": \"E106\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 44, \"quote\": \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI training and other infrastructure.\", \"verified\": true, \"message\": \"verbatim on page 44 of the MSFT FY2026 10-K\"}, {\"id\": \"E304\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 37, \"quote\": \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\", \"verified\": true, \"message\": \"verbatim on page 37 of the MSFT FY2025 10-K\"}, {\"id\": \"E393\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 36, \"quote\": \"Microsoft Cloud gross margin percentage decreased to 66% driven by continued investments in AI infrastructure and growing AI product usage\", \"verified\": true, \"message\": \"verbatim on page 36 of the MSFT FY2026 10-K\"}, {\"id\": \"E397\", \"tool\": \"verify_quote\", \"by\": \"filing_read",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E328",
+       "E050",
+       "E358",
+       "E351",
+       "E507",
+       "E455",
+       "E458",
+       "E055",
+       "E334",
+       "E057",
+       "E352",
+       "E353"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 1260
+  },
+  {
+   "role": "tool",
+   "chars": 4675,
+   "text": "[{\"id\": \"E328\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2023, \"page\": 6, \"quote\": \"AI is not only a powerful enabler, it is also a major platform shift.\", \"verified\": true, \"message\": \"verbatim on page 6 of the GOOGL FY2023 10-K\"}, {\"id\": \"E050\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2023, \"page\": 43, \"quote\": \"We expect to increase, relative to 2023, our investment in our technical infrastructure, including servers, network equipment, and data centers, to support the growth of our business and our long-term initiatives, in particular in support of AI products and services.\", \"verified\": true, \"message\": \"verbatim on page 43 of the GOOGL FY2023 10-K\"}, {\"id\": \"E358\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 6, \"quote\": \"In 2023, we took a significant step on our journey to make AI more helpful for everyone with the introduction of Gemini, our natively multimodal AI model. In 2024, we launched Gemini 2.0, our most capable model yet.\", \"verified\": true, \"message\": \"verbatim on page 6 of the GOOGL FY2024 10-K\"}, {\"id\": \"E351\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 45, \"quote\": \"we spent $32.3 billion and $52.5 billion on capital expenditures, respectively. We expect to increase, relative to 2024, our investment in our technical infrastructure, including servers, network equipment, and data centers\", \"verified\": true, \"message\": \"verbatim on page 45 of the GOOGL FY2024 10-K\"}, {\"id\": \"E507\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 4, \"quote\": \"It led us to be a pioneer in the development of artificial intelligence (AI) and, since 2016, be an AI-first company.\", \"verified\": true, \"message\": \"verbatim on page 4 of the GOOGL FY2025 10-K\"}, {\"id\": \"E455\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 41, \"quote\": \"During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively. In 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers.\", \"verified\": true, \"message\": \"verbatim on page 41 of the GOOGL FY2025 10-K\"}, {\"id\": \"E458\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 35, \"quote\": \"In 2025, we entered into definitive agreements to acquire Wiz, a leading cloud security platform, for $32.0 billion, and Intersect, a provider of data center and energy infrastructure solutions, for $4.8 billion in cash plus the assumption of debt.\", \"verified\": true, \"message\": \"verbatim on page 35 of the GOOGL FY2025 10-K\"}, {\"id\": \"E055\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2023, \"page\": 36, \"quote\": \"Google Search & other revenues increased $12.6 billion from 2022 to 2023.\", \"verified\": true, \"message\": \"verbatim on page 36 of the GOOGL FY2023 10-K\"}, {\"id\": \"E334\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2023, \"page\": 36, \"quote\": \"Google Network revenues decreased $1.5 billion from 2022 to 2023, primarily driven by a decrease in Google Ad Manager and AdSense revenues.\", \"verified\": true, \"message\": \"verbatim on page 36 of the GOOGL FY2023 10-K\"}, {\"id\": \"E057\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2023, \"page\": 37, \"quote\": \"Google Cloud revenues increased $6.8 billion from 2022 to 2023. Growth was primarily driven by Google Cloud Platform followed by Google Workspace offerings.\", \"verified\": true, \"message\": \"verbatim on page 37 of the GOOGL FY2023 10-K\"}, {\"id\": \"E352\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 39, \"quote\": \"The overall ",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E452",
+       "E459",
+       "E457",
+       "E502",
+       "E492",
+       "E126",
+       "E260",
+       "E232",
+       "E244",
+       "E234",
+       "E444",
+       "E491"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 703
+  },
+  {
+   "role": "tool",
+   "chars": 5158,
+   "text": "[{\"id\": \"E452\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 35, \"quote\": \"Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google Services revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%.\", \"verified\": true, \"message\": \"verbatim on page 35 of the GOOGL FY2025 10-K\"}, {\"id\": \"E459\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 36, \"quote\": \"Google Search & other revenues increased $26.4 billion from 2024 to 2025. The overall growth was driven by interrelated factors including increases in search queries resulting from growth in user adoption and usage on mobile devices; growth in advertiser spending; and improvements we have made in ad formats and delivery.\", \"verified\": true, \"message\": \"verbatim on page 36 of the GOOGL FY2025 10-K\"}, {\"id\": \"E457\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 37, \"quote\": \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services.\", \"verified\": true, \"message\": \"verbatim on page 37 of the GOOGL FY2025 10-K\"}, {\"id\": \"E502\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"quote\": \"Over the last decade, our research teams have pushed the boundaries of AI forward, which is displayed through Gemini 3, our most intelligent AI model yet.\", \"verified\": true, \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\"}, {\"id\": \"E492\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 13, \"quote\": \"Our ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and land. For example, energy supply is constrained globally due to the significant increase in demand for and limited availability of energy to power AI compute.\", \"verified\": true, \"message\": \"verbatim on page 13 of the GOOGL FY2025 10-K\"}, {\"id\": \"E126\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 9, \"quote\": \"The Company's products and services are offered in highly competitive global markets characterized by aggressive price competition and resulting downward pressure on gross margins\", \"verified\": true, \"message\": \"verbatim on page 9 of the AAPL FY2023 10-K\"}, {\"id\": \"E260\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 10, \"quote\": \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\", \"verified\": true, \"message\": \"verbatim on page 10 of the AAPL FY2025 10-K\"}, {\"id\": \"E232\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 16, \"quote\": \"Demand for cloud-based and AI products and services is evolving and difficult to forecast. Overestimation of demand or misalignment of capacity investments may result in underutilization of infrastructure and may lead to impairment of assets on our balance sheet.\", \"verified\": true, \"message\": \"verbatim on page 16 of the MSFT FY2026 10-K\"}, {\"id\": \"E244\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 20, \"quote\": \"We face intense competition across all markets for our products and services, which may lead to lower revenue or operating margins.\", \"verified\": true, \"message\": \"verbatim on page 20 of the MSFT FY2023 10-K\"}, {\"id\": \"E234\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 22, \"quote\": \"Our infrastructure capacity depends on the availability of permitted and buildable land, predictable and affordable energy, networking supplies, and servers, including gra",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 133,
+   "text": "Let me verify a few things the deterministic checks can't cover — the earnings-release timing basis, and a rounding-sensitive figure.",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT e.company_ticker, e.timing, COUNT(*) AS n\nFROM earnings_events e\nWHERE e.is_regular_release = 1\nGROUP BY e.company_ticker, e.timing\nORDER BY e.company_ticker, n DESC;",
+      "purpose": "Check the timing distribution of quarterly earnings releases behind the 'one-day moves after releases' figures."
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH a AS (\n  SELECT company_ticker, fiscal_year, revenue,\n         LAG(revenue) OVER (PARTITION BY company_ticker ORDER BY fiscal_year) AS prev\n  FROM income_statements WHERE period_type='FY'\n), r AS (\n  SELECT company_ticker, fiscal_year, revenue, prev, revenue - prev AS inc,\n         ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn\n  FROM a\n)\nSELECT company_ticker, fiscal_year, ROUND(revenue/1e9,1) AS rev_bn, ROUND(prev/1e9,1) AS prev_bn,\n       ROUND(inc/1e9,1) AS inc_bn_rounded, ROUND(inc/1e9,3) AS inc_bn_exact\nFROM r WHERE rn = 1 ORDER BY company_ticker;",
+      "purpose": "Confirm the latest-year revenue increase in USD bn for the three companies."
+     }
+    }
+   ],
+   "reasoning_chars": 66272
+  },
+  {
+   "role": "tool",
+   "chars": 457,
+   "text": "[E516] {\"sql\": \"SELECT e.company_ticker, e.timing, COUNT(*) AS n\\nFROM earnings_events e\\nWHERE e.is_regular_release = 1\\nGROUP BY e.company_ticker, e.timing\\nORDER BY e.company_ticker, n DESC\", \"columns\": [\"company_ticker\", \"timing\", \"n\"], \"rows\": [[\"AAPL\", \"after_close\", 32], [\"GOOGL\", \"after_close\", 32], [\"MSFT\", \"after_close\", 32]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 988,
+   "text": "[E515] {\"sql\": \"WITH a AS (\\n  SELECT company_ticker, fiscal_year, revenue,\\n         LAG(revenue) OVER (PARTITION BY company_ticker ORDER BY fiscal_year) AS prev\\n  FROM income_statements WHERE period_type='FY'\\n), r AS (\\n  SELECT company_ticker, fiscal_year, revenue, prev, revenue - prev AS inc,\\n         ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn\\n  FROM a\\n)\\nSELECT company_ticker, fiscal_year, ROUND(revenue/1e9,1) AS rev_bn, ROUND(prev/1e9,1) AS prev_bn,\\n       ROUND(inc/1e9,1) AS inc_bn_rounded, ROUND(inc/1e9,3) AS inc_bn_exact\\nFROM r WHERE rn = 1 ORDER BY company_ticker\", \"columns\": [\"company_ticker\", \"fiscal_year\", \"rev_bn\", \"prev_bn\", \"inc_bn_rounded\", \"inc_bn_exact\"], \"rows\": [[\"AAPL\", 2026, 478.8, 416.2, 62.7, 62.673], [\"GOOGL\", 2025, 402.8, 350.0, 52.8, 52.818], [\"MSFT\", 2026, 331.8, 281.7, 50.1, 50.115]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 144,
+   "text": "I've verified the main claim and comparison ids, all per-company tables, and every quotation's surrounding assertion. Let me record my findings.",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/fact_check.md",
+      "content": "# Fact check of /report.md\n\n## Deterministic checks\n- check_report: CLEAN (1175 figures supported, 44 quotations verbatim, 100 evidence ids).\n\n## Figures and tables re-derived independently\n- Cross-company latest-year table (revenue, growth, margins, current ratio, debt/equity, capex, capex %, FCF, FCF margin) vs E321 — OK.\n- Cross-company FY2019 base table (multiples, capex multiples, FCF) vs E320 — OK.\n- Latest-year revenue increase: AAPL 62.673 -> 62.7, MSFT 50.115 -> 50.1, GOOGL 52.818 -> 52.8 (E515) — OK.\n- AAPL tables (E160, E165, E162, E167, E161, E163, E159, E166) — OK, every cell matches.\n- MSFT tables (E190, E192, E193, E186, E194, E191, E187, E188, E189) — OK; prior-basis segment table kept separate, no trend/growth across the Aug-2024 change.\n- GOOGL tables (E113, E111, E112, E110, E168, E195) — OK; Hedging row labelled as reconciliation item and stated to sum to consolidated revenue.\n- Annual total return table and earnings-release table vs E048, E046, E047 — OK; orderings stated in sentences match.\n- Earnings-release timings: all 96 regular releases are after_close (E516), so \"one-day move after the release\" = next trading day — OK.\n\n## Summary and comparison sentences (metric / year / direction)\n- Summary bullets on revenue, growth, margins ranking, capex, FCF, FY2019 multiples, 2025 and 2026-to-cutoff returns, release-day moves vs all trading days — OK (E321, E320, E048, E046).\n- Company sections: growth, margins, balance sheet, cash-flow sentences all agree with the report's own tables — OK.\n- Segment/region commentary for AAPL, MSFT, GOOGL checked against E127, E424, E292, E071, E269, E144–E147, E095, E376, E375, E380, E282, E280, E080, E081, E102, E398, E101, E055, E334, E057, E352, E353, E452, E459, E457, E510 — OK.\n- Management/AI bullets and risk quotes checked against E122, E068, E408, E090, E422, E063, E265, E252, E148, E092, E336, E093, E094, E169, E171, E370, E134, E311, E075, E403, E107, E105, E170, E106, E304, E393, E397, E328, E050, E358, E351, E507, E455, E458, E502, E492, E126, E260, E232, E244, E234, E444, E491 — OK.\n- Share-price section: describes only, no cause, no tie to reported results, no forecast; cutoff 2026-12-21 and single source stated (E047) — OK.\n- Limits stated: years covered, GOOGL one fiscal year behind, MSFT segment change — OK.\n- Heading/table layout and rating/forecast wording — passed deterministic check.\n\n## PROBLEMS\n1. Cross-company paragraph: \"since FY2019 Microsoft's capital expenditure is up 8.33x [E320] versus 3.88x at Alphabet [E320] and 0.86x at Apple [E320].\" PROBLEM — \"is up\" is carried over to Apple, but 0.86x is a decrease (10.5 -> 9.0 USD bn, E320/E166). The summary bullet states it correctly (\"but was 0.86x at Apple\"). Evidence: E320.\n2. Apple, \"Management on AI and investment\": \"the growth in research spending is attributed to headcount only: 'The year-over-year growth in R&D expense in 2023 was driven primarily by increases in headcount-related expenses.'\" PROBLEM — the quotation says \"primarily\", not \"only\"; the adjacent quotation does not support the word \"only\". Evidence: E422.\n3. Apple, \"Year-over-year changes\": \"Revenue moved from 383.3 USD bn in FY2023 to 391.0 USD bn in FY2024, 416.2 USD bn in FY2025 and 478.8 USD bn in FY2026 [E160], with net income at 93.7, 112.0 and 132.2 USD bn over the same three years [E160].\" PROBLEM — four years are listed but only three net-income values; 93.7 is FY2024, FY2023 net income is 97.0 USD bn (E160). \"the same three years\" mis-maps the figure to FY2023.\n4. GOOGL, \"Management on AI and investment\": \"FY2025 also discloses data-centre lease commitments not yet commenced and two large acquisitions: 'In 2025, we entered into definitive agreements to acquire Wiz ... and Intersect ...'\" PROBLEM — the adjacent quotation (E458) covers only the two acquisitions, not the uncommenced data-centre lease commitments. Evidence: E458.\n"
+     }
+    }
+   ],
+   "reasoning_chars": 17353
+  },
+  {
+   "role": "tool",
+   "chars": 33,
+   "text": "Updated file /notes/fact_check.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 2895,
+   "text": "RESULT: 4 PROBLEMS\n\n1. **Cross-company comparison (last paragraph), reverse direction for Apple:**\n   > \"since FY2019 Microsoft's capital expenditure is up 8.33x [E320] versus 3.88x at Alphabet [E320] and 0.86x at Apple [E320]\"\n   \n   \"is up\" carries over to Apple, but Apple's multiple of 0.86x is a **decrease**: capital expenditure fell from 10.5 USD bn in FY2019 to 9.0 USD bn in FY2026 (about −14%). The summary bullet states this correctly (\"but was 0.86x at Apple\"). Fix: e.g. \"…is up 8.33x versus 3.88x at Alphabet, while Apple's is 0.86x.\" Evidence: E320 (also E166).\n\n2. **Apple, \"Management on AI and investment\", word \"only\" not supported by the quote:**\n   > \"In the same filing the growth in research spending is attributed to headcount only: 'The year-over-year growth in R&D expense in 2023 was driven primarily by increases in headcount-related expenses.'\"\n   \n   The filing says \"driven **primarily** by increases in headcount-related expenses\", not \"only\". Fix: replace \"headcount only\" with \"primarily headcount-related expenses\". Evidence: E422.\n\n3. **Apple, \"Year-over-year changes\", three net-income values for four years:**\n   > \"…391.0 USD bn in FY2024, 416.2 USD bn in FY2025 and 478.8 USD bn in FY2026 [E160], with net income at 93.7, 112.0 and 132.2 USD bn over the same three years [E160].\"\n   \n   Four years of revenue are listed, so \"the same three years\" reads positionally as FY2023–FY2025, which would put 93.7 in FY2023. The three net-income figures are FY2024, FY2025 and FY2026; **FY2023 net income is 97.0 USD bn**. Fix: add 97.0 for FY2023 (as the MSFT paragraph does) or say \"the last three years\". Evidence: E160.\n\n4. **Alphabet, \"Management on AI and investment\", claim not backed by the adjacent quotation:**\n   > \"FY2025 also discloses data-centre lease commitments not yet commenced and two large acquisitions: 'In 2025, we entered into definitive agreements to acquire Wiz… for $32.0 billion, and Intersect… for $4.8 billion in cash plus the assumption of debt.'\"\n   \n   The quotation (E458) covers only the two acquisitions; nothing next to it supports the uncommenced data-centre lease commitments. Fix: drop that clause or add the page citation/quotation for it. Evidence: E458.\n\nEverything else checked out: all 15 report tables reproduce their cited evidence, the cross-company and FY2019-base figures and every ranking/difference stated in sentences are right (E321, E320, E515), the 2025 and 2026-to-cutoff return orderings and the earnings-release statistics match E048/E046/E047 (all 96 regular releases are after-close, so \"the day after the release\" is correct — E516), the segment/region commentary matches the cited filing pages, the Microsoft pre-August-2024 segment table is kept strictly separate from the current composition, and the share-price section describes only, with the 2026-12-21 cutoff and the single price source stated."
+  }
+ ]
+}

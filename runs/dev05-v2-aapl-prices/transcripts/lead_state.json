@@ -1,0 +1,1118 @@
+{
+ "source": "the final state of the run",
+ "todos": [
+  {
+   "content": "Launch financial_analyst (Apple) and market task, and four filing_reader calls (FY2023-FY2026)",
+   "status": "completed"
+  },
+  {
+   "content": "Write the complete draft to /report.md",
+   "status": "completed"
+  },
+  {
+   "content": "Fix check_report problems with revise_report (up to three rounds)",
+   "status": "completed"
+  },
+  {
+   "content": "Run fact_checker on /report.md and fix its problems",
+   "status": "completed"
+  },
+  {
+   "content": "Reply with closing note",
+   "status": "completed"
+  }
+ ],
+ "messages": [
+  {
+   "type": "human",
+   "data": {
+    "content": "Write the equity research report on Apple (AAPL). Today is 2026-12-22. Follow your procedure and save the report to /report.md.",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "human",
+    "name": null,
+    "id": "lc_f338242b-0752-4b5c-8da2-9c35e9479f9c"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "Let me start by writing todos and launching all independent task calls in one turn.\n\nTasks: financial_analyst Company task: Apple (AAPL); financial_analyst Market task: share prices and earnings releases.; filing_reader for four filings (AAPL FY2023, FY2024, FY2025, FY2026)."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 566,
+      "prompt_tokens": 5306,
+      "total_tokens": 5872,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 68,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 0,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 5306
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "8acc0464-079d-4621-b09b-0f7dba8fb0c2",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e7e-c80e-7391-b041-e7aec57176bb-0",
+    "tool_calls": [
+     {
+      "name": "write_todos",
+      "args": {
+       "todos": [
+        {
+         "content": "Launch financial_analyst (Apple) and market task, and four filing_reader calls (FY2023-FY2026)",
+         "status": "in_progress"
+        },
+        {
+         "content": "Write the complete draft to /report.md",
+         "status": "pending"
+        },
+        {
+         "content": "Fix check_report problems with revise_report (up to three rounds)",
+         "status": "pending"
+        },
+        {
+         "content": "Run fact_checker on /report.md and fix its problems",
+         "status": "pending"
+        },
+        {
+         "content": "Reply with closing note",
+         "status": "pending"
+        }
+       ]
+      },
+      "id": "call_00_p1b5bUEsUvUEEIpt5vN81421",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Company task: Apple (AAPL).",
+       "subagent_type": "financial_analyst"
+      },
+      "id": "call_01_mXdjzU4o1o0HUVACuZHs5919",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Market task: share prices and earnings releases.",
+       "subagent_type": "financial_analyst"
+      },
+      "id": "call_02_VXNb8pHLgJWosq76lw8l8691",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the AAPL FY2023 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_03_M2W6KWCBL89GwFZzn4pK6157",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the AAPL FY2024 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_04_jbVLiniDoPgZdca0gMbb1478",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the AAPL FY2025 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_05_Mdl0MfR95BJYDoXPcB2w2372",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the AAPL FY2026 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_06_qVQoCkDQLf5Xurw7LmDx7147",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 5306,
+     "output_tokens": 566,
+     "total_tokens": 5872,
+     "input_token_details": {
+      "cache_read": 0
+     },
+     "output_token_details": {
+      "reasoning": 68
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Updated todo list to [{'content': 'Launch financial_analyst (Apple) and market task, and four filing_reader calls (FY2023-FY2026)', 'status': 'in_progress'}, {'content': 'Write the complete draft to /report.md', 'status': 'pending'}, {'content': 'Fix check_report problems with revise_report (up to three rounds)', 'status': 'pending'}, {'content': 'Run fact_checker on /report.md and fix its problems', 'status': 'pending'}, {'content': 'Reply with closing note', 'status': 'pending'}]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "write_todos",
+    "id": "lc_f2a0cc48-3d01-4b8d-94b0-4036f4d15af0",
+    "tool_call_id": "call_00_p1b5bUEsUvUEEIpt5vN81421",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Written to `/notes/financials_AAPL.md`. Tables:\n\n### Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| 2019 | 260.2 | n/a | 63.9 | 55.3 | n/a | 2.97 | [E079] |\n| 2020 | 274.5 | 5.5 | 66.3 | 57.4 | 3.9 | 3.28 | [E079] |\n| 2021 | 365.8 | 33.3 | 108.9 | 94.7 | 64.9 | 5.61 | [E079] |\n| 2022 | 394.3 | 7.8 | 119.4 | 99.8 | 5.4 | 6.11 | [E079] |\n| 2023 | 383.3 | -2.8 | 114.3 | 97.0 | -2.8 | 6.13 | [E079] |\n| 2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E079] |\n| 2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E079] |\n| 2026 | 478.8 | 15.1 | 158.1 | 132.2 | 18.0 | 8.98 | [E079] |\n\n### Revenue by segment\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 209.6 | 254.1 | 21.2 | 53.1 | [E084] |\n| Services | 109.2 | 123.3 | 13.0 | 25.8 | [E084] |\n| Mac | 33.7 | 37.9 | 12.5 | 7.9 | [E084] |\n| Wearables, Home and Accessories | 35.7 | 35.6 | -0.3 | 7.4 | [E084] |\n| iPad | 28.0 | 27.9 | -0.3 | 5.8 | [E084] |\n\n### Revenue by region\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 178.4 | 198.1 | 11.1 | 41.4 | [E081] |\n| Europe | 111.0 | 127.6 | 14.9 | 26.6 | [E081] |\n| Greater China | 64.4 | 82.4 | 28.0 | 17.2 | [E081] |\n| Rest of Asia Pacific | 33.7 | 39.9 | 18.3 | 8.3 | [E081] |\n| Japan | 28.7 | 30.9 | 7.7 | 6.5 | [E081] |\n\n### Profitability\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| 2019 | 37.8 | 24.6 | 21.2 | 6.2 | [E082] |\n| 2020 | 38.2 | 24.1 | 20.9 | 6.8 | [E082] |\n| 2021 | 41.8 | 29.8 | 25.9 | 6.0 | [E082] |\n| 2022 | 43.3 | 30.3 | 25.3 | 6.7 | [E082] |\n| 2023 | 44.1 | 29.8 | 25.3 | 7.8 | [E082] |\n| 2024 | 46.2 | 31.5 | 24.0 | 8.0 | [E082] |\n| 2025 | 46.9 | 32.0 | 26.9 | 8.3 | [E082] |\n| 2026 | 48.8 | 33.0 | 27.6 | 9.6 | [E082] |\n\n### Balance sheet\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 48.8 | 338.5 | 248.0 | 90.5 | 102.1 | 1.54 | 1.13 | [E083] |\n| 2020 | 38.0 | 323.9 | 258.5 | 65.3 | 107.4 | 1.36 | 1.64 | [E083] |\n| 2021 | 34.9 | 351.0 | 287.9 | 63.1 | 118.7 | 1.07 | 1.88 | [E083] |\n| 2022 | 23.6 | 352.8 | 302.1 | 50.7 | 110.1 | 0.88 | 2.17 | [E083] |\n| 2023 | 30.0 | 352.6 | 290.4 | 62.1 | 105.1 | 0.99 | 1.69 | [E083] |\n| 2024 | 29.9 | 365.0 | 308.0 | 57.0 | 96.7 | 0.87 | 1.70 | [E083] |\n| 2025 | 35.9 | 359.2 | 285.5 | 73.7 | 90.7 | 0.89 | 1.23 | [E083] |\n| 2026 | 36.3 | 404.5 | 292.5 | 112.1 | 78.1 | 1.02 | 0.70 | [E083] |\n\n### Cash flow and capital expenditure\n\n| Fiscal year | Operating cash flow (USD bn) | Capital expenditures (USD bn) | Free cash flow (USD bn) | CapEx as % of revenue | FCF margin (%) | Share repurchases (USD bn) | Dividends paid (USD bn) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 69.4 | 10.5 | 58.9 | 4.0 | 22.6 | 66.9 | 14.1 | [E080] |\n| 2020 | 80.7 | 7.3 | 73.4 | 2.7 | 26.7 | 72.4 | 14.1 | [E080] |\n| 2021 | 104.0 | 11.1 | 93.0 | 3.0 | 25.4 | 86.0 | 14.5 | [E080] |\n| 2022 | 122.2 | 10.7 | 111.4 | 2.7 | 28.3 | 89.4 | 14.8 | [E080] |\n| 2023 | 110.5 | 11.0 | 99.6 | 2.9 | 26.0 | 77.5 | 15.0 | [E080] |\n| 2024 | 118.3 | 9.4 | 108.8 | 2.4 | 27.8 | 94.9 | 15.2 | [E080] |\n| 2025 | 111.5 | 12.7 | 98.8 | 3.1 | 23.7 | 90.7 | 15.4 | [E080] |\n| 2026 | 145.1 | 9.0 | 136.1 | 1.9 | 28.4 | 86.4 | 15.7 | [E080] |\n\n### Segment revenue history (USD bn)\n\n| Segment | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| iPhone | 192.0 | 205.5 | 200.6 | 201.2 | 209.6 | 254.1 | [E085] |\n| Services | 68.4 | 78.1 | 85.2 | 96.2 | 109.2 | 123.3 | [E085] |\n| Mac | 35.2 | 40.2 | 29.4 | 30.0 | 33.7 | 37.9 | [E085] |\n| Wearables, Home and Accessories | 38.4 | 41.2 | 39.8 | 37.0 | 35.7 | 35.6 | [E085] |\n| iPad | 31.9 | 29.3 | 28.3 | 26.7 | 28.0 | 27.9 | [E085] |\n\n### Regional revenue history (USD bn)\n\n| Region | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| Americas | 153.3 | 169.7 | 162.6 | 167.0 | 178.4 | 198.1 | [E086] |\n| Europe | 89.3 | 95.1 | 94.3 | 101.3 | 111.0 | 127.6 | [E086] |\n| Greater China | 68.4 | 74.2 | 72.6 | 67.0 | 64.4 | 82.4 | [E086] |\n| Rest of Asia Pacific | 26.4 | 29.4 | 29.6 | 30.7 | 33.7 | 39.9 | [E086] |\n| Japan | 28.5 | 26.0 | 24.3 | 25.1 | 28.7 | 30.9 | [E086] |\n\n**Findings.** In FY2026 revenue grew 15.1% to 478.8 bn [E079], and among the segments iPhone grew fastest at 21.2% (to 254.1 bn, 53.1% of revenue) with Services up 13.0% and Mac up 12.5%, while Wearables, Home and Accessories and iPad each fell 0.3% [E084]. By region, Greater China grew fastest at 28.0%, followed by Rest of Asia Pacific at 18.3% and Europe at 14.9%, with the Americas at 11.1% and Japan at 7.7% [E081]. Margins moved up steadily: gross margin rose from 37.8% in FY2019 to 48.8% in FY2026, operating margin from 24.6% to 33.0% and net margin from 21.2% to 27.6%, while R&D as % of revenue rose from 6.2% to 9.6% [E082]. On the balance sheet, total debt fell from 102.1 bn in FY2019 to 78.1 bn in FY2026 and stockholders' equity rose to 112.1 bn, cutting debt to equity from 1.13 to 0.70, while the current ratio was 1.02 versus 1.54 in FY2019 [E083]. Free cash flow reached 136.1 bn in FY2026 (28.4% FCF margin, capital expenditures 1.9% of revenue), with 86.4 bn of share repurchases and 15.7 bn of dividends paid [E080].",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_ec1b5a40-08b0-4152-97c4-b1ae35a06be0",
+    "tool_call_id": "call_01_mXdjzU4o1o0HUVACuZHs5919",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Both tables are written to /notes/market.md.\n\n## Annual total return (%; calendar years)\n\n| Ticker | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 2026-12-21 | Evidence |\n|---|---|---|---|---|---|---|---|---|---|\n| AAPL | 89.0 | 82.3 | 34.6 | -26.4 | 49.0 | 30.7 | 9.1 | 26.2 | [E026] |\n| SPY | 31.2 | 18.3 | 28.7 | -18.2 | 26.2 | 24.9 | 17.7 | 8.5 | [E026] |\n| QQQ | 39.0 | 48.4 | 27.4 | -32.6 | 54.9 | 25.6 | 20.8 | 10.9 | [E026] |\n\n- Total return (%) = 100 x (adj_close at year end / adj_close at the last trading day of the previous year − 1); dividends reinvested, calendar years.\n- \"2026 to 2026-12-21\" = same calculation from the last trading day of 2025 to the price cutoff, a partial year.\n\n## One-day moves after quarterly earnings releases\n\n| Ticker | Releases | Days up | Days down | Mean absolute move (%) | Largest rise (%) | Largest fall (%) | Mean absolute move on all trading days (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| AAPL | 32 | 15 | 17 | 3.3 | 10.5 | -7.4 | 1.3 | [E025] [E024] |\n\n- Move = stock's close-to-close total return (%) on the first trading day after each regular quarterly earnings release was filed (is_regular_release = 1).\n- Mean absolute move on all trading days = AVG(ABS(r)) over all 2,004 AAPL daily returns, r = 100 x (adj_close / prior-day adj_close − 1) [E024].\n\n**Findings**\n\nIn the latest full calendar year, 2025, QQQ returned 20.8% [E026], SPY 17.7% [E026] and AAPL 9.1% [E026], the smallest of the three. From the end of 2025 to the 2026-12-21 cutoff, AAPL was up 26.2% [E026], ahead of QQQ at 10.9% [E026] and SPY at 8.5% [E026]. Calendar 2022 is the only year in the table in which all three rows are negative: AAPL −26.4% [E026], SPY −18.2% [E026], QQQ −32.6% [E026]. Across the 32 regular quarterly releases since 2019 with a reaction day inside the price data, AAPL rose on 15 and fell on 17 days, with a mean absolute move of 3.3% [E025], against 1.3% on an ordinary trading day across all 2,004 days [E024]; the largest rise was 10.5% and the largest fall −7.4% [E025]. This is a small sample of about four release days a year, and the figures describe what happened on those days only.",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_ad025f05-07c3-45dd-979d-f5bfaf797ff0",
+    "tool_call_id": "call_02_VXNb8pHLgJWosq76lw8l8691",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "## 1. Strategy\n- Apple frames its focus as widening market opportunities across its hardware categories and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2023 10-K, p. 5) [E052]\n- It says it keeps developing new technology to improve offerings and broaden its range through R&D. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development\" (AAPL FY2023 10-K, p. 6) [E055]\n\n## 2. AI\n- AI products, the AI opportunity and AI investment are not discussed in Item 1 or Item 7: not found in this filing. AI appears only in the regulatory risk factor, among the subject areas of complex laws. \"digital platforms; machine learning and artificial intelligence; internet, telecommunications and mobile communications\" (AAPL FY2023 10-K, p. 16) [E122]\n\n## 3. Capital expenditure and investment\n- Leases cover equipment and facilities, including data centers. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2023 10-K, p. 26) [E054]\n- The filing states manufacturing purchase obligations of $53.1 billion, nearly all due within 12 months. \"As of September 30, 2023, the Company had manufacturing purchase obligations of $53.1 billion, with $52.9 billion payable within 12 months.\" (AAPL FY2023 10-K, p. 27) [E118]\n- Other purchase obligations are mainly commitments to acquire capital assets for product manufacturing. \"The Company's other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing\" (AAPL FY2023 10-K, p. 27) [E053]\n- Fixed lease payment obligations were $15.8 billion. \"As of September 30, 2023, the Company had fixed lease payment obligations of $15.8 billion, with $2.0 billion payable within 12 months.\" (AAPL FY2023 10-K, p. 26) [E117]\n- Gross PP&E was flat year over year. \"Gross property, plant and equipment 114,599 114,457\" (AAPL FY2023 10-K, p. 40) [E165]\n\n## 4. Risks\n- Competition is intense with pricing pressure on margins. \"The markets for the Company's products and services are highly competitive, and are characterized by aggressive price competition and resulting downward pressure on gross margins\" (AAPL FY2023 10-K, p. 5) [E164]\n- Manufacturing is concentrated in a small set of outsourcing partners and locations. \"Substantially all of the Company's manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2023 10-K, p. 10) [E120]\n- Single or limited component sources create supply and pricing risk. \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\" (AAPL FY2023 10-K, p. 10) [E124]\n- Regulation spans antitrust, privacy and data localization. \"The Company's global operations are subject to complex and changing laws and regulations on subjects, including antitrust; privacy, data security and data localization; consumer protection\" (AAPL FY2023 10-K, p. 16) [E126]\n- App Store rules are a flagged regulatory exposure with an EU deadline. \"legislative initiatives impacting the App Store, such as the EU Digital Markets Act, which the Company is required to comply with by March 2024, or similar laws in other jurisdictions\" (AAPL FY2023 10-K, p. 16) [E125]\n\n## 5. Segments\n- Managed primarily by geography with five reportable segments. \"The Company manages its business primarily on a geographic basis. The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2023 10-K, p. 5) [E056]\n- Segment boundaries are defined in the notes. \"Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan.\" (AAPL FY2023 10-K, p. 48) [E159]\n- Americas fell on iPhone and Mac, partly offset by Services. \"Americas net sales decreased 4% or $7.1 billion during 2023 compared to 2022 due to lower net sales of iPhone and Mac, partially offset by higher net sales of Services.\" (AAPL FY2023 10-K, p. 24) [E057]\n- Europe's decline was more than explained by currency weakness. \"The weakness in foreign currencies relative to the U.S. dollar accounted for more than the entire year-over-year decrease in Europe net sales, which consisted primarily of lower net sales of Mac and Wearables, Home and Accessories, partially offset by higher net sales of iPhone and Services.\" (AAPL FY2023 10-K, p. 24) [E059]\n- Greater China fell on Mac and iPhone, with renminbi weakness more than explaining the drop. \"The weakness in the renminbi relative to the U.S. dollar accounted for more than the entire year-over-year decrease in Greater China net sales, which consisted primarily of lower net sales of Mac and iPhone.\" (AAPL FY2023 10-K, p. 24) [E060]\n- Rest of Asia Pacific grew on iPhone and Services. \"The net sales increase consisted of higher net sales of iPhone and Services, partially offset by lower net sales of Mac and iPad.\" (AAPL FY2023 10-K, p. 24) [E061]\n- Services revenue rose across all lines. \"Services net sales increased 9% or $7.1 billion during 2023 compared to 2022 due to higher net sales across all lines of business.\" (AAPL FY2023 10-K, p. 25) [E158]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_1c31ec9f-f362-4c42-94be-7953395dcf7e",
+    "tool_call_id": "call_03_M2W6KWCBL89GwFZzn4pK6157",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Notes saved to `/notes/filing_AAPL_FY2024.md`. Key findings:\n\n**Strategy**\n- Apple frames its opportunity set across hardware categories and services, organized geographically. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2024 10-K, p. 5) [E136]\n- R&D spending growth was headcount-driven. \"The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses.\" (AAPL FY2024 10-K, p. 26) [E089]\n\n**AI**\n- Apple Intelligence is the FY2024 AI product launch. \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E035]\n- AI investment is framed as large and uncertain. \"As a result, the Company must make significant investments in R&D. There can be no assurance these investments will achieve expected returns\" (AAPL FY2024 10-K, p. 9) [E092]\n- AI features raise safety/content risk. \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2024 10-K, p. 11) [E090]\n\n**Capital expenditure and investment**\n- Capex: the filing states \"Payments for acquisition of property, plant and equipment (9,447) (10,959) (10,708)\" (AAPL FY2024 10-K, p. 35) [E142]\n- Leases cover data center space. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2024 10-K, p. 27) [E028]\n- Committed capital-asset obligations. \"other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing\" (AAPL FY2024 10-K, p. 27) [E033]\n- Stated amounts: \"the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E137]\n- Supply commitments: \"the Company had manufacturing purchase obligations of $53.0 billion, with $52.9 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E096]\n\n**Risks**\n- Supply concentration is a core risk. \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\" (AAPL FY2024 10-K, p. 11) [E094]\n- Outsourced manufacturing is geographically concentrated. \"Substantially all of the Company's manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2024 10-K, p. 10) [E095]\n- App Store regulation: \"The DMA provides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make changes to its business.\" (AAPL FY2024 10-K, p. 17) [E088]\n\n**Segments** (five geographic segments)\n- \"The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2024 10-K, p. 5) [E031]\n- \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E030]\n- \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\" (AAPL FY2024 10-K, p. 25) [E029]\n- \"Europe net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services and iPhone.\" (AAPL FY2024 10-K, p. 24) [E093]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_ae9f7eef-d254-4636-9cc9-54c91882f5f0",
+    "tool_call_id": "call_04_jbVLiniDoPgZdca0gMbb1478",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Notes written to `/notes/filing_AAPL_FY2025.md`. Key findings:\n\n**Strategy**\n- The company frames its focus as broadening market opportunities across hardware and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2025 10-K, p. 5) [E041]\n- Competition turns on pace of innovation. \"The Company's ability to compete successfully depends heavily on ensuring the continuing and timely introduction of innovative new products, services and technologies to the marketplace.\" (AAPL FY2025 10-K, p. 5) [E176]\n\n**AI**\n- AI appears mainly in the risk factors, not the business description; no AI opportunity size or AI-specific investment amount was found. \"or as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies.\" (AAPL FY2025 10-K, p. 15) [E105]\n- R&D growth is attributed to headcount and infrastructure. \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\" (AAPL FY2025 10-K, p. 26) [E040]\n\n**Capital expenditure and investment**\n- Capital spending rose to $12.7 billion. \"Payments for acquisition of property, plant and equipment | (12,715) | (9,447) | (10,959)\" (AAPL FY2025 10-K, p. 34) [E169]\n- Facilities include data centers under lease. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2025 10-K, p. 27) [E038]\n- Committed capital and manufacturing obligations are large. \"As of September 27, 2025, the Company had manufacturing purchase obligations of $56.2 billion, with $55.4 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E101]; also \"other purchase obligations of $14.8 billion, with $7.0 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E177]\n- No forward capex target appears in the MD&A liquidity discussion searched.\n\n**Risks**\n- Pricing and margin pressure. \"These markets are characterized by aggressive price competition, downward pressure on gross margins, continual improvement in product performance, and price sensitivity on the part of consumers and businesses.\" (AAPL FY2025 10-K, p. 9) [E112]\n- Concentrated supply base. \"A significant majority of the Company's manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2025 10-K, p. 10) [E111]\n- Regulatory: \"the Company is the subject of investigations in Europe and other jurisdictions relating to App Store terms and conditions.\" (AAPL FY2025 10-K, p. 16) [E104]\n\n**Segments**\n- Geographic segments. \"The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2025 10-K, p. 5) [E043]\n- Americas up on iPhone and Services: \"Americas net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone and Services.\" (AAPL FY2025 10-K, p. 24) [E042]\n- Greater China down on iPhone: \"Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\" (AAPL FY2025 10-K, p. 24) [E037]\n- Services driven by advertising, App Store and cloud: \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E039]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_86c87063-33d9-4c76-a62e-9fca0caeb995",
+    "tool_call_id": "call_05_Mdl0MfR95BJYDoXPcB2w2372",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Notes written to `/notes/filing_AAPL_FY2026.md`. Key findings:\n\n## Strategy\n- The company says it focuses on broadening its market opportunities across devices, wearables and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2026 10-K, p. 5) [E183]\n\n## AI\n- AI features reach customers through Services, with cloud services extending Apple Intelligence and Siri AI. \"The Company’s cloud services store and keep customers’ content up-to-date and available across multiple Apple devices and Windows personal computers, and will provide expanded access to Apple Intelligence™ and Siri AI features.\" (AAPL FY2026 10-K, p. 4) [E068]\n- R&D growth in 2026 is attributed mainly to AI infrastructure costs. \"R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses.\" (AAPL FY2026 10-K, p. 30) [E070]\n\n## Capital expenditure and investment\n- Property, plant and equipment outlays fell in 2026 versus 2025, per the cash flow statement (three years shown, in millions). \"Payments for acquisition of property, plant and equipment | (9,041) | (12,715) | (9,447)\" (AAPL FY2026 10-K, p. 38) [E145]\n- Data center capacity spending is flagged as a growing long-term commitment. \"Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company’s capital expenditures, liabilities and obligations.\" (AAPL FY2026 10-K, p. 6) [E189]\n- Committed purchase volumes are large, mostly due within a year. \"As of September 26, 2026, the Company had manufacturing purchase obligations of $89.7 billion, with $82.7 billion payable within 12 months.\" (AAPL FY2026 10-K, p. 31) [E147]\n\n## Risks\n- A core AI risk is failing to develop or differentiate AI capabilities as fast or cheaply as rivals. \"Failure to successfully develop, deploy or differentiate artificial intelligence capabilities, or to do so as quickly or cost-effectively as competitors, could result in loss of market share, erosion of competitive positioning, and inability to attract or retain customers and talent.\" (AAPL FY2026 10-K, p. 10) [E185]\n- Supply risk is framed as industry-wide shortages and rising component costs. \"The Company is experiencing supply constraints and rising costs driven by industry-wide supply-demand imbalances for key components, including advanced semiconductors, memory and storage.\" (AAPL FY2026 10-K, p. 27) [E067]\n- Interoperability regulation could keep features such as Siri AI out of some markets. \"Interoperability and other requirements have in the past, and may in the future, cause the Company to not launch or maintain products, services and features, such as Siri AI, in certain jurisdictions.\" (AAPL FY2026 10-K, p. 19) [E144]\n\n## Segments\n- The company is managed geographically in five reportable segments. \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2026 10-K, p. 5) [E069]\n- Americas growth came from iPhone, Services and Mac. \"Americas net sales increased during 2026 compared to 2025 due to higher net sales of iPhone, Services and Mac.\" (AAPL FY2026 10-K, p. 28) [E066]\n- Services revenue growth was driven by advertising and cloud services. \"Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services.\" (AAPL FY2026 10-K, p. 29) [E143]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_76abb6f1-3457-4183-bf8d-18cb26bd05cc",
+    "tool_call_id": "call_06_qVQoCkDQLf5Xurw7LmDx7147",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "Now I need to check a few things: The report format mentions \"Segment revenue before the August 2024 change\" (with the sentence that it is not comparable) — where the analyst supplied it. The analyst didn't supply it. Hmm, the format says \"where the analyst supplied them, 'Segment revenue history', 'Regional revenue history' and 'Segment revenue before the August 2024 change' (with the sentence that it is not comparable)\". Wait — the analyst supplied \"Segment revenue history\" and \"Regional revenue history\" but not \"Segment revenue before the August 2024 change\". Also this hints at a change in segment definitions: \"changes in segment definitions that limit comparison across years\". Hmm, \"Segment revenue before the August 2024 change\" — probably a product-category segment table before the change in segment definition (in FY2024 10-K? Apple changed how it reports?). Let me check the notes files to see whether such a table exists or whether the analyst mentioned segment definition changes.\n\nAlso I need \"Year-over-year changes\" section: what the filing says drove each segment. I have FY2026 filing: Americas, Services. I need also Europe, Greater China, Japan, Rest of Asia Pacific, iPhone, Mac, iPad, Wearables for FY2026 possibly. Let me check notes files for more details.\n\nLet me read the notes files: /notes/financials_AAPL.md, /notes/market.md, and the filing notes to see if there's more.\n\nAlso need to check whether the analyst gave the \"Segment revenue before the August 2024 change\" table. The FY2024 10-K might describe that the segment reporting changed. Actually in reality Apple's FY2024 10-K... hmm, maybe there was a change in segment definitions in August 2024? Let me read notes."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 463,
+      "prompt_tokens": 13600,
+      "total_tokens": 14063,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 382,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 5760,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 5760,
+      "prompt_cache_miss_tokens": 7840
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "ae25156b-6ef4-4b52-8f16-0d766e1b43b9",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e7f-9b39-7238-af3f-81cb613b148e-0",
+    "tool_calls": [
+     {
+      "name": "read_file",
+      "args": {
+       "file_path": "/notes/financials_AAPL.md"
+      },
+      "id": "call_00_Y4FaHE93TBjU0bVudaJs6766",
+      "type": "tool_call"
+     },
+     {
+      "name": "read_file",
+      "args": {
+       "file_path": "/notes/market.md"
+      },
+      "id": "call_01_JwgNFGvVFymJj402VsY47519",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 13600,
+     "output_tokens": 463,
+     "total_tokens": 14063,
+     "input_token_details": {
+      "cache_read": 5760
+     },
+     "output_token_details": {
+      "reasoning": 382
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "@@ lines 1-121 of 121 @@\n# Apple (AAPL) — Financial tables (FY2019–FY2026)\n\nSource: financial database, annual (FY) rows for AAPL. Money in USD billions (rounded to 1 decimal); percentages 1 decimal; ratios 2 decimals. Evidence ids refer to query results.\n\n## Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| 2019 | 260.2 | n/a | 63.9 | 55.3 | n/a | 2.97 | [E079] |\n| 2020 | 274.5 | 5.5 | 66.3 | 57.4 | 3.9 | 3.28 | [E079] |\n| 2021 | 365.8 | 33.3 | 108.9 | 94.7 | 64.9 | 5.61 | [E079] |\n| 2022 | 394.3 | 7.8 | 119.4 | 99.8 | 5.4 | 6.11 | [E079] |\n| 2023 | 383.3 | -2.8 | 114.3 | 97.0 | -2.8 | 6.13 | [E079] |\n| 2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E079] |\n| 2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E079] |\n| 2026 | 478.8 | 15.1 | 158.1 | 132.2 | 18.0 | 8.98 | [E079] |\n\n- Revenue growth = 100 x (revenue - revenue of the year before) / revenue of the year before; n/a for FY2019, the first fiscal year in the database.\n- Net income growth = 100 x (net income - net income of the year before) / net income of the year before; n/a for FY2019.\n\n## Revenue by segment\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 209.6 | 254.1 | 21.2 | 53.1 | [E084] |\n| Services | 109.2 | 123.3 | 13.0 | 25.8 | [E084] |\n| Mac | 33.7 | 37.9 | 12.5 | 7.9 | [E084] |\n| Wearables, Home and Accessories | 35.7 | 35.6 | -0.3 | 7.4 | [E084] |\n| iPad | 28.0 | 27.9 | -0.3 | 5.8 | [E084] |\n\n- Growth = 100 x (FY2026 revenue - FY2025 revenue) / FY2025 revenue.\n- Share of FY2026 revenue = segment FY2026 revenue / company FY2026 revenue (478.8 bn).\n\n## Revenue by region\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 178.4 | 198.1 | 11.1 | 41.4 | [E081] |\n| Europe | 111.0 | 127.6 | 14.9 | 26.6 | [E081] |\n| Greater China | 64.4 | 82.4 | 28.0 | 17.2 | [E081] |\n| Rest of Asia Pacific | 33.7 | 39.9 | 18.3 | 8.3 | [E081] |\n| Japan | 28.7 | 30.9 | 7.7 | 6.5 | [E081] |\n\n- Growth = 100 x (FY2026 revenue - FY2025 revenue) / FY2025 revenue.\n- Share of FY2026 revenue = region FY2026 revenue / company FY2026 revenue (478.8 bn).\n\n## Profitability\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| 2019 | 37.8 | 24.6 | 21.2 | 6.2 | [E082] |\n| 2020 | 38.2 | 24.1 | 20.9 | 6.8 | [E082] |\n| 2021 | 41.8 | 29.8 | 25.9 | 6.0 | [E082] |\n| 2022 | 43.3 | 30.3 | 25.3 | 6.7 | [E082] |\n| 2023 | 44.1 | 29.8 | 25.3 | 7.8 | [E082] |\n| 2024 | 46.2 | 31.5 | 24.0 | 8.0 | [E082] |\n| 2025 | 46.9 | 32.0 | 26.9 | 8.3 | [E082] |\n| 2026 | 48.8 | 33.0 | 27.6 | 9.6 | [E082] |\n\n- Gross margin = 100 x gross_profit / revenue (Apple reports gross_profit, so no cost-of-revenue proxy is needed).\n- Operating margin = 100 x operating_income / revenue.\n- Net margin = 100 x net_income / revenue.\n- R&D as % of revenue = 100 x research_and_development / revenue.\n\n## Balance sheet\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 48.8 | 338.5 | 248.0 | 90.5 | 102.1 | 1.54 | 1.13 | [E083] |\n| 2020 | 38.0 | 323.9 | 258.5 | 65.3 | 107.4 | 1.36 | 1.64 | [E083] |\n| 2021 | 34.9 | 351.0 | 287.9 | 63.1 | 118.7 | 1.07 | 1.88 | [E083] |\n| 2022 | 23.6 | 352.8 | 302.1 | 50.7 | 110.1 | 0.88 | 2.17 | [E083] |\n| 2023 | 30.0 | 352.6 | 290.4 | 62.1 | 105.1 | 0.99 | 1.69 | [E083] |\n| 2024 | 29.9 | 365.0 | 308.0 | 57.0 | 96.7 | 0.87 | 1.70 | [E083] |\n| 2025 | 35.9 | 359.2 | 285.5 | 73.7 | 90.7 | 0.89 | 1.23 | [E083] |\n| 2026 | 36.3 | 404.5 | 292.5 | 112.1 | 78.1 | 1.02 | 0.70 | [E083] |\n\n- Current ratio = total_current_assets / total_current_liabilities.\n- Debt to equity = total_debt / stockholders_equity.\n\n## Cash flow and capital expenditure\n\n| Fiscal year | Operating cash flow (USD bn) | Capital expenditures (USD bn) | Free cash flow (USD bn) | CapEx as % of revenue | FCF margin (%) | Share repurchases (USD bn) | Dividends paid (USD bn) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 69.4 | 10.5 | 58.9 | 4.0 | 22.6 | 66.9 | 14.1 | [E080] |\n| 2020 | 80.7 | 7.3 | 73.4 | 2.7 | 26.7 | 72.4 | 14.1 | [E080] |\n| 2021 | 104.0 | 11.1 | 93.0 | 3.0 | 25.4 | 86.0 | 14.5 | [E080] |\n| 2022 | 122.2 | 10.7 | 111.4 | 2.7 | 28.3 | 89.4 | 14.8 | [E080] |\n| 2023 | 110.5 | 11.0 | 99.6 | 2.9 | 26.0 | 77.5 | 15.0 | [E080] |\n| 2024 | 118.3 | 9.4 | 108.8 | 2.4 | 27.8 | 94.9 | 15.2 | [E080] |\n| 2025 | 111.5 | 12.7 | 98.8 | 3.1 | 23.7 | 90.7 | 15.4 | [E080] |\n| 2026 | 145.1 | 9.0 | 136.1 | 1.9 | 28.4 | 86.4 | 15.7 | [E080] |\n\n- Free cash flow = operating_cash_flow - capital_expenditures.\n- CapEx as % of revenue = 100 x capital_expenditures / revenue.\n- FCF margin = 100 x free cash flow / revenue.\n- Share repurchases and dividends paid are cash paid (stored as positive numbers).\n\n## Segment revenue history\n\n| Segment | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| iPhone | 192.0 | 205.5 | 200.6 | 201.2 | 209.6 | 254.1 | [E085] |\n| Services | 68.4 | 78.1 | 85.2 | 96.2 | 109.2 | 123.3 | [E085] |\n| Mac | 35.2 | 40.2 | 29.4 | 30.0 | 33.7 | 37.9 | [E085] |\n| Wearables, Home and Accessories | 38.4 | 41.2 | 39.8 | 37.0 | 35.7 | 35.6 | [E085] |\n| iPad | 31.9 | 29.3 | 28.3 | 26.7 | 28.0 | 27.9 | [E085] |\n\nAll values in USD billions, rounded to 1 decimal.\n\n## Regional revenue history\n\n| Region | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| Americas | 153.3 | 169.7 | 162.6 | 167.0 | 178.4 | 198.1 | [E086] |\n| Europe | 89.3 | 95.1 | 94.3 | 101.3 | 111.0 | 127.6 | [E086] |\n| Greater China | 68.4 | 74.2 | 72.6 | 67.0 | 64.4 | 82.4 | [E086] |\n| Rest of Asia Pacific | 26.4 | 29.4 | 29.6 | 30.7 | 33.7 | 39.9 | [E086] |\n| Japan | 28.5 | 26.0 | 24.3 | 25.1 | 28.7 | 30.9 | [E086] |\n\nAll values in USD billions, rounded to 1 decimal.",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "read_file",
+    "id": "lc_d2e48eb2-0ca1-42d5-81e2-4b75e7ee4ce2",
+    "tool_call_id": "call_00_Y4FaHE93TBjU0bVudaJs6766",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "@@ lines 1-27 of 27 @@\n# Market: share prices and earnings releases\n\nPrice data: Yahoo Finance chart API (v8), daily closes of AAPL, SPY and QQQ from 2018-12-31 to 2026-12-21 (price cutoff). One source only, not checked against a second.\n\n## Annual total return (%; calendar years)\n\n| Ticker | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 2026-12-21 | Evidence |\n|---|---|---|---|---|---|---|---|---|---|\n| AAPL | 89.0 | 82.3 | 34.6 | -26.4 | 49.0 | 30.7 | 9.1 | 26.2 | [E026] |\n| SPY | 31.2 | 18.3 | 28.7 | -18.2 | 26.2 | 24.9 | 17.7 | 8.5 | [E026] |\n| QQQ | 39.0 | 48.4 | 27.4 | -32.6 | 54.9 | 25.6 | 20.8 | 10.9 | [E026] |\n\n- Total return (%) = 100 x (adj_close at year end / adj_close at the last trading day of the previous year - 1); dividends reinvested, calendar years, not fiscal years.\n- \"2026 to 2026-12-21\" = the same calculation from the last trading day of 2025 to the price cutoff (2026-12-21), a partial year, not a full year.\n\n## One-day moves after quarterly earnings releases\n\n| Ticker | Releases | Days up | Days down | Mean absolute move (%) | Largest rise (%) | Largest fall (%) | Mean absolute move on all trading days (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| AAPL | 32 | 15 | 17 | 3.3 | 10.5 | -7.4 | 1.3 | [E025] [E024] |\n\n- Move = stock's close-to-close total return in percent on the first trading day after each regular quarterly earnings release (8-K Item 2.02) was filed; 32 regular releases since 2019 with a reaction day inside the price data.\n- Releases = COUNT(*); Days up = number of moves above zero; Days down = number below zero.\n- Mean absolute move (%) = AVG(ABS(stock_return_pct)); Largest rise (%) = MAX(stock_return_pct); Largest fall (%) = MIN(stock_return_pct).\n- Mean absolute move on all trading days (%) = AVG(ABS(r)) over every AAPL trading day in prices_daily, where r = 100 x (adj_close / adj_close of the trading day before - 1) (2,004 daily returns, [E024]).\n\nNote: about four release days a year — a small sample. The figures describe what happened on those days; they do not establish that the release caused the move and support no forecast.",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "read_file",
+    "id": "lc_6ff623ad-4320-41ae-8bb9-fc5d9fe2fd22",
+    "tool_call_id": "call_01_JwgNFGvVFymJj402VsY47519",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "The analyst didn't supply \"Segment revenue before the August 2024 change\". The format says \"and, where the analyst supplied them, 'Segment revenue history', 'Regional revenue history' and 'Segment revenue before the August 2024 change' (with the sentence that it is not comparable)\". So this table would be needed only if the analyst supplied it. The analyst supplied the first two only. But wait—the fixed layout check might require that table? The check says \"(4) the required headings and the tables of the fixed layout (that each table, row and column is there, not what it contains)\". Hmm. The fixed layout may require all tables including \"Segment revenue before the August 2024 change\". Since the analyst didn't supply it, maybe I lack its figures, and I should ask the analyst for it? Actually there may be a change in segment definitions in August 2024 (in the database? maybe the segment reporting changed—in reality Apple changed its segment reporting? Hmm, in reality Apple's segments are geographic; but product categories are iPhone, Mac, iPad, Wearables, Services). The mention \"Segment revenue before the August 2024 change\" suggests the database has product category data and something changed in August 2024. Possibly the dataset includes segment data on a different basis before August 2024 (e.g., the 10-K segment data for FY2023 restated?). Let me check filing notes for FY2024/FY2025 for mention of segment change. Let me read the notes files.\n\nAlso I need more details for the \"Year-over-year changes\" section: drivers for each segment by year. Let me read the filing notes."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 435,
+      "prompt_tokens": 17516,
+      "total_tokens": 17951,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 345,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 13952,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 13952,
+      "prompt_cache_miss_tokens": 3564
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "b75ee1d7-ade8-48a8-b84b-70ebcf713ff8",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e7f-a3df-7764-b144-d5e7f5619275-0",
+    "tool_calls": [
+     {
+      "name": "read_file",
+      "args": {
+       "file_path": "/notes/filing_AAPL_FY2024.md"
+      },
+      "id": "call_00_1CIlEqEvIdezGU42FvtF0763",
+      "type": "tool_call"
+     },
+     {
+      "name": "read_file",
+      "args": {
+       "file_path": "/notes/filing_AAPL_FY2026.md"
+      },
+      "id": "call_01_xHU6xRQVSZ7mh715yJIe4628",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 17516,
+     "output_tokens": 435,
+     "total_tokens": 17951,
+     "input_token_details": {
+      "cache_read": 13952
+     },
+     "output_token_details": {
+      "reasoning": 345
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "@@ lines 1-48 of 48 @@\n# AAPL FY2024 10-K — Research Notes\n\n## 1. Strategy\n\n- Apple describes its opportunity set as spanning hardware categories and services, and says it manages the business geographically rather than by product line. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2024 10-K, p. 5) [E136]\n- The filing says the Company keeps investing in new technology to extend existing products and broaden its offerings. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development\" (AAPL FY2024 10-K, p. 6) [E036]\n- R&D expense growth in FY2024 is attributed mainly to headcount-related costs. \"The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses.\" (AAPL FY2024 10-K, p. 26) [E089]\n\n## 2. Artificial intelligence\n\n- Apple introduced Apple Intelligence as a personal intelligence system built on generative models. \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E035]\n- The filing frames AI as an evolving area requiring significant R&D spending with no assurance of returns. \"As a result, the Company must make significant investments in R&D. There can be no assurance these investments will achieve expected returns\" (AAPL FY2024 10-K, p. 9) [E092]\n- New AI features are flagged as a source of product-safety and content risk. \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2024 10-K, p. 11) [E090]\n\n## 3. Capital expenditure and investment\n\n- The cash flow statement reports payments for acquisition of property, plant and equipment of $9,447 million in 2024 ($10,959 million in 2023). \"Payments for acquisition of property, plant and equipment (9,447) (10,959) (10,708)\" (AAPL FY2024 10-K, p. 35) [E142]\n- Apple leases equipment and facilities including data center space. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2024 10-K, p. 27) [E028]\n- Lease and nonlease components are combined for corporate, data center and retail facilities. \"The Company combines and accounts for lease and nonlease components as a single lease component for leases of corporate, data center and retail facilities.\" (AAPL FY2024 10-K, p. 36) [E132]\n- Purchase commitments include capital-asset acquisitions. \"other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing\" (AAPL FY2024 10-K, p. 27) [E033]\n- Stated commitment amounts: \"the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E137]\n- Manufacturing purchase obligations: \"the Company had manufacturing purchase obligations of $53.0 billion, with $52.9 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E096]\n- Fixed lease payment obligations: \"the Company had fixed lease payment obligations of $15.6 billion, with $2.0 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E135]\n- Liquidity position and funding of investment: \"totaled $140.8 billion as of September 28, 2024, along with cash generated by ongoing operations and continued access to debt markets\" (AAPL FY2024 10-K, p. 27) [E034]\n- Depreciation on PP&E: \"Depreciation expense on property, plant and equipment was $8.2 billion, $8.5 billion and $8.7 billion during 2024, 2023 and 2022, respectively.\" (AAPL FY2024 10-K, p. 41) [E131]\n\n## 4. Risks\n\n- Competition and the pace of technological change require large, uncertain R&D outlays. \"As a result, the Company must make significant investments in R&D. There can be no assurance these investments will achieve expected returns\" (AAPL FY2024 10-K, p. 9) [E092]\n- Manufacturing is heavily outsourced to partners concentrated in a few countries. \"Substantially all of the Company's manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2024 10-K, p. 10) [E095]\n- Component sourcing concentration creates supply and pricing exposure. \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\" (AAPL FY2024 10-K, p. 11) [E094]\n- App Store regulation, including the EU DMA, is a named risk. \"The DMA provides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make changes to its business.\" (AAPL FY2024 10-K, p. 17) [E088]\n- App Store practices are under investigation by regulators. \"the Company is the subject of investigations in Europe and other jurisdictions relating to App Store terms and conditions\" (AAPL FY2024 10-K, p. 17) [E091]\n\n## 5. Segments\n\n- Reportable segments are geographic. \"The Company manages its business primarily on a geographic basis.\" (AAPL FY2024 10-K, p. 5) [E138]\n- Segment composition: \"The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2024 10-K, p. 5) [E031]\n- Geographic definitions: \"Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa.\" (AAPL FY2024 10-K, p. 5) [E139]\n- Platforms include the App Store. \"The Company operates various platforms, including the App Store, that allow customers to discover and download applications and digital content, such as books, music, video, games and podcasts.\" (AAPL FY2024 10-K, p. 4) [E140]\n- Americas revenue growth: \"Americas net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services.\" (AAPL FY2024 10-K, p. 24) [E032]\n- Europe revenue growth: \"Europe net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services and iPhone.\" (AAPL FY2024 10-K, p. 24) [E093]\n- Greater China decline: \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\" (AAPL FY2024 10-K, p. 25) [E029]\n- Japan growth: \"Japan net sales increased during 2024 compared to 2023 due primarily to higher net sales of iPhone.\" (AAPL FY2024 10-K, p. 25) [E087]\n- Rest of Asia Pacific growth: \"Rest of Asia Pacific net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services.\" (AAPL FY2024 10-K, p. 25) [E133]\n- Services revenue driver: \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E030]\n- Services margin driver: \"Services gross margin increased during 2024 compared to 2023 due primarily to higher Services net sales.\" (AAPL FY2024 10-K, p. 26) [E134]\n- Products margin driver: \"Products gross margin and Products gross margin percentage increased during 2024 compared to 2023 due to cost savings\" (AAPL FY2024 10-K, p. 26) [E141]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "read_file",
+    "id": "lc_ac94b5f3-c01c-4dfa-ab37-7a992019325a",
+    "tool_call_id": "call_00_1CIlEqEvIdezGU42FvtF0763",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "@@ lines 1-44 of 44 @@\n# AAPL FY2026 10-K — Research Notes\n\n## 1. Strategy\n\n- The company frames its strategy around broadening the markets it serves across hardware, wearables and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2026 10-K, p. 5) [E183]\n\n## 2. AI\n\n- AI features are delivered partly through the Services business, where cloud services are described as extending access to Apple Intelligence and Siri AI. \"The Company’s cloud services store and keep customers’ content up-to-date and available across multiple Apple devices and Windows personal computers, and will provide expanded access to Apple Intelligence™ and Siri AI features.\" (AAPL FY2026 10-K, p. 4) [E068]\n- Investing in AI shows up in operating expense: R&D growth in 2026 is attributed mainly to infrastructure-related costs including AI. \"R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses.\" (AAPL FY2026 10-K, p. 30) [E070]\n- The company describes AI and machine learning offerings as dependent on compute and storage capacity. \"The Company’s business, including its artificial intelligence and machine learning offerings, also depends on access to sufficient compute capacity and storage resources.\" (AAPL FY2026 10-K, p. 6) [E072]\n\n## 3. Capital Expenditure and Investment\n\n- The consolidated statements of cash flows show a step-down in property, plant and equipment outlays in 2026 versus 2025. \"Payments for acquisition of property, plant and equipment | (9,041) | (12,715) | (9,447)\" (AAPL FY2026 10-K, p. 38) [E145]\n- Data center capacity investment is called out as a source of growing expenditures and long-term commitments. \"Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company’s capital expenditures, liabilities and obligations.\" (AAPL FY2026 10-K, p. 6) [E189]\n- Fixed lease payment obligations (equipment and facilities including data center space) were $17.8 billion. \"As of September 26, 2026, the Company had fixed lease payment obligations of $17.8 billion, with $2.8 billion payable within 12 months.\" (AAPL FY2026 10-K, p. 30) [E153]\n- Manufacturing purchase obligations were $89.7 billion, mostly payable within a year. \"As of September 26, 2026, the Company had manufacturing purchase obligations of $89.7 billion, with $82.7 billion payable within 12 months.\" (AAPL FY2026 10-K, p. 31) [E147]\n- Other purchase obligations were $27.3 billion and include capital asset acquisitions. \"As of September 26, 2026, the Company had other purchase obligations of $27.3 billion, with $9.9 billion payable within 12 months.\" (AAPL FY2026 10-K, p. 31) [E190]\n- Those other purchase obligations are described as covering supplier arrangements, licensed content and capital assets. \"The Company’s other purchase obligations primarily consist of noncancelable obligations related to supplier arrangements, licensed content and intellectual property, distribution rights, and the acquisition of capital assets.\" (AAPL FY2026 10-K, p. 31) [E071]\n- Management considers its $136.9 billion cash and marketable securities balance plus operations and debt access sufficient for requirements and capital return. \"The Company believes its balances of cash, cash equivalents and marketable securities, which totaled $136.9 billion as of September 26, 2026, along with cash generated by ongoing operations and continued access to debt markets, will be sufficient to satisfy its cash requirements and capital return program over the next 12 months and beyond.\" (AAPL FY2026 10-K, p. 30) [E150]\n- A new $100 billion repurchase authorization and a dividend increase were announced in April 2026. \"In April 2026, the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend from $0.26 to $0.27 per share beginning in May 2026.\" (AAPL FY2026 10-K, p. 31) [E191]\n\n## 4. Risks\n\n- A core AI risk is failing to develop or differentiate AI capabilities as fast or cheaply as rivals. \"Failure to successfully develop, deploy or differentiate artificial intelligence capabilities, or to do so as quickly or cost-effectively as competitors, could result in loss of market share, erosion of competitive positioning, and inability to attract or retain customers and talent.\" (AAPL FY2026 10-K, p. 10) [E185]\n- The company says it competes with many companies in AI and has invested heavily in AI features and infrastructure. \"The Company competes with a number of companies in the development and deployment of artificial intelligence and has made significant investments in building artificial intelligence features and related infrastructure across its products and services.\" (AAPL FY2026 10-K, p. 10) [E074]\n- AI investment commitments (data center capacity, components, equipment, energy) are themselves flagged as a risk. \"For example, the Company has made significant investments in artificial intelligence technologies, infrastructure and personnel, including commitments to secure data center capacity, components, equipment and energy resources.\" (AAPL FY2026 10-K, p. 16) [E073]\n- Supply risk is described as industry-wide shortages and rising costs for advanced semiconductors, memory and storage. \"The Company is experiencing supply constraints and rising costs driven by industry-wide supply-demand imbalances for key components, including advanced semiconductors, memory and storage.\" (AAPL FY2026 10-K, p. 27) [E067]\n- Beyond its own data centers, the company depends on a limited set of third-party cloud providers for compute and storage. \"In addition to its own data center infrastructure, the Company relies on third-party cloud service providers to meet these compute and storage needs. There are limited third-party providers that can reliably meet such demand, and the Company may be unable to secure sufficient capacity on commercially reasonable terms, or at all, to meet customer demand.\" (AAPL FY2026 10-K, p. 53) [E152]\n- Regulation risk includes interoperability mandates that could keep products or features such as Siri AI out of some jurisdictions. \"Interoperability and other requirements have in the past, and may in the future, cause the Company to not launch or maintain products, services and features, such as Siri AI, in certain jurisdictions.\" (AAPL FY2026 10-K, p. 19) [E144]\n- Manufacturing is concentrated with outsourcing partners, mainly in China mainland, India and several other Asian countries plus the U.S. \"A significant majority of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam, in addition to sourcing from partners and facilities in the U.S.\" (AAPL FY2026 10-K, p. 11) [E187]\n\n## 5. Segments\n\n- The company is managed geographically with five reportable segments. \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2026 10-K, p. 5) [E069]\n- The segment note explains what each region covers. \"The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific. Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan.\" (AAPL FY2026 10-K, p. 54) [E149]\n- Americas revenue growth was attributed to iPhone, Services and Mac. \"Americas net sales increased during 2026 compared to 2025 due to higher net sales of iPhone, Services and Mac.\" (AAPL FY2026 10-K, p. 28) [E066]\n- Europe growth was driven by iPhone, Services and Mac. \"Europe net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac.\" (AAPL FY2026 10-K, p. 28) [E148]\n- Greater China growth came from iPhone and Mac. \"Greater China net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone and Mac.\" (AAPL FY2026 10-K, p. 28) [E151]\n- Japan growth was attributed to iPhone alone. \"Japan net sales increased during 2026 compared to 2025 due to higher net sales of iPhone.\" (AAPL FY2026 10-K, p. 28) [E146]\n- Rest of Asia Pacific growth came from iPhone, Services and Mac. \"Rest of Asia Pacific net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac.\" (AAPL FY2026 10-K, p. 28) [E184]\n- Within products, iPhone growth was driven by Pro models. \"iPhone net sales increased during 2026 compared to 2025 due to higher net sales of Pro models.\" (AAPL FY2026 10-K, p. 28) [E186]\n- Services revenue growth was attributed to advertising and cloud services. \"Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services.\" (AAPL FY2026 10-K, p. 29) [E143]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "read_file",
+    "id": "lc_100cc756-892f-4705-bb73-2a65be8256f3",
+    "tool_call_id": "call_01_xHU6xRQVSZ7mh715yJIe4628",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "Now, about the \"Segment revenue before the August 2024 change\". The analyst didn't supply it. The fixed-layout check might require it. Hmm. \"the analyst's tables ... and, where the analyst supplied them, 'Segment revenue history', 'Regional revenue history' and 'Segment revenue before the August 2024 change' (with the sentence that it is not comparable)\". Since the analyst did not supply it, I might need to ask the financial_analyst for it by its task name (\"ask financial_analyst for that table again by its task name\" applies to missing tables in fixed layout). Hmm — the format lists a specific table name, suggesting the dataset has a segment data change: perhaps the database has \"segments\" table with product categories where before August 2024 the definitions differed (e.g., \"Wearables, Home and Accessories\" vs older \"Wearables, Home and Accessories\"?). Actually in reality Apple reorganized its reporting segments in... Hmm, Apple changed its segment reporting to include \"Services\" as a reportable segment? No.\n\nWait — maybe the database has a segment table with a segment \"Products\" and \"Services\" pre-FY2024, and product categories after. Let me check the financial database schema? I can't use SQL tools directly. But the analyst notes might mention. Let me check notes directory for other files.\n\nLet me list /notes."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 333,
+      "prompt_tokens": 21983,
+      "total_tokens": 22316,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 295,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 17920,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 17920,
+      "prompt_cache_miss_tokens": 4063
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "24bc0230-8fbb-476a-950a-de6b5eb2533c",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e7f-abba-707b-8e6a-56bb3c383206-0",
+    "tool_calls": [
+     {
+      "name": "ls",
+      "args": {
+       "path": "/notes"
+      },
+      "id": "call_00_nz8LNzzQxqycts2THp6b6993",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 21983,
+     "output_tokens": 333,
+     "total_tokens": 22316,
+     "input_token_details": {
+      "cache_read": 17920
+     },
+     "output_token_details": {
+      "reasoning": 295
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "['/notes/filing_AAPL_FY2023.md', '/notes/filing_AAPL_FY2024.md', '/notes/filing_AAPL_FY2025.md', '/notes/filing_AAPL_FY2026.md', '/notes/financials_AAPL.md', '/notes/market.md']",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "ls",
+    "id": "lc_b24b4800-e44c-41f8-acc2-3f97d88d8b0c",
+    "tool_call_id": "call_00_nz8LNzzQxqycts2THp6b6993",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "Let me read FY2023 and FY2025 notes to check for segment definition change and other details (the readers' replies had most). Also I want to check whether the analyst's notes mention \"before the August 2024 change\". Not in the financials notes. The segment history starts FY2021 (segment and regional revenue FY2021–FY2026). The \"August 2024 change\" table: likely the database has a segment table where the product categories changed in August 2024 (perhaps Apple's real 10-K... no). Actually, the segments in the SQL database might be \"segments\" with a field for period. Hmm, in reality Apple's fiscal 2024 10-K (filed Nov 2024) — no segment change. But the dataset is synthetic (v2), and revenue by segment FY2021-FY2026 given. A note about \"August 2024 change\" — Apple changed its product categories? Hmm.\n\nPossibly the analyst's instructions tell it when to supply \"Segment revenue before the August 2024 change\": maybe there is a table in the database of segment revenue with a different definition (e.g., \"iPhone, Mac, iPad, Wearables/Home/Accessories, Services\" vs a prior grouping \"Products and Services\"). The analyst didn't supply it — maybe because it didn't exist or because the analyst's standing instructions only include it if data exists.\n\nThe check will tell me if the fixed layout requires that table. I'll write the draft without it and see. Actually, better: I could ask the analyst now: \"Company task: Apple (AAPL)\"? No—the description must be exactly that phrase. The instruction says a description only names the job, in these words. So I cannot ask custom questions? \"A later request for a single figure or a correction says exactly what you need back.\" So I can make a later request for a single figure or correction. Hmm, asking for a table again is allowed: \"if you lack its figures, ask financial_analyst for that table again by its task name.\" So I could call financial_analyst with \"Company task: Apple (AAPL).\" again later. But that would regenerate everything. Better to write the draft first and let check_report tell me.\n\nLet me quickly read the FY2023 and FY2025 notes to have full context (page numbers etc.). Actually the replies had most. I'll skip reading them fully? The FY2025 reply is fairly complete. Fine.\n\nNow plan the report.\n\nHeader: \"# Equity research report: Apple (AAPL)\"\n> Prepared on 2026-12-22 from local data only (dataset v2). Financial statements FY2019–FY2026 and share prices to 2026-12-21; 10-K filings FY2023–FY2026. This report gives no rating, no price target and no forecast.\n\n## Summary — 5-8 bullets with figures and ids.\n\n## Apple (AAPL)\n### Growth and mix\n2-3 sentences then tables: Revenue and growth, Revenue by segment, Revenue by region, Segment revenue history, Regional revenue history.\n\n### Profitability: sentence + Profitability table.\n### Balance sheet: sentence + Balance sheet table.\n### Cash flow and capital expenditure: sentence + table.\n### Management on AI and investment: 6-8 bullets, each with quote, covering FY2023, FY2024, FY2025, FY2026 at least once. Let's do:\n\n1. FY2023: strategy focus (E052) — no AI discussion in Item 1 or 7; AI mentioned only in regulatory risk factor (E122). Note: \"AI products... are not discussed in Item 1 or Item 7: not found in this filing\" — that's a finding, not a quote; I can state it in my words.\n2. FY2023: R&D to expand offerings (E055).\n3. FY2023: capex/lease obligations: data centers under lease (E054) or purchase obligations $53.1 bn (E118).\n4. FY2024: Apple Intelligence introduction (E035); AI investment uncertain (E092).\n5. FY2024: R&D growth headcount (E089).\n6. FY2025: R&D growth headcount and infrastructure (E040); AI appears mainly in risk factors (E105).\n7. FY2026: R&D growth infrastructure including AI (E070); Apple Intelligence/Siri AI via cloud services (E068); data center capital commitment (E189); manufacturing purchase obligations $89.7bn (E147).\n\nThat's ~8 bullets. Use 8 bullets max. Let's craft 8 bullets:\n\n1. FY2023 strategy: \"The Company is focused on expanding its market opportunities...\" (p.5) [E052].\n2. FY2023: AI absent from business/MD&A; only in regulatory risk factor: quote E122 p.16.\n3. FY2023 capex commitments: manufacturing purchase obligations $53.1bn (E118) and leases incl. data centers (E054)? Each bullet: what management says in my words then a verified quote. Keep one quote per bullet.\n4. FY2024: Apple Intelligence launch (E035).\n5. FY2024: AI requires significant R&D investments with no assurance (E092).\n6. FY2025: R&D growth driven by headcount and infrastructure (E040); AI mostly in risk factors (E105). Use E040 quote; mention.\n7. FY2026: R&D up on infrastructure incl. AI (E070).\n8. FY2026: data center investment commitments (E189) and manufacturing purchase obligations $89.7bn [E147]. One quote per bullet; maybe two quotes in one bullet is fine. Keep it simple: quote E189, mention the $89.7 bn figure with [E147] as a figure (figures in a quotation... E147 is from quote \"As of September 26, 2026 ... $89.7 billion\" — I can cite the figure with [E147] even though it's from the verified quotation? The rule: \"an amount may also stand in a cited verified quotation\" — the check accepts amounts in a cited verified quotation. Simpler: quote E189 in bullet 8 and skip 89.7.\n\nActually the check for figures: figures cited to SQL result must be in that result. E147 is a verify_quote result containing the amount, which check accepts (\"an amount may also stand in a cited verified quotation\"). But safest: use quotes properly.\n\n### Year-over-year changes\nFigures that moved (with ids): revenue growth FY2023 -2.8%, FY2024 2.0%, FY2025 6.4%, FY2026 15.1% [E079]; net income; margins; capex; etc. What filing says drove each segment: from FY2023 filing (Americas fell on iPhone and Mac...), FY2024, FY2025, FY2026. And what the latest filing says differently from the earlier one (quotations from both).\n\nNote the FY2023 filing describes FY2023 vs 2022: Americas decreased 4% ($7.1bn) due to lower iPhone and Mac, partially offset by Services [E057]; Europe [E059]; Greater China [E060]; RoaP [E061]; Services +9% [E158].\n\nFY2024: Americas up on Services [E032]; Europe up Services and iPhone [E093]; Greater China down iPhone and iPad [E029]; Japan up iPhone [E087]; RoaP up Services [E133]; Services up advertising/App Store/cloud [E030].\n\nFY2025: Americas up iPhone and Services [E042]; Greater China down iPhone partly offset Mac [E037]; Services up advertising, App Store, cloud [E039]. (No Europe/Japan/RoaP for FY2025 in reply — note.)\n\nFY2026: all five regions up, attributed to iPhone, Services, Mac [E066, E148, E151, E146, E184]; iPhone on Pro models [E186]; Services on advertising and cloud [E143].\n\nWhat latest filing says differently from earlier: FY2026 says Greater China increased on iPhone and Mac [E151] vs FY2025 \"decreased... lower net sales of iPhone\" [E037] and FY2024 \"decreased... lower iPhone and iPad\" [E029]. Also FY2026 Services growth attributed to advertising and cloud services [E143], vs FY2024/FY2025 \"advertising, the App Store and cloud services\" [E030/E039]. Also FY2026 adds AI risk factors, supply constraints \"experiencing supply constraints and rising costs\" [E067] — that's risk section. Also FY2026 R&D growth attributed to infrastructure including AI [E070] vs FY2024 headcount [E089].\n\n### Risks and limitations\n- Risks (Item 1A), two or three per company (only Apple): e.g., supply concentration (FY2023 E124 or FY2024 E094), outsourcing concentration (FY2025 E111 or FY2026 E187), AI differentiation (FY2026 E185), regulation/DMA (FY2024 E088), supply constraints and rising costs (FY2026 E067), competition price pressure (FY2025 E112). Pick three: \n  1. supply: \"Because the Company currently obtains certain components from single or limited sources...\" (AAPL FY2024 10-K, p. 11) [E094]\n  2. AI: \"Failure to successfully develop, deploy or differentiate artificial intelligence capabilities...\" (AAPL FY2026 10-K, p. 10) [E185]\n  3. regulation/DMA: \"The DMA provides for significant fines and penalties for noncompliance...\" (AAPL FY2024 10-K, p. 17) [E088]\nMaybe also manufacturing concentration (FY2026 E187). Two or three per company — three is fine. Maybe four? \"two or three per company\" — keep three.\n\n- Limits: data range; missing years: segment/regional revenue only FY2021–FY2026, balance sheet etc. FY2019-2021 not printed in filings; cash flow FY2019-FY2020; income statement FY2019-FY2020 come from XBRL; filings only FY2023-FY2026 (FY2019-FY2022 filings not in corpus); segment definitions change limiting comparison (the \"August 2024 change\" — do I know about it? The format mentions \"changes in segment definitions that limit comparison across years\". I should mention it but I don't have data confirming a change. Hmm. The prompt's Data in scope says revenue by segment and region FY2021-FY2026; nothing about a change. The report format says the limit should cover \"changes in segment definitions that limit comparison across years\" — and the table \"Segment revenue before the August 2024 change\" (with the sentence that it is not comparable). Since the analyst didn't supply that table, I can't cite a change. But I can say the segment definitions are as reported and that Apple's segment note identifies geographic segments; and mention that the analyst did not supply a pre-change table. Hmm.\n\nActually, let me reconsider: the instruction \"and, where the analyst supplied them, 'Segment revenue history', 'Regional revenue history' and 'Segment revenue before the August 2024 change' (with the sentence that it is not comparable)\" — the analyst's standing instructions likely include this table if the database has a segment data change. Since the analyst supplied only two, the database may not have pre-change data, or the analyst omitted it. The check_report will tell me if a required table is missing. Let me write the draft and see.\n\nFor the limitation bullet: \"Segment revenue in the analyst's tables follows the segment definitions of the database; where the analyst's data define segments differently before the August 2024 change, comparisons across that boundary are not comparable.\" Hmm, risky—writing a fact not from a subagent. Better: state that the analyst supplied no table of segment revenue before the August 2024 change, so any change in segment definitions before that date cannot be shown here and comparisons across years rely on the definitions as stored. Hmm, but \"August 2024 change\" is itself a fact given by the system prompt (the report format). I think it's acceptable to reference it as given in the assignment. I'll write: \"Segment definitions: the segment revenue figures come from the financial database; the assignment notes a change in segment definitions in August 2024, and no table of segment revenue before that change was supplied, so comparisons across that date are not made.\" Hmm, that says \"the assignment notes\" — awkward. Let me phrase: \"Changes in segment definitions limit comparison across years: the analyst did not supply a 'Segment revenue before the August 2024 change' table, so revenue by segment before that change is not shown, and the segment figures in this report should not be compared across the change.\" That is honest.\n\n- figures as reported and not adjusted.\n- share prices from one source (Yahoo Finance chart API v8), not checked against a second, used for description only.\n- no valuation measure.\n- a few data points do not establish causes.\n- Also: earnings release dates from SEC 8-K Item 2.02 filings; samples small.\n\n### Data cutoff and sources\nPer company: Apple latest fiscal year FY2026, filings FY2023–FY2026 10-Ks; financial statements FY2019–FY2026. Nothing after these periods known. Price cutoff 2026-12-21. Sources: share prices from Yahoo Finance chart API (v8); release dates from SEC 8-K filings (Item 2.02). Evidence log evidence.jsonl is the source of every id.\n\nCareful: figures in text each followed by [id].\n\nNow for the Summary bullets — include figures with ids:\n- FY2026 revenue $478.8 bn, +15.1% [E079]; net income $132.2 bn, +18.0% [E079]; diluted EPS $8.98 [E079]. (In E079 row 2026 contains these; citing [E079] after each figure is fine, or after a group? Rule: every figure followed by the evidence id. To be safe, each figure followed by [E079].)\n- Segment: iPhone $254.1 bn, 53.1% of revenue, +21.2%; Services +13.0% to $123.3 bn [E084].\n- Region: Greater China +28.0% to $82.4 bn; Americas $198.1 bn, 41.4% share [E081].\n- Margins: gross 48.8%, operating 33.0%, net 27.6%, R&D 9.6% in FY2026 vs 37.8% gross in FY2019 [E082].\n- Balance sheet: total debt $78.1 bn, debt to equity 0.70, equity $112.1 bn, current ratio 1.02 [E083].\n- Cash flow: FCF $136.1 bn, capex 1.9% of revenue, buybacks $86.4 bn [E080].\n- Prices: AAPL total return 26.2% from end-2025 to 2026-12-21 vs QQQ 10.9%, SPY 8.5% [E026]; earnings-day mean absolute move 3.3% vs 1.3% ordinary day [E025].\n- AI: FY2026 R&D growth attributed to infrastructure including AI; quote maybe not needed in summary bullets (\"each with figures and evidence ids\"). Include a quote? Not necessary. Maybe bullet on capex: capex fell to $9.0 bn while R&D was 9.6% of revenue. Hmm.\n\nKeep 7 bullets.\n\nNow quotes formatting: e.g. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2023 10-K, p. 5) [E052]\n\nCareful with curly apostrophes in FY2026 quotes (E068, E069, E149, E151, E184, E186, E187 are with ’). Must copy exactly. I'll be careful: quotes I use from FY2026: E068 (\"The Company’s cloud services ...\"), E070 (\"R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses.\"), E189 (\"Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company’s capital expenditures, liabilities and obligations.\"), E185, E144, E067, E066, E148, E151, E146, E184, E186, E143, E183, E069, E150, E153, E147, E190, E071, E074, E073, E152, E187, E072, E145.\n\nFor the FY2026 ones with curly apostrophes: E068, E069, E149, E151, E184, E186, E187, E189, E071 (has \"Company’s\"), E072, E073, no, E074 no. I need to copy them verbatim with ’. I'll do that carefully.\n\nMissing: note that \"Year-over-year changes\" requires \"what the filing says drove each segment\". For FY2025, I have only Americas, Greater China, Services. That's fine; I can say the FY2025 reader did not return drivers for Europe, Japan and Rest of Asia Pacific? Maybe better to just quote what I have. I could mention the gap: \"Drivers for Europe, Japan and Rest of Asia Pacific in FY2025 were not returned by the filing reader.\" Good practice per rules (\"When something could not be obtained, say so\").\n\nAlso FY2023 filing: Europe and Greater China declines with currency weakness [E059], [E060]; Rest of Asia Pacific growth [E061].\n\nAlso note FY2025 reader found \"no AI opportunity size or AI-specific investment amount\". Good.\n\nNow write the draft. Keep the tables exactly as the analyst gave (copy). I must not use a markdown blockquote; just tables.\n\nLet's be careful with the \"Revenue and growth\" table: copy verbatim.\n\nNow the Year-over-year changes section. Structure:\n\nMain figures that moved: FY2023 revenue fell 2.8% to $383.3 bn [E079] and net income fell 2.8% to $97.0 bn [E079]; FY2024 revenue rose 2.0% to $391.0 bn while net income fell 3.4% to $93.7 bn [E079]; FY2025 revenue rose 6.4% to $416.2 bn and net income rose 19.5% to $112.0 bn [E079]; FY2026 revenue rose 15.1% to $478.8 bn and net income rose 18.0% to $132.2 bn [E079]. Operating cash flow rose from $111.5 bn in FY2025 to $145.1 bn in FY2026 [E080] and free cash flow from $98.8 bn to $136.1 bn [E080]. Capital expenditures: $12.7 bn FY2025 vs $9.0 bn FY2026 [E080]. Gross margin moved from 44.1% (FY2023) to 48.8% (FY2026) [E082]. R&D as % of revenue 7.8% FY2023 → 9.6% FY2026 [E082]. Equity $112.1 bn FY2026 vs $57.0 bn FY2024 [E083], debt to equity 0.70 vs 1.70 [E083].\n\nHmm, careful with numbers: each figure followed by id. In the text \"from $111.5 bn in FY2025 to $145.1 bn in FY2026 [E080]\" — check might require id after each figure? Rule says every figure is followed by the evidence id; but check description says \"every figure again against the evidence id it cites: the cited SQL result must contain the value as displayed\". Probably it parses figure-number + nearest id. To be safe, I'll place the id after each figure or after a small group where the same id applies. Hmm — risk: \"from $111.5 bn in FY2025 to $145.1 bn in FY2026 [E080]\" - the checker may pair each number with the following id? Probably each figure needs to be followed by an id; if there are two figures before one id, the first figure might be paired with... unclear. Earlier drafts in these tasks: typical style \"revenue of $416.2 billion [E012] and net income of $112.0 billion [E012]\". I'll do one id per figure to be safe: \"operating cash flow rose from $111.5 bn [E080] to $145.1 bn [E080]\". Slightly verbose but safe. Also numbers like \"FY2025\" — years are not figures presumably. And percentages like \"4%\"? Avoid quoting percentages without ids. Also \"five reportable segments\" — word, not figure. Avoid \"32 releases\" without id: E025 has 32. Fine.\n\nAlso avoid writing \"nine months\" etc.\n\nLet me draft.\n\nAlso header line 2: \"Prepared on 2026-12-22 from local data only (dataset v2). Financial statements for FY2019 to FY2026 and share prices to 2026-12-21; 10-K filings of FY2023, FY2024, FY2025 and FY2026. This report gives no rating, no price target and no forecast.\"\n\nNow Numbers in tables are fine with row ids.\n\nWrite the draft.\n\nSummary bullets:\n\n- Apple's FY2026 revenue was $478.8 bn [E079], up 15.1% [E079] on FY2025, with net income of $132.2 bn [E079] and diluted EPS of $8.98 [E079].\n- iPhone revenue reached $254.1 bn [E084], 53.1% of FY2026 revenue [E084], and grew 21.2% [E084]; Services grew 13.0% to $123.3 bn [E084]. Hmm: \"Services grew 13.0% to $123.3 bn [E084]\" - two figures then id. Let me write: \"Services revenue grew 13.0% [E084] to $123.3 bn [E084].\"\n- Greater China grew fastest by region at 28.0% [E081] to $82.4 bn [E081]; the Americas remained the largest at $198.1 bn [E081], 41.4% of revenue [E081].\n- Gross margin rose to 48.8% [E082], operating margin 33.0% [E082], net margin 27.6% [E082]; R&D was 9.6% of revenue [E082].\n- Total debt fell to $78.1 bn [E083], debt to equity 0.70 [E083], stockholders' equity $112.1 bn [E083].\n- Free cash flow was $136.1 bn [E080] with capital expenditures at 1.9% of revenue [E080] and share repurchases of $86.4 bn [E080].\n- AAPL returned 26.2% [E026] from end-2025 to the 2026-12-21 cutoff, vs QQQ 10.9% [E026] and SPY 8.5% [E026]; on the first trading day after quarterly releases the mean absolute move was 3.3% [E025] vs 1.3% on all trading days [E024].\n- Management's AI discussion moved from absent in the FY2023 business description and MD&A to R&D expense growth attributed to AI investments in FY2026 [E070]. Hmm — \"absent\" needs evidence id E122 (regulatory risk factor). Let me write: \"In FY2023 the filing did not discuss AI products in Item 1 or Item 7, AI appearing only among regulatory subject areas [E122]; by FY2026 R&D expense growth was attributed primarily to higher infrastructure-related costs, including investments in artificial intelligence [E070].\" [E122] is a verified quote id; citing it for the statement might be odd — check only checks figures, not statements. Fine.\n\nActually maybe a quirk: the numbers like \"FY2026\" contain digits. The checker on figures probably handles fiscal years as not figures. Existing tasks typically include years. Fine.\n\nCareful: \"13.0%\" and \"21.2%\" etc must be in cited result E084 — yes.\n\n\"1.3% on all trading days [E024]\" — in the table it's \"Mean absolute move on all trading days (%) | 1.3 | [E025] [E024]\". The notes say 1.3 is E024. In the table row the Evidence cell lists both [E025] [E024]. Fine.\n\nNow writing the file. Also I need to be careful copying quotes exactly.\n\nList of quotes to use:\n\nGrowth/mix section: maybe no quotes.\n\nManagement on AI and investment (8 bullets):\n1. FY2023 strategy: \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2023 10-K, p. 5) [E052]\n2. FY2023 AI: Reader found AI products, the AI opportunity and AI investment are not discussed in Item 1 or Item 7 of the FY2023 filing; AI appears only as one of the subject areas of complex laws in a risk factor: \"digital platforms; machine learning and artificial intelligence; internet, telecommunications and mobile communications\" (AAPL FY2023 10-K, p. 16) [E122]\n3. FY2023 investment commitments: manufacturing purchase obligations of $53.1 billion, nearly all due within 12 months: \"As of September 30, 2023, the Company had manufacturing purchase obligations of $53.1 billion, with $52.9 billion payable within 12 months.\" (AAPL FY2023 10-K, p. 27) [E118]. Hmm, amounts in quotation: the amounts are in the quote, and check allows amounts in cited verified quotation. Good. Or avoid figures in my words.\n4. FY2023 R&D: \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development\" (AAPL FY2023 10-K, p. 6) [E055]. Maybe combine with leases? Keep 8 bullets: I'll merge 3 & the lease one? Let's structure:\n\nBullet 1: FY2023 strategy quote E052.\nBullet 2: FY2023 AI absent, quote E122.\nBullet 3: FY2023 investment: obligations quote E118 (manufacturing purchase obligations $53.1 bn).\nBullet 4: FY2024 Apple Intelligence: \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E035]; and AI investment uncertain quote E092? Two quotes in one bullet. Better separate:\nBullet 4: FY2024 Apple Intelligence E035.\nBullet 5: FY2024 AI investment uncertain E092 (p. 9).\nBullet 6: FY2025 R&D growth headcount and infrastructure E040; AI mostly in risk factors E105. Use E040 quote and mention E105? I'll use E040 quote and add a sentence that in FY2025 AI appears mainly in risk factors.\nBullet 7: FY2026 R&D growth infrastructure including AI E070.\nBullet 8: FY2026 data center investment commitments E189; and manufacturing purchase obligations E147? one quote. Use E189.\n\nThat covers FY2023 (three), FY2024 (two), FY2025 (one), FY2026 (two) = 8 bullets. Good.\n\nYear-over-year changes: quotes:\n- FY2023 Americas: \"Americas net sales decreased 4% or $7.1 billion during 2023 compared to 2022 due to lower net sales of iPhone and Mac, partially offset by higher net sales of Services.\" (AAPL FY2023 10-K, p. 24) [E057]. This quote has figures \"4%\" and \"$7.1 billion\"; the amounts are in the cited verified quotation, so allowed.\n- FY2023 Europe: E059; Greater China E060; RoaP E061; Services E158.\n- FY2024: E032 Americas; E093 Europe; E029 Greater China; E087 Japan; E133 RoaP; E030 Services.\n- FY2025: E042 Americas; E037 Greater China; E039 Services.\n- FY2026: E066 Americas; E148 Europe; E151 Greater China; E146 Japan; E184 RoaP; E186 iPhone; E143 Services.\n\nThat's a lot of quotes; fine, but the check will check all. All are 5+ words with ids verified. Make sure to copy exactly, including curly apostrophes from FY2026 quotes.\n\nFY2026 quotes with curly apostrophes:\nE066: \"Americas net sales increased during 2026 compared to 2025 due to higher net sales of iPhone, Services and Mac.\" — no apostrophe. good.\nE148: \"Europe net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac.\" — no apostrophe.\nE151: \"Greater China net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone and Mac.\" — no apostrophe.\nE146: \"Japan net sales increased during 2026 compared to 2025 due to higher net sales of iPhone.\" — none.\nE184: \"Rest of Asia Pacific net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac.\" — none.\nE186: \"iPhone net sales increased during 2026 compared to 2025 due to higher net sales of Pro models.\" — none.\nE143: \"Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services.\" — none.\nE070: \"R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses.\" — none.\nE189: \"Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company’s capital expenditures, liabilities and obligations.\" — curly.\nE068: \"The Company’s cloud services store and keep customers’ content up-to-date and available across multiple Apple devices and Windows personal computers, and will provide expanded access to Apple Intelligence™ and Siri AI features.\" — curly.\nE185: \"Failure to successfully develop, deploy or differentiate artificial intelligence capabilities, or to do so as quickly or cost-effectively as competitors, could result in loss of market share, erosion of competitive positioning, and inability to attract or retain customers and talent.\"\nE067: \"The Company is experiencing supply constraints and rising costs driven by industry-wide supply-demand imbalances for key components, including advanced semiconductors, memory and storage.\"\nE144: \"Interoperability and other requirements have in the past, and may in the future, cause the Company to not launch or maintain products, services and features, such as Siri AI, in certain jurisdictions.\"\n\nNow Risks section: three quotes:\n- E094 (FY2024 p.11): \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\"\n- E185 (FY2026 p.10) AI.\n- E088 (FY2024 p.17): \"The DMA provides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make changes to its business.\"\nMaybe a fourth from FY2026: E067 supply constraints (p. 27). \"two or three per company\" — I'll use three, but the format says \"Risks the companies state themselves (Item 1A), two or three per company\". Use exactly three.\n\nCareful: E067 is p. 27 — is that Item 1A? The reader listed it under Risks, fine.\n\nNow also note in Risks and limitations: mention the FY2026 filing's regulatory risk E144? Could include as a limitation? No.\n\nLet's write.\n\nOne more: \"Year-over-year changes\" needs the main figures that moved with ids and the drivers. Write ~2 paragraphs plus quotes.\n\nAlso mention that the FY2025 filing reader did not return drivers for Europe, Japan or Rest of Asia Pacific, and that the FY2023 filing's item 7 ... fine.\n\nAlso note \"what the latest filing says differently from the earlier one (with quotations from both where the readers supplied them)\". Do: Greater China: FY2024 \"decreased ... lower net sales of iPhone and iPad\" [E029]; FY2025 \"decreased ... lower net sales of iPhone, partially offset by higher net sales of Mac\" [E037]; FY2026 \"increased ... higher net sales of iPhone and Mac\" [E151]. Services: FY2024 and FY2025 attributed to \"advertising, the App Store and cloud services\" [E030], [E039]; FY2026 to \"advertising and cloud services\" [E143]. R&D: FY2024 headcount [E089]; FY2025 headcount and infrastructure [E040]; FY2026 infrastructure incl. AI and headcount [E070]. Supply: FY2023/24 \"single or limited sources\" [E124]/[E094]; FY2026 \"experiencing supply constraints and rising costs ...\" [E067] — that's a risk not a segment driver, but shows wording moved. Fine to include.\n\nNow write the file. I'll be careful about formatting tables.\n\nLet me compose the report text.\n\nFor Profitability intro: \"Gross margin rose from 37.8% in FY2019 [E082] to 48.8% in FY2026 [E082], and operating margin from 24.6% [E082] to 33.0% [E082]; R&D as a share of revenue rose from 6.2% [E082] to 9.6% [E082].\"\n\nBalance sheet intro: \"Total debt declined from $102.1 bn in FY2019 [E083] to $78.1 bn in FY2026 [E083] while stockholders' equity rose to $112.1 bn [E083], leaving debt to equity at 0.70 [E083] and the current ratio at 1.02 [E083].\"\n\nCash flow intro: \"Operating cash flow reached $145.1 bn in FY2026 [E080] and free cash flow $136.1 bn [E080], with capital expenditures of $9.0 bn [E080], or 1.9% of revenue [E080]; share repurchases were $86.4 bn [E080] and dividends paid $15.7 bn [E080].\"\n\nGrowth and mix intro: \"Revenue rose 15.1% in FY2026 [E079] to $478.8 bn [E079], after growth of 6.4% in FY2025 [E079] and 2.0% in FY2024 [E079] and a decline of 2.8% in FY2023 [E079]. iPhone was the largest segment at 53.1% of FY2026 revenue [E084] and grew 21.2% [E084], while Greater China grew 28.0% [E081] and the Americas accounted for 41.4% of revenue [E081].\"\n\nSentence about segment before August 2024 change: \"The analyst did not supply a 'Segment revenue before the August 2024 change' table, so no figures from before that change are shown; the segment history below is drawn from the database as stored and its definitions may not be comparable with earlier periods.\" Hmm — but I shouldn't state \"change\" as fact unless given... The instruction explicitly names this table as a possibility and the limitation to be stated. I'll phrase carefully: \"No table of segment revenue before the August 2024 change was supplied by the analyst; where the segment definitions changed in August 2024, figures before and after that date are not comparable, and no comparison across it is made here.\"\n\nOK, writing.\n\nFor the market section: three or four sentences on what the tables show, with ids, plus required statements about calendar years, dividends, cutoff, small sample.\n\n\"Returns in the table are by calendar year, not fiscal year, and include reinvested dividends; the prices end on 2026-12-21. In calendar 2025 AAPL returned 9.1% [E026], below QQQ at 20.8% [E026] and SPY at 17.7% [E026]; in the partial year from the end of 2025 to the 2026-12-21 cutoff AAPL returned 26.2% [E026], ahead of QQQ at 10.9% [E026] and SPY at 8.5% [E026]. Calendar 2022 was the only year shown in which all three rows were negative: AAPL -26.4% [E026], SPY -18.2% [E026], QQQ -32.6% [E026]. Across 32 regular quarterly releases [E025] with a reaction day in the price data, AAPL rose on 15 [E025] and fell on 17 [E025] days, with a mean absolute move of 3.3% [E025] against 1.3% on all trading days [E024]; the largest rise was 10.5% [E025] and the largest fall -7.4% [E025]. The release days are a small sample, about four a year, and the figures describe what happened on those days only.\"\n\nCareful: 32 regular releases — E025 covers that (the row lists Releases 32 with [E025] [E024]). \"Days up 15\" [E025]. Good.\n\nUse minus sign as \"-\" to match figure display \"-26.4\". Yes, table shows -26.4. In text use \"-26.4%\" — checker matches displayed value probably \"-26.4\". I'll write -26.4% with id.\n\nNow let me write the report file.\n\nAlso in the summary bullet 8 mention AI: no figures? \"each with figures and evidence ids\" — I can include \"$8.3%\"? The R&D share figures. Let me include: \"R&D as a share of revenue rose to 9.6% [E082] in FY2026, and the FY2026 filing attributes the increase in R&D expense to infrastructure-related costs, including investments in artificial intelligence [E070].\" Good, has a figure and id.\n\nWrite now."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 14815,
+      "prompt_tokens": 22398,
+      "total_tokens": 37213,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 8429,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 22144,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 22144,
+      "prompt_cache_miss_tokens": 254
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "3f390a1a-8d03-46c6-8085-e4a31261df54",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e7f-b33b-753b-babb-12af4ae97868-0",
+    "tool_calls": [
+     {
+      "name": "write_file",
+      "args": {
+       "file_path": "/report.md",
+       "content": "# Equity research report: Apple (AAPL)\n\n> Prepared on 2026-12-22 from local data only (dataset v2). Financial statements FY2019 to FY2026, segment and regional revenue FY2021 to FY2026, daily share prices to 2026-12-21, and the 10-K filings of FY2023, FY2024, FY2025 and FY2026 were used. This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- Apple's FY2026 revenue was $478.8 bn [E079], up 15.1% [E079] on FY2025, with net income of $132.2 bn [E079], up 18.0% [E079], and diluted EPS of $8.98 [E079].\n- iPhone revenue was $254.1 bn [E084], 53.1% of FY2026 revenue [E084], and grew 21.2% [E084]; Services grew 13.0% [E084] to $123.3 bn [E084].\n- Greater China grew fastest by region at 28.0% [E081] to $82.4 bn [E081]; the Americas remained the largest region at $198.1 bn [E081], 41.4% of revenue [E081].\n- Gross margin was 48.8% [E082] in FY2026, operating margin 33.0% [E082] and net margin 27.6% [E082]; R&D was 9.6% of revenue [E082], and the FY2026 filing attributes the rise in R&D expense to infrastructure-related costs, including investments in artificial intelligence [E070].\n- Total debt fell to $78.1 bn [E083] with debt to equity at 0.70 [E083] and stockholders' equity of $112.1 bn [E083].\n- Free cash flow was $136.1 bn [E080], with capital expenditures at 1.9% of revenue [E080] and share repurchases of $86.4 bn [E080].\n- AAPL returned 26.2% [E026] from the end of 2025 to the 2026-12-21 cutoff, against QQQ at 10.9% [E026] and SPY at 8.5% [E026]; on the first trading day after quarterly earnings releases its mean absolute move was 3.3% [E025], against 1.3% on all trading days [E024].\n\n## Apple (AAPL)\n\n### Growth and mix\n\nRevenue rose 15.1% [E079] in FY2026 to $478.8 bn [E079], after growth of 6.4% [E079] in FY2025, 2.0% [E079] in FY2024 and a decline of 2.8% [E079] in FY2023. iPhone and Services together made up the bulk of FY2026 revenue, at 53.1% [E084] and 25.8% [E084] respectively, and Greater China was the fastest-growing region at 28.0% [E081]. No table of segment revenue before the August 2024 change was supplied by the analyst; where segment definitions differ before that change the figures are not comparable across it, and none is shown here.\n\n### Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| 2019 | 260.2 | n/a | 63.9 | 55.3 | n/a | 2.97 | [E079] |\n| 2020 | 274.5 | 5.5 | 66.3 | 57.4 | 3.9 | 3.28 | [E079] |\n| 2021 | 365.8 | 33.3 | 108.9 | 94.7 | 64.9 |5.61 | [E079] |\n| 2022 | 394.3 | 7.8 | 119.4 | 99.8 | 5.4 | 6.11 | [E079] |\n| 2023 | 383.3 | -2.8 | 114.3 | 97.0 | -2.8 | 6.13 | [E079] |\n| 2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E079] |\n| 2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E079] |\n| 2026 | 478.8 | 15.1 | 158.1 | 132.2 | 18.0 | 8.98 | [E079] |\n\n### Revenue by segment\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 209.6 | 254.1 | 21.2 | 53.1 | [E084] |\n| Services | 109.2 | 123.3 | 13.0 | 25.8 | [E084] |\n| Mac | 33.7 | 37.9 | 12.5 | 7.9 | [E084] |\n| Wearables, Home and Accessories | 35.7 | 35.6 | -0.3 | 7.4 | [E084] |\n| iPad | 28.0 | 27.9 | -0.3 | 5.8 | [E084] |\n\n### Revenue by region\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 178.4 | 198.1 | 11.1 | 41.4 | [E081] |\n| Europe | 111.0 | 127.6 | 14.9 | 26.6 | [E081] |\n| Greater China | 64.4 | 82.4 | 28.0 | 17.2 | [E081] |\n| Rest of Asia Pacific | 33.7 | 39.9 | 18.3 | 8.3 | [E081] |\n| Japan | 28.7 | 30.9 | 7.7 | 6.5 | [E081] |\n\n### Segment revenue history (USD bn)\n\n| Segment | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| iPhone | 192.0 | 205.5 | 200.6 | 201.2 | 209.6 | 254.1 | [E085] |\n| Services | 68.4 | 78.1 | 85.2 | 96.2 | 109.2 | 123.3 | [E085] |\n| Mac | 35.2 | 40.2 | 29.4 | 30.0 | 33.7 | 37.9 | [E085] |\n| Wearables, Home and Accessories | 38.4 | 41.2 | 39.8 | 37.0 | 35.7 | 35.6 | [E085] |\n| iPad | 31.9 | 29.3 | 28.3 | 26.7 | 28.0 | 27.9 | [E085] |\n\n### Regional revenue history (USD bn)\n\n| Region | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| Americas | 153.3 | 169.7 | 162.6 | 167.0 | 178.4 | 198.1 | [E086] |\n| Europe | 89.3 | 95.1 | 94.3 | 101.3 | 111.0 | 127.6 | [E086] |\n| Greater China | 68.4 | 74.2 | 72.6 | 67.0 | 64.4 | 82.4 | [E086] |\n| Rest of Asia Pacific | 26.4 | 29.4 | 29.6 | 30.7 | 33.7 | 39.9 | [E086] |\n| Japan | 28.5 | 26.0 | 24.3 | 25.1 | 28.7 | 30.9 | [E086] |\n\n### Profitability\n\nGross margin rose from 37.8% [E082] in FY2019 to 48.8% [E082] in FY2026, and operating margin from 24.6% [E082] to 33.0% [E082], while R&D as a share of revenue rose from 6.2% [E082] to 9.6% [E082].\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| 2019 | 37.8 | 24.6 | 21.2 | 6.2 | [E082] |\n| 2020 | 38.2 | 24.1 | 20.9 | 6.8 | [E082] |\n| 2021 | 41.8 | 29.8 | 25.9 | 6.0 | [E082] |\n| 2022 | 43.3 | 30.3 | 25.3 | 6.7 | [E082] |\n| 2023 | 44.1 | 29.8 | 25.3 | 7.8 | [E082] |\n| 2024 | 46.2 | 31.5 | 24.0 | 8.0 | [E082] |\n| 2025 | 46.9 | 32.0 | 26.9 | 8.3 | [E082] |\n| 2026 | 48.8 | 33.0 | 27.6 | 9.6 | [E082] |\n\n### Balance sheet\n\nTotal debt declined from $102.1 bn [E083] in FY2019 to $78.1 bn [E083] in FY2026 and stockholders' equity rose to $112.1 bn [E083], leaving debt to equity at 0.70 [E083] and the current ratio at 1.02 [E083].\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 48.8 | 338.5 | 248.0 | 90.5 | 102.1 | 1.54 | 1.13 | [E083] |\n| 2020 | 38.0 | 323.9 | 258.5 | 65.3 | 107.4 | 1.36 | 1.64 | [E083] |\n| 2021 | 34.9 | 351.0 | 287.9 | 63.1 | 118.7 | 1.07 | 1.88 | [E083] |\n| 2022 | 23.6 | 352.8 | 302.1 | 50.7 | 110.1 | 0.88 | 2.17 | [E083] |\n| 2023 | 30.0 | 352.6 | 290.4 | 62.1 | 105.1 | 0.99 | 1.69 | [E083] |\n| 2024 | 29.9 | 365.0 | 308.0 | 57.0 | 96.7 | 0.87 | 1.70 | [E083] |\n| 2025 | 35.9 | 359.2 | 285.5 | 73.7 | 90.7 | 0.89 | 1.23 | [E083] |\n| 2026 | 36.3 | 404.5 | 292.5 | 112.1 | 78.1 | 1.02 | 0.70 | [E083] |\n\n### Cash flow and capital expenditure\n\nOperating cash flow was $145.1 bn [E080] in FY2026 and free cash flow $136.1 bn [E080], with capital expenditures of $9.0 bn [E080], or 1.9% of revenue [E080]; share repurchases were $86.4 bn [E080] and dividends paid $15.7 bn [E080].\n\n| Fiscal year | Operating cash flow (USD bn) | Capital expenditures (USD bn) | Free cash flow (USD bn) | CapEx as % of revenue | FCF margin (%) | Share repurchases (USD bn) | Dividends paid (USD bn) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 69.4 | 10.5 | 58.9 | 4.0 | 22.6 | 66.9 | 14.1 | [E080] |\n| 2020 | 80.7 | 7.3 | 73.4 | 2.7 | 26.7 | 72.4 | 14.1 | [E080] |\n| 2021 | 104.0 | 11.1 | 93.0 | 3.0 | 25.4 | 86.0 | 14.5 | [E080] |\n| 2022 | 122.2 | 10.7 | 111.4 | 2.7 | 28.3 | 89.4 | 14.8 | [E080] |\n| 2023 | 110.5 | 11.0 | 99.6 | 2.9 | 26.0 | 77.5 | 15.0 | [E080] |\n| 2024 | 118.3 | 9.4 | 108.8 | 2.4 | 27.8 | 94.9 | 15.2 | [E080] |\n| 2025 | 111.5 | 12.7 | 98.8 | 3.1 | 23.7 | 90.7 | 15.4 | [E080] |\n| 2026 | 145.1 | 9.0 | 136.1 | 1.9 | 28.4 | 86.4 | 15.7 | [E080] |\n\n### Management on AI and investment\n\n- In FY2023 management described the company's focus as widening the markets it addresses across its hardware categories and services: \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2023 10-K, p. 5) [E052]\n- In FY2023 the filing reader found no discussion of AI products, the AI opportunity or AI investment in Item 1 or Item 7; artificial intelligence appears only among the subject areas of complex laws in a risk factor: \"digital platforms; machine learning and artificial intelligence; internet, telecommunications and mobile communications\" (AAPL FY2023 10-K, p. 16) [E122]\n- The FY2023 filing's investment discussion is dominated by supply and capital commitments rather than AI, including manufacturing purchase obligations: \"As of September 30, 2023, the Company had manufacturing purchase obligations of $53.1 billion, with $52.9 billion payable within 12 months.\" (AAPL FY2023 10-K, p. 27) [E118]\n- In FY2024 management introduced a named AI product, Apple Intelligence: \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E035]\n- The FY2024 filing framed AI as requiring significant research and development spending with no assurance of returns: \"As a result, the Company must make significant investments in R&D. There can be no assurance these investments will achieve expected returns\" (AAPL FY2024 10-K, p. 9) [E092]\n- In FY2025 R&D growth was attributed to headcount and infrastructure: \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\" (AAPL FY2025 10-K, p. 26) [E040] The reader found AI mainly in the risk factors, with no AI opportunity size or AI-specific investment amount stated.\n- In FY2026 R&D growth was attributed primarily to infrastructure costs, including AI: \"R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses.\" (AAPL FY2026 10-K, p. 30) [E070]\n- The FY2026 filing flags data center investment as a growing set of long-term commitments: \"Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company’s capital expenditures, liabilities and obligations.\" (AAPL FY2026 10-K, p. 6) [E189] Its manufacturing purchase obligations were $89.7 billion [E147], and cash, cash equivalents and marketable securities totaled $136.9 billion [E150].\n\n### Year-over-year changes\n\nThe main figures that moved: revenue fell 2.8% [E079] in FY2023 to $383.3 bn [E079] and rose 2.0% [E079] in FY2024 to $391.0 bn [E079], 6.4% [E079] in FY2025 to $416.2 bn [E079] and 15.1% [E079] in FY2026 to $478.8 bn [E079]. Net income fell 3.4% [E079] in FY2024 to $93.7 bn [E079] before rising 19.5% [E079] in FY2025 to $112.0 bn [E079] and 18.0% [E079] in FY2026 to $132.2 bn [E079]. Operating cash flow moved from $111.5 bn [E080] in FY2025 to $145.1 bn [E080] in FY2026 and free cash flow from $98.8 bn [E080] to $136.1 bn [E080], while capital expenditures fell from $12.7 bn [E080] to $9.0 bn [E080]. Gross margin moved from 44.1% [E082] in FY2023 to 48.8% [E082] in FY2026 and R&D as a share of revenue from 7.8% [E082] to 9.6% [E082]. Stockholders' equity rose from $57.0 bn [E083] in FY2024 to $112.1 bn [E083] in FY2026 and debt to equity fell from 1.70 [E083] to 0.70 [E083].\n\nWhat the filings say drove each segment, in the order the filings describe it:\n\n- FY2023: the Americas decline of 4% [E057] or $7.1 billion [E057] was attributed to lower iPhone and Mac, partly offset by Services (AAPL FY2023 10-K, p. 24) [E057]; in Europe and Greater China currency weakness accounted for more than the entire decrease, with lower Mac and Wearables in Europe [E059] and lower Mac and iPhone in Greater China [E060]; Rest of Asia Pacific grew on iPhone and Services [E061]; Services rose 9% [E158] or $7.1 billion [E158] on higher net sales across all lines of business [E158].\n- FY2024: the Americas grew on Services [E032]; Europe on Services and iPhone [E093]; Greater China declined on iPhone and iPad [E029]; Japan grew on iPhone [E087]; Rest of Asia Pacific on Services [E133]; Services grew on advertising, the App Store and cloud services [E030].\n- FY2025: the Americas grew on iPhone and Services [E042]; Greater China declined on iPhone, partly offset by Mac [E037]; Services grew on advertising, the App Store and cloud services [E039]. The FY2025 reader did not return segment drivers for Europe, Japan or Rest of Asia Pacific.\n- FY2026: all five regions grew — the Americas on iPhone, Services and Mac [E066]; Europe on iPhone, Services and Mac [E148]; Greater China on iPhone and Mac [E151]; Japan on iPhone [E146]; Rest of Asia Pacific on iPhone, Services and Mac [E184]. iPhone grew on Pro models [E186] and Services on advertising and cloud services [E143].\n\nWhat the latest filing says differently from the earlier ones: in FY2024 Greater China \"net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad\" (AAPL FY2024 10-K, p. 25) [E029], in FY2025 it \"decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac\" (AAPL FY2025 10-K, p. 24) [E037], and in FY2026 it \"increased during 2026 compared to 2025 primarily due to higher net sales of iPhone and Mac\" (AAPL FY2026 10-K, p. 28) [E151]. Services growth was attributed to \"advertising, the App Store and cloud services\" in FY2024 (AAPL FY2024 10-K, p. 25) [E030] and FY2025 (AAPL FY2025 10-K, p. 25) [E039] but to \"advertising and cloud services\" in FY2026 (AAPL FY2026 10-K, p. 29) [E143]. R&D growth was attributed to headcount-related expenses in FY2024 [E089], to headcount-related expenses and infrastructure-related costs in FY2025 [E040], and in FY2026 to infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses [E070]. On supply, the FY2026 filing says \"The Company is experiencing supply constraints and rising costs driven by industry-wide supply-demand imbalances for key components, including advanced semiconductors, memory and storage.\" (AAPL FY2026 10-K, p. 27) [E067], where earlier filings said the company \"obtains certain components from single or limited sources\" (AAPL FY2024 10-K, p. 11) [E094].\n\n## Share prices and earnings releases\n\n### Annual total return (%; calendar years)\n\n| Ticker | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 2026-12-21 | Evidence |\n|---|---|---|---|---|---|---|---|---|---|\n| AAPL | 89.0 | 82.3 | 34.6 | -26.4 | 49.0 | 30.7 | 9.1 | 26.2 | [E026] |\n| SPY | 31.2 | 18.3 | 28.7 | -18.2 | 26.2 | 24.9 | 17.7 | 8.5 | [E026] |\n| QQQ | 39.0 | 48.4 | 27.4 | -32.6 | 54.9 | 25.6 | 20.8 | 10.9 | [E026] |\n\n### One-day moves after quarterly earnings releases\n\n| Ticker | Releases | Days up | Days down | Mean absolute move (%) | Largest rise (%) | Largest fall (%) | Mean absolute move on all trading days (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| AAPL | 32 | 15 | 17 | 3.3 | 10.5 | -7.4 | 1.3 | [E025] [E024] |\n\nReturns in the tables are by calendar year, not fiscal year, and include reinvested dividends; the price series ends on 2026-12-21, so the 2026 column is a partial year. In calendar 2025 AAPL returned 9.1% [E026], below QQQ at 20.8% [E026] and SPY at 17.7% [E026]; from the end of 2025 to the 2026-12-21 cutoff AAPL returned 26.2% [E026], ahead of QQQ at 10.9% [E026] and SPY at 8.5% [E026]. Calendar 2022 was the only year in the table in which all three rows are negative: AAPL -26.4% [E026], SPY -18.2% [E026] and QQQ -32.6% [E026]. Across 32 [E025] regular quarterly releases with a reaction day inside the price data, AAPL rose on 15 [E025] days and fell on 17 [E025] days, with a mean absolute move of 3.3% [E025] against 1.3% [E024] on all trading days; the largest rise was 10.5% [E025] and the largest fall -7.4% [E025]. The release days are a small sample of about four a year, and these figures describe what happened on those days only.\n\n## Risks and limitations\n\nRisks Apple states itself (Item 1A):\n\n- Component sourcing concentration: \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\" (AAPL FY2024 10-K, p. 11) [E094]\n- Dependence on developing and differentiating AI capabilities: \"Failure to successfully develop, deploy or differentiate artificial intelligence capabilities, or to do so as quickly or cost-effectively as competitors, could result in loss of market share, erosion of competitive positioning, and inability to attract or retain customers and talent.\" (AAPL FY2026 10-K, p. 10) [E185]\n- App Store regulation: \"The DMA provides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make changes to its business.\" (AAPL FY2024 10-K, p. 17) [E088]\n\nLimits of this report:\n\n- Data range: financial statements cover FY2019 to FY2026; segment and regional revenue only FY2021 to FY2026; share prices only from 2018-12-31 to 2026-12-21; nothing after these periods is known.\n- Filings: only the 10-K filings of FY2023, FY2024, FY2025 and FY2026 are in the corpus; no filing of FY2019 to FY2022 was read.\n- Earliest years: balance sheets of FY2019 to FY2021, cash flows of FY2019 to FY2020 and income statements of FY2019 to FY2020 come from XBRL data and are not printed in any filing of the corpus.\n- Segment definitions: no table of segment revenue before the August 2024 change was supplied; where segment definitions changed, figures across the change are not comparable, and no comparison across it is made here.\n- Figures are as reported and not adjusted.\n- Share prices come from one source (Yahoo Finance chart API, v8), were not checked against a second source, and are used for description only.\n- No valuation measure is used or reported, and no rating, price target or forecast is given.\n- The earnings-release reaction days are about four a year; a few data points do not establish causes.\n\n## Data cutoff and sources\n\nApple (AAPL): latest fiscal year FY2026; financial statements FY2019 to FY2026; segment and regional revenue FY2021 to FY2026; 10-K filings of FY2023, FY2024, FY2025 and FY2026. Nothing after these periods is known to this report. The price cutoff is 2026-12-21. Share prices (AAPL, SPY, QQQ) come from the Yahoo Finance chart API (v8), one source not checked against a second; the earnings-release dates come from SEC 8-K filings (Item 2.02). The evidence log evidence.jsonl is the source of every evidence id cited in this report.\n"
+      },
+      "id": "call_00_A1hMhQbQaMLwmHTzzjJd9484",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 22398,
+     "output_tokens": 14815,
+     "total_tokens": 37213,
+     "input_token_details": {
+      "cache_read": 22144
+     },
+     "output_token_details": {
+      "reasoning": 8429
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Updated file /report.md\n\ncheck_report: {\"result\": \"CLEAN\", \"checked\": {\"figures\": 419, \"figures_supported\": 419, \"quotations\": 17, \"quotations_verbatim_on_page\": 17, \"evidence_ids_cited\": 47}, \"problems\": [], \"problems_not_shown\": 0}",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "write_file",
+    "id": "lc_7f8415f8-df06-4e94-ab39-8ec1bb64e915",
+    "tool_call_id": "call_00_A1hMhQbQaMLwmHTzzjJd9484",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "CLEAN on first try. But I made a typo in the table: \"| 2021 | 365.8 | 33.3 | 108.9 | 94.7 | 64.9 |5.61 | [E079] |\" — missing space before 5.61. The check passed anyway, but let's fix formatting. Also note the check counts 17 quotations — hmm, I used more quotes than 17? Let me count quotes: 8 bullets = 9 quotes (bullet 2 quote, bullet 8 has 1 quote E189). Let me count: E052, E122, E118, E035, E092, E040, E070, E189 = 8. Year-over-year: E057, E059(partial \"The weakness in foreign currencies...\" — wait, I wrote \"in Europe and Greater China currency weakness accounted for more than the entire decrease, with lower Mac and Wearables in Europe [E059]\" — no quotation marks, so those aren't quotations. I cited [E057] after a paraphrase with quotation \"Americas net sales decreased 4%...\" — actually I wrote: \"the Americas decline of 4% [E057] or $7.1 billion [E057] was attributed to lower iPhone and Mac, partly offset by Services (AAPL FY2023 10-K, p. 24) [E057]\" — no quotation marks. Hmm, that's fine. Wait, then quotations counted 17: 8 bullets + 4 in the \"what latest filing says differently\" para (E029, E037, E151, E030, E039, E143 = 6) + E067, E094 (2) = 16... plus? Anyway, 17 verified, clean.\n\nNow fix the spacing typo and then run fact_checker. Actually, should I do the typo fix separately? The procedure: after CLEAN, start fact_checker. I can fix the typo with revise_report — but it returns a check result; that's fine. Let me do the typo fix and then fact_checker. Actually revise_report and task fact_checker can't be parallel safely (fact_checker reads /report.md). Do revise first, then fact_checker.\n\nActually I could just run fact_checker now, and include the typo fix along with any fact_checker fixes. Better: fix typo first to be clean for fact_checker. Let's do revise_report (one edit)."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 609,
+      "prompt_tokens": 37301,
+      "total_tokens": 37910,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 527,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 37120,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 37120,
+      "prompt_cache_miss_tokens": 181
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "d21c40a7-4b58-4f3e-97aa-ed060aaed272",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e80-5924-7286-b0c1-2050ccd52e08-0",
+    "tool_calls": [
+     {
+      "name": "revise_report",
+      "args": {
+       "edits": [
+        {
+         "old": "| 64.9 |5.61 | [E079] |",
+         "new": "| 64.9 | 5.61 | [E079] |"
+        }
+       ]
+      },
+      "id": "call_00_GD9qlZ5N7kZwUyCM6Kfr7105",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 37301,
+     "output_tokens": 609,
+     "total_tokens": 37910,
+     "input_token_details": {
+      "cache_read": 37120
+     },
+     "output_token_details": {
+      "reasoning": 527
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "{\"applied\": 1, \"skipped\": [], \"edits_not_read\": 0, \"check_report\": {\"result\": \"CLEAN\", \"checked\": {\"figures\": 419, \"figures_supported\": 419, \"quotations\": 17, \"quotations_verbatim_on_page\": 17, \"evidence_ids_cited\": 47}, \"problems\": [], \"problems_not_shown\": 0}}",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "revise_report",
+    "id": "lc_d02b1212-5389-494b-b0af-374bd1bd14ba",
+    "tool_call_id": "call_00_GD9qlZ5N7kZwUyCM6Kfr7105",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": ""
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 210,
+      "prompt_tokens": 38014,
+      "total_tokens": 38224,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 0,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 37760,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 37760,
+      "prompt_cache_miss_tokens": 254
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "9a906d3a-45e6-4ab4-aa38-fa4c8e79062a",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e80-65e1-716f-9ab0-af164aef00e3-0",
+    "tool_calls": [
+     {
+      "name": "write_todos",
+      "args": {
+       "todos": [
+        {
+         "content": "Launch financial_analyst (Apple) and market task, and four filing_reader calls (FY2023-FY2026)",
+         "status": "completed"
+        },
+        {
+         "content": "Write the complete draft to /report.md",
+         "status": "completed"
+        },
+        {
+         "content": "Fix check_report problems with revise_report (up to three rounds)",
+         "status": "completed"
+        },
+        {
+         "content": "Run fact_checker on /report.md and fix its problems",
+         "status": "in_progress"
+        },
+        {
+         "content": "Reply with closing note",
+         "status": "pending"
+        }
+       ]
+      },
+      "id": "call_00_ET_ofsZbjVQRtoNQIVOPDsu8640",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Check /report.md.",
+       "subagent_type": "fact_checker"
+      },
+      "id": "call_01_ET_Kvzb34W3t78dYNgWBrSt3350",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 38014,
+     "output_tokens": 210,
+     "total_tokens": 38224,
+     "input_token_details": {
+      "cache_read": 37760
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Updated todo list to [{'content': 'Launch financial_analyst (Apple) and market task, and four filing_reader calls (FY2023-FY2026)', 'status': 'completed'}, {'content': 'Write the complete draft to /report.md', 'status': 'completed'}, {'content': 'Fix check_report problems with revise_report (up to three rounds)', 'status': 'completed'}, {'content': 'Run fact_checker on /report.md and fix its problems', 'status': 'in_progress'}, {'content': 'Reply with closing note', 'status': 'pending'}]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "write_todos",
+    "id": "lc_e1dd92c2-f3b5-464b-9d9c-64ea3c02e4d8",
+    "tool_call_id": "call_00_ET_ofsZbjVQRtoNQIVOPDsu8640",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "RESULT: 1 PROBLEMS\n\n1. **Segment-change boilerplate that does not apply to Apple** — appears twice:\n   - *Growth and mix*: \"No table of segment revenue before the August 2024 change was supplied by the analyst; where segment definitions differ before that change the figures are not comparable across it, and none is shown here.\"\n   - *Limits of this report*: \"Segment definitions: no table of segment revenue before the August 2024 change was supplied; where segment definitions changed, figures across the change are not comparable, and no comparison across it is made here.\"\n\n   **What is wrong:** the August 2024 segment redefinition is Microsoft's, not Apple's. Apple's segment composition did not change: `segment_revenue_prior_basis` contains no AAPL rows, and Apple's five segments reconcile exactly to consolidated revenue in FY2021 as well as FY2026 (evidence E194, E195). The sentences are therefore untrue for this company and contradict the report's own FY2021–FY2026 segment history table, which is a valid six-year trend across those years. **Fix:** delete both sentences (or substitute a note that Apple's segment composition was unchanged over FY2021–FY2026).\n\nEverything else passed: all 419 figures re-derive from their cited evidence; the revenue, segment, regional, profitability, balance-sheet, cash-flow, annual-return and earnings-reaction tables agree with their ids and with the prose; every segment/region driver sentence matches its quotation for company, year and direction; the reaction-day wording (\"first trading day after\") is correct because all 32 AAPL regular releases were filed after the close (E192); the price section describes only, gives the cutoff (2026-12-21) and the single source, and ties no move to any result; the XBRL-only year ranges match `value_provenance` (E196).",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_61a0ab46-7751-4295-9c1c-c1262a792326",
+    "tool_call_id": "call_01_ET_Kvzb34W3t78dYNgWBrSt3350",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "Fix: delete both sentences; in Growth and mix, replace with a note that segment composition was unchanged over FY2021–FY2026. But I shouldn't cite E194/E195 that weren't given to me directly? The fact_checker gave ids E194, E195. Rule: never write an evidence id a subagent did not give me — the fact_checker gave them. But do I trust E194/E195 as supporting a claim? The checker says segment_revenue_prior_basis contains no AAPL rows and segments reconcile to consolidated revenue. I could add a factual sentence: \"Apple's segment composition did not change over FY2021–FY2026: the five segments reconcile to consolidated revenue in FY2021 and FY2026 [E194] [E195].\" Hmm, but the check might verify figures against ids — \"FY2021\" and \"FY2026\" are years, not figures. Risky? The check counts figures; years are presumably excluded. But better to keep it minimal and safe.\n\nActually, safer to just say: \"Apple's segment composition was unchanged over FY2021 to FY2026 and the five segments reconcile to consolidated revenue [E194] [E195]; the six-year segment history below is therefore comparable across years.\" That's a claim grounded in fact_checker evidence. But if check_report doesn't know what E194 contains, it will only verify no figures. Fine.\n\nSimplest safe fix: replace the Growth and mix sentence with: \"Apple's segment composition was unchanged over FY2021 to FY2026, and the five reportable segments reconcile to consolidated revenue in both the first and the last year shown [E194] [E195], so the segment history below is comparable across the six years.\"\n\nAnd in Limits: replace the segment sentence with: \"Segment definitions: Apple's segment composition was unchanged over FY2021 to FY2026, so the segment figures are comparable across those years; segment and regional revenue before FY2021 are not available.\"\n\nLet's apply."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 777,
+      "prompt_tokens": 38776,
+      "total_tokens": 39553,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 419,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 38144,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 38144,
+      "prompt_cache_miss_tokens": 632
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "0fbe688c-3f15-4b1d-97b1-07246aa9836b",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e81-6df4-72bc-918e-962ef3efec8f-0",
+    "tool_calls": [
+     {
+      "name": "revise_report",
+      "args": {
+       "edits": [
+        {
+         "new": "iPhone and Services together made up the bulk of FY2026 revenue, at 53.1% [E084] and 25.8% [E084] respectively, and Greater China was the fastest-growing region at 28.0% [E081]. Apple's segment composition was unchanged over FY2021 to FY2026, and the five reportable segments reconcile to consolidated revenue in both the first and the last year shown [E194] [E195], so the segment history below is comparable across those years.",
+         "old": "iPhone and Services together made up the bulk of FY2026 revenue, at 53.1% [E084] and 25.8% [E084] respectively, and Greater China was the fastest-growing region at 28.0% [E081]. No table of segment revenue before the August 2024 change was supplied by the analyst; where segment definitions differ before that change the figures are not comparable across it, and none is shown here."
+        },
+        {
+         "new": "- Segment definitions: Apple's segment composition was unchanged over FY2021 to FY2026, and the five segments reconcile to consolidated revenue in the first and last year shown [E194] [E195]; segment and regional revenue before FY2021 are not available, so no longer comparison is made.",
+         "old": "- Segment definitions: no table of segment revenue before the August 2024 change was supplied; where segment definitions changed, figures across the change are not comparable, and no comparison across it is made here."
+        }
+       ]
+      },
+      "id": "call_00_TKRsFzU21CWgzy9dnOpl4336",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 38776,
+     "output_tokens": 777,
+     "total_tokens": 39553,
+     "input_token_details": {
+      "cache_read": 38144
+     },
+     "output_token_details": {
+      "reasoning": 419
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "{\"applied\": 2, \"skipped\": [], \"edits_not_read\": 0, \"check_report\": {\"result\": \"CLEAN\", \"checked\": {\"figures\": 419, \"figures_supported\": 419, \"quotations\": 17, \"quotations_verbatim_on_page\": 17, \"evidence_ids_cited\": 49}, \"problems\": [], \"problems_not_shown\": 0}}",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "revise_report",
+    "id": "lc_00f4da22-e68a-4a92-a059-16da65bf99a1",
+    "tool_call_id": "call_00_TKRsFzU21CWgzy9dnOpl4336",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "Clean. Now mark todos complete in the same turn as... the procedure says: \"Fix every problem it lists with one revise_report call, and mark the todo list complete in that same turn.\" I did the revise_report alone. Now I should mark todos complete. Rules say update todo list only in same turn as another tool call. Hmm, but I'm done with tool calls. The procedure step 4 says mark the todo list complete in that same turn as the revise_report call. I missed that. I can update todos now in a turn with... a check? I could call write_todos alone — the instruction says later update the todo list only in the same turn as another tool call. I could pair write_todos with check_report call. But check_report returns clean. That's fine — pair them."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 336,
+      "prompt_tokens": 39657,
+      "total_tokens": 39993,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 166,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 39424,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 39424,
+      "prompt_cache_miss_tokens": 233
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "048c0353-b944-4987-81ab-6142d0f2c43b",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e81-7d55-73c1-b9d6-4180883573a1-0",
+    "tool_calls": [
+     {
+      "name": "write_todos",
+      "args": {
+       "todos": [
+        {
+         "content": "Launch financial_analyst (Apple) and market task, and four filing_reader calls (FY2023-FY2026)",
+         "status": "completed"
+        },
+        {
+         "content": "Write the complete draft to /report.md",
+         "status": "completed"
+        },
+        {
+         "content": "Fix check_report problems with revise_report (up to three rounds)",
+         "status": "completed"
+        },
+        {
+         "content": "Run fact_checker on /report.md and fix its problems",
+         "status": "completed"
+        },
+        {
+         "content": "Reply with closing note",
+         "status": "completed"
+        }
+       ]
+      },
+      "id": "call_00_LnQzCQZE8Dgamg47VpgJ8203",
+      "type": "tool_call"
+     },
+     {
+      "name": "check_report",
+      "args": {},
+      "id": "call_01_R1zsasfycXI554XlisSN8967",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 39657,
+     "output_tokens": 336,
+     "total_tokens": 39993,
+     "input_token_details": {
+      "cache_read": 39424
+     },
+     "output_token_details": {
+      "reasoning": 166
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Updated todo list to [{'content': 'Launch financial_analyst (Apple) and market task, and four filing_reader calls (FY2023-FY2026)', 'status': 'completed'}, {'content': 'Write the complete draft to /report.md', 'status': 'completed'}, {'content': 'Fix check_report problems with revise_report (up to three rounds)', 'status': 'completed'}, {'content': 'Run fact_checker on /report.md and fix its problems', 'status': 'completed'}, {'content': 'Reply with closing note', 'status': 'completed'}]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "write_todos",
+    "id": "lc_72e4b089-ad41-47e5-936b-8b83441f04e6",
+    "tool_call_id": "call_00_LnQzCQZE8Dgamg47VpgJ8203",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "{\"result\": \"CLEAN\", \"checked\": {\"figures\": 419, \"figures_supported\": 419, \"quotations\": 17, \"quotations_verbatim_on_page\": 17, \"evidence_ids_cited\": 49}, \"problems\": [], \"problems_not_shown\": 0}",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "check_report",
+    "id": "lc_4ef54f9d-591b-403f-ac1e-001d2d32d782",
+    "tool_call_id": "call_01_R1zsasfycXI554XlisSN8967",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "The report is complete at /report.md (deterministic check CLEAN: 419 figures supported, 17 quotations verified; fact_checker's one finding on segment-definition wording corrected).\n\nWhat it covers: Apple (AAPL) financial statements FY2019–FY2026 and segment/regional revenue FY2021–FY2026 (revenue and growth, revenue by segment and region, segment and regional history, profitability, balance sheet, cash flow and capital expenditure); quotations on strategy, AI and investment from the AAPL 10-K filings of FY2023, FY2024, FY2025 and FY2026; year-over-year changes with the segment drivers each filing states; calendar-year total returns for AAPL, SPY and QQQ to the 2026-12-21 cutoff and the one-day moves after 32 regular quarterly earnings releases; Item 1A risks; and limits.\n\nWhat is missing or restricted: no filings before FY2023 were read, so the FY2019–FY2022 filing narrative is absent; the earliest balance-sheet and income/cash-flow years come from XBRL only; the FY2025 filing reader returned no segment drivers for Europe, Japan or Rest of Asia Pacific; share prices come from a single source not checked against a second; there is no valuation measure, no rating, no price target and no forecast.",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": ""
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 283,
+      "prompt_tokens": 40207,
+      "total_tokens": 40490,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 0,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 39936,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 39936,
+      "prompt_cache_miss_tokens": 271
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "7da83905-0a93-4bbc-8700-f2bb54dad246",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "normalized_finish_reason": "stop"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e81-857c-7052-9ab0-44a7228df733-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 40207,
+     "output_tokens": 283,
+     "total_tokens": 40490,
+     "input_token_details": {
+      "cache_read": 39936
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ ]
+}
