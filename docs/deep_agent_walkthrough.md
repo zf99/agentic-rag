@@ -11,7 +11,7 @@ Where things are:
 | What | Where |
 |---|---|
 | The report to read | `runs/final-v2-prices-b/report.md` (Chinese: `docs/zh/report_final-v2-prices-b.md`) |
-| How the agent is assembled | `app/deep/agent.py` (150 lines) |
+| How the agent is assembled | `app/deep/agent.py` (about 150 lines) |
 | Prompts, generated from the data in scope | `app/deep/prompts.py` |
 | Budgets, metering, cut-off recovery | `app/deep/limits.py` |
 | Evidence log and data tools | `app/deep/evidence.py`, `app/deep/tools.py` |
@@ -49,11 +49,11 @@ all of it again. That is fine for a question: on the dev set the agent needs
 two to four model calls, about 15,000 tokens and 4 seconds per question, and
 passes 25 of 30 runs on `deepseek-flash` (`eval/dev_phase4_summary.md`).
 
-It stops being fine for a report. A report on three companies needs about
-30 SQL results and, if every filing is read properly, 130 searches of 5,000
-to 9,000 tokens each. In one conversation that is roughly 900,000 tokens of
-excerpts, sent again on every call, and one final reply that must hold
-45,000 characters of report.
+It stops being fine for a report. The report of section 5 rests on 40 SQL
+results and 131 searches of 3,600 to 7,200 tokens each (640,000 tokens of
+excerpts, counted with OpenAI's `cl100k` tokenizer). In one conversation all
+of that is sent again on every call, and one final reply must hold 46,000
+characters of report.
 
 **Interview: what is an agent?** A model that chooses its next action in a
 loop, with tools, until it decides it is done. The harness is everything
@@ -76,11 +76,11 @@ the main agent is:
 
 | Middleware | What it adds | In this project |
 |---|---|---|
-| `FilesystemMiddleware` | tools `ls`, `read_file`, `write_file`, `edit_file`, `glob`, `grep`, `execute`, on a backend | replaced by our own instance with fewer tools (below) |
+| `FilesystemMiddleware` | tools `ls`, `read_file`, `write_file`, `edit_file`, `delete`, `glob`, `grep`, and `execute` on a sandbox backend | replaced by our own instance with three of them (below) |
 | `SubAgentMiddleware` | the `task` tool, one compiled agent per subagent spec | three specs; the built-in `general-purpose` subagent is switched off |
 | summarization | compacts old messages at 85% of the model's input window and offloads them to a file | never triggered: the window is 1,048,576 tokens and the largest request of any run was 97,263 |
 | `PatchToolCallsMiddleware` | repairs a history in which a tool call has no reply | kept |
-| prompt caching, memory, skills, human-in-the-loop | provider cache markers, `AGENTS.md` memory, skill folders, approval interrupts | not used (no memory, no skills, no interrupts) |
+| prompt caching, memory, skills, human-in-the-loop | cache markers for Anthropic, Bedrock, Fireworks and OpenAI models; `AGENTS.md` memory; skill folders; approval interrupts | not used (DeepSeek caches a repeated prefix by itself; no memory, no skills, no interrupts) |
 | `TodoListMiddleware` | the `write_todos` tool | **not** in the default stack of 0.7; added by us |
 
 The whole assembly of this project is one call per mode. For the default
@@ -128,8 +128,8 @@ flowchart TD
 ```
 
 **Interview: what is middleware in LangChain 1.x?** A class with hooks around
-the agent loop: `before_model`, `wrap_model_call`, `wrap_tool_call`,
-`after_model`, plus optional tools and state fields. `create_agent` composes
+the agent loop: `before_agent`, `before_model`, `wrap_model_call`,
+`wrap_tool_call`, `after_model`, plus optional tools and state fields. `create_agent` composes
 them in order. It replaces the older habit of subclassing the agent or
 writing a custom graph for every variation. In this project budgets, the
 search window, the draft check and the cut-off recovery are four small
@@ -155,9 +155,10 @@ stopped. Adherence is harder to attribute, because the same procedure is in
 the prompt.
 
 **What it cost.** A model call. A turn that only updates the list sends the
-whole context again for nothing (DL-16: three such turns in the first trial).
-The prompt now says: update the list only in the same turn as another tool
-call. After that, todo updates cost no extra call.
+whole context again for nothing (DL-16: four of the lead's 22 calls in the
+first three-company run). The prompt now says: update the list in the same
+turn as another tool call. One such turn remains in most runs: the last
+update, just before the closing note.
 
 **Interview: does the todo list make the agent plan?** No. Planning is the
 model's; the list makes the plan explicit, persistent across turns and
@@ -178,8 +179,9 @@ other without passing it through a message.
 - `FilesystemBackend(root_dir=runs/<run_id>, virtual_mode=True)`: the
   agents see `/report.md` and `/notes/...`; paths cannot leave the run
   directory.
-- Tools offered: `ls`, `read_file`, `write_file`. Not offered: `execute`
-  (no shell), `glob`, `grep`, and `edit_file` for the lead (see below).
+- Tools offered: `ls`, `read_file`, `write_file` (the analyst and the
+  readers get no `ls`). Not offered to anyone: `execute` (no shell),
+  `delete`, `glob`, `grep`, `edit_file` (see below).
 - Permissions, first match wins: reading `/evidence.jsonl` is denied;
   writing is allowed for `/report.md` and `/notes/**` (lead) or `/notes/**`
   (subagents) and denied everywhere else. The evidence log and the usage
@@ -191,8 +193,9 @@ other without passing it through a message.
 file, so eight corrections took eight model calls (DL-15). The lead now has
 one tool of ours, `revise_report(edits)`, that applies all corrections in
 one call and returns the check result. The fact checker of the first trial
-read the evidence log through `read_file`, page by page, for two million
-tokens (DL-11); hence the deny rule and a compact `get_evidence(ids)` tool.
+read the evidence log through `read_file`, slice by slice: 67 calls and 3.2
+million tokens (DL-11); hence the deny rule and a compact
+`get_evidence(ids)` tool.
 
 **Interview: why give an agent a file system?** Context offloading and
 hand-off. A tool result of 8,000 tokens that the agent may need later costs
@@ -252,13 +255,26 @@ The lead's seven model calls averaged 47,600 prompt tokens.
 
 **Isolation between agents is half of it. Inside a subagent the same problem
 returns.** A reader that keeps twelve search results in its conversation
-sends about 80,000 tokens of excerpts on every call. The first trial used
+sends about 60,000 tokens of excerpts on every call. The first trial used
 864,000 tokens to read one filing (DL-11). `SearchWindowMiddleware`
 (`app/deep/context.py`) shows the excerpts of a search to the model once, in
 the call right after the search, and replaces them by a stub (id, query,
 pages) in every later request. The reader's prompt says so, and tells it to
-verify what it wants to keep in that same turn. A reader now uses 100,000
-to 200,000 tokens per filing.
+verify what it wants to keep in that same turn. A reader now uses 108,000
+to 201,000 tokens per filing.
+
+**What that saves, measured.** Replaying the transcripts of the run in
+section 5 without the window: the readers would have sent 1.9 million more
+tokens, and the run would be about 4.5 million tokens instead of 2.6
+million. In money, at DeepSeek's price for cached input, those 1.9 million
+tokens are CNY 0.04, and the window itself costs CNY 0.02 in stubs that are
+sent uncached. So here it saves tokens (which the run's budget counts) and
+context length (which the model has to read), and almost no money. On a
+provider that charges the full price for re-sent input the same tokens
+would be CNY 1.90, nearly the price of the run again (D29 found the same
+on the first trial). Sizes of tool results in this document are counted
+with `cl100k`; DeepSeek's own count of the same text is within 3% (checked
+against the prompt sizes of the readers' first two calls in the trace).
 
 **`fork`: the other mode.** With `mode: "fork"` (marked experimental in
 0.7.54) the subagent continues the lead's conversation: same system prompt
@@ -339,8 +355,9 @@ of a run only (D39 says so).
 `runs/final-v2-prices-b`, 22 December 2026: Apple, Microsoft and Alphabet on
 the extended data (statements FY2019 to FY2026, eleven 10-K filings, share
 prices to 21 December 2026). 2,579,810 tokens, 103 model calls, 3.9 minutes,
-CNY 2.03. The tables below are the output of
-`python scripts/describe_run.py runs/final-v2-prices-b`.
+CNY 2.03. The tables below are from the output of
+`python scripts/describe_run.py runs/final-v2-prices-b` (the tools column
+leaves out the one `write_file` with which each subagent saved its note).
 
 ### 5.1 The plan
 
@@ -353,7 +370,8 @@ The lead's first reply wrote the list and started the work in the same turn:
 5. Run fact_checker and fix its problems
 6. Mark todos complete and give closing note
 
-It updated the list twice, each time together with another tool call.
+It updated the list twice: once in the turn that started the fact checker,
+and once on its own before the closing note.
 
 ### 5.2 The lead's seven turns
 
@@ -396,9 +414,9 @@ depend on anything else. Turn 2 is the only expensive one: the lead reads
 What to see in this table:
 
 - **Parallelism.** The sixteen calls of turn 1 add up to 636 seconds of work
-  and were done 60 seconds after the turn began. Two readers started 14 and
-  23 seconds late, exactly when the two shortest calls ended: 14 calls ran
-  at once and two waited. That matches Python's default thread pool
+  and were all done 60 seconds after the first of them started. Two readers
+  started 14 and 23 seconds late, exactly when the two shortest calls ended:
+  14 calls ran at once and two waited. That matches Python's default thread pool
   (`cpu_count + 4` workers, 10 cores here), on which LangGraph runs the
   tool calls of one turn. Over the whole run, 784 seconds of model time fit
   in 236 seconds of wall clock.
@@ -407,11 +425,13 @@ What to see in this table:
   filing) for anyone who wants it.
 - **Cache hits differ by role.** The analyst's calls are 91 to 94% cache
   hits: a long fixed prompt and small results. A reader's are 36 to 48%:
-  new excerpts in every call, and the search window rewrites the earlier
-  ones, which ends the cached prefix at that point. That is a deliberate
-  trade: fewer tokens, less of them cached.
+  most of what a reader sends is excerpts it sees for the first time, and
+  the search window has removed the old excerpts that would have been the
+  cache hits. A low share of cache hits is not a fault here; it is what is
+  left when the re-sent text is gone.
 - **Where the money went.** Readers CNY 1.42 of 2.03 (70%); analyst 0.29;
-  lead 0.17; fact checker 0.16.
+  lead 0.17; fact checker 0.16. By kind of token: output CNY 1.09 (of which
+  reasoning 0.49), input seen for the first time 0.91, cached input 0.03.
 
 ### 5.4 Files written
 
@@ -444,7 +464,8 @@ the evidence, and listed two problems, both claims about what a filing does
 
 > AAPL "Management on AI" bullet 1: the clause "without naming artificial
 > intelligence as a product line" is a claim about what the FY2023 filing
-> does not say and is not backed by the adjacent quotation.
+> does not say and is not backed by the adjacent quotation (E366 only gives
+> the Item 1 business description) [...] — PROBLEM.
 
 A deterministic check cannot find that: the quotation next to the sentence
 is verbatim and on the right page. The lead removed both claims in turn 5.
@@ -529,11 +550,11 @@ or a share price the data does not hold.
 - **Regression of the question-answering agent on v1**: dev 25/30 (Phase 1:
   25/30), extra 31/33 (30/33), routing 30/30 and 33/33, retrieval 15/15.
 
-**What the judge is worth.** The first rubric called two sentences causal
-claims that are arithmetic ("cutting debt to equity from 1.69 to 1.23").
-Version 2 says so explicitly, and all runs were judged again. Between the two
-versions the `no_causal` verdict changed on 7 of 14 reports, in both
-directions. The stable verdicts are the ones with a concrete missing thing
+**What the judge is worth.** On four reports the first rubric called a
+sentence a causal claim that only states arithmetic ("cutting debt to equity
+from 1.69 to 1.23"). Version 2 names such sentences as passing, and all runs
+were judged again. Between the two versions the `no_causal` verdict changed
+on 7 of 14 reports, in both directions. The stable verdicts are the ones with a concrete missing thing
 behind them: the limits section of two v1 reports does not mention changes
 in segment definitions; one report without subagents has no management
 statement on AI for Apple. Read the judge's column as a pointer to a passage
@@ -602,12 +623,15 @@ almost exactly the text it reads plus the text it writes:
 | isolated (`final-v2-prices-b`) | 1,395 k tokens, CNY 0.03 | 913 k, CNY 0.91 | 272 k, CNY 1.09 | CNY 2.03 |
 | single (`abl-v2-prices-single`) | 853 k, CNY 0.02 | 148 k, CNY 0.15 | 57 k, CNY 0.23 | CNY 0.39 |
 
-The 913,000 uncached input tokens of the isolated run are its 131 searches
-at about 7,000 tokens each: text read for the first time. Its output is five
-times larger because eleven readers write notes and summaries before the
-lead writes the report. Re-sending a long context is nearly free at
-DeepSeek's cache price (one fiftieth of the uncached price), which is why
-one growing context is cheap here.
+Of the 913,000 uncached input tokens of the isolated run, 806,000 are the
+readers', and most of that is the text of the 131 search results (640,000
+tokens by the `cl100k` count): text read for the first time. The single
+agent read 20 search results, 87,000 tokens. The isolated run's output is
+five times larger because eleven readers write notes and summaries before
+the lead writes the report, and 45% of its output tokens are reasoning.
+Re-sending a long context is nearly free at DeepSeek's cache price (one
+fiftieth of the uncached price), which is why one growing context is cheap
+here.
 
 **4. Most of the extra reading does not reach the report.** The isolated
 readers verified 346 and 374 quotations; the reports use 44 and 64. The
@@ -648,7 +672,7 @@ a check in the loop that draft would have been the report.
 one context, the steps depend on each other, and the provider caches a
 re-sent prefix cheaply. Multi-agent buys parallelism, context capacity and
 independent review; it costs tokens (every subagent reads its own prompt and
-writes its own summary), coordination failures (DL-12, DL-17, DL-20 are all
+writes its own summary), coordination failures (DL-13, DL-17, DL-20 are all
 hand-off bugs) and a harder debugging story. Start with one agent and a
 check in the loop; add a subagent for the part that is parallel and
 read-heavy, and one for independent review. **Interview: isolated or fork?**
@@ -669,6 +693,7 @@ status and evidence.
 | DL-10 | the library added a `general-purpose` subagent | Know the defaults of the harness; a default can undo your design |
 | DL-11 | 5.56 million tokens for one company | Context grows with every call; what is seen once need not be sent again |
 | DL-12 | a one-company report compared Apple with companies outside its scope | Generate prompts from the scope; do not leave a multi-company template in a one-company run |
+| DL-13 | correct figures with the wrong evidence id: the lead attached the nearest id when it copied from several replies | What crosses a hand-off must be checked on the other side |
 | DL-15 | parallel `edit_file` calls refused | Batch corrections into one tool call |
 | DL-16 | a todo update of its own costs a model call | A tool call that changes no data should ride along with one that does |
 | DL-20 | a table that passed every check and was not the one specified | A check derived from the agent's own output cannot find a wrong specification |
@@ -690,21 +715,26 @@ parallel subagent calls, one writing turn, a deterministic check after the
 write, one correction call, an independent fact checker, a second
 correction, a closing note. Seven model calls for the lead, 103 in all.
 
-**Q. How do you control cost?** Measure where it goes first (here 70% in the
-readers). Then: show large tool results once; keep the lead's context to
-summaries; put full results in files; fix the task wording so nothing is
-done twice; cap calls per agent; run in off-peak hours when the provider has
-them. The first three-company run used 3.2 million tokens (CNY 1.71 at
-off-peak prices); the same report now takes 1.3 to 1.6 million and costs
-CNY 1.06 to 1.13.
+**Q. How do you control cost?** Measure it in money, by kind of token, before
+changing anything. In the run of section 5: 54% output (45% of the output
+tokens are reasoning), 45% input seen for the first time, 1% cached input.
+So what lowers the bill is reading less, writing less and not doing work
+twice: one model call per batch of corrections, fixed task wording, a cap
+on calls per agent, off-peak hours. Trimming the context lowers the token
+count, which matters for a token budget and a small window, and hardly
+changes the bill when cached input costs one fiftieth. The first
+three-company run used 3.2 million tokens (CNY 1.71 at off-peak prices); the
+same report now takes 1.3 to 1.6 million and costs CNY 1.06 to 1.13.
 
 **Q. How does prompt caching interact with context editing?** A provider
 caches a request prefix. Anything that rewrites the middle of the
 conversation (here, replacing old search results by stubs) ends the cached
-prefix at that point. Editing trades cache hits for fewer tokens. With cache
-hits at one fiftieth of the price, an edit pays only when it removes much
-more than it un-caches; for 7,000-token excerpts repeated over six calls it
-does.
+prefix at that point, and what follows is charged as new. Editing trades
+cache hits for fewer tokens. Measured here (section 3.4): the search window
+removes 1.9 million tokens from a run and saves CNY 0.02, because the
+removed tokens would have been cache hits at one fiftieth of the price. The
+same edit on a provider without a cache discount would halve the bill. Know
+the price of a cached token before you optimise the context.
 
 **Q. How do you know the report is right?** Section 7. Every figure cites a
 query result and is checked against it; every table cell is recomputed by

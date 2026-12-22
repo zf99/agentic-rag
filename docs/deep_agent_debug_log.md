@@ -361,3 +361,166 @@ trace). Newest phases at the bottom. The Chinese version is
   of 6 made-up figures; the stored answers of both runs score 6 of 6.
 - **Evidence.** `eval/neg_v1_run1_summary.md` and `eval/neg_v2_run1_summary.md`
   (the first scoring, kept); `tests/test_eval.py::test_judge_sanity_covers_a_decline_question_that_carries_example_answers`.
+
+### DL-24. The rubric judge called arithmetic a causal claim
+
+- **Symptom.** Under the first rubric `no_causal` failed on four reports
+  for a sentence that states arithmetic: "...cutting debt to equity from
+  1.69 to 1.23" (`final-v1-c`), "total debt fell to $90.7 billion and debt
+  to equity dropped to 1.23 from 1.69" (`neg-v1-aapl`), "capital
+  expenditure rose to $115.9 billion ..., so free cash flow slipped"
+  (`dev03-v2-msft`), "which is why its free cash flow of $67.0 billion was
+  the smallest of the three" (`abl-v2-oldloop-raised`). Each says how a
+  ratio or a difference moved with its parts.
+- **Root cause.** The criterion said "claims no cause that the filings do
+  not state" and gave one passing example. The judge read any "X fell and Y
+  dropped" as a claim of cause.
+- **Fix.** Rubric version 2 (D41) names arithmetic between reported figures
+  as passing. All runs were judged again; the earlier verdicts are kept in
+  `rubric.json`.
+- **Status.** Fixed for these sentences. The judge remains noisy on this
+  criterion: between the versions its verdict changed on 7 of 14 reports,
+  five from fail to pass and two from pass to fail, one of the two for a
+  comparison that claims no cause (`abl-v1-fork`). No conclusion in the documents rests on a single `no_causal`
+  verdict.
+- **Evidence.** `runs/*/rubric.json` against `runs/*/rubric_r2.json`;
+  `runs/dev02-v1/rubric_self_check_r2.json`;
+  `tests/test_deep_eval.py::test_a_report_with_share_prices_is_judged_on_its_price_section_and_on_other_limits`.
+
+### DL-25. No v1 report mentions Microsoft's August 2024 segment change
+
+- **Symptom.** The judge failed `limitations` on `final-v1-a` and
+  `final-v1-b`: the limits section speaks of differences between the three
+  companies' segments, not of a change over time. Reading the three v1
+  reports shows more: none of them mentions that Microsoft changed its
+  segment composition in August 2024, which its FY2025 10-K describes.
+  `final-v1-c` passed because it names another change (the wording of
+  Alphabet's Other Bets revenue).
+- **Root cause.** On v1 nothing tells the agents about that change. The
+  prompt asks in general for "changes in segment definitions that limit
+  comparison across years", the reader's five topics do not include segment
+  reporting changes, and the v1 database holds both years on the current
+  composition, so no figure looks odd.
+- **Fix.** None on v1: its prompts are the configuration of the three
+  stability runs and of the ablations, and a test pins their hash. On v2 the
+  scope is read from the database, which has both compositions, so the
+  prompts name the change and both v2 reports state it (D33).
+- **Status.** Open on v1, documented. It is the clearest example in this
+  project of a fault that the deterministic checks cannot find (every figure
+  and quotation in those reports is right) and that the judge found only by
+  the neighbouring symptom.
+- **Evidence.** `runs/final-v1-a/rubric_r2.json`, `runs/final-v1-b/rubric_r2.json`;
+  `grep -n -i "segment" runs/final-v1-*/report.md`.
+
+### DL-26. An older v2 report would have been asked for a share-price section
+
+- **Symptom.** Found before it happened, while adding prices: the checks
+  rebuilt a run's scope from today's database. After the v2 database gained
+  the price tables, `runs/final-v2-1c` would have been reported with two
+  missing tables and a missing section.
+- **Root cause.** The scope was reconstructed in four places from
+  `run.json` plus the current data, and `run.json` did not say whether the
+  run had prices.
+- **Fix.** D43: `run.json` records `share_prices`; `prompts.scope_of_run`
+  is the only reconstruction; a run without the record has no prices.
+- **Status.** Fixed. The eight earlier runs give exactly the stored results
+  for recomputed cells and gold facts.
+- **Evidence.** `tests/test_deep_market.py::test_a_run_is_checked_with_the_scope_it_was_written_under`;
+  `tests/test_deep_truth.py::test_a_report_without_the_share_price_tables_is_told_their_shape_and_never_a_value`.
+
+### DL-27. The rebuild test of the v2 database failed after the price tables were merged
+
+- **Symptom.** `tests/test_data_v2.py::test_database_rebuilds_from_the_tracked_extracts_without_network`
+  failed: the committed database had five objects more than a rebuild.
+- **Root cause.** The test rebuilds the database with `create_db` alone and
+  compares it with the file in the repository. Adding the price tables is a
+  second step (`add_market_data`), which the test did not run.
+- **Fix.** The test runs both steps, the list of expected objects has the
+  five market objects, and a new test compares the market objects of the v2
+  database with those of the standalone build (`data/v2/market.db`). The
+  manifest lists them too.
+- **Status.** Fixed. `tests/test_data_v2.py` and `tests/test_market_v2.py`:
+  84 passed.
+
+### DL-28. The grounding heuristic flagged "SPY" and "QQQ"
+
+- **Symptom.** `eval/price_v2_summary.md` and `eval/neg_v2_final_summary.md`
+  list runs "with terms found in no source": `spy`, `qqq`.
+- **Root cause.** `known_text` (the take-home's heuristic for names the
+  sources never mention) reads company, segment and region names from the
+  database, not the tickers of the price tables.
+- **Fix.** It also reads `prices_daily.ticker` when the table exists.
+- **Status.** Fixed for later runs. The two result files keep the flags
+  they were written with; no score depends on them.
+- **Evidence.** `tests/test_eval.py::test_known_text_reads_chunks_and_database_names`.
+
+### DL-29. Share prices printed in the filings' tables are garbled in the extracted text
+
+- **Symptom.** While looking for the companies' own total-return tables:
+  the repurchase table of Apple's FY2026 10-K reads "31745 ." for an average
+  price of $317.45, and one of Alphabet's reads "$ 69503 ,".
+- **Root cause.** The PDF text layer positions the decimal point as a
+  separate glyph in these tables; the extraction of the take-home joins the
+  digits and leaves the point behind.
+- **Fix.** None. The reports take share prices from the price tables of the
+  database, never from filing text, and the prompts say that a filing prints
+  no price series.
+- **Status.** Open, documented. A question about an average repurchase
+  price would be answered with a garbled figure or refused.
+
+### DL-30. Without subagents, the first v2 draft cited every table row without brackets
+
+- **Symptom.** `abl-v2-prices-single`: the check after the first
+  `write_file` reported 910 problems, "no evidence id after this figure",
+  for rows such as `| FY2019 | 260.2 | ... | E001 |`.
+- **Root cause.** The agent wrote ids as `E001` where the format is
+  `[E001]`. In the multi-agent modes the tables arrive from the analyst
+  with bracketed ids and the lead copies them.
+- **What happened next.** The agent corrected one row with
+  `revise_report`, saw the count fall to 906, wrote "The bracketed evidence
+  ids work. I'll rewrite the file with bracketed ids in every table", and
+  rewrote the report: clean.
+- **Status.** No change made. It is recorded as the case in which the
+  check in the loop decided the outcome: the first draft's numbers were
+  right and unverifiable.
+- **Evidence.** `runs/abl-v2-prices-single/run.json` (`check_report_calls`),
+  `runs/abl-v2-prices-single/transcripts/lead.json`.
+
+### DL-31. The factor of a formula was checked as a figure
+
+- **Symptom.** `final-v2-prices-b`, first draft: "the cited evidence neither
+  contains this figure nor produces it", figure "100 x", in the sentence
+  "Total return = 100 x (adjusted close at year end / ...)".
+- **Root cause.** The number pattern of the checks reads "100 x" as a
+  multiple, like "8.33x".
+- **Fix.** A mask for `100 x (`: the factor of a percentage formula is not a
+  figure from the data. "100x" as a multiple is still checked.
+- **Status.** Fixed. The counts of all twenty stored runs are unchanged
+  (their final reports no longer held the sentence).
+- **Evidence.** `tests/test_deep_checks.py::test_the_factor_of_a_formula_is_not_a_figure_to_check`.
+
+### DL-32. Two runs were stamped "uncommitted changes" for a file they never imported
+
+- **Symptom.** `runs/final-v2-prices-a/run.json` and `-b`:
+  `"git_dirty_app": true`, although both were started from a clean tree at
+  commit `1a4eb0d`.
+- **Root cause.** The stamp (`code_version`) was taken when `run.json` is
+  written, at the end. While the two runs were in flight, `app/eval.py` was
+  edited (DL-28). The report run does not import that module.
+- **Fix.** The stamp is taken when the run starts.
+- **Status.** Fixed for later runs. For these two, the configuration is
+  identified by the prompt hash (`2a704157a04667a4`, the same in both) and
+  the code by commit `1a4eb0d`; the modules a report run loads were not
+  touched between its start and its end. `dev04-v2`, `final-v2-1` and
+  `final-v2-1c` carry the flag for the opposite reason: they were run
+  during Phase 3, before that phase's commit.
+
+### DL-33. A v2 answer spoke of "the ten 10-K filings"
+
+- **Symptom.** `eval/neg_v2_run1_results.json`, question n_001: "...the ten
+  10-K filings I can search". The v2 corpus has eleven, and the system
+  prompt says "the eleven 10-K filings".
+- **Root cause.** The model's, in one answer of the first v2 run. It did
+  not recur in the three later runs of that question.
+- **Fix.** None.
+- **Status.** Open, observed once. The refusal itself was correct.

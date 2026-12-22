@@ -4,8 +4,8 @@ What create_deep_agent gives, and how each piece is configured here:
 - planning: `TodoListMiddleware` adds the `write_todos` tool (deepagents 0.7
   no longer installs it by default);
 - a file system: `FilesystemBackend(root_dir=runs/<run_id>, virtual_mode=True)`
-  confines `ls`, `read_file`, `write_file` and `edit_file` to the run's own
-  directory. `execute`, `delete`, `glob` and `grep` are not offered, and
+  confines `ls`, `read_file` and `write_file` to the run's own directory.
+  `edit_file`, `execute`, `delete`, `glob` and `grep` are not offered, and
   write permissions allow only /report.md and /notes/ (the lead) or /notes/
   (subagents), so evidence.jsonl and usage.json cannot be touched. Reading
   evidence.jsonl is denied too: it is large, and `get_evidence` gives the

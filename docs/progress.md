@@ -5,44 +5,80 @@ clock). The Chinese version is `docs/zh/progress.md`.
 
 ## Summary (read this first)
 
-_Work in progress. This section is rewritten at the end of every phase._
+**Everything in the task is done: Step 0, Phases 0 to 4, and the share prices
+of Phase 3C.** All of it is committed on the branch `deep-agent` (local,
+not pushed). The work stopped once, at about 03:10 Eastern, on the
+assistant's own usage limit, and went on from 10:40.
 
-**Stopped at about 03:10 Eastern, in the middle of Phase 4.** The reason is the assistant's own usage limit, not the DeepSeek budget and not an error. Everything up to that point is committed. What is done and what is left is in the last section of this file, with the commands to go on.
+**The report to read: `runs/final-v2-prices-b/report.md`** (Chinese:
+`docs/zh/report_final-v2-prices-b.md`). Apple, Microsoft and Alphabet on the
+extended data: statements from FY2019 to FY2026, cash flows, eleven 10-K
+filings from FY2023 to FY2026, share prices to 21 December 2026. 46 KB, 29
+tables, every figure with an evidence id, every quotation with its filing
+and page. How it was checked:
 
-- Done so far: Step 0 (keys), Phase 0 (plan), Phase 1 (the question-answering
-  agent runs on DeepSeek with OpenAI embeddings), Phase 2 (the Deep Agent and
-  the first three-company report), Phase 3 (the extended data and its
-  report). Phase 4 (evaluation, stability, ablations) is next; its runs wait
-  for 05:00 Eastern, when DeepSeek's prices halve.
-- **The report to read: `runs/final-v2-1c/report.md`** (Apple, Microsoft,
-  Alphabet on the extended data: eight fiscal years of statements, cash
-  flows, eleven 10-K filings from FY2023 to FY2026). 55 KB, 27 fixed tables.
-  Checked four ways: 1,032 of 1,032 figures are in the SQL result they cite;
-  93 of 93 quotations are verbatim on the page they cite; **870 of 870
-  table cells equal values recomputed from the database by separate code**;
-  20 of 20 applicable facts from the gold question sets agree; the rubric
-  judge passes 6 of 6 criteria.
-- The same on the take-home data: `runs/dev02-v1/report.md` (707 of 707
-  figures, 75 of 75 quotations, 285 of 285 recomputed cells, 26 of 26 gold
-  facts).
-- Phase 1 result: `deepseek-flash` with thinking on passes **25/30** dev runs
-  and **30/33** extra runs; the Fireworks answers score 26/30 and 30/33 under
-  the same (new, stricter) judge. Routing and retrieval are unchanged
-  (30/30, 33/33, 15/15). 3.8 s and about CNY 0.008 per question.
-- Fireworks is unavailable (HTTP 412, the same error as the November
-  suspension), so the judge is OpenAI's `gpt-6-luna`.
-- Two things went wrong in Phase 3 and are worth knowing (both fixed, both
-  in the debug log): a run that passed every in-loop check and was not the
-  report that was specified (DL-20), and a run that spent CNY 3.57 and wrote
-  no report because the lead's reply was cut off at the output limit
-  (DL-21). That run was continued from its last state for CNY 0.72.
-- Alphabet's FY2026 10-K is not filed yet (expected about February 2027),
-  so Alphabet is one fiscal year behind in the v2 report, and the report
-  says so.
-- Share prices (Phase 3C) are not in a report yet: the price snapshot is
-  built but not reviewed, not in the v2 database and not committed.
-- Spend so far: DeepSeek CNY 19.03 of 40.05 (balance **CNY 21.02**); OpenAI
-  USD 0.082 of the USD 3 cap.
+| Check | Result |
+|---|---|
+| Figures found in the SQL result they cite | 1,132 of 1,132 |
+| Quotations verbatim on the page they cite | 64 of 64 |
+| Table cells equal to values recomputed from the database by separate code | **931 of 931** |
+| Facts shared with the gold question sets | 20 of 20 |
+| Rubric judge (`gpt-6-luna`, tested on damaged copies first) | 7 of 7 |
+| Same configuration run again (`final-v2-prices-a`) | the same 931 cells, digit for digit |
+
+It took 3.9 minutes, 2.58 million tokens, 103 model calls and CNY 2.03.
+
+**Where to look next**
+- `docs/deep_agent_walkthrough.md` (Chinese: `docs/zh/`): the learning
+  document. What `create_deep_agent` adds, this run step by step, the
+  evaluation, the ablations, and the points marked "Interview:".
+- The trace: `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`,
+  then Experiments, `deep_agent_reports`, Traces.
+- `eval/deep_agent_runs_r2.md`: all 20 report runs in one table.
+- README, section "Research report (Deep Agent)": how to run it.
+
+**The numbers of Phase 4**
+- Question answering on v1, three runs per question: dev 25/30 (Phase 1:
+  25/30), extra 31/33 (30/33), routing and retrieval unchanged.
+- Stability: v1 three runs, 285 of 285 cells identical; v2 two runs, 931 of
+  931 identical; no contradiction between conclusions. The choice of
+  quotations differs from run to run.
+- Negative cases: 18 of 18 refusals on v1 and 18 of 18 on v2; a ticker
+  outside the data is refused before any model call.
+- Share-price questions on v2 with answers computed by code: 30 of 30.
+
+**What the ablations showed** (one to three runs each, so directions, not
+measurements)
+- The old single loop cannot finish the report as built. With raised limits
+  it gets every table right for CNY 0.22 to 0.35, and 86 to 91% of its
+  quotations are verbatim on the page it cites.
+- The Deep Agent without subagents passes every deterministic check at
+  CNY 0.39, one fifth of the full run on v2. It reads one sixth as much.
+- So the subagents are not what makes the tables right. What they add is
+  depth of reading that stays on file and an independent fact check, which
+  found two unsupported claims in the report above.
+- Fork mode costs about the same as isolated and changes nothing measured.
+- The cost of a run is the text it reads for the first time (45%) and the
+  text it writes (54%); re-sent context is 1% at DeepSeek's cache price.
+
+**Things to know**
+- Fireworks still answers HTTP 412, so the judge is OpenAI's `gpt-6-luna`.
+- Alphabet's FY2026 10-K is not filed yet (expected about February 2027);
+  Alphabet is one fiscal year behind in the v2 reports, and they say so.
+- Share prices come from one source and are used for description only: no
+  reason for a move, no forecast.
+- The rubric judge is the noisiest layer: its "no causal claim" verdict
+  changed on 7 of 14 reports between two wordings of the rubric. No
+  conclusion here rests on it alone.
+- Open items are listed at the end of the Phase 4 entry below.
+
+**Money.** DeepSeek: CNY 33.87 of 40.05 spent by the balance; **balance CNY
+6.18**. The usage log holds CNY 32.42 of it (report runs 29.54, evaluation
+of the question-answering agent 2.88); the rest is key checks, smoke tests
+and small probes. OpenAI: USD 0.170 of the USD 3 cap.
+
+**Tests.** Offline suite: 463 passed, 2 skipped (the two that call the
+real APIs; they run with `RUN_INTEGRATION=1`). The take-home had 206.
 
 ---
 
@@ -389,3 +425,151 @@ Spend in this part: DeepSeek about CNY 1.7 at peak prices (three single-loop
 runs 1.54, two runs of the negative questions 0.13). Balance at the last
 reading (02:55): **CNY 19.68**, one small run after it. OpenAI: USD
 0.091 of the USD 3 cap.
+
+## Phase 3C: share prices (2026-12-22, 11:05)
+
+What was done
+- **Reviewed the price data that the background task had left** (it was
+  unreviewed at the stop) and took it into the project.
+  - `data/v2/prices/`: daily closes of AAPL, MSFT, GOOGL, SPY and QQQ,
+    2018-12-31 to 2026-12-21, 2,005 rows each, one source (Yahoo Finance
+    chart API), with the download time in a manifest; and the 98 8-K
+    filings with Item 2.02 of the three companies since 2019, from EDGAR.
+  - Every regular quarterly release (32 per company) was accepted by EDGAR
+    after 16:00 Eastern, so the reaction day is the next trading day.
+  - One outside check: Apple's FY2026 10-K prints a five-year total-return
+    table; recomputed from the price file it gives 103.0, 117.9, 157.6,
+    177.6, 238.0 against the printed 103, 118, 158, 178, 238.
+- **Into the v2 database through the build script** (`prepare_data_v2.py`):
+  tables `prices_daily`, `earnings_events`, `market_meta`, views
+  `annual_returns`, `earnings_reactions`. `run_sql` reads them with the
+  policy it already has. v1 is byte-identical to the tag; its schema text,
+  tool specification and system prompt hash the same as before.
+- **Into the report as description only** (D42): a section "Share prices and
+  earnings releases" with two fixed tables (annual total return by calendar
+  year, with SPY and QQQ beside the companies; one-day moves after the 32
+  quarterly releases, with the mean move on all trading days as the base
+  rate). The prompts forbid a reason for a move, a link between a move and a
+  result, and a forecast; the fact checker is told to look for them; the
+  rubric has a criterion for it.
+- **Checked by a second computation**: `app/deep/market.py` recomputes both
+  tables from the price rows and the acceptance times without the views
+  the agents query. 61 more cells, 931 in all.
+- `--no-prices` keeps the earlier v2 configuration (same prompt hash as
+  before, pinned by a test).
+- **Question answering on v2 knows the price tables too.** Ten questions with
+  answers computed by code (`questions/price_questions_v2.json`): 30 of 30
+  over three runs, including "why did Alphabet jump on that day" (gives the
+  move, says the data cannot establish why) and "will Apple rise" (declines).
+
+Key numbers (from the data, not from a model)
+
+| | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 12-21 |
+|---|---|---|---|---|---|---|---|---|
+| AAPL total return % | 88.96 | 82.31 | 34.65 | -26.40 | 49.01 | 30.71 | 9.05 | 26.24 |
+| MSFT | 57.56 | 42.53 | 52.48 | -28.02 | 58.19 | 12.93 | 15.58 | -4.35 |
+| GOOGL | 28.18 | 30.85 | 65.30 | -39.09 | 58.32 | 36.01 | 65.99 | -7.05 |
+| SPY | 31.22 | 18.33 | 28.73 | -18.18 | 26.18 | 24.89 | 17.72 | 8.46 |
+| QQQ | 38.96 | 48.41 | 27.42 | -32.58 | 54.86 | 25.58 | 20.77 | 10.94 |
+
+One-day move after a quarterly release, 32 releases each: Apple up 15, down
+17, mean absolute move 3.3% (1.3% on all trading days); Microsoft 16 and 16,
+4.0% (1.3%); Alphabet 17 and 15, 5.4% (1.4%).
+
+Files to open
+- `docs/phase3_prices_notes.md`: sources, rules, every check.
+- `runs/dev05-v2-aapl-prices/report.md`: the one-company trial of the new
+  section (323 of 323 cells, 7 of 7 facts, 6 of 6 rubric).
+- `eval/price_v2_summary.md`: the ten price questions.
+- `docs/decisions.md` D42, D43; `docs/deep_agent_debug_log.md` DL-26 to DL-29.
+
+Limits: one price source and no second vendor to compare with; the reports
+say so. Share prices printed inside the filings are garbled by the text
+extraction (DL-29), so they are never taken from there.
+
+Spend in this phase: DeepSeek CNY 0.92 (the trial report 0.78, the price
+questions 0.15); OpenAI under USD 0.01. No download cost.
+
+## Phase 4, second part (2026-12-22, 11:30): finished
+
+What was done, in the order of the task list
+1. **Regression of the question-answering agent on v1**, three runs per
+   question: dev **25/30** (Phase 1: 25/30), extra **31/33** (30/33),
+   routing 30/30 and 33/33, retrieval 15/15, 4.0 s and 3.0 s, CNY 0.0085 and
+   0.0070 per question run (`eval/phase4_regression_table.md`). Every
+   failing run is on a question that also failed in Phase 1 (q_014, q_025,
+   x_010); q_022 now passes all three runs.
+2. **Report checks.** Five layers, deterministic first (walkthrough,
+   section 7): figures against cited evidence, quotations on their page,
+   every table cell against a second computation, 29 facts from the gold
+   sets (`questions/report_fact_checks.json`), and a rubric judge that must
+   first fail damaged copies. The judge's rubric was revised once (D41);
+   all runs were judged again under version 2 and the first verdicts kept.
+3. **Stability.** v1: three runs, 285 of 285 cells identical, same leader on
+   every measure, no contradiction (`eval/stability_v1.md`). v2 with
+   prices: two runs, 931 of 931 identical, same leaders, no contradiction
+   (`eval/stability_v2.md`). What differs between runs is which quotations
+   are chosen and what is stressed.
+4. **Negative cases.** Six questions, three runs each: 18 of 18 on v1 and
+   18 of 18 on v2. The report command refuses a ticker outside the data.
+   A report request for Nvidia, FY2015 and a January 2027 price says each
+   is unavailable (`runs/neg-v1-aapl`).
+5. **Ablations** (D40; walkthrough, section 8):
+
+| Configuration (v1 unless noted) | Runs | Tokens | Model calls | Minutes | CNY off-peak | Searches | Recomputed cells | Quotations verbatim on page | Rubric v2 |
+|---|---|---|---|---|---|---|---|---|---|
+| a. old loop as built | 1 | 328 k | 6 | 1.7 | 0.19 | 18 | 249/285, incomplete | 63/72 | 3/6 |
+| a. old loop, limits raised | 1 | 417 k | 6 | 1.9 | 0.22 | 23 | 285/285 | 64/70 | 5/6 |
+| b. Deep Agent, no subagents | 2 | 924 k, 711 k | 16, 12 | 3.1, 2.6 | 0.40, 0.39 | 25, 24 | 285/285 | 69/69, 48/48 | 5/6, 6/6 |
+| c. subagents, fork | 2 | 1,745 k, 1,712 k | 65, 63 | 2.6, 2.8 | 1.15, 1.13 | 70, 71 | 285/285 | 71/71, 66/66 | 5/6, 6/6 |
+| subagents, isolated (default) | 3 | 1,327 k, 1,289 k, 1,578 k | 67, 64, 72 | 3.1, 2.8, 3.3 | 1.06, 1.07, 1.13 | 70, 71, 71 | 285/285 | 61/61, 50/50, 68/68 | 5/6, 5/6, 6/6 |
+| v2: old loop, limits raised, no prices | 1 | 776 k | 9 | 2.3 | 0.35 | 27 | 870/870 | 63/73 | 6/6 |
+| v2 with prices: no subagents | 1 | 1,058 k | 22 | 2.8 | 0.39 | 20 | 931/931 | 43/43 | 6/7 |
+| v2 with prices: isolated (default) | 2 | 2,773 k, 2,580 k | 110, 103 | 4.8, 3.9 | 1.99, 2.03 | 128, 131 | 931/931 | 44/44, 64/64 | 7/7, 7/7 |
+
+   What the table says, as far as one to three runs carry:
+   - The tables of the report do not need subagents: every configuration
+     that finished has every cell right.
+   - The old loop cannot finish as built, and with raised limits 86 to 91%
+     of its quotations are verbatim on the cited page; with `verify_quote`
+     and the check in the loop it is 100% everywhere.
+   - Without subagents the Deep Agent costs one fifth on v2 and reads one
+     sixth as much (20 searches against 130). Its report has as many
+     quotations as one of the two full runs. What the subagents add is
+     reading depth that stays on file (346 to 374 verified quotations in the
+     notes, 44 to 64 used) and an independent fact check, which in the
+     report to read found two unsupported claims that no deterministic
+     check can see.
+   - Fork costs about the same as isolated and changes nothing measured.
+   - The cost of a run is the text it reads for the first time and the text
+     it writes; re-sent context is 1% of the bill at DeepSeek's cache price.
+6. **v1 against v2** (same code, off-peak): v1 six filings, 16 tables, 285
+   cells, about 1.4 million tokens, CNY 1.1; v2 eleven filings, 29 tables,
+   931 cells, about 2.7 million tokens, CNY 2.0.
+
+Files to open
+- **`runs/final-v2-prices-b/report.md`**: the report (46 KB, 29 tables).
+  `notes/` beside it holds what each subagent found; `evaluation_r2.json`
+  all check results.
+- `docs/deep_agent_walkthrough.md`: the learning document.
+- `eval/deep_agent_runs_r2.md`: all 20 runs under one rubric;
+  `eval/deep_agent_cost_and_depth.md`: cost, reading depth, cost per role.
+- `python scripts/describe_run.py runs/final-v2-prices-b`: the run as a
+  story (todos, turns, subagent calls, files, checks).
+- MLflow: `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`,
+  then Experiments, `deep_agent_reports`, Traces.
+- `docs/decisions.md` D40 to D45; `docs/deep_agent_debug_log.md` DL-24 to
+  DL-33.
+
+Open, and said where it matters
+- v1 reports do not mention Microsoft's August 2024 segment change (DL-25);
+  the v2 reports do.
+- `(In millions)` is removed as boilerplate from Microsoft's pages (DL-22).
+- The judge is noisy on "no causal claim": its verdict changed on 7 of 14
+  reports between two wordings of the rubric (DL-24).
+- One to three runs per configuration; `deepseek-v4-pro` was not tried on
+  the report.
+
+Spend in this part: DeepSeek CNY 11.80 (eleven report runs 11.16, four
+evaluation rounds of the question-answering agent 0.64), all off-peak;
+OpenAI USD 0.08 with Phase 3C (rubric, stability and answer judgements).

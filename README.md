@@ -121,6 +121,55 @@ question ──> agent loop (app/agent.py) ──> run_sql (app/tools/sql_tool.p
 - **Server and UI**: FastAPI; a dependency-free page that streams progress, renders the answer
   and shows every query and excerpt behind it.
 
+## Research report (Deep Agent)
+
+A second entry point writes an equity research report on Apple, Microsoft and Alphabet with
+a Deep Agent (LangChain `deepagents` on LangGraph): a lead agent that plans and delegates,
+and three kinds of subagent (a SQL analyst, a filing reader, a fact checker). The
+question-answering agent, the API and the UI above are unchanged. The learning document is
+`docs/deep_agent_walkthrough.md`.
+
+```bash
+.venv/bin/python -m app.deep.report --companies AAPL,MSFT,GOOGL --data v2      # about 4 minutes, about CNY 2
+.venv/bin/python -m app.deep.report --companies AAPL,MSFT,GOOGL --data v1      # the take-home data: about CNY 1.1
+.venv/bin/python -m app.deep.report --companies MSFT --data v2 --run-id my-msft
+```
+
+| Option | Meaning |
+|---|---|
+| `--data v1` or `v2` | v1: the take-home data (FY2023 to FY2025, six filings). v2: FY2019 to FY2026, eleven filings, cash flows, share prices to 2026-12-21 |
+| `--mode isolated` (default), `fork`, `single` | subagents with their own context; subagents that inherit the lead's conversation; no subagents (about one fifth of the cost, far less reading, no independent fact check) |
+| `--no-prices` | v2 without the share-price section (the configuration of the earlier v2 reports) |
+| `--request "..."` | an additional request passed to the lead |
+| `--continue-from runs/<id>` | go on from the state in which another run of the same scope ended |
+| `--max-tokens`, `--max-minutes`, `--max-task-calls` | budgets; when one runs out the report is finished from the evidence gathered and marked INCOMPLETE |
+
+It needs `DEEPSEEK_API_KEY` and `OPENAI_API_KEY` (query embeddings, a few cents in total).
+A ticker outside the data is refused before any model call. Agents have read-only data
+tools, can write only inside `runs/<run_id>/`, have no shell and never go online.
+
+**Where to look**
+
+| What | Where |
+|---|---|
+| The report | `runs/<run_id>/report.md`. The one to read: `runs/final-v2-prices-b/report.md` (Chinese: `docs/zh/report_final-v2-prices-b.md`) |
+| Evidence behind every figure and quotation | `runs/<run_id>/evidence.jsonl`: the ids `[E012]` cited in the report |
+| What each subagent found | `runs/<run_id>/notes/` |
+| Tokens, time and cost per agent and per subagent call | `runs/<run_id>/usage.json`; `python scripts/describe_run.py runs/<run_id>` tells the run as a story |
+| The trace | `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`, then Experiments, `deep_agent_reports`, Traces (the store is local and not in the repository) |
+| Evaluation of one run | `python scripts/evaluate_report.py runs/<run_id> --judge` |
+| All runs in one table | `eval/deep_agent_runs_r2.md`, `eval/deep_agent_cost_and_depth.md` |
+| Stability | `eval/stability_v1.md` (three runs), `eval/stability_v2.md` (two runs) |
+| Regression of the question-answering agent, negative cases, share-price questions | `eval/phase4_regression_table.md`, `eval/neg_v1_final_summary.md`, `eval/neg_v2_final_summary.md`, `eval/price_v2_summary.md` |
+| Progress, decisions, problems | `docs/progress.md`, `docs/decisions.md` (D18 to D45), `docs/deep_agent_debug_log.md` |
+
+**Results** (details in section 7 of the walkthrough). Final v2 reports, two runs: every one
+of 1,176 and 1,132 figures is in the query result it cites; 44 of 44 and 64 of 64
+quotations are verbatim on the cited page; 931 of 931 table cells equal values recomputed
+from the database by separate code, in both runs and identical between them; 20 of 20
+facts from the gold question sets agree; the rubric judge passes 7 of 7 criteria. The
+share-price section describes only: it gives no reason for a move and no forecast.
+
 ## Evaluation
 
 The assignment provides questions and reference answers but no scorer; `app/eval.py` and
@@ -161,12 +210,15 @@ found every number, quotation and page citation consistent and one counting slip
 
 ```
 app/            config, chat and embedding clients (llm), budget, coverage, agent loop, server, static UI,
-                tools/ (sql_tool, pdf_tool), eval
+                tools/ (sql_tool, pdf_tool), eval, deep/ (the Deep Agent: agent, prompts, limits, evidence,
+                checks, truth, facts, rubric, market, report)
 data/           financials.db, pdfs/ (six 10-Ks), index/ (prebuilt filings index), v2/ (extended data)
 usage/          OpenAI spend ledger and the DeepSeek usage log
 questions/      dev questions, public answer key, our extra questions
 eval/           evaluation results and summaries, ablations
-scripts/        data download and build scripts (from the assignment), eval_dev.py, model smoke test
+scripts/        data download and build scripts (from the assignment), eval_dev.py, model smoke test,
+                report evaluation (evaluate_report, compare_runs, describe_run, summarise_runs), v2 data builders
+runs/           one directory per report run: report.md, evidence.jsonl, notes/, usage.json, evaluation files
 tests/          offline tests; real-API tests run with RUN_INTEGRATION=1
 docs/           decision log, figures, report
 ASSIGNMENT.md   the original assignment text

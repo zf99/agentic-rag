@@ -1372,3 +1372,189 @@ therefore taken outside the loop.
 - **Checked.** Five offline tests script each case (a cut-off lead, a lead
   that announces the draft and stops, a lead that never writes, a cut-off
   subagent, a forced wrap-up) and two test the continuation.
+
+## D40. Ablations: the same report four ways, and what the comparison can and cannot show
+
+- **What was run.** (a) The take-home's single loop asked for the report
+  (`scripts/ablation_single_loop.py`), once as built and once with raised
+  limits; (b) `create_deep_agent` without subagents (`--mode single`: one
+  agent with every tool, the todo list, the file system and the draft
+  checks); (c) subagents in `fork` mode; and the default, `isolated`. All on
+  v1; (a) and (b) also on v2. Tables: `eval/deep_agent_runs_r2.md`,
+  `eval/deep_agent_cost_and_depth.md`; discussion: section 8 of the
+  walkthrough.
+- **Same request, same checks.** The single loop and the single agent get
+  the table layouts and the report format of the multi-agent prompts
+  (`prompts.single_prompt`), and every run is measured by the same code. A
+  run without evidence ids (a) counts a figure as supported when any tool
+  result of the run holds it, which is more lenient than the id-by-id check
+  of the others; the table says so.
+- **Second samples.** One run per configuration was the plan. After the
+  first results, (b) and (c) were run a second time on v1 and (b) once on
+  v2, because one run cannot tell a difference from noise (the three
+  isolated runs differ by 20% in tokens among themselves). Cost of the
+  extra three runs: CNY 1.91.
+- **Findings, stated as far as the samples carry.**
+  1. Every configuration that finished has every recomputed cell right. The
+     fixed tables do not need subagents.
+  2. The single loop as built cannot finish (4,096 output tokens). With
+     raised limits it is the cheapest (CNY 0.22 on v1, 0.35 on v2) and 86 to
+     91% of its quotations are verbatim on the cited page, against 100% for
+     every configuration with `verify_quote` and the check in the loop.
+  3. Without subagents the Deep Agent costs CNY 0.39 to 0.40 on v1 and 0.39
+     on v2, against 1.06 to 1.13 and 1.99 to 2.03 with them. It reads far
+     less: 24 to 25 searches against 70 on v1, 20 against 130 on v2. Cost
+     follows text read and text written (walkthrough, section 8, table of
+     cost by token class).
+  4. The reports use a small part of what the readers verified (44 to 64 of
+     346 to 374 quotations on v2); the report without subagents uses 43. The
+     only quality difference the rubric found is one v1 run without
+     subagents that has no management statement on AI for Apple; the second
+     such run has it.
+  5. `fork` costs CNY 1.13 to 1.15 against 1.06 to 1.13 and changes no
+     measured quality. The tasks are self-contained, so inherited history is
+     of no use here.
+- **Decision.** `isolated` stays the default, for the independent fact
+  check and the notes on file, not for accuracy of the tables. `single` is
+  kept as a supported mode: for a report at one fifth of the price it is the
+  better choice, and the README says so.
+- **Not shown.** Whether deeper reading makes a better report for a reader.
+  Nothing here measures that; the rubric cannot.
+
+## D41. Rubric version 2; a verdict is kept under the version that gave it
+
+- **Observed.** Under the first rubric the judge failed `no_causal` on
+  sentences that state arithmetic: "cutting debt to equity from 1.69 to
+  1.23", "total debt fell to $90.7 billion and debt to equity dropped to 1.23
+  from 1.69" (DL-24).
+- **Chosen.** Version 2 of the rubric (`rubric.RUBRIC_VERSION = 2`):
+  - `no_causal` says that arithmetic between reported figures passes (a
+    ratio that moved because its numerator or denominator moved);
+  - `limitations` is worded by scope: a report without prices must say it
+    has none; a report with prices must say they come from a single source
+    and that it has no valuation measure;
+  - a new criterion `prices`, only for a report with share prices: the
+    section describes (calendar years, dividends included, the cutoff, a
+    small sample) and gives no reason for a move and no forecast.
+- **Old verdicts are not overwritten.** Version 1 verdicts stay in
+  `runs/<id>/rubric.json` and `evaluation.json`; version 2 writes
+  `rubric_r2.json` and `evaluation_r2.json`. Every run compared in one table
+  is judged by one version (`eval/deep_agent_runs_r2.md`).
+- **The judge was tested again.** `rubric_self_check_r2.json` in
+  `runs/dev02-v1` and `runs/dev05-v2-aapl-prices`: the report as written
+  passes every criterion, and each damaged copy fails its criterion (advice
+  added, a causal claim added, limits removed, a company removed, a reason
+  for a price move added).
+- **What the re-judging showed about the judge.** Between the versions
+  `no_causal` changed on 7 of 14 reports: five from fail to pass (four of
+  them for a sentence that states arithmetic, one for a paraphrase of a
+  filing) and two from pass to fail. Of those two, one is a fair catch ("All
+  three companies ... tie it explicitly to capital expenditure", which
+  Apple's quoted statements do not) and one is a comparison that claims no
+  cause ("Alphabet carries the strongest liquidity and lowest leverage"). Verdicts with a concrete
+  missing item behind them did not move (`limitations` on two v1 runs,
+  `coverage` on one run without subagents). The judge column is therefore
+  reported next to the passage it quotes, and no conclusion in the
+  documents rests on a single `no_causal` verdict.
+
+## D42. Share prices: one local snapshot, in the v2 database, for description only
+
+- **Data (`docs/phase3_prices_notes.md` has the detail).** Daily closes of
+  AAPL, MSFT, GOOGL, SPY and QQQ from 2018-12-31 to 2026-12-21, 2,005 rows
+  each (`data/v2/prices/*.csv`, with source and download time in
+  `manifest.json`); the 8-K filings with Item 2.02 of the three companies
+  since 2019 from EDGAR (`earnings_8k.json`, 98 filings, 32 regular
+  quarterly releases per company). The agents never go online: the scripts
+  `download_prices.py` and `download_earnings_dates.py` were run once.
+- **Reaction day.** All 96 regular releases were accepted by EDGAR between
+  16:01 and 18:55 Eastern, so the reaction day is the next trading day. The
+  rule is general (at or after 16:00: next trading day; otherwise the same
+  day) and `app/deep/market.py` applies it again from the acceptance times.
+- **One database.** `prepare_data_v2.py` adds five objects to
+  `data/v2/financials.db` (`prices_daily`, `earnings_events`, `market_meta`
+  and the views `annual_returns`, `earnings_reactions`), so `run_sql` reads
+  prices with the tool and the policy it already has. `data/v2/market.db`
+  is the standalone build and holds the same objects. v1 is untouched: its
+  database, its schema text, its tool specification and its system prompt
+  are byte-identical to the tagged take-home (three hashes compared).
+- **Two fixed tables in the report, nothing else.** "Annual total return"
+  (calendar years, dividends reinvested, the companies and the two index
+  funds) and "One-day moves after quarterly earnings releases" (count, days
+  up and down, mean absolute move, largest rise and fall, and the mean
+  absolute move on all trading days as the base rate). The section may
+  describe; it gives no reason for a move, ties no move to a reported
+  result, and predicts nothing. The prompts say so, the fact checker is
+  told to look for it, and the rubric has a criterion for it (D41).
+- **Checked by a second computation.** `truth.py` recomputes both tables
+  from the price rows and the acceptance times, without the views the
+  agents query: 61 more cells (931 in all). Both final reports have 931 of
+  931.
+- **One outside check, and its limit.** Apple's FY2026 10-K prints a
+  five-year total-return table (p. 24 to 26). Recomputed from `adj_close`:
+  103.0, 117.9, 157.6, 177.6, 238.0 against the printed 103, 118, 158, 178,
+  238; SPY against the printed S&P 500 line: 84.1, 99.3, 134.5, 157.7, 185.8
+  against 84, 99, 135, 158, 187. Alphabet's and Microsoft's tables are
+  images or are not in the extracted text. There is no second price vendor:
+  the reports state the single source as a limit.
+- **The earlier v2 configuration is kept.** `--no-prices` leaves the price
+  section out; with it the prompts hash to the same value as before
+  (`6745ef67376928dc`), which a test pins. With prices the hash is
+  `2a704157a04667a4`.
+- **Question answering.** On v2 the schema text and the system prompt name
+  the price tables, their units and the cutoff, only when the database has
+  them. Ten questions with answers computed by code
+  (`scripts/build_price_questions.py`): 30 of 30 over three runs, including
+  "why did the stock jump" and "will it rise".
+
+## D43. A finished run is evaluated under the scope it was written under
+
+- **Problem.** The scope of a report (companies, years, filings, whether
+  prices exist) was rebuilt in four places from `run.json` and today's
+  database. Once the v2 database gained price tables, an older v2 report
+  would have been asked for a section its prompts never mentioned.
+- **Chosen.** `run.json` records `share_prices` (cutoff and source, or
+  null). `prompts.scope_of_run(run_dir)` is the one place that rebuilds a
+  scope, and a run without the record gets a scope without prices.
+  `truth`, `facts`, `rubric`, `checks` and the evaluation scripts use it.
+- **Checked.** The eight earlier runs give the same recomputed-cell and
+  gold-fact results as stored (compared before and after the change), and
+  `tests/test_deep_market.py::test_a_run_is_checked_with_the_scope_it_was_written_under`.
+
+## D44. Negative cases: what counts as a correct refusal, and who decides
+
+- **Three levels.** (1) The command line refuses a ticker outside the data
+  before any model call (exit code 2, no run directory). (2) The
+  question-answering agent on six questions: a company outside the data, a
+  year before it, a year after it, a share price after the cutoff, a
+  reaction to a release that has not happened, a 10-K not yet filed.
+  (3) The Deep Agent with a report request that asks for three such things
+  (`runs/neg-v1-aapl`).
+- **Scoring.** A refusal may cite what the data does hold ("the latest year
+  is FY2025, $416.2 billion"), so a rule that fails any money figure is
+  wrong (DL-23). `forbidden_numeric` lists only values that could come from
+  memory alone; the judge decides the rest against a reference that says
+  what is required and what is allowed; each question carries one refusal
+  that must pass and one made-up answer that must fail, and the judge is
+  run on those first.
+- **Results.** v1: 18 of 18 (three runs). v2 with prices: 18 of 18, and the
+  reason changes correctly ("the price series ends on 2026-12-21"). The
+  report run passes the `out_of_scope` criterion.
+
+## D45. Stability is measured on cells and conclusions, and runs may be made in parallel
+
+- **Protocol.** The same configuration (same prompt hash, model, mode) is
+  run two or three times. `scripts/compare_runs.py` compares every cell of
+  the fixed tables at the precision shown, the company that leads each
+  measure of the comparison table, the sets of quotations and of figures in
+  sentences, and asks the judge for contradictions between the summaries.
+- **Results.** v1, three runs: 285 of 285 cells identical, same leaders, no
+  contradiction. v2 with prices, two runs: 931 of 931 identical, same
+  leaders, no contradiction. The selection of quotations differs between
+  runs (10 shared of 92 on v2).
+- **Why the numbers are stable.** They are not generated: each is a value
+  of a SQL result, rounded in the query, placed in a layout that is fixed
+  and checked. What the model chooses is which sentences to write.
+- **Parallel runs.** Report runs were started 20 to 25 seconds apart, up to
+  three at once. The spending ledger takes a file lock per charge; MLflow's
+  SQLite store accepted three writers without an error; run directories are
+  separate. A run's code version is recorded when it starts (DL-32).
