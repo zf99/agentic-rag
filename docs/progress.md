@@ -39,8 +39,8 @@ _Work in progress. This section is rewritten at the end of every phase._
 - Alphabet's FY2026 10-K is not filed yet (expected about February 2027),
   so Alphabet is one fiscal year behind in the v2 report, and the report
   says so.
-- Share prices (Phase 3C) are not in a report yet: a background task is
-  building the price snapshot.
+- Share prices (Phase 3C) are not in a report yet: the price snapshot is
+  built but not reviewed, not in the v2 database and not committed.
 - Spend so far: DeepSeek CNY 19.03 of 40.05 (balance **CNY 21.02**); OpenAI
   USD 0.082 of the USD 3 cap.
 
@@ -370,10 +370,15 @@ Not done
 - `python scripts/evaluate_report.py <all runs> --judge --table eval/deep_agent_runs.md`.
 - `docs/deep_agent_walkthrough.md`, the README section, the Chinese
   translations (`docs/zh/`).
-- Share prices (Phase 3C): a background task has written
-  `data/v2/prices/`, `data/v2/market.db`, three scripts and
-  `tests/test_market_v2.py`; none of it is reviewed or committed, and one
-  of its tests fails until it writes its notes file.
+- Share prices (Phase 3C): the background task finished at about 03:15. It
+  wrote `data/v2/prices/` (daily prices of the three companies, SPY and
+  QQQ from 2018-12-31 to 2026-12-21, and the 8-K Item 2.02 filings),
+  `data/v2/market.db`, three scripts, `tests/test_market_v2.py` and
+  `docs/phase3_prices_notes.md`. Its test file was run once here:
+  `47 passed`. That is all the checking it has had: I have not reviewed the
+  data or the scripts, the tables are not in the v2 database, no report
+  uses them, and none of it is committed. Its own report names one gap:
+  the prices come from one source and were not compared with a second.
 
 Frozen prompt hashes (in every `run.json`): v1 `01c82f268a0a2e73`, v1 single
 `839ac50fe0d103f6`, v2 `6745ef67376928dc`, v2 single `c609a96f9dc3469c`.
