@@ -5,6 +5,7 @@ subagents. The data tools are the real ones on the v1 data; search_filings is
 not called (it would embed the query).
 """
 import json
+from pathlib import Path
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -197,16 +198,18 @@ def test_check_report_gives_the_agents_the_deterministic_checks_and_is_recorded(
     lint = json.loads(tool_reply(state["messages"], "l7"))
     assert lint["checked"] == {"figures": 2, "figures_supported": 2, "quotations": 1, "quotations_verbatim_on_page": 1,
                                "evidence_ids_cited": 2}
-    assert lint["result"] == "6 PROBLEMS"                       # the scripted draft has figures and quotations right,
-    assert {problem["problem"] for problem in lint["problems"]} == {"required heading is missing"}   # but not all headings
+    assert lint["result"] == "11 PROBLEMS"                      # the scripted draft has figures and quotations right,
+    assert {problem["problem"] for problem in lint["problems"]} == {          # but neither all headings nor the tables
+        "required heading is missing", "a table of the fixed layout is missing or has another shape"}
+    assert sum(problem["problem"].startswith("a table") for problem in lint["problems"]) == 5
     assert [(entry["agent"], entry["trigger"], entry["problems"]) for entry in run.lint_history] == [
-        (LEAD, "write_file", 6), (LEAD, "check_report", 6), (LEAD, "revise_report", 6), ("fact_checker", "check_report", 6)]
+        (LEAD, "write_file", 11), (LEAD, "check_report", 11), (LEAD, "revise_report", 11), ("fact_checker", "check_report", 11)]
 
 
 def test_the_check_result_comes_back_with_the_write_of_the_draft(settings, quote_index, tmp_path):
     state, _, _, _ = run_scripted(settings, quote_index, tmp_path, happy_path)
     written = tool_reply(state["messages"], "l3")
-    assert "check_report: {" in written and json.loads(written[written.index("{"):])["result"] == "6 PROBLEMS"
+    assert "check_report: {" in written and json.loads(written[written.index("{"):])["result"] == "11 PROBLEMS"
     assert "check_report" not in tool_reply(state["messages"], "l4")          # a refused write is not checked
 
 
@@ -284,6 +287,122 @@ def test_a_crashing_subagent_becomes_a_message_and_the_run_goes_on(settings, quo
     assert state["messages"][-1].content == "Closing note."
 
 
+def told(messages, words: str) -> bool:
+    """True when the request ends with a message from the harness that contains `words`."""
+    return isinstance(messages[-1], HumanMessage) and words in str(messages[-1].content)
+
+
+def cut_off(text: str = "Now I will write the draft.") -> AIMessage:
+    return AIMessage(text, response_metadata={"finish_reason": "length"},
+                     usage_metadata={"input_tokens": 1000, "output_tokens": 40192, "total_tokens": 41192,
+                                     "output_token_details": {"reasoning": 27191}})
+
+
+def test_a_reply_cut_off_at_the_output_limit_is_asked_for_again_and_not_kept(settings, quote_index, tmp_path):
+    def responder(who, messages, tools):                      # the lead's draft call is cut off once
+        if who == LEAD and ai_count(messages) == 2 and not told(messages, "cut off by the output limit"):
+            return cut_off()
+        return happy_path(who, messages, tools)
+
+    state, run, model, _ = run_scripted(settings, quote_index, tmp_path, responder)
+    assert (tmp_path / "report.md").exists() and not run.incomplete
+    assert [(entry["agent"], entry["why"], entry["completion"], entry["reasoning"]) for entry in run.sent_back] == [
+        (LEAD, "cut off at the output limit", 40192, 27191)]
+    again = next(entry for entry in model.calls if entry["who"] == LEAD and told(entry["messages"], "cut off"))
+    assert "27,191 of them reasoning" in str(again["messages"][-1].content)
+    assert not any("Now I will write the draft." in str(m.content) for m in again["messages"])      # the cut reply is dropped
+    assert not any("Now I will write the draft." in str(m.content) for m in state["messages"])
+    assert run.usage.to_dict()["by_agent"][LEAD]["model_calls"] == 8            # seven turns and the one asked again
+
+
+def test_the_lead_cannot_stop_before_the_report_file_exists(settings, quote_index, tmp_path):
+    def responder(who, messages, tools):                      # says it will write, and stops
+        if who == LEAD and ai_count(messages) == 2 and not told(messages, "has not been written"):
+            return AIMessage("All results are in. Now I will write the draft to /report.md.")
+        return happy_path(who, messages, tools)
+
+    state, run, model, _ = run_scripted(settings, quote_index, tmp_path, responder)
+    assert (tmp_path / "report.md").exists()
+    assert [(entry["agent"], entry["why"]) for entry in run.sent_back] == [(LEAD, "no report written")]
+    again = next(entry for entry in model.calls if entry["who"] == LEAD and told(entry["messages"], "has not been written"))
+    assert str(again["messages"][-1].content).startswith("/report.md has not been written")
+
+
+def test_a_lead_that_never_writes_is_sent_back_twice_and_then_the_run_ends(settings, quote_index, tmp_path):
+    def responder(who, messages, tools):
+        if who == LEAD and ai_count(messages) == 2:
+            return AIMessage("I will write it later.")
+        return happy_path(who, messages, tools)
+
+    state, run, model, _ = run_scripted(settings, quote_index, tmp_path, responder)
+    assert not (tmp_path / "report.md").exists() and len(run.sent_back) == 2
+    assert state["messages"][-1].content == "I will write it later."
+    assert sum(entry["who"] == LEAD for entry in model.calls) == 5              # two turns, the third asked three times
+
+
+def test_a_subagents_cut_off_reply_is_asked_for_again_and_a_finished_one_is_left_alone(settings, quote_index, tmp_path):
+    def responder(who, messages, tools):
+        if who == "financial_analyst" and ai_count(messages) == 2 and not told(messages, "cut off by the output limit"):
+            return cut_off("Apple's revenue was")
+        return happy_path(who, messages, tools)
+
+    state, run, model, _ = run_scripted(settings, quote_index, tmp_path, responder)
+    assert [(entry["agent"], entry["task"], entry["why"]) for entry in run.sent_back] == [
+        ("financial_analyst", "l1", "cut off at the output limit")]
+    assert "Apple's revenue was $416.2 billion" in tool_reply(state["messages"], "l1")
+    assert not any(entry["who"] in ("filing_reader", "fact_checker") and told(entry["messages"], "cut off")
+                   for entry in model.calls)
+
+
+def test_a_forced_wrap_up_is_never_sent_back(settings, quote_index, tmp_path):
+    limits = RunLimits(max_tokens=3_000)
+    state, run, model, _ = run_scripted(settings, quote_index, tmp_path, looping_analyst, limits=limits)
+    assert run.forced and run.sent_back == []                 # the lead ends without a file, and that is the wrap-up
+
+
+def test_a_run_can_go_on_from_the_state_in_which_another_run_ended(settings, quote_index, tmp_path):
+    import shutil
+
+    from app.deep import report
+
+    def stops_before_writing(who, messages, tools):
+        if who == LEAD and ai_count(messages) == 2:
+            return AIMessage("I will write it later.")
+        return happy_path(who, messages, tools)
+
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.mkdir()
+    state, _, _, scope = run_scripted(settings, quote_index, first, stops_before_writing)
+    (first / "transcripts").mkdir()
+    report.save_lead_state(first, state)
+    messages, todos = report.load_lead_state(first)
+    assert len(messages) == len(state["messages"]) - 1 and messages[-1].type == "tool"      # without the reply that ended it
+    assert [m.type for m in messages] == [m.type for m in state["messages"][:-1]] and todos == state["todos"]
+
+    shutil.copytree(first / "notes", second / "notes")
+    shutil.copy2(first / "evidence.jsonl", second / "evidence.jsonl")
+    run, log = RunState(RunUsage("deepseek-flash"), RunLimits()), ev.EvidenceLog(second / "evidence.jsonl")
+    model = ScriptedChatModel(responder=happy_path, calls=[])
+    agent = build_agent(settings, scope, run, log, quote_index, second, model=model)
+    agent.invoke({"messages": messages, "todos": todos}, config={"recursion_limit": 200})
+    assert (second / "report.md").exists() and "$416.2 billion [E00" in (second / "report.md").read_text()
+    assert {entry["who"] for entry in model.calls} == {LEAD, "fact_checker"}            # nothing is queried or read again
+    assert checks.check_report((second / "report.md").read_text(), ev.load(second / "evidence.jsonl"), quote_index,
+                               settings.db_path, scope)["summary"]["figures_unsupported"] == 0
+
+
+def test_a_state_that_ends_in_an_unanswered_tool_call_cannot_be_continued(tmp_path):
+    from langchain_core.messages import messages_to_dict
+
+    from app.deep import report
+
+    (tmp_path / "transcripts").mkdir()
+    unanswered = [HumanMessage("task"), AIMessage("", tool_calls=[call("task", {"description": "x", "subagent_type": "y"}, "t0")])]
+    (tmp_path / "transcripts" / report.STATE_FILE).write_text(json.dumps({"messages": messages_to_dict(unanswered)}))
+    with pytest.raises(ValueError, match="did not end in a state to go on from"):
+        report.load_lead_state(tmp_path)
+
+
 def test_single_mode_gives_the_lead_the_data_tools_and_no_task_tool(settings, quote_index, tmp_path):
     def alone(who, messages, tools):
         return AIMessage("Closing note.")
@@ -291,3 +410,59 @@ def test_single_mode_gives_the_lead_the_data_tools_and_no_task_tool(settings, qu
     assert model.calls[0]["who"] == LEAD
     assert "task" not in model.calls[0]["tools"] and "get_evidence" not in model.calls[0]["tools"]
     assert {"run_sql", "search_filings", "verify_quote", "check_report", "write_todos", "write_file"} <= set(model.calls[0]["tools"])
+
+
+# ---- prompts for the extended data (v2) --------------------------------------------
+
+V2_DB = Path(__file__).resolve().parents[1] / "data" / "v2" / "financials.db"
+needs_v2 = pytest.mark.skipif(not V2_DB.exists(), reason="the v2 database has not been built")
+
+
+def v2_scope(companies=("AAPL", "MSFT", "GOOGL")):
+    from app.config import load_settings
+    from app.coverage import read_coverage
+
+    v2 = load_settings("v2")
+    return prompts.read_scope(companies, read_coverage(v2.db_path, v2.pdf_dir), "v2", "2026-12-22", v2.db_path)
+
+
+@needs_v2
+def test_v2_scope_knows_the_longer_history_the_segment_change_and_the_company_that_is_behind():
+    scope = v2_scope()
+    assert scope.has_cash_flows and scope.history and scope.long_run and scope.first_year == 2019
+    assert scope.behind == [("GOOGL", 2025)] and scope.prior_basis("MSFT") == (2021, 2024) and not scope.prior_basis("AAPL")
+    lines = scope.data_lines()
+    assert "Alphabet (GOOGL) is one fiscal year behind" in lines and "FY2026 annual report is not in the data" in lines
+    assert "on the composition before August 2024 (a separate table, not comparable)" in lines
+    assert "not printed in any filing of the corpus" in lines and "balance sheets FY2019 to FY2021" in lines
+    assert len(scope.filings) == 11
+
+
+@needs_v2
+def test_v2_prompts_ask_for_cash_flow_history_and_keep_the_two_segment_compositions_apart():
+    scope = v2_scope()
+    analyst, lead, checker = prompts.analyst_prompt(scope), prompts.lead_prompt(scope), prompts.checker_prompt(scope)
+    for table in ("Cash flow and capital expenditure", "Segment revenue history", "Regional revenue history",
+                  "Segment revenue before the August 2024 change", "Change since FY2019"):
+        assert f'"{table}"' in analyst and f'"{table}"' in lead
+    assert "never put figures of the two tables into one row, one trend or one growth rate" in analyst
+    assert "into one trend or one growth rate" in checker
+    assert "### Cash flow and capital expenditure" in lead and "Six to eight bullets" in lead
+    assert "CapEx as % of revenue" in prompts.comparison_table(scope)
+
+
+def test_v1_prompts_have_none_of_the_v2_tables(settings):
+    scope = prompts.read_scope(("AAPL", "MSFT", "GOOGL"), coverage_of(settings), "v1", "2026-12-22", settings.db_path)
+    text = prompts.lead_prompt(scope) + prompts.analyst_prompt(scope) + prompts.checker_prompt(scope)
+    for phrase in ("Cash flow and capital expenditure", "Segment revenue history", "Change since", "August 2024",
+                   "fiscal year behind", "XBRL"):
+        assert phrase not in text
+    assert not scope.history and not scope.long_run and scope.behind == []
+
+
+@needs_v2
+def test_a_one_company_v2_report_has_no_comparison_and_no_other_company():
+    scope = v2_scope(("MSFT",))
+    lead = prompts.lead_prompt(scope)
+    assert "Cross-company comparison" not in lead and "Alphabet" not in lead and "Apple" not in lead
+    assert scope.behind == [] and "Segment revenue before the August 2024 change" in lead

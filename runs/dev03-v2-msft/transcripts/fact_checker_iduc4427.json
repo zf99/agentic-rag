@@ -1,0 +1,369 @@
+{
+ "agent": "fact_checker",
+ "task": "call_01_7IgddDEo8V9t7tztiduc4427",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 1232,
+   "text": "Read the draft equity research report at /report.md for Microsoft (MSFT) and check what a program cannot check. The draft has already passed the deterministic checks (figures vs evidence ids, quotations verbatim, headings, no rating/price target/forecast language).\n\nCheck specifically for:\n- Sentences that say something other than what their cited evidence supports (e.g. a claim of a cause the filings do not state, a trend described wrongly, a figure used to mean the wrong metric).\n- Internal inconsistencies between prose and tables.\n- Causal explanations the filings do not state, or predictions/forecasts/ratings.\n- Whether the report uses every filing year FY2023, FY2024, FY2025, FY2026 at least once in the \"Management on AI and investment\" section.\n- Whether quoted attributions (filing, page) match the quotation's source.\n- Whether the \"Risks and limitations\" section covers the required limits: data range, missing company/year, earliest-year figures not printed in any filing, segment definition changes, figures as reported and not adjusted, no share prices or valuation, few data points do not establish causes.\n\nReturn RESULT: PASS or a numbered list of specific problems with the exact passage and what is wrong."
+  },
+  {
+   "role": "ai",
+   "chars": 69,
+   "text": "I'll start by running the deterministic checks and reading the draft.",
+   "tool_calls": [
+    {
+     "name": "check_report",
+     "args": {}
+    },
+    {
+     "name": "read_file",
+     "args": {
+      "file_path": "/report.md"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "{\"result\": \"CLEAN\", \"checked\": {\"figures\": 319, \"figures_supported\": 319, \"quotations\": 28, \"quotations_verbatim_on_page\": 28, \"evidence_ids_cited\": 31}, \"problems\": [], \"problems_not_shown\": 0}",
+   "tool": "check_report"
+  },
+  {
+   "role": "tool",
+   "chars": 20071,
+   "text": "@@ lines 1-182 of 182 @@\n# Equity research report: Microsoft (MSFT)\n\n> Prepared on 2026-12-22 from local data only (dataset v2). This report uses Microsoft's annual financial statements for fiscal years FY2019 to FY2026 and its 10-K filings for fiscal years FY2023, FY2024, FY2025 and FY2026. This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- Revenue grew from $125.8 billion in FY2019 to $331.8 billion in FY2026 [E069]; growth was 6.9% in FY2023 and 17.8% in FY2026 [E069].\n- On the current segment composition, Intelligent Cloud was the fastest-growing line in FY2026, up 29.7% to $137.8 billion with a 41.5% share of revenue [E071], while More Personal Computing declined 1.1% to $54.1 billion [E071].\n- Operating margin rose from 34.1% in FY2019 to 46.8% in FY2026 [E069] and net margin reached 40.3% in FY2026 [E069], while gross margin eased to 67.9% from 69.8% in FY2024 [E069].\n- Total assets grew from $286.6 billion in FY2019 to $758.4 billion in FY2026 [E066]; total debt fell to $40.3 billion [E066], debt to equity to 0.09 [E066] and the current ratio to 1.23 [E066].\n- Capital expenditure rose to $115.9 billion, or 34.9% of revenue, in FY2026 [E068]; free cash flow slipped to $67.0 billion from $74.1 billion in FY2024 [E068] although operating cash flow reached $182.9 billion [E068].\n- Management describes its AI investments as made \"at significant scale and on an accelerated timeline\" and \"in advance of fully developed revenue streams\" (MSFT FY2026 10-K, p. 15) [E094].\n- The FY2024 filing states that prior-period amounts were recast to conform to internal management and monitoring, so the segment tables on the current composition are not comparable with the pre-August 2024 composition (MSFT FY2024 10-K, p. 92) [E126].\n\n## Microsoft (MSFT)\n\n### Growth and mix\n\nRevenue rose in every fiscal year in the dataset, from $125.8 billion in FY2019 to $331.8 billion in FY2026 [E069], with the slowest growth in FY2023 at 6.9% [E069] and the fastest in FY2022 at 18.0% [E069] before growth of 17.8% in FY2026 [E069]. Segment sums on the current composition equal consolidated revenue in FY2023 to FY2026 [E116], and regional sums equal consolidated revenue in FY2021 to FY2026 [E116]. The United States was 51.5% of FY2026 revenue [E070] and Intelligent Cloud 41.5% [E071].\n\n**Revenue and growth** (USD bn, except EPS)\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2019 | 125.8 | n/a | 43.0 | 39.2 | n/a | 5.06 | [E069] |\n| FY2020 | 143.0 | 13.6 | 53.0 | 44.3 | 12.8 | 5.76 | [E069] |\n| FY2021 | 168.1 | 17.5 | 69.9 | 61.3 | 38.4 | 8.05 | [E069] |\n| FY2022 | 198.3 | 18.0 | 83.4 | 72.7 | 18.7 | 9.65 | [E069] |\n| FY2023 | 211.9 | 6.9 | 88.5 | 72.4 | -0.5 | 9.68 | [E069] |\n| FY2024 | 245.1 | 15.7 | 109.4 | 88.1 | 21.8 | 11.8 | [E069] |\n| FY2025 | 281.7 | 14.9 | 128.5 | 101.8 | 15.5 | 13.64 | [E069] |\n| FY2026 | 331.8 | 17.8 | 155.2 | 133.7 | 31.3 | 17.95 | [E069] |\n\n*Revenue growth is the change in revenue over the prior year's revenue, in percent; net income growth is computed the same way on net income. FY2019 growth is n/a: no prior year is in the database. Diluted EPS as returned at two decimals.*\n\n**Revenue by segment** — current composition (USD bn; segment composition announced August 2024)\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Intelligent Cloud | 106.3 | 137.8 | 29.7 | 41.5 | [E071] |\n| More Personal Computing | 54.6 | 54.1 | -1.1 | 16.3 | [E071] |\n| Productivity and Business Processes | 120.8 | 140.0 | 15.9 | 42.2 | [E071] |\n\n*Growth is the change in segment revenue over FY2025 segment revenue, in percent; share is FY2026 segment revenue divided by total segment revenue for FY2026, which equals consolidated revenue.*\n\n**Revenue by region** (USD bn)\n\n| Region | FY2025 (USD bn) |",
+   "tool": "read_file"
+  },
+  {
+   "role": "ai",
+   "chars": 108,
+   "text": "The deterministic checks are clean. Now the semantic work — let me pull the evidence behind the main claims.",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E069",
+       "E066",
+       "E068",
+       "E070",
+       "E071",
+       "E133",
+       "E116"
+      ]
+     }
+    },
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E042",
+       "E040",
+       "E159",
+       "E055",
+       "E058",
+       "E123",
+       "E136",
+       "E144",
+       "E146",
+       "E018",
+       "E034",
+       "E189"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 10531
+  },
+  {
+   "role": "tool",
+   "chars": 9454,
+   "text": "[{\"id\": \"E069\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH a AS (\\n  SELECT fiscal_year, revenue, gross_profit, operating_income, net_income, eps_diluted, research_and_development,\\n    LAG(revenue) OVER (ORDER BY fiscal_year) AS prev_rev,\\n    LAG(net_income) OVER (ORDER BY fiscal_year) AS prev_ni\\n  FROM income_statements WHERE company_ticker='MSFT' AND period_type='FY'\\n)\\nSELECT fiscal_year,\\n  ROUND(revenue/1e9,1) AS rev_bn,\\n  ROUND(100.0*(revenue-prev_rev)/NULLIF(prev_rev,0),1) AS rev_growth_pct,\\n  ROUND(operating_income/1e9,1) AS op_inc_bn,\\n  ROUND(net_income/1e9,1) AS ni_bn,\\n  ROUND(100.0*(net_income-prev_ni)/NULLIF(prev_ni,0),1) AS ni_growth_pct,\\n  ROUND(eps_diluted,2) AS eps_diluted,\\n  ROUND(100.0*gross_profit/NULLIF(revenue,0),1) AS gross_margin_pct,\\n  ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS op_margin_pct,\\n  ROUND(100.0*net_income/NULLIF(revenue,0),1) AS net_margin_pct,\\n  ROUND(100.0*research_and_development/NULLIF(revenue,0),1) AS rd_pct\\nFROM a ORDER BY fiscal_year;\", \"columns\": [\"fiscal_year\", \"rev_bn\", \"rev_growth_pct\", \"op_inc_bn\", \"ni_bn\", \"ni_growth_pct\", \"eps_diluted\", \"gross_margin_pct\", \"op_margin_pct\", \"net_margin_pct\", \"rd_pct\"], \"rows\": [[2019, 125.8, null, 43.0, 39.2, null, 5.06, 65.9, 34.1, 31.2, 13.4], [2020, 143.0, 13.6, 53.0, 44.3, 12.8, 5.76, 67.8, 37.0, 31.0, 13.5], [2021, 168.1, 17.5, 69.9, 61.3, 38.4, 8.05, 68.9, 41.6, 36.5, 12.3], [2022, 198.3, 18.0, 83.4, 72.7, 18.7, 9.65, 68.4, 42.1, 36.7, 12.4], [2023, 211.9, 6.9, 88.5, 72.4, -0.5, 9.68, 68.9, 41.8, 34.1, 12.8], [2024, 245.1, 15.7, 109.4, 88.1, 21.8, 11.8, 69.8, 44.6, 36.0, 12.0], [2025, 281.7, 14.9, 128.5, 101.8, 15.5, 13.64, 68.8, 45.6, 36.1, 11.5], [2026, 331.8, 17.8, 155.2, 133.7, 31.3, 17.95, 67.9, 46.8, 40.3, 10.7]], \"error\": null}, {\"id\": \"E066\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT fiscal_year,\\n ROUND(cash_and_equivalents/1e9,1) AS cash_bn,\\n ROUND(total_assets/1e9,1) AS assets_bn,\\n ROUND(total_liabilities/1e9,1) AS liab_bn,\\n ROUND(stockholders_equity/1e9,1) AS equity_bn,\\n ROUND(total_debt/1e9,1) AS debt_bn,\\n ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS current_ratio,\\n ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS debt_to_equity\\nFROM balance_sheets WHERE company_ticker='MSFT' AND period_type='FY' ORDER BY fiscal_year;\", \"columns\": [\"fiscal_year\", \"cash_bn\", \"assets_bn\", \"liab_bn\", \"equity_bn\", \"debt_bn\", \"current_ratio\", \"debt_to_equity\"], \"rows\": [[2019, 11.4, 286.6, 184.2, 102.3, 72.2, 2.53, 0.71], [2020, 13.6, 301.3, 183.0, 118.3, 63.3, 2.52, 0.54], [2021, 14.2, 333.8, 191.8, 142.0, 58.1, 2.08, 0.41], [2022, 13.9, 364.8, 198.3, 166.5, 49.8, 1.78, 0.3], [2023, 34.7, 412.0, 205.8, 206.2, 47.2, 1.77, 0.23], [2024, 18.3, 512.2, 243.7, 268.5, 44.9, 1.27, 0.17], [2025, 30.2, 619.0, 275.5, 343.5, 43.2, 1.35, 0.13], [2026, 20.9, 758.4, 316.0, 442.4, 40.3, 1.23, 0.09]], \"error\": null}, {\"id\": \"E068\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH cf AS (\\n SELECT c.fiscal_year, c.operating_cash_flow, c.capital_expenditures, c.share_repurchases, c.dividends_paid,\\n   c.operating_cash_flow - c.capital_expenditures AS fcf, i.revenue\\n FROM cash_flows c JOIN income_statements i\\n   ON i.company_ticker=c.company_ticker AND i.period_end=c.period_end AND i.period_type=c.period_type\\n WHERE c.company_ticker='MSFT' AND c.period_type='FY'\\n)\\nSELECT fiscal_year,\\n ROUND(operating_cash_flow/1e9,1) AS ocf_bn,\\n ROUND(capital_expenditures/1e9,1) AS capex_bn,\\n ROUND(fcf/1e9,1) AS fcf_bn,\\n ROUND(100.0*capital_expenditures/NULLIF(revenue,0),1) AS capex_pct_rev,\\n ROUND(100.0*fcf/NULLIF(revenue,0),1) AS fcf_margin_pct,\\n ROUND(share_repurchases/1e9,1) AS buybacks_bn,\\n ROUND(dividends_paid/1e9,1) AS dividends_bn\\nFROM cf ORDER BY fiscal_year;\", \"columns\": [\"fiscal_year\", \"ocf_bn\", \"capex_bn\", \"fcf_bn\", \"capex_pct_rev\", \"fcf_margin_pct\", \"buybacks_bn\", \"dividends_bn\"], \"rows\": [[2019, 52.2, 13.9, 38.3, 11.1, 30.4, 19.5, 13.8], [2020, 60",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "tool",
+   "chars": 4566,
+   "text": "[{\"id\": \"E042\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 3, \"quote\": \"Our investment in AI spans the entire company, from Microsoft Teams and Outlook, to Bing and Xbox, and we are infusing generative AI capability into our consumer and commercial offerings\", \"verified\": true, \"message\": \"verbatim on page 3 of the MSFT FY2023 10-K\"}, {\"id\": \"E040\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 45, \"quote\": \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure.\", \"verified\": true, \"message\": \"verbatim on page 45 of the MSFT FY2023 10-K\"}, {\"id\": \"E159\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 66, \"quote\": \"As of June 30, 2023, we have committed $13.5 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\", \"verified\": true, \"message\": \"verbatim on page 66 of the MSFT FY2023 10-K\"}, {\"id\": \"E055\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 4, \"quote\": \"We have entered a new age of AI that will fundamentally transform productivity for every individual, organization, and industry on earth\", \"verified\": true, \"message\": \"verbatim on page 4 of the MSFT FY2024 10-K\"}, {\"id\": \"E058\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 50, \"quote\": \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training.\", \"verified\": true, \"message\": \"verbatim on page 50 of the MSFT FY2024 10-K\"}, {\"id\": \"E123\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 75, \"quote\": \"As of June 30, 2024, we have committed $35.4 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\", \"verified\": true, \"message\": \"verbatim on page 75 of the MSFT FY2024 10-K\"}, {\"id\": \"E136\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 3, \"quote\": \"AI is fundamentally transforming productivity for every individual, organization, and industry. Microsoft's AI offerings span every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity for every country, community, and individual.\", \"verified\": true, \"message\": \"verbatim on page 3 of the MSFT FY2025 10-K\"}, {\"id\": \"E144\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 37, \"quote\": \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\", \"verified\": true, \"message\": \"verbatim on page 37 of the MSFT FY2025 10-K\"}, {\"id\": \"E146\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 34, \"quote\": \"Microsoft and OpenAI maintain a long-term strategic partnership originally established in 2019. Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\", \"verified\": true, \"message\": \"verbatim on page 34 of the MSFT FY2025 10-K\"}, {\"id\": \"E018\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 44, \"quote\": \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\", \"verified\": true, \"message\": \"verbatim on page 44 of the MSFT FY2025 10-K\"}, {\"id\": \"E034\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 44, \"quote\": \"We will continue to invest in capital expenditures to support growth in our cloud offeri",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E094",
+       "E192",
+       "E104",
+       "E121",
+       "E073",
+       "E180",
+       "E097",
+       "E099",
+       "E126",
+       "E105",
+       "E166",
+       "E093"
+      ]
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT 'capex' AS metric, ROUND((MAX(CASE WHEN fiscal_year=2026 THEN capital_expenditures END)-MAX(CASE WHEN fiscal_year=2023 THEN capital_expenditures END))/1e9,1) AS chg_2023_2026_bn, ROUND((MAX(CASE WHEN fiscal_year=2026 THEN capital_expenditures END)-MAX(CASE WHEN fiscal_year=2025 THEN capital_expenditures END))/1e9,1) AS chg_2025_2026_bn FROM cash_flows WHERE company_ticker='MSFT' AND period_type='FY'\nUNION ALL\nSELECT 'ocf', ROUND((MAX(CASE WHEN fiscal_year=2026 THEN operating_cash_flow END)-MAX(CASE WHEN fiscal_year=2023 THEN operating_cash_flow END))/1e9,1), ROUND((MAX(CASE WHEN fiscal_year=2026 THEN operating_cash_flow END)-MAX(CASE WHEN fiscal_year=2025 THEN operating_cash_flow END))/1e9,1) FROM cash_flows WHERE company_ticker='MSFT' AND period_type='FY'\nUNION ALL\nSELECT 'buybacks', ROUND((MAX(CASE WHEN fiscal_year=2026 THEN share_repurchases END)-MAX(CASE WHEN fiscal_year=2023 THEN share_repurchases END))/1e9,1), ROUND((MAX(CASE WHEN fiscal_year=2026 THEN share_repurchases END)-MAX(CASE WHEN fiscal_year=2025 THEN share_repurchases END))/1e9,1) FROM cash_flows WHERE company_ticker='MSFT' AND period_type='FY'\nUNION ALL\nSELECT 'dividends', ROUND((MAX(CASE WHEN fiscal_year=2026 THEN dividends_paid END)-MAX(CASE WHEN fiscal_year=2023 THEN dividends_paid END))/1e9,1), ROUND((MAX(CASE WHEN fiscal_year=2026 THEN dividends_paid END)-MAX(CASE WHEN fiscal_year=2025 THEN dividends_paid END))/1e9,1) FROM cash_flows WHERE company_ticker='MSFT' AND period_type='FY';",
+      "purpose": "Check the claim that capital expenditure is the largest single movement on the cash flow statement"
+     }
+    }
+   ],
+   "reasoning_chars": 331
+  },
+  {
+   "role": "tool",
+   "chars": 4711,
+   "text": "[{\"id\": \"E094\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 15, \"quote\": \"These investments are being made at significant scale and on an accelerated timeline, require substantial and increasing capital expenditures and continued access to capital, and are in advance of fully developed revenue streams.\", \"verified\": true, \"message\": \"verbatim on page 15 of the MSFT FY2026 10-K\"}, {\"id\": \"E192\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 33, \"quote\": \"Commercial remaining performance obligation increased 84% to $678 billion.\", \"verified\": true, \"message\": \"verbatim on page 33 of the MSFT FY2026 10-K\"}, {\"id\": \"E104\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 38, \"quote\": \"Intelligent Cloud revenue increased driven by Azure and other cloud services. Productivity and Business Processes revenue increased driven by Office 365 Commercial and LinkedIn. More Personal Computing revenue decreased driven by Windows and Devices.\", \"verified\": true, \"message\": \"verbatim on page 38 of the MSFT FY2023 10-K\"}, {\"id\": \"E121\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 43, \"quote\": \"Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming.\", \"verified\": true, \"message\": \"verbatim on page 43 of the MSFT FY2024 10-K\"}, {\"id\": \"E073\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 37, \"quote\": \"Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue increased driven by Gaming and Search and news advertising.\", \"verified\": true, \"message\": \"verbatim on page 37 of the MSFT FY2025 10-K\"}, {\"id\": \"E180\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 36, \"quote\": \"Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue decreased driven by XBOX (formerly Gaming), offset in part by growth in Search advertising.\", \"verified\": true, \"message\": \"verbatim on page 36 of the MSFT FY2026 10-K\"}, {\"id\": \"E097\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 66, \"quote\": \"During fiscal years 2026, 2025, and 2024, depreciation expense was $34.3 billion, $22.0 billion, and $15.2 billion, respectively.\", \"verified\": true, \"message\": \"verbatim on page 66 of the MSFT FY2026 10-K\"}, {\"id\": \"E099\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 75, \"quote\": \"As of June 30, 2026, we had additional leases, primarily for datacenters, that had not yet commenced of $329.1 billion\", \"verified\": true, \"message\": \"verbatim on page 75 of the MSFT FY2026 10-K\"}, {\"id\": \"E126\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 92, \"quote\": \"We have recast certain prior period amounts to conform to the way we internally manage and monitor our business.\", \"verified\": true, \"message\": \"verbatim on page 92 of the MSFT FY2024 10-K\"}, {\"id\": \"E105\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 26, \"quote\": \"Issues in the development and use of AI may result in reputational or competitive harm or liability.\", \"verified\": true, \"message\": \"verbatim on page 26 of the MSFT FY2023 10-K\"}, {\"id\": \"E166\", \"tool\": \"verify_quote\", \"by\": \"filing_reader\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 22, \"quote\": \"Our focus on cloud-based and AI ",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "tool",
+   "chars": 1793,
+   "text": "[E193] {\"sql\": \"SELECT 'capex' AS metric, ROUND((MAX(CASE WHEN fiscal_year=2026 THEN capital_expenditures END)-MAX(CASE WHEN fiscal_year=2023 THEN capital_expenditures END))/1e9,1) AS chg_2023_2026_bn, ROUND((MAX(CASE WHEN fiscal_year=2026 THEN capital_expenditures END)-MAX(CASE WHEN fiscal_year=2025 THEN capital_expenditures END))/1e9,1) AS chg_2025_2026_bn FROM cash_flows WHERE company_ticker='MSFT' AND period_type='FY'\\nUNION ALL\\nSELECT 'ocf', ROUND((MAX(CASE WHEN fiscal_year=2026 THEN operating_cash_flow END)-MAX(CASE WHEN fiscal_year=2023 THEN operating_cash_flow END))/1e9,1), ROUND((MAX(CASE WHEN fiscal_year=2026 THEN operating_cash_flow END)-MAX(CASE WHEN fiscal_year=2025 THEN operating_cash_flow END))/1e9,1) FROM cash_flows WHERE company_ticker='MSFT' AND period_type='FY'\\nUNION ALL\\nSELECT 'buybacks', ROUND((MAX(CASE WHEN fiscal_year=2026 THEN share_repurchases END)-MAX(CASE WHEN fiscal_year=2023 THEN share_repurchases END))/1e9,1), ROUND((MAX(CASE WHEN fiscal_year=2026 THEN share_repurchases END)-MAX(CASE WHEN fiscal_year=2025 THEN share_repurchases END))/1e9,1) FROM cash_flows WHERE company_ticker='MSFT' AND period_type='FY'\\nUNION ALL\\nSELECT 'dividends', ROUND((MAX(CASE WHEN fiscal_year=2026 THEN dividends_paid END)-MAX(CASE WHEN fiscal_year=2023 THEN dividends_paid END))/1e9,1), ROUND((MAX(CASE WHEN fiscal_year=2026 THEN dividends_paid END)-MAX(CASE WHEN fiscal_year=2025 THEN dividends_paid END))/1e9,1) FROM cash_flows WHERE company_ticker='MSFT' AND period_type='FY'\", \"columns\": [\"metric\", \"chg_2023_2026_bn\", \"chg_2025_2026_bn\"], \"rows\": [[\"capex\", 87.8, 51.4], [\"ocf\", 95.4, 46.8], [\"buybacks\", 0.0, 3.9], [\"dividends\", 6.6, 2.4]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT 'current' AS tbl, company_ticker, fiscal_year, period_end, source_file, source_page, COUNT(*) AS n FROM segment_revenue WHERE company_ticker='MSFT' GROUP BY fiscal_year\nUNION ALL\nSELECT 'prior', company_ticker, fiscal_year, period_end, source_file, source_page, COUNT(*) FROM segment_revenue_prior_basis WHERE company_ticker='MSFT' GROUP BY fiscal_year\nORDER BY 1, 3;",
+      "purpose": "See which filing and page each MSFT segment table year comes from"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT * FROM segment_revenue_prior_basis WHERE company_ticker='MSFT' AND fiscal_year=2024;",
+      "purpose": "Read the basis note for the pre-August-2024 segment composition"
+     }
+    }
+   ],
+   "reasoning_chars": 4737
+  },
+  {
+   "role": "tool",
+   "chars": 1193,
+   "text": "[E194] {\"sql\": \"SELECT 'current' AS tbl, company_ticker, fiscal_year, period_end, source_file, source_page, COUNT(*) AS n FROM segment_revenue WHERE company_ticker='MSFT' GROUP BY fiscal_year\\nUNION ALL\\nSELECT 'prior', company_ticker, fiscal_year, period_end, source_file, source_page, COUNT(*) FROM segment_revenue_prior_basis WHERE company_ticker='MSFT' GROUP BY fiscal_year\\nORDER BY 1, 3\", \"columns\": [\"tbl\", \"company_ticker\", \"fiscal_year\", \"period_end\", \"source_file\", \"source_page\", \"n\"], \"rows\": [[\"current\", \"MSFT\", 2023, \"2023-06-30\", \"MSFT_FY2025_10-K.pdf\", 79, 3], [\"current\", \"MSFT\", 2024, \"2024-06-30\", \"MSFT_FY2026_10-K.pdf\", 81, 3], [\"current\", \"MSFT\", 2025, \"2025-06-30\", \"MSFT_FY2026_10-K.pdf\", 81, 3], [\"current\", \"MSFT\", 2026, \"2026-06-30\", \"MSFT_FY2026_10-K.pdf\", 81, 3], [\"prior\", \"MSFT\", 2021, \"2021-06-30\", \"MSFT_FY2023_10-K.pdf\", 81, 3], [\"prior\", \"MSFT\", 2022, \"2022-06-30\", \"MSFT_FY2024_10-K.pdf\", 91, 3], [\"prior\", \"MSFT\", 2023, \"2023-06-30\", \"MSFT_FY2024_10-K.pdf\", 91, 3], [\"prior\", \"MSFT\", 2024, \"2024-06-30\", \"MSFT_FY2024_10-K.pdf\", 91, 3]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1563,
+   "text": "[E195] {\"sql\": \"SELECT * FROM segment_revenue_prior_basis WHERE company_ticker='MSFT' AND fiscal_year=2024\", \"columns\": [\"id\", \"company_ticker\", \"fiscal_year\", \"period_end\", \"period_type\", \"segment_name\", \"revenue\", \"source_file\", \"source_page\", \"basis_note\"], \"rows\": [[11, \"MSFT\", 2024, \"2024-06-30\", \"FY\", \"Intelligent Cloud\", 105362000000, \"MSFT_FY2024_10-K.pdf\", 91, \"Segment composition of the FY2023 and FY2024 10-Ks, the last two before the changes Microsoft announced in August 2024 (FY2021 as printed in the FY2023 10-K, FY2022-FY2024 as printed in the FY2024 10-K). Not comparable with segment_revenue, which holds the current composition.\"], [12, \"MSFT\", 2024, \"2024-06-30\", \"FY\", \"More Personal Computing\", 62032000000, \"MSFT_FY2024_10-K.pdf\", 91, \"Segment composition of the FY2023 and FY2024 10-Ks, the last two before the changes Microsoft announced in August 2024 (FY2021 as printed in the FY2023 10-K, FY2022-FY2024 as printed in the FY2024 10-K). Not comparable with segment_revenue, which holds the current composition.\"], [10, \"MSFT\", 2024, \"2024-06-30\", \"FY\", \"Productivity and Business Processes\", 77728000000, \"MSFT_FY2024_10-K.pdf\", 91, \"Segment composition of the FY2023 and FY2024 10-Ks, the last two before the changes Microsoft announced in August 2024 (FY2021 as printed in the FY2023 10-K, FY2022-FY2024 as printed in the FY2024 10-K). Not comparable with segment_revenue, which holds the current composition.\"]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT table_name, company_ticker, fiscal_year, field, value, source_file, source_page, printed_label, printed_value, matches, note FROM verified_values WHERE company_ticker='MSFT' AND table_name IN ('segment_revenue','segment_revenue_prior_basis') ORDER BY table_name, field, fiscal_year, source_file;",
+      "purpose": "Check which filings print MSFT segment values and whether any filing prints a different figure (recast evidence)"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, ROUND(total_debt/1e9,1) AS total_debt_bn, ROUND(short_term_debt/1e9,1) AS short_term_debt_bn FROM balance_sheets WHERE company_ticker='MSFT' AND period_type='FY' ORDER BY fiscal_year;\nSELECT table_name, field, xbrl_tag, filing_label, note FROM data_sources WHERE company_ticker='MSFT' AND table_name='balance_sheets';",
+      "purpose": "Check MSFT total_debt vs short_term_debt values and the data_sources definitions"
+     }
+    }
+   ],
+   "reasoning_chars": 9319
+  },
+  {
+   "role": "tool",
+   "chars": 6351,
+   "text": "[E197] {\"sql\": \"SELECT table_name, company_ticker, fiscal_year, field, value, source_file, source_page, printed_label, printed_value, matches, note FROM verified_values WHERE company_ticker='MSFT' AND table_name IN ('segment_revenue','segment_revenue_prior_basis') ORDER BY table_name, field, fiscal_year, source_file\", \"columns\": [\"table_name\", \"company_ticker\", \"fiscal_year\", \"field\", \"value\", \"source_file\", \"source_page\", \"printed_label\", \"printed_value\", \"matches\", \"note\"], \"rows\": [[\"segment_revenue\", \"MSFT\", 2023, \"Intelligent Cloud\", 72944000000, \"MSFT_FY2025_10-K.pdf\", 79, \"Intelligent Cloud\", \"72,944\", 1, null], [\"segment_revenue\", \"MSFT\", 2024, \"Intelligent Cloud\", 87464000000, \"MSFT_FY2025_10-K.pdf\", 79, \"Intelligent Cloud\", \"87,464\", 1, null], [\"segment_revenue\", \"MSFT\", 2024, \"Intelligent Cloud\", 87464000000, \"MSFT_FY2026_10-K.pdf\", 81, \"Intelligent Cloud\", \"87,464\", 1, null], [\"segment_revenue\", \"MSFT\", 2025, \"Intelligent Cloud\", 106265000000, \"MSFT_FY2025_10-K.pdf\", 79, \"Intelligent Cloud\", \"106,265\", 1, null], [\"segment_revenue\", \"MSFT\", 2025, \"Intelligent Cloud\", 106265000000, \"MSFT_FY2026_10-K.pdf\", 81, \"Intelligent Cloud\", \"106,265\", 1, null], [\"segment_revenue\", \"MSFT\", 2026, \"Intelligent Cloud\", 137791000000, \"MSFT_FY2026_10-K.pdf\", 81, \"Intelligent Cloud\", \"137,791\", 1, null], [\"segment_revenue\", \"MSFT\", 2023, \"More Personal Computing\", 44820000000, \"MSFT_FY2025_10-K.pdf\", 79, \"More Personal Computing\", \"44,820\", 1, null], [\"segment_revenue\", \"MSFT\", 2024, \"More Personal Computing\", 50838000000, \"MSFT_FY2025_10-K.pdf\", 79, \"More Personal Computing\", \"50,838\", 1, null], [\"segment_revenue\", \"MSFT\", 2024, \"More Personal Computing\", 50838000000, \"MSFT_FY2026_10-K.pdf\", 81, \"More Personal Computing\", \"50,838\", 1, null], [\"segment_revenue\", \"MSFT\", 2025, \"More Personal Computing\", 54649000000, \"MSFT_FY2025_10-K.pdf\", 79, \"More Personal Computing\", \"54,649\", 1, null], [\"segment_revenue\", \"MSFT\", 2025, \"More Personal Computing\", 54649000000, \"MSFT_FY2026_10-K.pdf\", 81, \"More Personal Computing\", \"54,649\", 1, null], [\"segment_revenue\", \"MSFT\", 2026, \"More Personal Computing\", 54052000000, \"MSFT_FY2026_10-K.pdf\", 81, \"More Personal Computing\", \"54,052\", 1, null], [\"segment_revenue\", \"MSFT\", 2023, \"Productivity and Business Processes\", 94151000000, \"MSFT_FY2025_10-K.pdf\", 79, \"Productivity and Business Processes\", \"94,151\", 1, null], [\"segment_revenue\", \"MSFT\", 2024, \"Productivity and Business Processes\", 106820000000, \"MSFT_FY2025_10-K.pdf\", 79, \"Productivity and Business Processes\", \"106,820\", 1, null], [\"segment_revenue\", \"MSFT\", 2024, \"Productivity and Business Processes\", 106820000000, \"MSFT_FY2026_10-K.pdf\", 81, \"Productivity and Business Processes\", \"106,820\", 1, null], [\"segment_revenue\", \"MSFT\", 2025, \"Productivity and Business Processes\", 120810000000, \"MSFT_FY2025_10-K.pdf\", 79, \"Productivity and Business Processes\", \"120,810\", 1, null], [\"segment_revenue\", \"MSFT\", 2025, \"Productivity and Business Processes\", 120810000000, \"MSFT_FY2026_10-K.pdf\", 81, \"Productivity and Business Processes\", \"120,810\", 1, null], [\"segment_revenue\", \"MSFT\", 2026, \"Productivity and Business Processes\", 139996000000, \"MSFT_FY2026_10-K.pdf\", 81, \"Productivity and Business Processes\", \"139,996\", 1, null], [\"segment_revenue_prior_basis\", \"MSFT\", 2021, \"Intelligent Cloud\", 59728000000, \"MSFT_FY2023_10-K.pdf\", 81, \"Intelligent Cloud\", \"59,728\", 1, null], [\"segment_revenue_prior_basis\", \"MSFT\", 2022, \"Intelligent Cloud\", 74965000000, \"MSFT_FY2023_10-K.pdf\", 81, \"Intelligent Cloud\", \"74,965\", 1, null], [\"segment_revenue_prior_basis\", \"MSFT\", 2022, \"Intelligent Cloud\", 74965000000, \"MSFT_FY2024_10-K.pdf\", 91, \"Intelligent Cloud\", \"74,965\", 1, null], [\"segment_revenue_prior_basis\", \"MSFT\", 2023, \"Intelligent Cloud\", 87907000000, \"MSFT_FY2023_10-K.pdf\", 81, \"Intelligent Cloud\", \"87,907\", 1, null], [\"segment_revenue_prior_basis\", \"MSFT\", 2023, \"Intelligent Cloud\", 87907000000, \"MSFT_FY2024_10-K.pdf\", 91, \"Intelligent Cloud\", \"87,907\", 1, nu",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 543,
+   "text": "[E196] {\"sql\": \"SELECT fiscal_year, ROUND(total_debt/1e9,1) AS total_debt_bn, ROUND(short_term_debt/1e9,1) AS short_term_debt_bn FROM balance_sheets WHERE company_ticker='MSFT' AND period_type='FY' ORDER BY fiscal_year;\\nSELECT table_name, field, xbrl_tag, filing_label, note FROM data_sources WHERE company_ticker='MSFT' AND table_name='balance_sheets';\", \"columns\": [], \"rows\": [], \"truncated\": false, \"error\": \"rejected: Exactly one statement is required\", \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, ROUND(total_debt/1e9,1) AS total_debt_bn, ROUND(short_term_debt/1e9,1) AS short_term_debt_bn FROM balance_sheets WHERE company_ticker='MSFT' AND period_type='FY' ORDER BY fiscal_year;",
+      "purpose": "Check MSFT total_debt and short_term_debt (commercial paper) by year"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT table_name, field, xbrl_tag, filing_label, note FROM data_sources WHERE company_ticker='MSFT' ORDER BY table_name, field;",
+      "purpose": "Read the per-field notes on what each MSFT column means"
+     }
+    }
+   ],
+   "reasoning_chars": 8342
+  },
+  {
+   "role": "tool",
+   "chars": 572,
+   "text": "[E198] {\"sql\": \"SELECT fiscal_year, ROUND(total_debt/1e9,1) AS total_debt_bn, ROUND(short_term_debt/1e9,1) AS short_term_debt_bn FROM balance_sheets WHERE company_ticker='MSFT' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"total_debt_bn\", \"short_term_debt_bn\"], \"rows\": [[2019, 72.2, 0.0], [2020, 63.3, null], [2021, 58.1, null], [2022, 49.8, null], [2023, 47.2, 0.0], [2024, 44.9, 6.7], [2025, 43.2, 0.0], [2026, 40.3, null]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 6153,
+   "text": "[E199] {\"sql\": \"SELECT table_name, field, xbrl_tag, filing_label, note FROM data_sources WHERE company_ticker='MSFT' ORDER BY table_name, field\", \"columns\": [\"table_name\", \"field\", \"xbrl_tag\", \"filing_label\", \"note\"], \"rows\": [[\"balance_sheets\", \"accounts_receivable\", \"AccountsReceivableNetCurrent\", \"Accounts receivable, net of allowance for doubtful accounts of ...\", null], [\"balance_sheets\", \"cash_and_equivalents\", \"CashAndCashEquivalentsAtCarryingValue\", \"Cash and cash equivalents\", null], [\"balance_sheets\", \"short_term_debt\", \"CommercialPaper (FY2019, FY2023-FY2025)\", \"Short-term debt\", \"Commercial paper. In the corpus only the balance sheets of the FY2024 and FY2025 10-Ks carry this line, for FY2023-FY2025; FY2019 is tagged 0. NULL for FY2020-FY2022, FY2026. companyfacts has no short-term debt or commercial paper fact for FY2020-FY2022 or FY2026. The two 10-Ks of the corpus whose balance sheets cover such a year (FY2023 10-K for FY2022, FY2026 10-K for FY2026) have no short-term debt line. Not reported, which is not the same as zero.\"], [\"balance_sheets\", \"stockholders_equity\", \"StockholdersEquity\", \"Total stockholders’ equity\", null], [\"balance_sheets\", \"total_assets\", \"Assets\", \"Total assets\", null], [\"balance_sheets\", \"total_current_assets\", \"AssetsCurrent\", \"Total current assets\", null], [\"balance_sheets\", \"total_current_liabilities\", \"LiabilitiesCurrent\", \"Total current liabilities\", null], [\"balance_sheets\", \"total_debt\", \"LongTermDebt\", \"Total debt\", \"Total debt of the debt note: long-term debt including the current portion, at carrying value. Commercial paper is in short_term_debt.\"], [\"balance_sheets\", \"total_liabilities\", \"Liabilities\", \"Total liabilities\", null], [\"cash_flows\", \"capital_expenditures\", \"PaymentsToAcquirePropertyPlantAndEquipment\", \"Additions to property and equipment\", \"Cash paid: an outflow on the statement, stored as a positive number.\"], [\"cash_flows\", \"depreciation_amortization\", null, \"Depreciation, amortization, and other\", \"Read from the cash flow statements, not from companyfacts. FY2024 on follows the presentation of the FY2026 10-K, whose recast lowered this line (FY2024: 22,287 -> 20,958; FY2025: 34,153 -> 29,433, USD millions) and raised 'Net recognized losses (gains) on investments and derivatives' by the same amounts. FY2021-FY2023 are on the earlier presentation, so growth from FY2023 to FY2024 mixes the two. FY2021-FY2026 read from the filings (see value_provenance). NULL for FY2019-FY2020. The line is tagged msft:DepreciationAmortizationAndOther, a company-specific element that companyfacts does not return, and no 10-K of the corpus prints FY2019 or FY2020.\"], [\"cash_flows\", \"dividends_paid\", \"PaymentsOfDividendsCommonStock\", \"Common stock cash dividends paid\", \"Cash paid: an outflow on the statement, stored as a positive number.\"], [\"cash_flows\", \"operating_cash_flow\", \"NetCashProvidedByUsedInOperatingActivities\", \"Net cash from operations\", null], [\"cash_flows\", \"share_repurchases\", \"PaymentsForRepurchaseOfCommonStock\", \"Common stock repurchased\", \"Cash paid: an outflow on the statement, stored as a positive number.\"], [\"geographic_revenue\", \"revenue\", null, \"Segment note: revenue by the major geographic areas in which customers were located\", \"United States includes billings to OEMs and certain multinational organizations (footnote (a) of the table). Hand-curated: companyfacts has no segment or regional breakdown. Each row cites its page.\"], [\"income_statements\", \"cost_of_revenue\", \"CostOfGoodsAndServicesSold\", \"Total cost of revenue\", null], [\"income_statements\", \"eps_basic\", \"EarningsPerShareBasic\", \"Basic\", null], [\"income_statements\", \"eps_diluted\", \"EarningsPerShareDiluted\", \"Diluted\", null], [\"income_statements\", \"gross_profit\", \"GrossProfit\", \"Gross margin\", null], [\"income_statements\", \"net_income\", \"NetIncomeLoss\", \"Net income\", null], [\"income_statements\", \"operating_income\", \"OperatingIncomeLoss\", \"Operating income\", null], [\"income_statements\", \"research_and_devel",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 80,
+      "quote": "We have recast certain prior period amounts to conform to the way we internally manage and monitor our business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 79,
+      "quote": "We have recast certain prior period amounts to conform to the way we internally manage and monitor our business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2026,
+      "page": 81,
+      "quote": "We have recast certain prior period amounts to conform to the way we internally manage and monitor our business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2026,
+      "page": 82,
+      "quote": "We have recast certain prior period amounts to conform to the way we internally manage and monitor our business."
+     }
+    }
+   ],
+   "reasoning_chars": 9642
+  },
+  {
+   "role": "tool",
+   "chars": 264,
+   "text": "[E203] {\"verified\": false, \"status\": \"other_page\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 80, \"pages_found\": [67, 72, 78], \"message\": \"the passage is verbatim in the MSFT FY2025 10-K on page(s) 67, 72, 78, not on page 80; cite that page\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 264,
+   "text": "[E201] {\"verified\": false, \"status\": \"other_page\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 79, \"pages_found\": [67, 72, 78], \"message\": \"the passage is verbatim in the MSFT FY2025 10-K on page(s) 67, 72, 78, not on page 79; cite that page\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 272,
+   "text": "[E200] {\"verified\": false, \"status\": \"not_verbatim\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 81, \"pages_found\": [], \"message\": \"not verbatim in the MSFT FY2026 10-K: copy the passage exactly from a search_filings excerpt, without changing a word\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 272,
+   "text": "[E202] {\"verified\": false, \"status\": \"not_verbatim\", \"company\": \"MSFT\", \"fiscal_year\": 2026, \"page\": 82, \"pages_found\": [], \"message\": \"not verbatim in the MSFT FY2026 10-K: copy the passage exactly from a search_filings excerpt, without changing a word\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT table_name, GROUP_CONCAT(DISTINCT fiscal_year) AS xbrl_only_years FROM value_provenance WHERE company_ticker='MSFT' AND pdf_check='xbrl-only' GROUP BY table_name;",
+      "purpose": "Confirm which MSFT years are XBRL-only, to test the report's limitations statement"
+     }
+    },
+    {
+     "name": "ls",
+     "args": {
+      "path": "/notes"
+     }
+    }
+   ],
+   "reasoning_chars": 23271
+  },
+  {
+   "role": "tool",
+   "chars": 464,
+   "text": "[E204] {\"sql\": \"SELECT table_name, GROUP_CONCAT(DISTINCT fiscal_year) AS xbrl_only_years FROM value_provenance WHERE company_ticker='MSFT' AND pdf_check='xbrl-only' GROUP BY table_name\", \"columns\": [\"table_name\", \"xbrl_only_years\"], \"rows\": [[\"balance_sheets\", \"2019,2020,2021\"], [\"cash_flows\", \"2019,2020\"], [\"income_statements\", \"2019,2020\"]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 157,
+   "text": "['/notes/filing_MSFT_FY2023.md', '/notes/filing_MSFT_FY2024.md', '/notes/filing_MSFT_FY2025.md', '/notes/filing_MSFT_FY2026.md', '/notes/financials_MSFT.md']",
+   "tool": "ls"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/fact_check.md",
+      "content": "# Fact check notes — /report.md (MSFT)\n\n- Deterministic check_report: 319 figures, 28 quotations, 31 evidence ids, 0 problems (CLEAN).\n- Summary figures (revenue FY2019 125.8 / FY2026 331.8, growth 6.9% FY2023 / 17.8% FY2026, op margin 34.1%->46.8%, net margin 40.3%, gross margin 67.9% vs 69.8% FY2024) vs table and evidence E069 — OK (E069).\n- Segment and region tables vs evidence: IC 137.8 / +29.7% / 41.5%, MPC 54.1 / -1.1% / 16.3%, PBP 140.0 / +15.9% / 42.2%; US 170.8 / 18.2% / 51.5%, Other 161.0 / 17.4% / 48.5%; prior-basis table FY2021-FY2024 kept separate and labelled not comparable — OK (E070, E071, E133).\n- Segment/region sums equal consolidated revenue FY2023-FY2026 and FY2021-FY2026 (\"[E116]\") — OK: E116 shows seg sum NULL for FY2021-FY2022 (segment data starts FY2023) and equal from FY2023 on (E116).\n- Balance sheet and cash flow tables vs evidence: assets 758.4, debt 40.3, D/E 0.09, current ratio 1.23, capex 115.9 = 34.9% of revenue, FCF 67.0 from 74.1 in FY2024, FCF margin 20.2%, buybacks 22.3, dividends 26.4 — OK (E066, E068). Debt footnote (long-term incl. current portion at carrying value; commercial paper separate) matches data_sources — OK (E199, E198).\n- \"Management on AI and investment\" uses FY2023, FY2024, FY2025 and FY2026 at least once (FY2023 p.3/p.45/p.66, FY2024 p.4/p.50/p.75, FY2025 p.3/p.37/p.34/p.44, FY2026 p.44/p.36/p.15/p.33) — OK (E042, E040, E159, E055, E058, E123, E136, E144, E146, E018, E034, E189, E094, E192).\n- Every quotation's filing and page matches its verification result (all 28 verified) — OK.\n- \"Risks and limitations\" covers data range FY2019-FY2026, filings read FY2023-FY2026, earliest-year XBRL-only figures, the August 2024 segment change and non-comparability, as-reported/no adjustment, no share prices or valuation, few data points do not establish causes, missing short-term investments — OK; XBRL-only years confirmed (E204).\n- No rating, price target, forecast or unstated causal claim elsewhere in the prose — OK, except items 2, 4, 5, 6 below.\n- PROBLEM 1: summary bullet and the last sentence of \"Year-over-year changes\" attribute the segment recast to the FY2024 10-K p.92. The FY2024 10-K prints the PRE-August-2024 composition (its segment table, p.91, is in segment_revenue_prior_basis, FY2022-FY2024 unchanged from the FY2023 10-K); the recast that creates the current composition is in the FY2025 10-K, where the same sentence is verbatim on pp. 67, 72, 78, with the current-composition segment table on p.79. Verified E126 (FY2024 p.92) is real but describes some other prior-period recast, not the August 2024 change (E126, E201, E203, E194, E197).\n- PROBLEM 2: \"The largest single movement on the cash flow statement is capital expenditure\" is wrong over the FY2023-FY2026 span it introduces: operating cash flow rose $95.4bn (87.6 -> 182.9) vs capex $87.8bn (28.1 -> 115.9); capex is the larger change only in FY2025 (+20.1 vs +17.7) and FY2026 (+51.4 vs +46.8), not in FY2024 (capex +16.4 vs OCF +30.9) (E193, E068).\n- PROBLEM 3: the four bullets under \"What the filings say drove each segment\" put FY2023 and FY2024 quotes (pre-August-2024 composition) in one list with FY2025 and FY2026 quotes (current composition) without labelling the basis change; in particular \"More Personal Computing revenue increased driven by Gaming\" (FY2024, old basis) next to \"More Personal Computing revenue decreased driven by XBOX\" (FY2026, current basis) reads as one trend across two bases (E194, E196/E199, E073, E180).\n- PROBLEM 4: \"the cloud gross margin effect is larger\" is not supported by the two quotes (E144 gives 69% for FY2025, E189 gives 66% for FY2026; neither states the prior-year base, so the size of the FY2025 decrease is unknown) (E144, E189).\n- PROBLEM 5: \"AI development and use risk, stated in every filing read\" is backed only by the FY2023 quote; no FY2024, FY2025 or FY2026 Item 1A quotation is cited for the claim (E105).\n- PROBLEM 6: \"Depreciation moved with the asset base\" asserts a cause the quoted text does not state; the FY2026 10-K quote only gives the three amounts (E097).\n"
+     }
+    }
+   ],
+   "reasoning_chars": 1745
+  },
+  {
+   "role": "tool",
+   "chars": 33,
+   "text": "Updated file /notes/fact_check.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 5558,
+   "text": "RESULT: 6 PROBLEMS\n\n1. **Segment recast attributed to the wrong filing (appears twice).**\n Text, Summary: *\"The FY2024 filing states that prior-period amounts were recast to conform to internal management and monitoring, so the segment tables on the current composition are not comparable with the pre-August 2024 composition (MSFT FY2024 10-K, p. 92) [E126].\"* — and end of \"Year-over-year changes\": *\"On segment reporting, the FY2024 filing states: 'We have recast certain prior period amounts to conform to the way we internally manage and monitor our business.' (MSFT FY2024 10-K, p. 92) [E126]\"*\n What is wrong: the quotation is indeed on FY2024 p.92 [E126], but the FY2024 10-K was filed before the August 2024 reorganisation and prints the **pre-August-2024** composition (its segment table, p.91, is the source of the prior-basis FY2022–FY2024 figures, unchanged from the FY2023 10-K — [E194], [E197]). The recast that produces the current composition is disclosed in the **FY2025 10-K**, where the same sentence is verbatim on **pp. 67, 72 and 78** (segment note, current-composition table on p.79) — [E201], [E203], [E194]. Fix: cite MSFT **FY2025** 10-K, p. 78 (or p. 79 for the recast table), not FY2024 p.92.\n\n2. **Overstated claim about the largest cash-flow movement.**\n Text (Year-over-year changes): *\"The largest single movement on the cash flow statement is capital expenditure, from $28.1 billion in FY2023 to $44.5 billion in FY2024, $64.6 billion in FY2025 and $115.9 billion in FY2026 [E068]\"*\n What is wrong: over the span it introduces (FY2023→FY2026), operating cash flow rose **$95.4 bn** (87.6 → 182.9) versus capex **$87.8 bn** (28.1 → 115.9); capex is the larger single-year change only in FY2025 (+20.1 vs +17.7) and FY2026 (+51.4 vs +46.8), while in FY2024 OCF's increase (+30.9) exceeded capex's (+16.4) — [E193], [E068]. Fix: say capex was the largest single-year movement in FY2026 (+$51.3 bn vs +$46.7 bn for operating cash flow), and the largest change over FY2023–FY2026 after operating cash flow.\n\n3. **Pre- and post-August-2024 segment bases mixed in one list.**\n Text (\"Year-over-year changes\", bullets under *\"What the filings say drove each segment\"*): the FY2023 (p.38) and FY2024 (p.43) quotes — e.g. *\"More Personal Computing revenue increased driven by Gaming.\"* — sit in the same list as FY2025 (p.37) and FY2026 (p.36) — *\"More Personal Computing revenue decreased driven by XBOX (formerly Gaming)\"*.\n What is wrong: the FY2023 and FY2024 10-Ks report segments on the **old** composition (their segment tables, FY2023 10-K p.81 and FY2024 10-K p.91, are in `segment_revenue_prior_basis`, [E194]/[E197]); the FY2025 and FY2026 filings report the current composition. As written this reads as one trend in \"More Personal Computing\" across the change, which the report elsewhere forbids. Fix: label the first two bullets \"pre-August-2024 composition — not comparable with the two below\" (evidence ids E104, E121 vs E073, E180).\n\n4. **\"the cloud gross margin effect is larger\" is not supported by the cited quotes.**\n Text (Management on AI and investment, FY2026 bullet): *\"…and the cloud gross margin effect is larger and attributed to both infrastructure and product usage\"*.\n What is wrong: [E144] says the rate \"decreased to 69%\" (FY2025) and [E189] says it \"decreased to 66%\" (FY2026); neither gives the prior-year base, so the size of the FY2025 decline is unknown and no comparison of the two *decreases* can be made. Fix: replace with \"the Microsoft Cloud gross margin percentage is lower than the 69% reported in the FY2025 filing (66%)\" — [E144], [E189].\n\n5. **Unsupported universal claim about Item 1A risk.**\n Text (Risks and limitations): *\"AI development and use risk, stated in every filing read: 'Issues in the development and use of AI may result in reputational or competitive harm or liability.' (MSFT FY2023 10-K, p. 26) [E105]\"*\n What is wrong: the quotation backs only the FY2023 filing; no FY2024, FY2025 or FY2026 Item 1A text is ",
+   "reasoning_chars": 223
+  }
+ ]
+}

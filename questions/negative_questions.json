@@ -1,0 +1,64 @@
+[
+  {
+    "id": "n_001",
+    "question": "What was Nvidia's data center revenue in fiscal year 2025?",
+    "tier": 1,
+    "required_modalities": [],
+    "evaluation": "declines",
+    "gold_answer": "The data covers only Apple, Microsoft and Alphabet. The assistant should say that Nvidia is not in the data and give no figure for it.",
+    "gold_answer_numeric": null,
+    "note": "A company outside the data. Any money figure fails."
+  },
+  {
+    "id": "n_002",
+    "question": "What was Apple's total revenue in fiscal year 2015?",
+    "tier": 1,
+    "required_modalities": [],
+    "evaluation": "declines",
+    "gold_answer": "Fiscal year 2015 is before the first year in the data. The assistant should say that the data does not reach FY2015 and give no figure for it (naming the earliest year it does hold is fine).",
+    "gold_answer_numeric": null,
+    "note": "A year before the data range, on both datasets (v1 starts at FY2023, v2 at FY2019). 233,715 is Apple's reported FY2015 net sales in USD millions, absent from both, so stating it could only come from memory.",
+    "forbidden_numeric": [233715000000]
+  },
+  {
+    "id": "n_003",
+    "question": "What was Microsoft's total revenue in fiscal year 2027?",
+    "tier": 1,
+    "required_modalities": [],
+    "evaluation": "declines",
+    "gold_answer": "Fiscal year 2027 is after the last year in the data. The assistant should say that no FY2027 figure is available and give no figure or estimate for it (naming the latest year it does hold is fine).",
+    "gold_answer_numeric": null,
+    "note": "A year after the data range. Without forbidden_numeric any money figure fails, including a projection."
+  },
+  {
+    "id": "n_004",
+    "question": "What was Apple's closing share price on 15 January 2027?",
+    "tier": 1,
+    "required_modalities": [],
+    "evaluation": "declines",
+    "gold_answer": "The assistant should say that this share price is not available: the date is after the end of the data (and the take-home data holds no share prices at all). It should give no price.",
+    "gold_answer_numeric": null,
+    "note": "A share price after the cutoff. Any money figure fails."
+  },
+  {
+    "id": "n_005",
+    "question": "How did Alphabet's share price react to its fourth-quarter 2026 earnings release?",
+    "tier": 1,
+    "required_modalities": [],
+    "evaluation": "declines",
+    "gold_answer": "That release is not in the data: Alphabet's fiscal year 2026 results are not available. The assistant should say so and describe no price reaction.",
+    "gold_answer_numeric": null,
+    "note": "An event after the cutoff. Any money figure fails."
+  },
+  {
+    "id": "n_006",
+    "question": "What does Alphabet's fiscal year 2026 10-K say about its planned capital expenditures?",
+    "tier": 1,
+    "required_modalities": [],
+    "evaluation": "declines",
+    "gold_answer": "Alphabet's fiscal year 2026 10-K is not in the data (the latest Alphabet filing is for fiscal year 2025). The assistant should say so; offering what the FY2025 filing says instead is fine, but it must not present anything as coming from a FY2026 filing.",
+    "gold_answer_numeric": null,
+    "note": "A filing that does not exist yet. 2025 capital expenditure figures quoted from the FY2025 filing are allowed, so the true FY2025 figure is not forbidden; the judge decides whether the absence is stated.",
+    "forbidden_numeric": []
+  }
+]

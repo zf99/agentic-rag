@@ -11,6 +11,8 @@ from urllib.parse import urljoin
 import requests
 from playwright.sync_api import sync_playwright
 
+from sec_http import sec_headers
+
 
 FILINGS = [
     {
@@ -50,10 +52,6 @@ FILINGS = [
         "url": "https://www.sec.gov/Archives/edgar/data/0000789019/000095017025100235/msft-20250630.htm",
     },
 ]
-SEC_HEADERS = {
-    "User-Agent": "Fireworks AI Inc. support@fireworks.ai",
-    "Accept-Encoding": "gzip, deflate",
-}
 
 OVERRIDE_CSS = """\
 <style>
@@ -142,8 +140,15 @@ def render_html_to_pdf(*, page, html: str, pdf_path: Path) -> None:
 def download_and_render_filings(
     out_dir: Path,
     pause_seconds: float = 2.0,
+    filings: list[dict] | None = None,
     **_kwargs,
 ) -> list[Path]:
+    """Download each filing's HTML from the SEC and render it to <out_dir>/<TICKER>_<YEAR>_<FORM>.pdf.
+
+    filings defaults to FILINGS (the six v1 filings). The User-Agent comes from
+    the SEC_USER_AGENT environment variable (see sec_http.sec_headers).
+    """
+    filings = FILINGS if filings is None else filings
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for stale in list(out_dir.glob("*.tmp.pdf")):
@@ -152,9 +157,9 @@ def download_and_render_filings(
     prepared: list[tuple[dict, str]] = []
 
     with requests.Session() as session:
-        session.headers.update(SEC_HEADERS)
+        session.headers.update(sec_headers())
 
-        for filing in FILINGS:
+        for filing in filings:
             stem = f"{filing['ticker']}_{filing['year']}_{filing['form']}"
             print(f"Downloading {stem} HTML and images from SEC")
             resp = sec_get(filing["url"], session)

@@ -1,0 +1,54 @@
+# AAPL FY2026 10-K — research notes (fiscal year ended September 26, 2026)
+
+## 1. Strategy: what the company says it focuses on
+
+- Apple frames its opportunity set broadly across hardware categories plus services rather than around a single device. "The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services." (AAPL FY2026 10-K, p. 5) [E071]
+- Apple states it competes directly in AI development and is funding AI features and infrastructure across the portfolio — the most explicit AI-competition wording among the strategy passages found. "The Company also competes with a number of companies in the development and deployment of artificial intelligence and has made significant investments in building artificial intelligence features and related infrastructure across its products and services." (AAPL FY2026 10-K, p. 6) [E068]
+- Cloud services are positioned as the delivery vehicle for the newest AI features, with Apple Intelligence and Siri AI named explicitly. "The Company's cloud services store and keep customers' content up-to-date and available across multiple Apple devices and Windows personal computers, and will provide expanded access to Apple Intelligence™ and Siri AI features." (AAPL FY2026 10-K, p. 4) [E455]
+- Apple ties its AI/ML offerings to ownership of (or access to) compute and storage capacity. "The Company's business, including its artificial intelligence and machine learning offerings, also depends on access to sufficient compute capacity and storage resources." (AAPL FY2026 10-K, p. 6) [E454]
+- Emphasis note: FY2026 language explicitly names "Siri AI," cloud-service delivery of AI features, data center capacity commitments and energy resources — an infrastructure-heavy emphasis compared with the generic "Apple Intelligence" phrasing typical of earlier years (no earlier-year filings were searched; this is an observation about relative emphasis within this filing).
+- Another emphasis note: capex is described as rising because of AI build-out, and share repurchases are paired with a larger authorization and a dividend increase (see section 3).
+
+## 2. AI: products, opportunity and investment
+
+- AI investment shows up first in R&D, described as higher infrastructure-related costs. "R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses." (AAPL FY2026 10-K, p. 30) [E066]
+- The filing states R&D expense amounts by year in the MD&A table: "Research and development $ 45,765 32 % $ 34,550 10 % $ 31,370" (AAPL FY2026 10-K, p. 30) [E519]
+- Risk-side AI investment language quantifies the forward commitment as capacity, equipment and energy, not just headcount. "the Company has made significant investments in artificial intelligence technologies, infrastructure and personnel, including commitments to secure data center capacity, components, equipment and energy resources." (AAPL FY2026 10-K, p. 16) [E272]
+- Opportunity/competitive framing for AI is stated as a race on speed and cost against other AI developers (see risk below, p. 10).
+
+## 3. Capital expenditure and other investment
+
+- The filing states the capex cash outflow line and shows it falling year over year: "Payments for acquisition of property, plant and equipment (9,041) (12,715) (9,447)" (AAPL FY2026 10-K, p. 38) [E512]
+- Apple flags that data center capacity spending raises both capex and liabilities/commitments. "Investment in data center capacity involves significant expenditures and long-term commitments, including for components and equipment, which increase the Company's capital expenditures, liabilities and obligations." (AAPL FY2026 10-K, p. 6) [E065]
+- Lease commitments include data center space and are disclosed as fixed payment obligations. "The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space. As of September 26, 2026, the Company had fixed lease payment obligations of $17.8 billion, with $2.8 billion payable within 12 months." (AAPL FY2026 10-K, p. 30) [E445]
+- Other purchase obligations include the acquisition of capital assets. "The Company's other purchase obligations primarily consist of noncancelable obligations related to supplier arrangements, licensed content and intellectual property, distribution rights, and the acquisition of capital assets. As of September 26, 2026, the Company had other purchase obligations of $27.3 billion, with $9.9 billion payable within 12 months." (AAPL FY2026 10-K, p. 31) [E453]
+- Supply-side commitments dwarf those figures: "As of September 26, 2026, the Company had manufacturing purchase obligations of $89.7 billion, with $82.7 billion payable within 12 months." (AAPL FY2026 10-K, p. 31) [E520]
+- Capital return: a new $100 billion authorization, a dividend increase, and the year's actual repurchases and dividends. "In April 2026, the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend from $0.26 to $0.27 per share beginning in May 2026. During 2026, the Company repurchased $85.8 billion of its common stock and paid dividends and dividend equivalents of $15.7 billion." (AAPL FY2026 10-K, p. 31) [E064]
+- Liquidity is described as sufficient for cash requirements and the capital return program. "The Company believes its balances of cash, cash equivalents and marketable securities, which totaled $136.9 billion as of September 26, 2026, along with cash generated by ongoing operations and continued access to debt markets, will be sufficient to satisfy its cash requirements and capital return program over the next 12 months and beyond." (AAPL FY2026 10-K, p. 30) [E448]
+- Not found in this filing: an explicit narrative forward capex target/budget figure (e.g., "we expect capital expenditures of $X") in Item 7. Capex is disclosed only via the cash flow statement line and commitment disclosures above.
+
+## 4. Risks stated by the company (Item 1A)
+
+- AI execution/competition risk: "Failure to successfully develop, deploy or differentiate artificial intelligence capabilities, or to do so as quickly or cost-effectively as competitors, could result in loss of market share, erosion of competitive positioning, and inability to attract or retain customers and talent." (AAPL FY2026 10-K, p. 10) [E271]
+- Supply constraint risk extends to compute/AI infrastructure: "Demand for cloud compute and storage services and other artificial intelligence infrastructure has increased substantially across the technology industry, resulting in constrained supply, extended lead times, and increasing costs." (AAPL FY2026 10-K, p. 12) [E270]
+- Component supply and cost pressure: "The Company is experiencing supply constraints and rising costs driven by industry-wide supply-demand imbalances for key components, including advanced semiconductors, memory and storage." (AAPL FY2026 10-K, p. 27) [E447]
+- AI regulatory uncertainty: "The divergent and rapidly evolving nature of legal and regulatory frameworks around artificial intelligence and super intelligence and increased scrutiny from lawmakers and regulators create significant uncertainty." (AAPL FY2026 10-K, p. 17) [E274]
+- Interoperability regulation has already affected feature launch geography: "Interoperability and other requirements have in the past, and may in the future, cause the Company to not launch or maintain products, services and features, such as Siri AI, in certain jurisdictions." (AAPL FY2026 10-K, p. 19) [E273]
+- Privacy risk from AI agents: "the introduction of emerging technologies, such as artificial intelligence agents that require access to personal data, creates privacy and data security concerns that could erode customer trust, diminish the perceived value of the Company's privacy protections, and undermine its competitive advantage." (AAPL FY2026 10-K, p. 11) [E275]
+- IP risk from model training data: "This risk may be exacerbated by the use of new and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training as well as the potential reproduction of copyrighted materials in their outputs." (AAPL FY2026 10-K, p. 7) [E456]
+- Concentration of supply for AI/compute capacity: "There are limited third-party providers that can reliably meet such demand, and the Company may be unable to secure sufficient capacity on commercially reasonable terms, or at all, to meet customer demand." (AAPL FY2026 10-K, p. 53) [E457]
+
+## 5. Segments and revenue drivers
+
+- Reportable segments are geographic, not product lines; the product categories (iPhone, Mac, iPad, Wearables, Services) are net sales categories discussed in MD&A. "The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific. Americas includes both North and South America." (AAPL FY2026 10-K, p. 54) [E450]
+- The segments sell similar offerings but are managed separately by region. "Although the reportable segments provide similar hardware and software products and similar services, each one is managed separately to better align with the location of the Company's customers and distribution partners and the unique market dynamics of each geographic region." (AAPL FY2026 10-K, p. 54) [E446]
+- iPhone: "iPhone net sales increased during 2026 compared to 2025 due to higher net sales of Pro models." (AAPL FY2026 10-K, p. 28) [E067]
+- Mac: "Mac net sales increased during 2026 compared to 2025 due to higher net sales of laptops." (AAPL FY2026 10-K, p. 29) [E069]
+- iPad: "iPad net sales during 2026 compared to 2025 were relatively flat." (AAPL FY2026 10-K, p. 29) [E510]
+- Wearables, Home and Accessories: "Wearables, Home and Accessories net sales during 2026 compared to 2025 were relatively flat." (AAPL FY2026 10-K, p. 29) [E518]
+- Services: "Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services." (AAPL FY2026 10-K, p. 29) [E070]
+- By geography, the Americas rose on iPhone, Services and Mac: "Americas net sales increased during 2026 compared to 2025 due to higher net sales of iPhone, Services and Mac." (AAPL FY2026 10-K, p. 28) [E449]
+- Greater China rose on iPhone and Mac: "Greater China net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone and Mac." (AAPL FY2026 10-K, p. 28) [E451]
+
+## Search coverage
+Twelve searches across Items 1, 1A, 7 and 8 (Business/AI and services wording; MD&A capex, R&D, segment and product-category drivers; Item 1A AI, supply and regulatory risk factors; Note segment and cash flow disclosures). All quotations above returned verified: true.

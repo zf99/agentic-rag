@@ -7,16 +7,14 @@ from pathlib import Path
 
 import requests
 
+from sec_http import sec_headers
+
 
 BASE_URL = "https://data.sec.gov/api/xbrl/companyfacts"
 COMPANIES = {
     "AAPL": "CIK0000320193",
     "MSFT": "CIK0000789019",
     "GOOGL": "CIK0001652044",
-}
-HEADERS = {
-    "User-Agent": "Fireworks AI Inc. support@fireworks.ai",
-    "Accept-Encoding": "gzip, deflate",
 }
 
 
@@ -25,7 +23,7 @@ def download_companyfacts(out_dir: Path, pause_seconds: float = 0.5) -> list[Pat
     written_paths: list[Path] = []
 
     with requests.Session() as session:
-        session.headers.update(HEADERS)
+        session.headers.update(sec_headers())
 
         for ticker, cik in COMPANIES.items():
             url = f"{BASE_URL}/{cik}.json"

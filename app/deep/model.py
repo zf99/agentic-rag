@@ -24,7 +24,8 @@ from app.config import Settings
 
 THINKING_EFFORTS = ("low", "high", "max")
 MAX_OUTPUT_TOKENS = 32_000       # a three-company report in one write_file call is about 15,000 tokens
-THINKING_EXTRA_TOKENS = 8_192    # DeepSeek counts reasoning inside max_tokens
+THINKING_EXTRA_TOKENS = 64_000   # DeepSeek counts reasoning inside max_tokens (valid range 1 to 393,216). With 8,192
+                                 # a lead that reasoned for 27,191 tokens had its write_file call cut off (DL-21).
 REQUEST_TIMEOUT_SECONDS = 300.0
 MAX_RETRIES = 3                  # the OpenAI client's own retries on 429, 5xx, connection errors
 

@@ -1151,3 +1151,224 @@ allowance of a three-company run. Where they went, and what changed:
   `runs/<run_id>/usage.json`, `todos.json`, `transcripts/`, `checks.json` and
   `run.json`.
 - **Cost.** About 50 MB of SQLite per report run.
+
+## D32. The extended data set (v2) is a second data directory, built offline, with every value traced to a source
+
+- **Chosen.** `data/v2/` beside the take-home data, selected with
+  `--data v2`. The take-home database and its six PDFs are byte-identical to
+  the tag `fireworks-takehome-final` (`git diff` on them is empty), so the
+  gold question sets still regress on v1.
+- **Filings.** Eleven 10-Ks: Apple and Microsoft FY2023 to FY2026, Alphabet
+  FY2023 to FY2025 (920 pages, 1,155 chunks). The FY2026 filings of Apple and
+  Microsoft were confirmed on EDGAR first (`data/v2/edgar_10k_filings.json`).
+  Alphabet's FY2026 10-K is not filed as of 2026-12-22 and is expected around
+  February 2027; the report says that Alphabet is one fiscal year behind.
+- **FY2023 PDFs: the Playwright renders, not the browser prints.** Both sets
+  went through the project's extractor (`scripts/check_extraction.py`). All
+  six Item headers are found in both, and the figures read the same, but the
+  browser's print header and footer survive inside the chunks: 174, 327 and
+  312 such lines against 0 in the renders, in 62, 98 and 109 chunks. The
+  renders also keep page numbers comparable with the other filings. The
+  prints are kept in `data/v2/pdfs_alt/` with a README; nothing was deleted.
+- **Statements.** Income statements and balance sheets from FY2019 to the
+  latest year by the take-home's selection rule from SEC companyfacts, with
+  declared departures where a tag changes meaning in older years. New
+  `cash_flows` table (operating cash flow, capital expenditures, depreciation
+  and amortization, repurchases, dividends) and a `free_cash_flow` view
+  (operating cash flow minus capital expenditures; cash paid is stored
+  positive). The cash-flow tags were chosen per company from the statement
+  and checked on every statement page in the corpus.
+- **Segments and regions** are curated by hand, only for the years a filing
+  of the corpus prints, each row with its file and page (D33 for Microsoft).
+- **Checked.** The build compares 916 values with the filing pages and fails
+  on any difference that is not listed; segment and regional rows sum to
+  consolidated revenue exactly. I spot-checked fifteen values against the
+  filing text myself (among them Microsoft FY2026 capital expenditures
+  115,948 and operating cash flow 182,935; Apple FY2026 net sales 478,834;
+  Alphabet capital expenditures 32,251, 52,535 and 91,447): all agree.
+- **What a reader of the numbers must know,** and the SQL tool's notes say:
+  17 cells are NULL rather than guessed (Alphabet reports no gross profit);
+  `total_operating_expenses`, `total_debt` and `depreciation_amortization`
+  are not defined alike across the three companies; FY2019 and FY2020 flows
+  and FY2019 to FY2021 balance sheets come from XBRL only, because no filing
+  of the corpus prints them. The report states the last point under
+  "Risks and limitations".
+- **Rebuild.** `python scripts/prepare_data_v2.py --skip-download` rebuilds
+  the database from tracked extracts without the network. Details, tag by
+  tag: `docs/phase3_data_notes.md`.
+- **Rejected.** Extending `data/financials.db` in place: the gold sets
+  contain questions whose correct answer is "not in the data" (x_002, x_003),
+  and the index signature would change.
+
+## D33. Microsoft's two segment compositions live in two tables and two report tables
+
+- **Problem.** In August 2024 Microsoft moved products between its three
+  segments and kept the segment names (dev question q_014). FY2024
+  Intelligent Cloud revenue is 105,362 on the earlier composition and 87,464
+  on the current one. One trend line through both would show a fall that
+  never happened.
+- **Chosen.** `segment_revenue` holds the current composition only (FY2023
+  to FY2026, as the FY2025 and FY2026 10-Ks print it);
+  `segment_revenue_prior_basis` holds FY2021 to FY2024 as the FY2023 and
+  FY2024 10-Ks print it. The analyst's prompt builds growth and share from
+  `segment_revenue` only and puts the earlier composition in a table of its
+  own, "Segment revenue before the August 2024 change", with a sentence
+  that it is not comparable. The fact checker is told to look for any
+  sentence that mixes the two.
+- **Checked.** In `dev03-v2-msft` and in the full v2 report the two tables
+  are separate, both reconcile to consolidated revenue, and the independent
+  table check (D38) finds every cell of both correct.
+- **Rejected.** A `basis` column in one table: one forgotten `WHERE` clause
+  puts both compositions in one result, and the model writes the SQL.
+
+## D34. The Deep Agent's prompts are generated from the scope, and the scope is read from the database
+
+- **Chosen.** `prompts.read_scope` reads, per company, the years of the
+  statements, of segment and regional revenue, of the earlier Microsoft
+  composition, the years no filing prints, and the latest period end. The
+  prompts then derive what differs on v2: a cash-flow table, two history
+  tables, the earlier-composition table for Microsoft, a "Change since
+  FY2019" comparison, a line that Alphabet is one fiscal year behind, and
+  more bullets for the reading of four filings per company. On v1 none of
+  these appear (a test checks it).
+- **Why.** The take-home's system prompt had the data range in its text and
+  a test that pinned it (D23). A second copy of the prompts for v2 would
+  drift; one builder with the range as input cannot.
+- **Each run records the prompts it used.** `run.json` has the git commit,
+  whether `app/` was dirty, and a hash over the four prompts
+  (`prompt_sha256`), so two runs are comparable only when the hash agrees.
+
+## D35. Derived measures are defined in the prompt, not left to the model
+
+- **Observed.** The first full report used total debt over equity for "debt
+  to equity". Nothing in the prompt said so; total liabilities over equity
+  would have been as defensible, and a second run could have chosen it.
+- **Chosen.** `prompts.definitions` gives one formula for every derived
+  measure in the report: growth, gross margin (for Alphabet, revenue minus
+  cost of revenue, because it reports no gross profit), operating and net
+  margin, R&D as a share of revenue, current ratio, debt to equity
+  (`total_debt / stockholders_equity`), share of revenue, free cash flow,
+  capital expenditures as a share of revenue, free-cash-flow margin, and the
+  multiples since FY2019. The analyst prints the formula under each table.
+- **Consequence.** The independent table check (D38) can recompute every
+  cell, and repeated runs can be required to show identical numbers.
+
+## D36. The shape of the tables is fixed and checked in the loop; the values in them are checked only outside it
+
+- **Observed.** The first full v2 run (`dev04-v2`) passed every in-loop
+  check and was not the report that was specified: the lead had written its
+  own table specification into the comparison task, the analyst followed
+  it, and the comparison table came back with one row per company. The
+  independent table check found 789 of 870 cells, none wrong, 81 missing
+  (DL-20).
+- **Chosen.** Three changes. The lead's prompt gives the wording of every
+  task and says not to list tables, columns or formulas. The analyst's
+  prompt says its layouts stand whatever a description says. And
+  `check_report` now reports a table of the fixed layout that is missing or
+  has another shape, with the expected header and row names.
+- **The line that is kept.** The layout check names cells and never says
+  what a cell must contain. The agents can therefore be told about it
+  without the evaluation leaking into the loop: whether a number is right
+  is still decided by a recomputation they never see (D38).
+- **Result.** Next run, first draft: all 870 expected cells present, 14
+  problems for the program (twelve figures without an evidence id, two
+  quotations), none about layout; after two rounds of corrections 0
+  problems, and 870 of 870 cells correct in the independent check.
+- **Rejected.** Having the lead assemble the tables from a template filled
+  by code: it would make the numbers right by construction and remove the
+  part of the task the evaluation is supposed to measure.
+
+## D37. The gold question sets regress on v1 only; on v2 two refusals become facts to check
+
+- **Problem.** The extra set contains questions whose reference answer is
+  "not in the data": x_002 (the risk factors in Microsoft's FY2023 10-K) and
+  x_003 (Apple's FY2021 revenue). On v2 both are in the data.
+- **Chosen.** The question-answering agent is evaluated against the gold
+  sets on v1 only. For reports, `questions/report_fact_checks.json` turns
+  the gold answers into 29 facts with a place in the report; each lists the
+  datasets it applies to. On v2 the two refusals are replaced by positive
+  checks: f_28 (Apple's FY2021 revenue, USD 365.8 billion, must be in the
+  revenue table) and f_29 (the report quotes Microsoft's FY2023 10-K).
+  26 facts apply to a v1 report and 20 to a v2 report.
+- **Rejected.** Editing the gold sets for v2: the same file would then mean
+  two things, and the Phase 1 numbers would stop being comparable.
+
+## D38. Evaluation the agents never see: recomputed tables, facts from the gold sets, a rubric judge that is itself tested
+
+D30 said that the in-loop checks pass partly by construction: they test a
+figure against the evidence the agent chose to cite. Three measures are
+therefore taken outside the loop.
+
+- **Recomputed tables (`app/deep/truth.py`).** Every cell of the fixed
+  tables is computed again in plain Python from the raw columns of the
+  database: no SQL of the agent's, no evidence log. A cell is right when
+  it is a correct rounding of that value at the precision the report shows
+  (tolerance half a unit of the last digit shown); a NULL must be shown as
+  "n/a"; for Alphabet's gross margin both "n/a" and the derived value are
+  accepted. Results: 285 of 285 cells in 16 tables for the first v1
+  report, 248 of 248 in 9 tables for the one-company v2 run, 870 of 870 in
+  27 tables for the full v2 report.
+- **Facts from the gold sets (`app/deep/facts.py`,
+  `questions/report_fact_checks.json`).** 29 facts taken from the dev and
+  extra answers (Apple's FY2025 revenue, Microsoft's US share, the fastest
+  grower, the largest revenue increase, Greater China, Services,
+  Intelligent Cloud, Google Cloud), each with its place in the report.
+  Cells are compared with the gold number at the coarser of the two
+  precisions; "leader" facts are computed from the comparison table and
+  the sentences that name a leader are listed. First v1 report: 26 of 26
+  applicable facts agree. Full v2 report: 20 of 20.
+- **Rubric judge (`app/deep/rubric.py`).** OpenAI `gpt-6-luna` answers six
+  yes/no criteria with a quoted passage: every company covered, the
+  comparison present, limitations stated, no advice, no causal claim from a
+  few data points, the data cutoff stated (and a seventh, "out of scope
+  handled", when the run had an additional request). Before its verdicts
+  are used the judge is tested: the report as written must pass, and four
+  damaged copies (advice added, a causal claim added, the limitations
+  removed, one company's section removed) must each fail the matching
+  criterion. It passed that test on the first report. One judgement costs
+  about USD 0.002.
+- **Why a judge last.** The first two measures are exact and free. The
+  judge is the only one that reads meaning, and the only one that can be
+  wrong, so it is used for what code cannot decide and is checked first.
+- **One command.** `python scripts/evaluate_report.py runs/<run_id> --judge`
+  writes `evaluation.json` in the run directory and prints the row of the
+  results table.
+
+## D39. A reply that was cut off is asked for again; the lead cannot stop before the report exists; a run can be continued
+
+- **Observed.** The second full v2 run (`final-v2-1`) ended after 5.2
+  minutes and CNY 3.57 with all fifteen subagent results and no report. The
+  lead had reasoned for 27,026 tokens, in effect drafting the report in its
+  reasoning, and DeepSeek counts reasoning inside `max_tokens`. At 40,192
+  output tokens the reply was cut (`finish_reason: length`) in the middle
+  of the `write_file` call, 36,644 characters into its arguments. A tool
+  call that does not parse is dropped, a reply without a tool call ends an
+  agent loop, and so the run ended normally, with nothing written.
+- **Chosen, in the run middleware (`app/deep/limits.py`).**
+  - A reply with `finish_reason: length` and no usable tool call is not
+    kept. The agent, lead or subagent, gets the same context again with one
+    line that says what happened and how many of the tokens were reasoning.
+  - A lead's reply without a tool call while `report.md` does not exist is
+    treated the same way: "the report has not been written, and a reply
+    without a tool call ends the run".
+  - At most two such requests per model call; each is recorded in
+    `run.json` (`sent_back`). A forced wrap-up (D28) is never sent back.
+- **Also changed.** The allowance for reasoning inside `max_tokens` is
+  64,000 tokens instead of 8,192 (the API accepts up to 393,216), and the
+  prompt tells the lead not to rehearse the report in its reasoning.
+- **Continuing a run.** Every run now saves the lead's full conversation
+  (`transcripts/lead_state.json`). `python -m app.deep.report
+  --continue-from runs/<run_id> --run-id <new>` starts a new run from that
+  state, with the notes and the evidence log copied, so evidence ids go on
+  from the last one. For the run above the state was taken from its MLflow
+  trace (`scripts/lead_state_from_trace.py`): the output of the root span
+  is the final state of the lead's graph. The continuation
+  (`final-v2-1c`) wrote, corrected and fact-checked the report in 14 model
+  calls, 750,919 tokens and CNY 0.72, instead of a second full run.
+- **What this is not.** It is not durable execution: a process that dies
+  mid-run leaves no state to continue from. A LangGraph checkpointer in a
+  SQLite file would cover that; it needs one more dependency and was left
+  out.
+- **Checked.** Five offline tests script each case (a cut-off lead, a lead
+  that announces the draft and stops, a lead that never writes, a cut-off
+  subagent, a forced wrap-up) and two test the continuation.

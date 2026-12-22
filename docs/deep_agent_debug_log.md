@@ -209,9 +209,11 @@ trace). Newest phases at the bottom. The Chinese version is
 - **Root cause.** A guard in deepagents' file system middleware.
 - **Fix.** `revise_report(edits)` applies a list of replacements in one call
   and returns the check result. `edit_file` is no longer offered to the lead.
-- **Status.** Fixed in code and tested offline; first live use is the next
-  run.
+- **Status.** Fixed. In the next live run (`dev03-v2-msft`) the first
+  `revise_report` call took the draft from 13 problems to 0, and the lead
+  needed 11 model calls instead of 22.
 - **Evidence.** `runs/dev02-v1/transcripts/lead.json`;
+  `runs/dev03-v2-msft/run.json` (`check_report_calls`);
   `tests/test_deep_agent.py::test_revise_report_applies_all_corrections_in_one_call_and_reports_the_rest`.
 
 ### DL-16. A todo update of its own costs a whole model call
@@ -222,8 +224,11 @@ trace). Newest phases at the bottom. The Chinese version is
   not free.
 - **Fix.** The lead's procedure says to update the list in the same turn as
   another tool call.
-- **Status.** Changed in the prompt; to be confirmed by the next run.
-- **Evidence.** `runs/dev02-v1/todos.json`, `usage.json`.
+- **Status.** Fixed. In `dev03-v2-msft` one of the lead's 11 calls is a
+  todo update alone (the last, before the closing note); in `dev04-v2` one
+  of 6.
+- **Evidence.** `runs/dev02-v1/todos.json`, `usage.json`;
+  `runs/dev03-v2-msft/transcripts/lead.json`.
 
 ### DL-17. A reader's reply shortened citations to "(p. 3)"
 
@@ -244,3 +249,93 @@ trace). Newest phases at the bottom. The Chinese version is
 - **Fix.** `usage/*.lock` is ignored and the two files are removed from the
   index; history is not rewritten.
 - **Status.** Fixed.
+
+## Phase 3
+
+### DL-19. "Debt to equity" had no definition
+
+- **Symptom.** None in the numbers: the first full report used total debt
+  over stockholders' equity. Reading the prompt for the independent check
+  showed that nothing asked for that formula; total liabilities over equity
+  would have been as valid, and two runs could have differed.
+- **Root cause.** The analyst's prompt named the columns of each table and
+  left the formulas to the model.
+- **Fix.** `prompts.definitions` states one formula per derived measure
+  (D35); the analyst repeats it under each table.
+- **Status.** Fixed.
+- **Evidence.** `tests/test_deep_eval.py::test_the_single_loop_request_asks_for_the_same_tables_and_sections`
+  (the definition is in the request); `runs/dev02-v1/truth.json`: all 285
+  cells of the first report agree with the values recomputed in Python.
+
+### DL-20. The lead rewrote the comparison task, and the table came back in another shape
+
+- **Symptom.** First full v2 run (`dev04-v2`): every in-loop check was
+  clean (1,072 of 1,072 figures supported, 57 of 57 quotations verbatim),
+  and the independent table check found only 789 of 870 expected cells:
+  0 wrong, 81 missing. The "Cross-company comparison" table had one row per
+  company instead of one row per metric, "Change since FY2019" had other
+  columns, and the history tables carried growth columns next to the years.
+- **Root cause.** Two things. The lead wrote its own specification into the
+  task description ("I need two tables ... one row per company with ..."),
+  and a subagent follows the description it is given. And no check in the
+  loop looked at the shape of a table, so a report could be clean and still
+  not be the report that was specified.
+- **Fix.** (1) The lead's prompt gives the wording of each task ("Company
+  task: Apple (AAPL).", "Comparison task: all companies.") and says not to
+  list tables, columns or formulas. (2) The analyst's prompt says that its
+  layouts stand whatever the description says. (3) The in-loop check
+  reports a table of the fixed layout that is missing or shaped differently,
+  by naming its rows and columns and never their values (D36). (4) The
+  independent check now reads a table that has extra columns.
+- **Status.** Fixed. In the next run the lead used the short task wording
+  for all fifteen calls and the first draft had all 870 cells.
+- **Evidence.** `runs/dev04-v2/truth.json` and `transcripts/lead.json`;
+  `runs/final-v2-1c/truth.json`;
+  `tests/test_deep_checks.py::test_lint_names_a_table_that_is_missing_or_has_another_shape_without_saying_what_it_must_contain`.
+
+### DL-21. The lead's reply was cut off while it wrote the report, and the run ended without one
+
+- **Symptom.** `final-v2-1`: 86 model calls, 1,797,741 tokens, CNY 3.57,
+  exit code 0, and a `report.md` of 258 bytes that holds the INCOMPLETE
+  banner and the sentence "All 15 subagent results are in. Now I'll write
+  the complete draft to /report.md."
+- **Root cause.** The lead's second reply has 95,818 characters of
+  reasoning (27,026 tokens): it drafted the report in its reasoning.
+  DeepSeek counts reasoning inside `max_tokens`, which was 32,000 plus an
+  allowance of 8,192. The reply stopped at 40,192 output tokens with
+  `finish_reason: length`, 36,644 characters into the arguments of the
+  `write_file` call. LangChain files a tool call whose JSON does not parse
+  under `invalid_tool_calls`; the message then has no tool call, and an
+  agent loop ends on a message without tool calls. Nothing in the harness
+  looked at the finish reason. The earlier full run had passed with 8,381
+  reasoning tokens for the whole lead, so the limit had looked generous.
+- **Fix.** D39: the allowance is 64,000 tokens; a cut-off reply is asked
+  for again, for any agent; the lead cannot end before `report.md` exists;
+  the finish reason is in the transcripts; the lead is told not to rehearse
+  the report in its reasoning. The run itself was continued from its last
+  state instead of being repeated (`--continue-from`).
+- **Status.** Fixed. The continuation `final-v2-1c` wrote the report
+  (42,969 characters of reasoning for the draft this time, no request
+  sent back) and finished clean.
+- **Evidence.** `runs/final-v2-1/` (kept as it ended, plus the state file
+  recovered from the trace); `runs/final-v2-1c/run.json`;
+  `tests/test_deep_agent.py::test_a_reply_cut_off_at_the_output_limit_is_asked_for_again_and_not_kept`
+  and the four tests after it.
+
+### DL-22. `(In millions)` is removed as boilerplate from Microsoft's pages
+
+- **Symptom.** Found while checking the v2 extraction: the line
+  "(In millions)" is on 28 to 32 pages of each Microsoft filing, at or just
+  above the 30% threshold of the boilerplate filter, so it is dropped. Most
+  table captions survive because a caption inside a detected table is read
+  from the cell box; 16 of 202 captions are lost (2 of 52, 4 of 53, 5 of 48
+  and 5 of 49 in FY2023 to FY2026).
+- **Root cause.** The page-furniture filter of the take-home
+  (`app/tools/pdf_tool.py`, D2) removes any line that repeats on 30% of the
+  pages. D2 says of this risk "none observed on the six filings"; for the
+  two Microsoft filings of v1 that is not accurate.
+- **Fix.** None. Changing the filter would change the v1 chunks and with
+  them the index and the gold-set baseline.
+- **Status.** Open, documented. The unit of a figure in the reports comes
+  from the SQL (USD billions, rounded in the query), not from the caption.
+- **Evidence.** `docs/phase3_data_notes.md`, section 6.

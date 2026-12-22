@@ -9,22 +9,38 @@ _Work in progress. This section is rewritten at the end of every phase._
 
 - Done so far: Step 0 (keys), Phase 0 (plan), Phase 1 (the question-answering
   agent runs on DeepSeek with OpenAI embeddings), Phase 2 (the Deep Agent and
-  the first three-company report).
-- **First report: `runs/dev02-v1/report.md`** (Apple, Microsoft, Alphabet on
-  the take-home data). 3.2 million tokens, 100 model calls, 6.6 minutes,
-  CNY 3.42 at peak prices. All 707 figures are found in the SQL result they
-  cite and all 75 quotations are verbatim on the page they cite.
+  the first three-company report), Phase 3 (the extended data and its
+  report). Phase 4 (evaluation, stability, ablations) is next; its runs wait
+  for 05:00 Eastern, when DeepSeek's prices halve.
+- **The report to read: `runs/final-v2-1c/report.md`** (Apple, Microsoft,
+  Alphabet on the extended data: eight fiscal years of statements, cash
+  flows, eleven 10-K filings from FY2023 to FY2026). 55 KB, 27 fixed tables.
+  Checked four ways: 1,032 of 1,032 figures are in the SQL result they cite;
+  93 of 93 quotations are verbatim on the page they cite; **870 of 870
+  table cells equal values recomputed from the database by separate code**;
+  20 of 20 applicable facts from the gold question sets agree; the rubric
+  judge passes 6 of 6 criteria.
+- The same on the take-home data: `runs/dev02-v1/report.md` (707 of 707
+  figures, 75 of 75 quotations, 285 of 285 recomputed cells, 26 of 26 gold
+  facts).
 - Phase 1 result: `deepseek-flash` with thinking on passes **25/30** dev runs
   and **30/33** extra runs; the Fireworks answers score 26/30 and 30/33 under
   the same (new, stricter) judge. Routing and retrieval are unchanged
   (30/30, 33/33, 15/15). 3.8 s and about CNY 0.008 per question.
 - Fireworks is unavailable (HTTP 412, the same error as the November
   suspension), so the judge is OpenAI's `gpt-6-luna`.
-- The extended data set (v2) is built: 11 filings (FY2023 to FY2026; Alphabet
-  to FY2025), statements from FY2019, cash flows, a free-cash-flow view. Its
-  report is the next step.
-- Spend so far: DeepSeek CNY 8.07 of 40.05 (balance **CNY 31.98**); OpenAI
-  USD 0.063 of the USD 3 cap.
+- Two things went wrong in Phase 3 and are worth knowing (both fixed, both
+  in the debug log): a run that passed every in-loop check and was not the
+  report that was specified (DL-20), and a run that spent CNY 3.57 and wrote
+  no report because the lead's reply was cut off at the output limit
+  (DL-21). That run was continued from its last state for CNY 0.72.
+- Alphabet's FY2026 10-K is not filed yet (expected about February 2027),
+  so Alphabet is one fiscal year behind in the v2 report, and the report
+  says so.
+- Share prices (Phase 3C) are not in a report yet: a background task is
+  building the price snapshot.
+- Spend so far: DeepSeek CNY 19.03 of 40.05 (balance **CNY 21.02**); OpenAI
+  USD 0.082 of the USD 3 cap.
 
 ---
 
@@ -190,3 +206,109 @@ Spend in this phase: DeepSeek CNY 5.82 (trial run 1.95, two single-agent
 probes 0.43, the full run 3.42, small checks 0.03), all at peak prices.
 OpenAI USD 0.019 for the v2 index (958,812 tokens) and under USD 0.001 for
 query embeddings. DeepSeek balance after: **CNY 31.98**.
+
+## Phase 3: the extended data (v2) and its report (2026-12-22, 02:35)
+
+What was done
+- **Data, in `data/v2/`** (built by a subagent from my brief; I checked
+  fifteen values against the filing text and they agree). The take-home
+  data is byte-identical to the tag `fireworks-takehome-final`.
+  - Eleven 10-K filings: Apple and Microsoft FY2023 to FY2026, Alphabet
+    FY2023 to FY2025 (920 pages, 1,155 chunks). The FY2026 filings were
+    confirmed on EDGAR first. Alphabet's FY2026 10-K is not filed yet.
+  - Your three browser-printed FY2023 PDFs were compared with Playwright
+    renders of the same filings. The prints carry the browser's header and
+    footer into 62, 98 and 109 chunks; the renders into none. The renders
+    are used; your prints are kept in `data/v2/pdfs_alt/` (D32).
+  - Statements from FY2019 to the latest year, a new `cash_flows` table
+    (operating cash flow, capital expenditures, depreciation, repurchases,
+    dividends) and a `free_cash_flow` view. 916 values are compared with the
+    filing pages when the database is built.
+  - Segment and regional revenue only for years a filing prints, each row
+    with its page. Microsoft's segment figures before and after the August
+    2024 change are in two tables and never in one trend (D33).
+  - Rebuild without the network: `python scripts/prepare_data_v2.py
+    --skip-download`. Details: `docs/phase3_data_notes.md`.
+- **Index for v2** built once: 1,155 chunks, 958,812 tokens, USD 0.019.
+- **The agent on v2.** The prompts are generated from what the database
+  holds (D34): on v2 they add a cash-flow table, two history tables, the
+  earlier Microsoft composition, a "Change since FY2019" comparison, and the
+  sentence that Alphabet is one year behind. Every derived measure now has
+  one formula in the prompt (D35).
+- **Evaluation outside the loop** (D38), used here and completed in Phase
+  4: every table cell recomputed from the database by separate code, 29
+  facts from the gold question sets, a rubric judge that must first fail
+  four damaged copies of a report.
+- **Three problems found by running, all fixed.**
+  - `dev04-v2` passed every in-loop check and had the comparison table in
+    another shape: the lead had rewritten the analyst's task. The
+    independent check found 789 of 870 cells (81 missing, none wrong). Now
+    the task wording is fixed and the in-loop check knows the table layout
+    by name, not by value (D36, DL-20).
+  - `final-v2-1` ended with no report after CNY 3.57: the lead reasoned for
+    27,026 tokens, the reply hit the output limit inside the `write_file`
+    call, and a reply without a tool call ends an agent. Now a cut-off
+    reply is asked for again, the lead cannot stop before the report
+    exists, and the limit has room for reasoning (D39, DL-21).
+  - That run was not repeated: `--continue-from` started a new run from the
+    lead's last state (recovered from the MLflow trace), and the report was
+    written, corrected and fact-checked for CNY 0.72.
+
+Key numbers
+
+| run | scope | tokens | model calls | minutes | cost CNY (peak) | figures in cited evidence | quotations verbatim | recomputed cells right | gold facts | rubric |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `dev03-v2-msft` | Microsoft, v2 | 1,300,528 | 53 | 4.9 | 1.62 | 327/327 | 27/27 | 248/248 | 3/3 | 4/5 |
+| `dev04-v2` | three companies, v2 | 3,303,886 | 113 | 7.8 | 4.81 | 1,072/1,072 | 57/57 | 789/870 (81 missing) | 20/20 | 6/6 |
+| `final-v2-1` | three companies, v2 | 1,797,741 | 86 | 5.2 | 3.57 | no report | | | | |
+| **`final-v2-1c`** (continues it) | three companies, v2 | 750,919 | 14 | 5.0 | 0.72 | **1,032/1,032** | **93/93** | **870/870** | **20/20** | **6/6** |
+
+- The v2 report cost CNY 4.29 in all (2,548,660 tokens, 100 model calls,
+  10.2 minutes in two processes), at peak prices. Two thirds of it is the
+  eleven filing readers: 68 model calls, 1,477,577 tokens, CNY 2.78, for
+  129 searches and 363 quotation checks.
+- The rubric judge failed `dev03-v2-msft` on "no causal claim" for one
+  sentence ("capital expenditure rose ..., so free cash flow slipped"). The
+  full report has no such sentence.
+- The first draft of `final-v2-1c` had 14 problems for the in-loop check
+  (twelve figures without an evidence id, two quotations); two
+  `revise_report` calls brought it to 0. The fact checker then returned
+  PASS.
+
+v1 report against v2 report (the v1 run predates the lead's rework; Phase 4
+measures v1 again with the same code)
+
+| | v1: `dev02-v1` | v2: `final-v2-1c` |
+|---|---|---|
+| filings read | 6 (FY2024, FY2025) | 11 (FY2023 to FY2026) |
+| fiscal years of statements | 3 | 8 (Alphabet 7) |
+| fixed tables, cells | 16, 285 | 27, 870 |
+| figures checked against evidence | 707 | 1,032 |
+| quotations | 75 | 93 |
+| report size | 44 KB | 55 KB |
+| tokens | 3,213,315 | 2,548,660 |
+| cost at peak prices | CNY 3.42 | CNY 4.29 |
+
+What v2 adds for a reader: FY2026 for Apple and Microsoft; cash flow,
+capital expenditures and free cash flow (Microsoft's capital expenditures
+went from USD 13.9 bn in FY2019 to USD 115.9 bn in FY2026, 34.9% of
+revenue); how the wording of each company on AI changed across four
+filings.
+
+Offline tests: **441 passed, 2 skipped**; one more test fails, in the
+price task's own file, because that task has not written its notes yet.
+
+Files to open
+- `runs/final-v2-1c/report.md`: the v2 report. `evaluation.json` beside it
+  has all check results; `truth.json` lists every recomputed cell that was
+  wrong or missing (none).
+- `runs/final-v2-1/`: the run that was cut off, kept as it ended.
+- `docs/phase3_data_notes.md`: the data, tag by tag.
+- `docs/decisions.md` D32 to D39; `docs/deep_agent_debug_log.md` DL-19 to
+  DL-22.
+
+Spend in this phase: DeepSeek CNY 10.96 by the balance (the four runs above
+are CNY 10.71; the rest is small probes), all at peak prices. The run
+logged as `final-v2-a` in `usage/deepseek_runs.jsonl` is the directory
+`runs/dev04-v2`: it was renamed when it turned out not to be final. OpenAI:
+USD 0.019 for ten rubric judgements. DeepSeek balance after: **CNY 21.02**.

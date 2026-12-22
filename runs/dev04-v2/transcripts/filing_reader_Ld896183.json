@@ -1,0 +1,780 @@
+{
+ "agent": "filing_reader",
+ "task": "call_11_ET_CbPHlciojNyXD6iBLd896183",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 1461,
+   "text": "You are the filing_reader. Read ONE filing only: Microsoft (MSFT) FY2025 Form 10-K (fiscal year ended June 2025). Search the whole filing.\n\nReturn, as verified quotations (each returned verified by your verify_quote tool, with exact page number and the evidence id of the verification):\n1. Five to eight quotations on strategy, artificial intelligence / Copilot / cloud (Azure) and datacenters, and capital expenditure or other investment (property and equipment, research and development, acquisitions, share repurchases, dividends).\n2. What the filing says drove revenue for each reportable segment (reportable segments on the current composition: Productivity and Business Processes, Intelligent Cloud, More Personal Computing, as this filing names them) — quotation(s) with page and id.\n3. What the filing says about capital expenditure / investment plans — quotation.\n4. Two or three risks the company states itself, from Item 1A Risk Factors, each a short verbatim quotation with page and id.\n\nFormat: bullets, each with\n- a one-sentence paraphrase in your own words,\n- the exact verbatim quotation in double quotes,\n- the citation \"(MSFT FY2025 10-K, p. N)\",\n- the verification evidence id in square brackets [E###].\n\nPrefer short, self-contained quotations (15-40 words) that make sense out of context. If you cannot find something, say so rather than paraphrasing as a quote. Also write your detailed notes to a file under /notes/ and tell me the path."
+  },
+  {
+   "role": "ai",
+   "chars": 92,
+   "text": "I'll start with a round of searches covering strategy, AI/cloud, capex, segments, and risks.",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Azure revenue growth and cloud strategy",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Copilot artificial intelligence products and services",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures property and equipment data centers servers",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "reportable segments Productivity and Business Processes Intelligent Cloud More Personal Computing revenue increased",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 460,
+   "text": "[E022] {\"query\": \"Azure revenue growth and cloud strategy\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 36-37 (Item 7)\", \"p. 33-34 (Item 7)\", \"p. 36-38 (Item 7)\", \"p. 38-39 (Item 7)\", \"p. 35-36 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 464,
+   "text": "[E024] {\"query\": \"Copilot artificial intelligence products and services\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [\"p. 7-8 (Item 1)\", \"p. 3-4 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 8-9 (Item 1)\", \"p. 5-6 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 485,
+   "text": "[E002] {\"query\": \"capital expenditures property and equipment data centers servers\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 43-44 (Item 7)\", \"p. 34-35 (Item 7)\", \"p. 42-43 (Item 7)\", \"p. 44-45 (Item 7)\", \"p. 41-42 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 536,
+   "text": "[E008] {\"query\": \"reportable segments Productivity and Business Processes Intelligent Cloud More Personal Computing revenue increased\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 36-38 (Item 7)\", \"p. 34-35 (Item 7)\", \"p. 35-36 (Item 7)\", \"p. 38-39 (Item 7)\", \"p. 36-37 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 80,
+   "text": "Now I'll verify quotes from these excerpts and run the second round of searches.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 33,
+      "quote": "Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 7,
+      "quote": "Azure AI offerings provide a competitive advantage as companies seek ways to optimize and scale their business with AI."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 34,
+      "quote": "Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 34,
+      "quote": "The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 37,
+      "quote": "Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue increased driven by Gaming and Search and news advertising."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 38,
+      "quote": "Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 39,
+      "quote": "Xbox content and services revenue increased 16% driven by the impact of the Activision Blizzard acquisition and Xbox Game Pass."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 44,
+      "quote": "We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risks related to artificial intelligence AI offerings and our investments in AI infrastructure",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "intense competition and rapidly changing technology competitors cloud services",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "additions to property and equipment expenditures for datacenters servers",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "8"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "government regulation privacy data security laws compliance costs",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1A"
+     }
+    }
+   ],
+   "reasoning_chars": 4643
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E120] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 33, \"pages_found\": [33], \"message\": \"verbatim on page 33 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E119] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E118] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 7, \"pages_found\": [7], \"message\": \"verbatim on page 7 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E121] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 34, \"pages_found\": [34], \"message\": \"verbatim on page 34 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E117] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 34, \"pages_found\": [34], \"message\": \"verbatim on page 34 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E122] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 37, \"pages_found\": [37], \"message\": \"verbatim on page 37 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E124] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E123] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E125] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 518,
+   "text": "[E126] {\"query\": \"risks related to artificial intelligence AI offerings and our investments in AI infrastructure\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [\"p. 22-23 (Item 1A)\", \"p. 17-18 (Item 1A)\", \"p. 23 (Item 1A)\", \"p. 26-27 (Item 1A)\", \"p. 16-17 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 496,
+   "text": "[E128] {\"query\": \"intense competition and rapidly changing technology competitors cloud services\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [\"p. 16-17 (Item 1A)\", \"p. 16 (Item 1A)\", \"p. 20 (Item 1A)\", \"p. 17-18 (Item 1A)\", \"p. 23 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 493,
+   "text": "[E129] {\"query\": \"additions to property and equipment expenditures for datacenters servers\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"8\"}, \"hits\": [\"p. 72-73 (Item 8)\", \"p. 64-66 (Item 8)\", \"p. 56-57 (Item 8)\", \"p. 54-55 (Item 8)\", \"p. 55-56 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 492,
+   "text": "[E127] {\"query\": \"government regulation privacy data security laws compliance costs\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [\"p. 24-25 (Item 1A)\", \"p. 25-26 (Item 1A)\", \"p. 24-25 (Item 1A)\", \"p. 23-24 (Item 1A)\", \"p. 21-22 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 99,
+   "text": "Verifying round-2 passages and launching a final search round for capex/R&D/capital-return figures.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 23,
+      "quote": "We are building AI into many of our offerings, including our productivity services, and we are also making AI available for our customers to use in solutions that they build."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 23,
+      "quote": "AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or contain biased or inaccurate information."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 17,
+      "quote": "We are investing in artificial intelligence (\"AI\") across the entire company and infusing generative AI capabilities into our consumer and commercial offerings."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 17,
+      "quote": "AI technology and services are a highly competitive and rapidly evolving market, and new competitors continue to enter the market."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 16,
+      "quote": "We face intense competition across all markets for our products and services, which could adversely affect our results of operations."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 23,
+      "quote": "Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 24,
+      "quote": "Legislative and regulatory action is emerging in AI, which could increase costs or restrict opportunity."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 65,
+      "quote": "As of June 30, 2025, we have committed $32.1 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 65,
+      "quote": "During fiscal years 2025, 2024, and 2023, depreciation expense was $22.0 billion, $15.2 billion, and $11.0 billion, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 73,
+      "quote": "We have operating and finance leases for datacenters, corporate offices, research and development facilities, Microsoft Experience Centers, and certain equipment."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "additions to property and equipment cash paid for capital expenditures",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "research and development expenses increased driven by investments in AI",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "share repurchases dividends returned to shareholders buyback program",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    }
+   ],
+   "reasoning_chars": 3200
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E263] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 23, \"pages_found\": [23], \"message\": \"verbatim on page 23 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E260] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 23, \"pages_found\": [23], \"message\": \"verbatim on page 23 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E267] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 17, \"pages_found\": [17], \"message\": \"verbatim on page 17 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E266] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 17, \"pages_found\": [17], \"message\": \"verbatim on page 17 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E265] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 16, \"pages_found\": [16], \"message\": \"verbatim on page 16 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E261] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 23, \"pages_found\": [23], \"message\": \"verbatim on page 23 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E268] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E269] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 65, \"pages_found\": [65], \"message\": \"verbatim on page 65 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E264] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 65, \"pages_found\": [65], \"message\": \"verbatim on page 65 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E262] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 73, \"pages_found\": [44, 73], \"message\": \"verbatim on page 73 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 491,
+   "text": "[E276] {\"query\": \"additions to property and equipment cash paid for capital expenditures\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 43-44 (Item 7)\", \"p. 42-43 (Item 7)\", \"p. 41-42 (Item 7)\", \"p. 45-46 (Item 7)\", \"p. 40-41 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 492,
+   "text": "[E281] {\"query\": \"research and development expenses increased driven by investments in AI\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 38-39 (Item 7)\", \"p. 39-41 (Item 7)\", \"p. 36-38 (Item 7)\", \"p. 33-34 (Item 7)\", \"p. 34-35 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 489,
+   "text": "[E279] {\"query\": \"share repurchases dividends returned to shareholders buyback program\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 41-42 (Item 7)\", \"p. 43-44 (Item 7)\", \"p. 40-41 (Item 7)\", \"p. 44-45 (Item 7)\", \"p. 39-41 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 101,
+   "text": "Now I'll verify the remaining passages and run one last search for the Copilot description in Item 1.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 44,
+      "quote": "Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 43,
+      "quote": "Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 43,
+      "quote": "As of June 30, 2025, $57.3 billion remained of our $60 billion share repurchase program."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 43,
+      "quote": "During fiscal years 2025 and 2024, our Board of Directors declared dividends totaling $24.7 billion and $22.3 billion, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 42,
+      "quote": "Cash used in investing decreased $24.4 billion to $72.6 billion for fiscal year 2025 ... a $20.1 billion increase in additions to property and equipment."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 39,
+      "quote": "Research and development expenses increased $3.0 billion or 10% driven by investments in cloud and AI engineering and Gaming, including the impact of the Activision Blizzard acquisition."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 38,
+      "quote": "Microsoft 365 Commercial products and cloud services revenue increased $10.8 billion or 14%."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 38,
+      "quote": "Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 39,
+      "quote": "Search and news advertising revenue increased $1.6 billion or 13%. Search and news advertising revenue excluding traffic acquisition costs increased 20% driven by higher search volume and higher revenue per search."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 35,
+      "quote": "We report our financial performance based on the following segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 33,
+      "quote": "Microsoft Cloud revenue increased 23% to $168.9 billion."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Copilot Microsoft 365 Copilot AI companion productivity",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1"
+     }
+    }
+   ],
+   "reasoning_chars": 3121
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E372] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E373] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 43, \"pages_found\": [43], \"message\": \"verbatim on page 43 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E382] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 43, \"pages_found\": [43], \"message\": \"verbatim on page 43 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E378] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 43, \"pages_found\": [43], \"message\": \"verbatim on page 43 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E375] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 42, \"pages_found\": [42], \"message\": \"verbatim on page 42 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E380] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E377] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E381] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E374] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E379] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 35, \"pages_found\": [35], \"message\": \"verbatim on page 35 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E376] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 33, \"pages_found\": [33], \"message\": \"verbatim on page 33 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 467,
+   "text": "[E389] {\"query\": \"Copilot Microsoft 365 Copilot AI companion productivity\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [\"p. 5-6 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 4-5 (Item 1)\", \"p. 3-4 (Item 1)\", \"p. 9-10 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 3,
+      "quote": "AI is fundamentally transforming productivity for every individual, organization, and industry. Microsoft's AI offerings span every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity for every country, community, and individual."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "Applying AI and ambient intelligence to drive insights, revolutionize many types of work and business processes, and provide substantive productivity gains using Microsoft 365 Copilot and agents."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 6,
+      "quote": "Microsoft 365 Commercial is an AI-powered business and productivity solutions platform that brings together Office, Windows, Microsoft 365 Copilot, and Enterprise Mobility + Security to help organizations empower their employees."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 9,
+      "quote": "Microsoft Copilot is a digital companion designed to inform, entertain, and inspire."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "In August 2024, we announced changes to the composition of our segments. These changes align our segments with how we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment."
+     }
+    }
+   ],
+   "reasoning_chars": 1013
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E414] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 3, \"pages_found\": [3], \"message\": \"verbatim on page 3 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E417] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E418] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E416] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 200,
+   "text": "[E415] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5, 35, 51], \"message\": \"verbatim on page 5 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 27,
+   "text": "Now writing the notes file.",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_MSFT_FY2025.md",
+      "content": "# MSFT FY2025 10-K (fiscal year ended June 30, 2025) — reading notes\n\nAll quotations below were confirmed verbatim with verify_quote; the bracketed id is the evidence id of that verification call.\n\n## 1. Strategy\n\n- Microsoft states its mission and frames itself as broadening access to digital technology and AI responsibly. \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more.\" (MSFT FY2025 10-K, p. 33) [E120]\n- Management says the focus is helping customers get value from the Microsoft Cloud while leading in AI. \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\" (MSFT FY2025 10-K, p. 4) [E119]\n- One of the stated strategic priorities is applying AI and Copilot/agents to productivity. \"Applying AI and ambient intelligence to drive insights, revolutionize many types of work and business processes, and provide substantive productivity gains using Microsoft 365 Copilot and agents.\" (MSFT FY2025 10-K, p. 4) [E417]\n\n## 2. AI, Copilot and cloud (Azure)\n\n- The filing presents AI as a broad technology-stack opportunity. \"AI is fundamentally transforming productivity for every individual, organization, and industry. Microsoft's AI offerings span every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity for every country, community, and individual.\" (MSFT FY2025 10-K, p. 3) [E414]\n- Microsoft 365 Commercial is described as an AI-powered platform bundling Copilot with Office, Windows and EMS. \"Microsoft 365 Commercial is an AI-powered business and productivity solutions platform that brings together Office, Windows, Microsoft 365 Copilot, and Enterprise Mobility + Security to help organizations empower their employees.\" (MSFT FY2025 10-K, p. 6) [E418]\n- The consumer Copilot is described as a digital companion. \"Microsoft Copilot is a digital companion designed to inform, entertain, and inspire.\" (MSFT FY2025 10-K, p. 9) [E416]\n- Azure AI is positioned as a competitive advantage. \"Azure AI offerings provide a competitive advantage as companies seek ways to optimize and scale their business with AI.\" (MSFT FY2025 10-K, p. 7) [E118]\n- Microsoft reports its stake and revenue-sharing relationship with OpenAI. \"Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\" (MSFT FY2025 10-K, p. 34) [E121]\n- The filing states Microsoft Cloud revenue for the year. \"Microsoft Cloud revenue increased 23% to $168.9 billion.\" (MSFT FY2025 10-K, p. 33) [E376]\n- Microsoft states it is investing in AI company-wide. \"We are investing in artificial intelligence (\"AI\") across the entire company and infusing generative AI capabilities into our consumer and commercial offerings.\" (MSFT FY2025 10-K, p. 17) [E267]\n\n## 3. Capital expenditure and investment\n\n- The filing states investing cash outflow and the increase in PP&E additions. \"Cash used in investing decreased $24.4 billion to $72.6 billion for fiscal year 2025 ... a $20.1 billion increase in additions to property and equipment.\" (MSFT FY2025 10-K, p. 42) [E375]\n- R&D growth is attributed to cloud and AI engineering (and Gaming). \"Research and development expenses increased $3.0 billion or 10% driven by investments in cloud and AI engineering and Gaming, including the impact of the Activision Blizzard acquisition.\" (MSFT FY2025 10-K, p. 39) [E380]\n- Capex is expected to continue for cloud and AI infrastructure. \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2025 10-K, p. 44) [E125]\n- Capex will continue for new facilities and datacenters. \"Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff.\" (MSFT FY2025 10-K, p. 44) [E372]\n- Construction commitments for datacenters are quantified in the notes. \"As of June 30, 2025, we have committed $32.1 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2025 10-K, p. 65) [E269]\n- Depreciation is rising with the infrastructure build-out. \"During fiscal years 2025, 2024, and 2023, depreciation expense was $22.0 billion, $15.2 billion, and $11.0 billion, respectively.\" (MSFT FY2025 10-K, p. 65) [E264]\n- Purchase commitments are largely datacenter related. \"Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above.\" (MSFT FY2025 10-K, p. 43) [E373]\n- The company leases datacenters and R&D facilities. \"We have operating and finance leases for datacenters, corporate offices, research and development facilities, Microsoft Experience Centers, and certain equipment.\" (MSFT FY2025 10-K, p. 73) [E262]\n- Buyback authorization remaining. \"As of June 30, 2025, $57.3 billion remained of our $60 billion share repurchase program.\" (MSFT FY2025 10-K, p. 43) [E382]\n- Dividends declared for the year. \"During fiscal years 2025 and 2024, our Board of Directors declared dividends totaling $24.7 billion and $22.3 billion, respectively.\" (MSFT FY2025 10-K, p. 43) [E378]\n\n## 4. Risks (Item 1A)\n\n- Intense competition is a stated risk. \"We face intense competition across all markets for our products and services, which could adversely affect our results of operations.\" (MSFT FY2025 10-K, p. 16) [E265]\n- AI is described as a highly competitive, rapidly evolving market with new entrants. \"AI technology and services are a highly competitive and rapidly evolving market, and new competitors continue to enter the market.\" (MSFT FY2025 10-K, p. 17) [E266]\n- Flawed algorithms or bad datasets could harm AI solutions. \"AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or contain biased or inaccurate information.\" (MSFT FY2025 10-K, p. 23) [E260]\n- AI embedding in offerings also carries deployment risk. \"We are building AI into many of our offerings, including our productivity services, and we are also making AI available for our customers to use in solutions that they build.\" (MSFT FY2025 10-K, p. 23) [E263]\n- Datacenter build-out depends on land, energy and hardware supply. \"Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2025 10-K, p. 23) [E261]\n- Rising AI regulation could raise costs or limit opportunity. \"Legislative and regulatory action is emerging in AI, which could increase costs or restrict opportunity.\" (MSFT FY2025 10-K, p. 24) [E268]\n- AI infrastructure spending pressures operating costs and margins. \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2025 10-K, p. 34) [E117]\n\n## 5. Segments\n\n- Segment composition and revenue drivers listed together in MD&A. \"Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue increased driven by Gaming and Search and news advertising.\" (MSFT FY2025 10-K, p. 37) [E122]\n- Segments were re-composed in August 2024. \"In August 2024, we announced changes to the composition of our segments. These changes align our segments with how we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment.\" (MSFT FY2025 10-K, p. 5) [E415]\n- The three reportable segments as named in the filing. \"We report our financial performance based on the following segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\" (MSFT FY2025 10-K, p. 35) [E379]\n- Productivity and Business Processes: Microsoft 365 Commercial led growth. \"Microsoft 365 Commercial products and cloud services revenue increased $10.8 billion or 14%.\" (MSFT FY2025 10-K, p. 38) [E377]\n- Intelligent Cloud: Azure and other cloud services drove growth. \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services.\" (MSFT FY2025 10-K, p. 38) [E124]\n- Azure growth rate and driver. \"Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services.\" (MSFT FY2025 10-K, p. 38) [E381]\n- More Personal Computing: Gaming (Activision Blizzard, Game Pass) drove Xbox growth. \"Xbox content and services revenue increased 16% driven by the impact of the Activision Blizzard acquisition and Xbox Game Pass.\" (MSFT FY2025 10-K, p. 39) [E123]\n- More Personal Computing: search and news advertising revenue driver. \"Search and news advertising revenue increased $1.6 billion or 13%. Search and news advertising revenue excluding traffic acquisition costs increased 20% driven by higher search volume and higher revenue per search.\" (MSFT FY2025 10-K, p. 39) [E374]\n\n## Notes / gaps\n\n- Not found in the retrieved excerpts: employee headcount, a total company-wide capex dollar figure for property and equipment additions stated as a single number in MD&A (only the $20.1 billion increase in additions, construction commitments of $32.1 billion, and depreciation were captured). No outside sources used.\n"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 41,
+   "text": "Updated file /notes/filing_MSFT_FY2025.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 5135,
+   "text": "Notes written to **/notes/filing_MSFT_FY2025.md**. Verified findings below.\n\n**Strategy**\n- Microsoft frames its mission as broadening access to digital technology and AI responsibly. \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more.\" (MSFT FY2025 10-K, p. 33) [E120]\n- Management says it is helping customers get value from Microsoft Cloud while leading in AI. \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\" (MSFT FY2025 10-K, p. 4) [E119]\n\n**AI / Copilot / Azure**\n- AI is presented as a full-stack opportunity. \"AI is fundamentally transforming productivity for every individual, organization, and industry. Microsoft's AI offerings span every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity for every country, community, and individual.\" (MSFT FY2025 10-K, p. 3) [E414]\n- Microsoft 365 Commercial bundles Copilot as an AI-powered platform. \"Microsoft 365 Commercial is an AI-powered business and productivity solutions platform that brings together Office, Windows, Microsoft 365 Copilot, and Enterprise Mobility + Security to help organizations empower their employees.\" (MSFT FY2025 10-K, p. 6) [E418]\n- Azure AI is positioned as a competitive advantage. \"Azure AI offerings provide a competitive advantage as companies seek ways to optimize and scale their business with AI.\" (MSFT FY2025 10-K, p. 7) [E118]\n- Microsoft is disclosed as a major OpenAI investor. \"Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\" (MSFT FY2025 10-K, p. 34) [E121]\n- The filing states cloud revenue scale. \"Microsoft Cloud revenue increased 23% to $168.9 billion.\" (MSFT FY2025 10-K, p. 33) [E376]\n\n**Capital expenditure and investment**\n- Investing outflow fell, held down by higher PP&E additions. \"Cash used in investing decreased $24.4 billion to $72.6 billion for fiscal year 2025 ... a $20.1 billion increase in additions to property and equipment.\" (MSFT FY2025 10-K, p. 42) [E375]\n- Capex is expected to continue for cloud and AI infrastructure. \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2025 10-K, p. 44) [E125]\n- Datacenter construction commitments are quantified in the notes. \"As of June 30, 2025, we have committed $32.1 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2025 10-K, p. 65) [E269]\n- R&D growth is attributed to cloud and AI engineering. \"Research and development expenses increased $3.0 billion or 10% driven by investments in cloud and AI engineering and Gaming, including the impact of the Activision Blizzard acquisition.\" (MSFT FY2025 10-K, p. 39) [E380]\n- Capital return authorization remaining. \"As of June 30, 2025, $57.3 billion remained of our $60 billion share repurchase program.\" (MSFT FY2025 10-K, p. 43) [E382]\n\n**Risks (Item 1A)**\n- Competition risk. \"We face intense competition across all markets for our products and services, which could adversely affect our results of operations.\" (MSFT FY2025 10-K, p. 16) [E265]\n- AI product/model risk. \"AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or contain biased or inaccurate information.\" (MSFT FY2025 10-K, p. 23) [E260]\n- Datacenter supply and energy dependence. \"Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2025 10-K, p. 23) [E261]\n- AI regulatory r"
+  }
+ ]
+}

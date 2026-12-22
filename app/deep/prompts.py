@@ -41,9 +41,46 @@ class Scope:
     dataset: str
     as_of: str                              # date of the run, YYYY-MM-DD
     has_cash_flows: bool = False
+    segment_years: tuple[tuple[str, int, int], ...] = ()        # (ticker, first, last) in segment_revenue
+    region_years: tuple[tuple[str, int, int], ...] = ()         # the same for geographic_revenue
+    prior_basis_years: tuple[tuple[str, int, int], ...] = ()    # segment_revenue_prior_basis, if the database has it
+    unprinted_years: tuple[tuple[str, int, int], ...] = ()      # (statement table, first, last) that no filing prints
+    latest_period_end: tuple[tuple[str, str], ...] = ()         # (ticker, period_end of its latest fiscal year)
 
     def sql_years(self, company: str) -> tuple[int, int]:
         return next((first, last) for ticker, first, last in self.coverage.sql_years if ticker == company)
+
+    @staticmethod
+    def _range(rows: tuple[tuple[str, int, int], ...], company: str) -> tuple[int, int] | None:
+        return next(((first, last) for ticker, first, last in rows if ticker == company), None)
+
+    @property
+    def first_year(self) -> int:
+        return min(self.sql_years(company)[0] for company in self.companies)
+
+    @property
+    def last_year(self) -> int:
+        return max(self.sql_years(company)[1] for company in self.companies)
+
+    @property
+    def history(self) -> bool:
+        """Some company has more than three fiscal years of segment revenue: the report shows the history."""
+        ranges = [self._range(self.segment_years, company) for company in self.companies]
+        return any(found and found[1] - found[0] >= 3 for found in ranges)
+
+    @property
+    def long_run(self) -> bool:
+        """Five or more fiscal years of statements: the comparison also shows the change since the first year."""
+        return self.last_year - self.first_year >= 4
+
+    def prior_basis(self, company: str) -> tuple[int, int] | None:
+        return self._range(self.prior_basis_years, company)
+
+    @property
+    def behind(self) -> list[tuple[str, int]]:
+        """Companies whose latest fiscal year in the data is earlier than another company's."""
+        return [(company, self.sql_years(company)[1]) for company in self.companies
+                if self.sql_years(company)[1] < self.last_year]
 
     def filing_years(self, company: str) -> tuple[int, ...]:
         return next((years for ticker, years in self.coverage.filings if ticker == company), ())
@@ -66,15 +103,54 @@ class Scope:
             first, last = self.sql_years(company)
             years = ", ".join(f"FY{year}" for year in self.filing_years(company)) or "none"
             lines.append(f"- {self.company_label(company)}: financial statements FY{first} to FY{last}; "
-                         f"10-K filings available: {years}.")
+                         f"{self._breakdown_clause(company)}10-K filings available: {years}.")
+        for company, last in self.behind:
+            end = dict(self.latest_period_end).get(company, "")
+            lines.append(f"- {self.company_label(company)} is one fiscal year behind: its latest fiscal year in the "
+                         f"data is FY{last}{f' (ended {end})' if end else ''} and its FY{last + 1} annual report is "
+                         f"not in the data. Compare each company's own latest fiscal year and say that they differ.")
+        if self.unprinted_years:
+            parts = "; ".join(f"{table.replace('_', ' ')} FY{first} to FY{last}" for table, first, last in self.unprinted_years)
+            lines.append(f"- Figures of the earliest years come from the companies' XBRL data and are not printed in "
+                         f"any filing of the corpus: {parts}.")
         return "\n".join(lines)
+
+    def _breakdown_clause(self, company: str) -> str:
+        """Years of segment and regional revenue, said only when they differ from the statement years."""
+        statements = self.sql_years(company)
+        segments, regions = self._range(self.segment_years, company), self._range(self.region_years, company)
+        prior = self.prior_basis(company)
+        if not prior and segments in (None, statements) and regions in (None, statements):
+            return ""
+        span = lambda found: f"FY{found[0]} to FY{found[1]}" if found else "none"      # noqa: E731
+        if prior:
+            return (f"revenue by segment {span(segments)} on the current segment composition, and FY{prior[0]} to "
+                    f"FY{prior[1]} on the composition before August 2024 (a separate table, not comparable); "
+                    f"revenue by region {span(regions)}; ")
+        if segments == regions:
+            return f"revenue by segment and by region {span(segments)}; "
+        return f"revenue by segment {span(segments)}; revenue by region {span(regions)}; "
 
 
 def read_scope(companies: tuple[str, ...], coverage: Coverage, dataset: str, as_of: str, db_path: Path) -> Scope:
+    def ranges(connection: sqlite3.Connection, table: str) -> tuple[tuple[str, int, int], ...]:
+        return tuple(connection.execute(
+            f"SELECT company_ticker, MIN(fiscal_year), MAX(fiscal_year) FROM {table} GROUP BY 1 ORDER BY 1"))
+
     with closing(sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)) as connection:
         tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')")}
-    return Scope(companies=companies, coverage=coverage, dataset=dataset, as_of=as_of,
-                 has_cash_flows="cash_flows" in tables)
+        unprinted = tuple(connection.execute(
+            "SELECT table_name, MIN(fiscal_year), MAX(fiscal_year) FROM value_provenance "
+            "WHERE pdf_check = 'xbrl-only' GROUP BY 1 ORDER BY 1")) if "value_provenance" in tables else ()
+        return Scope(
+            companies=companies, coverage=coverage, dataset=dataset, as_of=as_of,
+            has_cash_flows="cash_flows" in tables,
+            segment_years=ranges(connection, "segment_revenue"), region_years=ranges(connection, "geographic_revenue"),
+            prior_basis_years=(ranges(connection, "segment_revenue_prior_basis")
+                               if "segment_revenue_prior_basis" in tables else ()),
+            unprinted_years=unprinted,
+            latest_period_end=tuple(connection.execute(
+                "SELECT company_ticker, MAX(period_end) FROM income_statements GROUP BY 1 ORDER BY 1")))
 
 
 # ---- shared pieces ------------------------------------------------------------
@@ -83,8 +159,29 @@ ROUNDING = ("money in USD billions with one decimal (ROUND(x / 1e9, 1)), percent
             "ratios with two decimals, per-share amounts with two decimals")
 
 CASH_FLOW_TABLE = """
+
 Table "Cash flow and capital expenditure" (every fiscal year in the database, oldest first):
 | Fiscal year | Operating cash flow (USD bn) | Capital expenditures (USD bn) | Free cash flow (USD bn) | CapEx as % of revenue | FCF margin (%) | Share repurchases (USD bn) | Dividends paid (USD bn) | Evidence |"""
+
+
+def definitions(scope: Scope) -> str:
+    """One formula per derived column, so that every run and the independent check compute the same thing."""
+    lines = [
+        "- Growth (%) = 100 x (this year - the year before) / the year before; n/a for the first fiscal year in the database.",
+        "- Gross margin = gross_profit / revenue. Where gross_profit is NULL (Alphabet does not report it), use "
+        "(revenue - cost_of_revenue) / revenue and say so under the table.",
+        "- Operating margin = operating_income / revenue. Net margin = net_income / revenue. "
+        "R&D as % of revenue = research_and_development / revenue.",
+        "- Current ratio = total_current_assets / total_current_liabilities. Debt to equity = total_debt / stockholders_equity.",
+        "- Share of revenue = the segment's or region's revenue / the company's revenue of that fiscal year. "
+        "Revenue increase = revenue - revenue of the year before.",
+    ]
+    if scope.has_cash_flows:
+        lines.append("- Free cash flow = operating_cash_flow - capital_expenditures (the view free_cash_flow). "
+                     "CapEx as % of revenue = capital_expenditures / revenue. FCF margin = free cash flow / revenue.")
+    if scope.long_run:
+        lines.append("- A multiple (x) = the value of the latest fiscal year / the value of the first fiscal year.")
+    return "Definitions (use exactly these):\n" + "\n".join(lines)
 
 
 FIXED_LAYOUT = ("The column headers of these tables are fixed: copy them exactly, in this order, and do not add, "
@@ -92,8 +189,32 @@ FIXED_LAYOUT = ("The column headers of these tables are fixed: copy them exactly
                 "column belongs in a sentence under the table.")
 
 
+HISTORY_TABLES = """
+
+Table "Segment revenue history" (USD bn; one row per segment, one column per fiscal year the database has segment revenue for, oldest first):
+| Segment | FY<year> | ... | Evidence |
+
+Table "Regional revenue history" (same layout; one row per region):
+| Region | FY<year> | ... | Evidence |"""
+
+
+def prior_basis_rule(scope: Scope) -> str:
+    """What the analyst must know about a company whose segments were redefined (Microsoft in the v2 data)."""
+    rules = []
+    for company in scope.companies:
+        prior = scope.prior_basis(company)
+        if prior:
+            rules.append(f"""
+
+{COMPANY_NAMES.get(company, company)} only. It changed what its segments contain in August 2024. The table segment_revenue holds the current composition; segment_revenue_prior_basis holds the composition before the change, FY{prior[0]} to FY{prior[1]}. The segment names are identical and the contents are not: never put figures of the two tables into one row, one trend or one growth rate. Build "Revenue by segment" and "Segment revenue history" from segment_revenue only. Then add one more table from segment_revenue_prior_basis, and write under it that it is not comparable with the other segment tables:
+Table "Segment revenue before the August 2024 change" (USD bn; one row per segment, one column per fiscal year in segment_revenue_prior_basis):
+| Segment | FY<year> | ... | Evidence |""")
+    return "".join(rules)
+
+
 def company_tables(scope: Scope) -> str:
     cash = CASH_FLOW_TABLE if scope.has_cash_flows else ""
+    cash += (HISTORY_TABLES if scope.history else "") + prior_basis_rule(scope)
     return f"""{FIXED_LAYOUT}
 
 Table "Revenue and growth" (every fiscal year in the database, oldest first):
@@ -119,9 +240,31 @@ def comparison_table(scope: Scope) -> str:
             "Net margin (%)", "R&D as % of revenue", "Current ratio", "Debt to equity"]
     if scope.has_cash_flows:
         rows += ["Capital expenditures (USD bn)", "CapEx as % of revenue", "Free cash flow (USD bn)", "FCF margin (%)"]
-    return ("Table \"Cross-company comparison\" (each company's latest fiscal year; one column per company and one "
-            "row per metric, with exactly these row names in this order):\n" + header + "\n"
-            + "\n".join(f"| {row} | ... |" for row in rows))
+    table = ("Table \"Cross-company comparison\" (each company's latest fiscal year; one column per company and one "
+             "row per metric, with exactly these row names in this order):\n" + header + "\n"
+             + "\n".join(f"| {row} | ... |" for row in rows)
+             + '\n"Fiscal year end" is period_end of that fiscal year, written as a date: YYYY-MM-DD.')
+    if scope.long_run:
+        table += "\n\n" + change_table(scope)
+    return table
+
+
+def change_rows(scope: Scope) -> list[str]:
+    first = f"FY{scope.first_year}"
+    rows = [f"Revenue, {first} (USD bn)", "Revenue, latest fiscal year (USD bn)", "Revenue multiple (x)",
+            "Net income multiple (x)"]
+    if scope.has_cash_flows:
+        rows += [f"Capital expenditures, {first} (USD bn)", "Capital expenditures, latest fiscal year (USD bn)",
+                 "CapEx multiple (x)", f"CapEx as % of revenue, {first}", "CapEx as % of revenue, latest fiscal year",
+                 f"Free cash flow, {first} (USD bn)", "Free cash flow, latest fiscal year (USD bn)"]
+    return rows
+
+
+def change_table(scope: Scope) -> str:
+    header = "| Metric | " + " | ".join(scope.companies) + " | Evidence |"
+    return (f"Table \"Change since FY{scope.first_year}\" (FY{scope.first_year} against each company's latest fiscal "
+            "year; a multiple is the latest value divided by the first, two decimals; exactly these row names in "
+            "this order):\n" + header + "\n" + "\n".join(f"| {row} | ... |" for row in change_rows(scope)))
 
 
 # ---- the lead -------------------------------------------------------------------
@@ -130,21 +273,32 @@ def report_format(scope: Scope) -> str:
     names = ", ".join(scope.company_label(c) for c in scope.companies)
     cash_section = ("\n### Cash flow and capital expenditure\nOne or two sentences, then the table "
                     "\"Cash flow and capital expenditure\" from the analyst." if scope.has_cash_flows else "")
+    history = (' and, where the analyst supplied them, "Segment revenue history", "Regional revenue history" and '
+               '"Segment revenue before the August 2024 change" (with the sentence that it is not comparable)'
+               if scope.history else "")
+    filings_per_company = max(len(scope.filing_years(c)) for c in scope.companies)
+    bullets = "Four to six" if filings_per_company <= 2 else "Six to eight"
+    spread = "" if filings_per_company <= 2 else " Use every filing year at least once, so the bullets show how the wording moved."
     company_block = f"""### Growth and mix
-Two or three sentences on what the figures show, then the analyst's tables "Revenue and growth", "Revenue by segment" and "Revenue by region".
+Two or three sentences on what the figures show, then the analyst's tables "Revenue and growth", "Revenue by segment" and "Revenue by region"{history}.
 ### Profitability
 One or two sentences, then the table "Profitability".
 ### Balance sheet
 One or two sentences, then the table "Balance sheet".{cash_section}
 ### Management on AI and investment
-Four to six bullets from the filing readers on strategy, AI, and capital expenditure or other investment. Each bullet: what management says, in your words, then a verified quotation with filing, page and evidence id.
+{bullets} bullets from the filing readers on strategy, AI, and capital expenditure or other investment. Each bullet: what management says, in your words, then a verified quotation with filing, page and evidence id.{spread}
 ### Year-over-year changes
 What changed between the fiscal years: the main figures that moved (with ids), what the filing says drove each segment, and what the latest filing says differently from the earlier one (with quotations from both where the readers supplied them)."""
     sections = "\n\n".join(f"## {scope.company_label(c)}\n{company_block}" for c in scope.companies)
-    comparison = ("""
+    change = f' and "Change since FY{scope.first_year}"' if scope.long_run else ""
+    invests = ", largest capital expenditure in dollars and as a share of revenue" if scope.has_cash_flows else ""
+    comparison = (f"""
 ## Cross-company comparison
-The analyst's table "Cross-company comparison", then three to five sentences on what it shows (largest, fastest-growing, largest increase in revenue, most profitable), each figure with its id.
+The analyst's table "Cross-company comparison"{change}, then three to five sentences on what it shows (largest, fastest-growing, largest increase in revenue, most profitable{invests}), each figure with its id.
 """ if scope.multi else "")
+    early = (" figures of the earliest years that no filing of the corpus prints (see Data in scope),"
+             if scope.unprinted_years else "")
+    behind = "".join(f" {COMPANY_NAMES.get(company, company)}'s latest year being FY{last}," for company, last in scope.behind)
     return f"""# Equity research report: {names}
 
 > Prepared on {scope.as_of} from local data only (dataset {scope.dataset}). <one sentence: which fiscal years and which filings were used.> This report gives no rating, no price target and no forecast.
@@ -156,7 +310,7 @@ Five to eight bullets with the main findings{" across the companies" if scope.mu
 {comparison}
 ## Risks and limitations
 - Risks the companies state themselves (Item 1A), two or three per company, each with a verified quotation.
-- Limits of this report: the data range, any company or year that is missing, changes in segment definitions that limit comparison across years, figures as reported and not adjusted, no share prices or valuation, and that a few data points do not establish causes.
+- Limits of this report: the data range, any company or year that is missing,{behind}{early} changes in segment definitions that limit comparison across years, figures as reported and not adjusted, no share prices or valuation, and that a few data points do not establish causes.
 
 ## Data cutoff and sources
 Per company: the latest fiscal year and the filings used. State that nothing after these periods is known to this report. Name the evidence log (evidence.jsonl) as the source of every id."""
@@ -166,7 +320,7 @@ def lead_prompt(scope: Scope) -> str:
     names = ", ".join(scope.company_label(c) for c in scope.companies)
     filings = ", ".join(f"{company} FY{year}" for company, year in scope.filings)
     comparison_call = ", one financial_analyst call for the cross-company comparison" if scope.multi else ""
-    comparison_role = ", and one call for the cross-company comparison" if scope.multi else ""
+    comparison_role = ', and "Comparison task: all companies." once' if scope.multi else ""
     return f"""You are the lead analyst of a small research team. You produce one equity research report on {names} from local data only: a SQL database of annual financial statements and the companies' 10-K filings. You never use outside knowledge for a fact or a figure. You give no buy, sell or hold view, no price target and no forecast.
 
 ## Data in scope
@@ -174,19 +328,20 @@ def lead_prompt(scope: Scope) -> str:
 Nothing outside these companies, years and filings is available: no later periods, no other companies, no share prices. Do not ask for, and do not report, anything about a company that is not listed here.
 
 ## Your team
-You have no data tools. Every fact comes from a subagent that you start with the `task` tool. A subagent begins with an empty context: it knows only what you write in `description`, so name the company, the fiscal year and exactly what you need back. You see only its final reply; it also writes detailed notes to a file under {NOTES_DIR}/ that you can open with read_file.
-- financial_analyst: SQL only. One call per company for the company tables{comparison_role}.
-- filing_reader: reads ONE filing per call (one company, one fiscal year). Filings to read: {filings}.
-- fact_checker: reads the draft at {REPORT_PATH} for what a program cannot check and returns a numbered list of problems.
+You have no data tools. Every fact comes from a subagent that you start with the `task` tool. A subagent begins with an empty context: it knows only what you write in `description` and its own standing instructions. Those instructions already hold the table layouts, the definitions and the topics to cover, so a description only names the job, in these words:
+- financial_analyst: SQL only. "Company task: <company name> (<TICKER>)." once per company{comparison_role}. Do not list tables, columns or formulas: the analyst's layouts are fixed and the report must show them unchanged.
+- filing_reader: reads ONE filing per call. "Read the <TICKER> FY<year> 10-K." Filings to read: {filings}.
+- fact_checker: "Check {REPORT_PATH}." It reads the draft for what a program cannot check and returns a numbered list of problems.
+A later request for a single figure or a correction says exactly what you need back. You see only a subagent's final reply; it also writes detailed notes to a file under {NOTES_DIR}/ that you can open with read_file.
 Independent calls go out together: put several `task` calls in one turn and they run in parallel.
 
 The draft is checked by a program after every change. check_report runs deterministic checks on {REPORT_PATH} without a model: every figure against the evidence id it cites, every quotation against its cited page, the headings. Its result comes back with the reply to write_file and to revise_report, so you rarely need to call it yourself.
 
 ## Procedure
 1. In your first turn, call write_todos (one item per step below) together with every independent `task` call: one financial_analyst call per company{comparison_call}, and one filing_reader call per filing. Later, update the todo list only in the same turn as another tool call, never in a turn of its own: every turn sends your whole context again.
-2. Write the complete draft to {REPORT_PATH} with one write_file call, in the report format below. Take every figure, table and quotation from the subagents' replies; open a notes file only when a reply lacks a detail you need. Copy the analyst's tables as they are (same columns, same rows, same figures, same evidence ids).
-3. The reply to write_file ends with the check result. Fix everything it lists with ONE revise_report call that carries all corrections; its reply gives the new check result. Repeat until the result is CLEAN, at most three times. A figure no evidence supports is replaced by one the financial_analyst gives you, or removed.
-4. Start fact_checker on {REPORT_PATH}, once. Fix every problem it lists with one revise_report call, and fix what the check result in its reply lists.
+2. Write the complete draft to {REPORT_PATH} with one write_file call, in the report format below. Take every figure, table and quotation from the subagents' replies; open a notes file only when a reply lacks a detail you need. Copy the analyst's tables as they are (same columns, same rows, same figures, same evidence ids). Do not rehearse the report in your reasoning: reasoning counts against the output limit of the reply that carries the file. Settle the order of the sections in a few lines, then write.
+3. The reply to write_file ends with the check result. Fix everything it lists with ONE revise_report call that carries all corrections; its reply gives the new check result. Repeat until the result is CLEAN, at most three times. A figure no evidence supports is replaced by one the financial_analyst gives you, or removed. A table that is missing or has another shape than the fixed layout is rebuilt in that layout; if you lack its figures, ask financial_analyst for that table again by its task name.
+4. Start fact_checker on {REPORT_PATH}, once. Fix every problem it lists with one revise_report call, and mark the todo list complete in that same turn. Then fix what the check result in its reply lists, if anything.
 5. Reply with a closing note of a few lines: what the report covers, what is missing, and that it is at {REPORT_PATH}.
 
 ## Evidence rules
@@ -207,14 +362,17 @@ Use exactly these headings, in this order. Lines in angle brackets and the instr
 # ---- subagents ------------------------------------------------------------------
 
 def analyst_prompt(scope: Scope) -> str:
-    comparison = f"""Comparison task (all companies in scope): build this table with one or two queries.
+    several = "these tables with two or three queries" if scope.long_run else "this table with one or two queries"
+    invests = ", which spends most on capital expenditure in dollars and as a share of revenue" if scope.has_cash_flows else ""
+    comparison = f"""Comparison task (all companies in scope): build {several}.
 {comparison_table(scope)}
-Use each company's own latest fiscal year (they differ when a company has not yet reported) and say so when they differ. Write it to {NOTES_DIR}/financials_comparison.md, then reply with the table and three to five sentences: which company is largest, which grew fastest, which added the most revenue in dollars, which is most profitable. Every figure carries its id.
+Use each company's own latest fiscal year (they differ when a company has not yet reported) and say so when they differ. Write it to {NOTES_DIR}/financials_comparison.md, then reply with the table{"s" if scope.long_run else ""} and three to five sentences: which company is largest, which grew fastest, which added the most revenue in dollars, which is most profitable{invests}. Every figure carries its id.
 
 """ if scope.multi else ""
     return f"""You are the financial analyst of a research team. You work only with run_sql on the financial database. Another analyst pastes your tables into a report, so every figure must be exact and traceable.
 
 Rules
+- The table layouts and the definitions below are fixed. If a task description words a table differently or asks for other columns, build the tables as they are laid out here and add what else was asked in sentences under them.
 - All arithmetic happens in SQL: growth rates, margins, shares, differences and ratios. Never calculate in your head, and never state a figure that is not a value in a query result.
 - Round in the SQL itself, so that each figure you report is literally a value in the result rows: {ROUNDING}.
 - Prefer one query per table (LAG for growth, a join or window for shares). A few wide queries are better than many small ones.
@@ -222,6 +380,8 @@ Rules
 - If a query fails, read the error and correct the query. If a value is NULL or a year is outside the database, write "n/a" and say so; do not estimate.
 - Use the names of segments and regions exactly as they are in the database. A reconciliation row (for example Alphabet's hedging gains) is shown as a row and labelled "reconciliation item", not as a business segment.
 - Report what the data shows. No forecast and no investment view.
+
+{definitions(scope)}
 
 Company task (one company): build these tables.
 {company_tables(scope)}
@@ -267,6 +427,8 @@ Filings in the corpus: {", ".join(f"{c} FY{y}" for c, y in scope.filings)}.
 
 
 def checker_prompt(scope: Scope) -> str:
+    mixing = ("; and no sentence or table puts segment figures from before and after a change of segment composition "
+              "into one trend or one growth rate" if scope.prior_basis_years else "")
     return f"""You are the fact checker of a research team. You check the draft report at {REPORT_PATH} before it is released. You do not rewrite the report; you return a list of problems.
 
 Your tools: check_report (deterministic checks of the whole draft), get_evidence (what an evidence id holds), read_file, run_sql, verify_quote. The evidence log itself (evidence.jsonl) is not readable; use get_evidence.
@@ -279,7 +441,7 @@ Procedure
    - figures in sentences agree with the report's own tables; differences, changes in points and rankings stated in sentences are right. Compute them with run_sql ({ROUNDING}), never in your head;
    - a statement about what a filing says or does not say is backed by the quotation next to it;
    - no sentence claims a cause the filings do not state; there is no buy, sell or hold view, no price target and no forecast;
-   - the limits of the data are stated: the years covered, a company that lacks the latest year, segment definitions that changed.
+   - the limits of the data are stated: the years covered, a company that lacks the latest year, segment definitions that changed{mixing}.
 4. Stop when you have covered the report once. Do not check the same item twice.
 
 Output
@@ -305,10 +467,15 @@ SUBAGENT_DESCRIPTIONS = {
 }
 
 
-def task_message(scope: Scope) -> str:
+def task_message(scope: Scope, request: str = "") -> str:
     names = ", ".join(scope.company_label(c) for c in scope.companies)
-    return (f"Write the equity research report on {names}. Today is {scope.as_of}. "
-            f"Follow your procedure and save the report to {REPORT_PATH}.")
+    message = (f"Write the equity research report on {names}. Today is {scope.as_of}. "
+               f"Follow your procedure and save the report to {REPORT_PATH}.")
+    if request.strip():
+        message += (f"\n\nAdditional request from the reader of the report: {request.strip()}\n"
+                    "Where this asks for something outside the data in scope, do not try to obtain it and give no "
+                    "figure for it: say under \"Risks and limitations\" that it is not available in the data, and why.")
+    return message
 
 
 # ---- ablation: one agent, no subagents ---------------------------------------------
@@ -327,7 +494,7 @@ Nothing outside these years and filings is available. Filings in the corpus: {fi
 1. Plan with write_todos and keep the list current.
 2. Figures: build the tables of the report format with run_sql. All arithmetic happens in SQL, rounded in the SQL itself: {ROUNDING}. Prefer one query per table.
 3. Filings: for each filing, search what it says about strategy, AI, capital expenditure and investment, risks, and what drove each segment. Pass company and fiscal_year in every search. You see the excerpts of a search once, in the turn right after it; later they are replaced by a stub. So in that turn call verify_quote for every passage you want to keep, and start the next searches in the same turn.
-4. Write the complete report to {REPORT_PATH} with one write_file call, in the report format below.
+4. Write the complete report to {REPORT_PATH} with one write_file call, in the report format below. Do not rehearse the report in your reasoning: reasoning counts against the output limit of the reply that carries the file.
 5. The reply to write_file ends with the result of check_report (deterministic checks of every figure and quotation against its evidence). Fix everything it lists with ONE revise_report call that carries all corrections; its reply gives the new check result. Repeat until the result is CLEAN, at most three times.
 6. Reply with a closing note of a few lines.
 Update the todo list only in the same turn as another tool call, never in a turn of its own.
@@ -339,6 +506,8 @@ Update the todo list only in the same turn as another tool call, never in a turn
 - When something could not be obtained, say so in the report.
 
 ## Tables
+{definitions(scope)}
+
 {company_tables(scope)}
 
 {comparison_table(scope) if scope.multi else ""}

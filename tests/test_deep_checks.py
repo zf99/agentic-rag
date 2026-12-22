@@ -153,15 +153,54 @@ def test_lint_lists_only_problems_and_points_to_the_result_that_holds_the_figure
     assert all("status" not in p for p in lint["problems"])
 
 
+def sound_report(scope, db_path, change=None):
+    """A complete one-company report: every table of the fixed layout, and one SQL record that holds every figure."""
+    from test_deep_truth import render
+
+    from app.deep import truth
+
+    cells = truth.expected_cells(scope, db_path)
+    tables = render(cells, scope, change).replace("## Cross-company comparison", "\n".join(
+        f"### {name}" for name in checks.COMPANY_SECTIONS))
+    report = "\n".join(["## Summary", "- Revenue was $416.2 billion [E001].", tables,
+                        "## Risks and limitations", "## Data cutoff and sources"])
+    shown = sorted({cell for line in tables.splitlines() if line.startswith("|") for cell in line.strip("|").split("|")[1:-1]
+                    if cell.strip().lstrip("-").replace(".", "", 1).isdigit()})
+    values = [float(text) for text in shown]
+    return report, sql_record("E001", [values], "SELECT " + ", ".join(repr(value) for value in values))
+
+
 def test_lint_of_a_sound_report_is_clean(settings, index):
     one = prompts.read_scope(("AAPL",), coverage_of(settings), "v1", "2026-12-22", settings.db_path)
-    sql = "SELECT ROUND(revenue / 1e9, 1) FROM income_statements WHERE company_ticker = 'AAPL' AND fiscal_year = 2025"
-    headings = ["## Summary", "- Revenue was $416.2 billion [E001].", "## Apple (AAPL)"] + [
-        f"### {name}" for name in checks.COMPANY_SECTIONS] + ["## Risks and limitations", "## Data cutoff and sources"]
-    lint = checks.lint("\n".join(headings), [sql_record("E001", [[416.2]], sql)], index, settings.db_path, one)
-    assert lint == {"result": "CLEAN", "checked": {"figures": 1, "figures_supported": 1, "quotations": 0,
-                                                    "quotations_verbatim_on_page": 0, "evidence_ids_cited": 1},
-                    "problems": [], "problems_not_shown": 0}
+    report, record = sound_report(one, settings.db_path)
+    lint = checks.lint(report, [record], index, settings.db_path, one)
+    assert lint["result"] == "CLEAN" and lint["problems"] == [] and lint["problems_not_shown"] == 0
+    assert lint["checked"]["figures"] == lint["checked"]["figures_supported"] > 80 and lint["checked"]["evidence_ids_cited"] == 1
+
+
+def test_lint_names_a_table_that_is_missing_or_has_another_shape_without_saying_what_it_must_contain(settings, index):
+    one = prompts.read_scope(("AAPL",), coverage_of(settings), "v1", "2026-12-22", settings.db_path)
+    report, record = sound_report(one, settings.db_path)
+    lines = report.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith('Table "Balance sheet"'))
+    end = next(i for i in range(start + 2, len(lines)) if not lines[i].startswith("|") and lines[i].strip())
+    transposed = ["| Company | FY2023 cash | FY2024 cash | FY2025 cash | Evidence |", "|---|---|---|---|---|",
+                  "| AAPL | 30.0 | 29.9 | 35.9 | [E001] |", ""]
+    lint = checks.lint("\n".join(lines[:start + 2] + transposed + lines[end:]), [record], index, settings.db_path, one)
+    layout = [problem for problem in lint["problems"] if problem["problem"].startswith("a table of the fixed layout")]
+    assert len(layout) == 1 and layout[0]["table"] == "AAPL: Balance sheet"
+    assert layout[0]["expected"].startswith("| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn)")
+    assert not any(character.isdigit() for character in layout[0]["expected"].replace("FY", ""))      # names only, no values
+
+
+def test_extra_columns_in_a_table_are_not_a_layout_problem(settings, index):
+    one = prompts.read_scope(("AAPL",), coverage_of(settings), "v1", "2026-12-22", settings.db_path)
+    report, record = sound_report(one, settings.db_path)
+    wider = "\n".join(line.replace("| Evidence |", "| Comment | Evidence |").replace("|---|", "|---|---|", 1)
+                      if line.startswith("| Fiscal year") or line.startswith("|---") else
+                      (line.replace("| [E001] |", "| ok | [E001] |") if line.startswith("| fy") else line)
+                      for line in report.splitlines())
+    assert checks.lint(wider, [record], index, settings.db_path, one)["result"] == "CLEAN"
 
 
 def test_a_one_company_report_needs_no_comparison_section(settings):

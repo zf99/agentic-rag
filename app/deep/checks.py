@@ -41,6 +41,7 @@ from typing import Any
 
 from app.config import Settings
 from app.deep import evidence as ev
+from app.deep import truth
 from app.deep.prompts import Scope
 from app.deep.quotes import MIN_WORDS, QuoteIndex, page_set, split_quote
 from app.tools import pdf_tool, sql_tool
@@ -324,6 +325,7 @@ def check_report(report: str, records: list[dict[str, Any]], index: QuoteIndex, 
     quote_results = check_quotes(report, index, by_id)
     cited = ev.cited_ids(report)
     structure = check_structure(report, scope)
+    structure["layout"] = truth.layout_problems(report, scope, db_path)
     mismatches = rerun_sql(cited, by_id, db_path)
 
     def count(items: list[dict[str, Any]], status: str) -> int:
@@ -342,6 +344,7 @@ def check_report(report: str, records: list[dict[str, Any]], index: QuoteIndex, 
         "evidence_ids_cited": len(cited), "evidence_ids_unknown": sum(i not in by_id for i in cited),
         "evidence_records": len(records), "sql_rerun_mismatches": len(mismatches),
         "missing_sections": len(structure["missing_sections"]), "advice_phrases": len(structure["advice_phrases"]),
+        "layout_problems": len(structure["layout"]),
         "incomplete_banner": report.lstrip().startswith("> **INCOMPLETE REPORT.**"),
     }
     return {"summary": summary,
@@ -409,6 +412,7 @@ def lint(report: str, records: list[dict[str, Any]], index: QuoteIndex, db_path:
     problems += [{"problem": "this cited SQL no longer returns the logged rows", "id": m["id"]}
                  for m in result["sql_rerun_mismatches"]]
     problems += [{"problem": "required heading is missing", "heading": name} for name in result["structure"]["missing_sections"]]
+    problems += result["structure"]["layout"]
     problems += [{"line": a["line"], "problem": "reads like a rating, a price target or a forecast",
                   "phrase": a["phrase"], "text": a["context"]} for a in result["structure"]["advice_phrases"]]
     summary = result["summary"]

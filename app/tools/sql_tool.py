@@ -81,7 +81,36 @@ DATA_NOTES = """Dataset notes:
 """
 
 # (table or view name, note): appended to the dataset notes when the database has that object.
-EXTRA_NOTES: tuple[tuple[str, str], ...] = ()
+# The take-home database (v1) has none of them, so its schema description is unchanged.
+EXTRA_NOTES: tuple[tuple[str, str], ...] = (
+    ("cash_flows",
+     "- cash_flows: capital_expenditures, share_repurchases and dividends_paid are cash\n"
+     "  paid, stored as positive numbers. depreciation_amortization is a different\n"
+     "  statement line per company (GOOGL: depreciation of property and equipment only)\n"
+     "  and MSFT's changes presentation between FY2023 and FY2024: do not compare it\n"
+     "  across companies or across that break. NULL for MSFT and GOOGL in FY2019-FY2020.\n"),
+    ("free_cash_flow",
+     "- free_cash_flow (view) = operating_cash_flow - capital_expenditures.\n"),
+    ("segment_revenue_prior_basis",
+     "- MSFT redefined its segments in August 2024. segment_revenue has the current\n"
+     "  composition (MSFT rows start at FY2023); segment_revenue_prior_basis has the\n"
+     "  earlier one (FY2021-FY2024). Same segment names, different contents: never join,\n"
+     "  UNION or compare the two in one trend or one growth rate.\n"),
+    ("data_sources",
+     "- data_sources.note says what a column means for each company. GOOGL\n"
+     "  total_operating_expenses is total costs and expenses INCLUDING cost of revenue\n"
+     "  (AAPL and MSFT exclude it). GOOGL total_debt is the face value of its notes;\n"
+     "  AAPL and MSFT are carrying values. GOOGL gross_profit is NULL: use\n"
+     "  revenue - cost_of_revenue. EPS is on the current share basis; GOOGL FY2019 is NULL.\n"),
+    ("value_provenance",
+     "- Income statement and cash flow values of FY2019-FY2020 and balance sheet values\n"
+     "  of FY2019-FY2021 come from XBRL data only; no supplied 10-K prints them\n"
+     "  (value_provenance.pdf_check = 'xbrl-only'). A NULL has its reason in\n"
+     "  value_provenance.note.\n"),
+    ("verified_values",
+     "- verified_values gives the 10-K file and page that print a statement value\n"
+     "  (source_file, source_page).\n"),
+)
 
 EXAMPLE_QUERIES = """-- US revenue percentage
 SELECT 100.0*g.revenue/NULLIF(i.revenue,0) AS us_pct

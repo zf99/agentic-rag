@@ -24,9 +24,12 @@ finishes with what it has when the token or time budget is used up.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import os
+import shutil
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -38,7 +41,7 @@ os.environ["LANGCHAIN_TRACING_V2"] = "false"
 os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")     # the run makes no calls except DeepSeek and OpenAI
 os.environ.setdefault("DO_NOT_TRACK", "true")
 
-from langchain_core.messages import HumanMessage  # noqa: E402
+from langchain_core.messages import HumanMessage, messages_from_dict, messages_to_dict  # noqa: E402
 
 from app import budget  # noqa: E402
 from app.agent import coverage_of  # noqa: E402
@@ -71,6 +74,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-tokens", type=int, default=RunLimits().max_tokens)
     parser.add_argument("--max-minutes", type=float, default=RunLimits().max_seconds / 60)
     parser.add_argument("--max-task-calls", type=int, default=RunLimits().max_task_calls)
+    parser.add_argument("--request", default="", help="an additional request, passed to the lead with the task")
+    parser.add_argument("--continue-from", type=Path, metavar="RUN_DIR",
+                        help="start the lead from the state in which another run of the same scope ended: its "
+                             "subagents' replies, notes and evidence log are reused and only what was left to do "
+                             "is paid for. For a run that stopped before its report was written.")
     parser.add_argument("--no-mlflow", action="store_true", help="do not trace this run")
     parser.add_argument("--no-checks", action="store_true", help="skip the deterministic report checks")
     return parser.parse_args(argv)
@@ -88,6 +96,36 @@ def start_mlflow(run_id: str):
 
 def write_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
+
+
+STATE_FILE = "lead_state.json"
+
+
+def save_lead_state(run_dir: Path, result: dict[str, Any], source: str = "the final state of the run") -> None:
+    """The lead's conversation in full, so that another run can go on from it (--continue-from)."""
+    messages = result.get("messages") or []
+    if messages:
+        write_json(run_dir / "transcripts" / STATE_FILE, {
+            "source": source, "todos": result.get("todos") or [], "messages": messages_to_dict(messages)})
+
+
+def load_lead_state(source: Path) -> tuple[list[Any], list[dict[str, Any]]]:
+    """(messages, todos) to go on from: the conversation of `source` without the reply that ended it."""
+    state = json.loads((source / "transcripts" / STATE_FILE).read_text(encoding="utf-8"))
+    messages = messages_from_dict(state["messages"])
+    while messages and messages[-1].type == "ai" and not messages[-1].tool_calls:
+        messages.pop()
+    if not messages or messages[-1].type == "ai":
+        raise ValueError(f"{source} did not end in a state to go on from (a tool call without its result)")
+    return messages, state.get("todos") or []
+
+
+def source_run(source: Path, args: argparse.Namespace) -> dict[str, Any]:
+    """run.json of the run to continue; the new run takes its scope, so the two cannot differ."""
+    described = json.loads((source / "run.json").read_text(encoding="utf-8"))
+    args.companies, args.data, args.mode = ",".join(described["companies"]), described["dataset"], described["mode"]
+    args.request = described.get("request") or ""
+    return described
 
 
 def finalise_report(run_dir: Path, run: RunState, final_text: str, failure: str | None) -> tuple[Path, str | None]:
@@ -111,8 +149,27 @@ def finalise_report(run_dir: Path, run: RunState, final_text: str, failure: str 
     return report, reason
 
 
+def code_version(scope: prompts.Scope, mode: str) -> dict[str, Any]:
+    """What produced a run: the commit, whether the tree had changes, and a hash of the prompts for this scope.
+
+    Runs with the same prompt hash, model and mode are repetitions of one configuration."""
+    def git(*command: str) -> str:
+        try:
+            return subprocess.run(["git", *command], cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+
+    texts = ([prompts.single_prompt(scope)] if mode == "single" else
+             [prompts.lead_prompt(scope), prompts.analyst_prompt(scope), prompts.reader_prompt(scope),
+              prompts.checker_prompt(scope)])
+    return {"git_commit": git("rev-parse", "--short", "HEAD") or None,
+            "git_dirty_app": bool(git("status", "--porcelain", "--", "app")),
+            "prompt_sha256": hashlib.sha256("\n\n".join(texts).encode("utf-8")).hexdigest()[:16]}
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    continued = source_run(args.continue_from, args) if args.continue_from else None
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("openai").setLevel(logging.WARNING)
@@ -134,7 +191,18 @@ def main(argv: list[str] | None = None) -> int:
     if run_dir.exists():
         print(f"{run_dir} exists; choose another --run-id")
         return 2
-    (run_dir / "notes").mkdir(parents=True)
+    start: dict[str, Any] | None = None
+    if continued:
+        try:
+            messages, todos = load_lead_state(args.continue_from)
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"cannot continue from {args.continue_from}: {exc}")
+            return 2
+        start = {"messages": messages, "todos": todos}
+        run_dir.mkdir(parents=True)
+        shutil.copytree(args.continue_from / "notes", run_dir / "notes")
+        shutil.copy2(args.continue_from / EVIDENCE_FILE, run_dir / EVIDENCE_FILE)     # ids go on from the last one
+    (run_dir / "notes").mkdir(parents=True, exist_ok=True)
 
     try:
         balance_before = budget.require_balance(settings.deepseek_api_key)
@@ -165,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
     stopped_for_balance = False
     wall = time.monotonic()
     try:
-        result = agent.invoke({"messages": [HumanMessage(prompts.task_message(scope))]},
+        result = agent.invoke(start or {"messages": [HumanMessage(prompts.task_message(scope, args.request))]},
                               config={"recursion_limit": limits.recursion_limit, "run_name": f"report {run_id}"})
     except budget.InsufficientBalance as exc:
         failure, stopped_for_balance = f"The run stopped: {exc}", True
@@ -189,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
     transcripts.mkdir(exist_ok=True)
     if messages:
         write_json(transcripts / "lead.json", {"agent": LEAD, "messages": [compact_message(m) for m in messages]})
+        save_lead_state(run_dir, result)
     for key, transcript in run.transcripts.items():
         if key != LEAD or not messages:
             write_json(transcripts / f"{transcript['agent']}_{key[-8:]}.json", transcript)
@@ -228,16 +297,21 @@ def main(argv: list[str] | None = None) -> int:
     write_json(run_dir / "run.json", {
         "run_id": run_id, "started_at": started_at.isoformat(timespec="seconds"), "elapsed_seconds": round(elapsed, 1),
         "dataset": args.data, "companies": companies, "mode": args.mode, "model": settings.chat_model,
+        "request": args.request or None, **code_version(scope, args.mode),
+        "continued_from": None if not continued else {
+            key: continued.get(key) for key in ("run_id", "prompt_sha256", "total_tokens", "cost_cny", "model_calls",
+                                                "elapsed_seconds", "peak_hours_at_start", "by_agent")},
         "reasoning_effort": args.reasoning_effort, "incomplete": bool(incomplete), "incomplete_reason": incomplete,
         "failure": failure, "model_calls": total["model_calls"], "peak_hours_at_start": peak_at_start,
         "by_agent": {name: {key: counter[key] for key in ("model_calls", "total_tokens", "cost_cny")}
                      for name, counter in usage["by_agent"].items()},
-        "check_report_calls": run.lint_history, "forced_wrap_ups": run.forced,
+        "check_report_calls": run.lint_history, "forced_wrap_ups": run.forced, "sent_back": run.sent_back,
         "balance_before_cny": balance_before.total, "balance_after_cny": getattr(balance_after, "total", None),
         "cost_cny": total["cost_cny"], "total_tokens": total["total_tokens"], "evidence_records": len(evidence),
-        "checks": checks_summary,
+        "checks": checks_summary if "error" in (checks_summary or {}) or checks_summary is None       # the detail is in
+        else {"summary": checks_summary.get("summary")},                                                # checks.json
         "mlflow": None if mlflow is None else {
-            "tracking_uri": f"sqlite:///{MLFLOW_DB}", "experiment": EXPERIMENT, "run_name": run_id,
+            "tracking_uri": f"sqlite:///{MLFLOW_DB.name}", "experiment": EXPERIMENT, "run_name": run_id,   # from the project root
             "mlflow_run_id": active.info.run_id if active else None, "trace_id": trace_id,
             "open_with": f"mlflow ui --backend-store-uri sqlite:///{MLFLOW_DB.name}  (then Experiments > {EXPERIMENT} > Traces)"},
     })
@@ -249,6 +323,9 @@ def main(argv: list[str] | None = None) -> int:
           f"{total['model_calls']} model calls, {elapsed / 60:.1f} min, CNY {total['cost_cny']:.4f}")
     for name, counter in usage["by_agent"].items():
         print(f"          {name:18s} {counter['model_calls']:3d} calls {counter['total_tokens']:>9,} tokens CNY {counter['cost_cny']:.4f}")
+    if continued:
+        print(f"          continued from {continued['run_id']}: {continued['total_tokens']:,} tokens, "
+              f"{continued['model_calls']} model calls and CNY {continued['cost_cny']:.4f} were spent there")
     if checks_summary:
         print(f"checks:   {json.dumps(checks_summary.get('summary', checks_summary), ensure_ascii=False)}")
     if balance_after is not None:

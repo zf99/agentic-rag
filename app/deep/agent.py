@@ -113,6 +113,7 @@ def build_agent(settings: Settings, scope: prompts.Scope, run: RunState, evidenc
     _register_profile(chat)
     _register_profile(lead_chat)
     tools = build_tools(settings, scope.coverage, evidence, quote_index)
+    run.report_file = run_dir / "report.md"
     checker = DraftChecker(settings, scope, run_dir, quote_index, run)
     tools.update(build_review_tools(settings, scope, run_dir, quote_index, run, checker))
     backend = FilesystemBackend(root_dir=str(run_dir), virtual_mode=True)
