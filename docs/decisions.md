@@ -1451,8 +1451,9 @@ therefore taken outside the loop.
   filing) and two from pass to fail. Of those two, one is a fair catch ("All
   three companies ... tie it explicitly to capital expenditure", which
   Apple's quoted statements do not) and one is a comparison that claims no
-  cause ("Alphabet carries the strongest liquidity and lowest leverage"). Verdicts with a concrete
-  missing item behind them did not move (`limitations` on two v1 runs,
+  cause ("Alphabet carries the strongest liquidity and lowest leverage").
+  Verdicts with a concrete missing item behind them did not move
+  (`limitations` on two v1 runs,
   `coverage` on one run without subagents). The judge column is therefore
   reported next to the passage it quotes, and no conclusion in the
   documents rests on a single `no_causal` verdict.
@@ -1489,12 +1490,15 @@ therefore taken outside the loop.
   from the price rows and the acceptance times, without the views the
   agents query: 61 more cells (931 in all). Both final reports have 931 of
   931.
-- **One outside check, and its limit.** Apple's FY2026 10-K prints a
-  five-year total-return table (p. 24 to 26). Recomputed from `adj_close`:
-  103.0, 117.9, 157.6, 177.6, 238.0 against the printed 103, 118, 158, 178,
-  238; SPY against the printed S&P 500 line: 84.1, 99.3, 134.5, 157.7, 185.8
-  against 84, 99, 135, 158, 187. Alphabet's and Microsoft's tables are
-  images or are not in the extracted text. There is no second price vendor:
+- **Two outside checks, and their limit.** Apple's FY2026 10-K prints a
+  five-year total-return table (PDF pages 25 and 26). Recomputed from
+  `adj_close`: 103.0, 117.9, 157.6, 177.6, 238.0 against the printed 103,
+  118, 158, 178, 238; SPY against the printed S&P 500 line: 84.1, 99.3,
+  134.5, 157.7, 185.8 against 84, 99, 135, 158, 187. And the average price
+  paid in share repurchases that three 10-Ks print (eight figures for
+  windows in 2025 and 2026) lies inside the range of the closes of its
+  window each time, between 2.4% below and 0.3% above their mean. Both
+  compare with figures in the filings; there is no second price vendor, and
   the reports state the single source as a limit.
 - **The earlier v2 configuration is kept.** `--no-prices` leaves the price
   section out; with it the prompts hash to the same value as before

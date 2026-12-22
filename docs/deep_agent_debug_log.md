@@ -381,8 +381,8 @@ trace). Newest phases at the bottom. The Chinese version is
 - **Status.** Fixed for these sentences. The judge remains noisy on this
   criterion: between the versions its verdict changed on 7 of 14 reports,
   five from fail to pass and two from pass to fail, one of the two for a
-  comparison that claims no cause (`abl-v1-fork`). No conclusion in the documents rests on a single `no_causal`
-  verdict.
+  comparison that claims no cause (`abl-v1-fork`). No conclusion in the
+  documents rests on a single `no_causal` verdict.
 - **Evidence.** `runs/*/rubric.json` against `runs/*/rubric_r2.json`;
   `runs/dev02-v1/rubric_self_check_r2.json`;
   `tests/test_deep_eval.py::test_a_report_with_share_prices_is_judged_on_its_price_section_and_on_other_limits`.
@@ -457,16 +457,20 @@ trace). Newest phases at the bottom. The Chinese version is
 ### DL-29. Share prices printed in the filings' tables are garbled in the extracted text
 
 - **Symptom.** While looking for the companies' own total-return tables:
-  the repurchase table of Apple's FY2026 10-K reads "31745 ." for an average
-  price of $317.45, and one of Alphabet's reads "$ 69503 ,".
-- **Root cause.** The PDF text layer positions the decimal point as a
-  separate glyph in these tables; the extraction of the take-home joins the
-  digits and leaves the point behind.
+  in the table rows of the extracted text, the repurchase table of Apple's
+  FY2026 10-K reads "31745 ." for an average price of $317.45, and
+  Alphabet's FY2025 10-K reads "$ 25320 ." for $253.20 and "$ 69503 ," for
+  $69,503 million.
+- **Root cause.** The PDF text layer positions the decimal point or comma
+  as a separate glyph in these tables; the table rendering of the take-home
+  (`label | value | value` rows) joins the digits and leaves the mark
+  behind. The running text of the same page, which the chunk also holds,
+  has the figure intact ("$ 317.45").
 - **Fix.** None. The reports take share prices from the price tables of the
   database, never from filing text, and the prompts say that a filing prints
   no price series.
-- **Status.** Open, documented. A question about an average repurchase
-  price would be answered with a garbled figure or refused.
+- **Status.** Open, documented. An answer about an average repurchase price
+  can quote the garbled row.
 
 ### DL-30. Without subagents, the first v2 draft cited every table row without brackets
 
@@ -524,3 +528,45 @@ trace). Newest phases at the bottom. The Chinese version is
   not recur in the three later runs of that question.
 - **Fix.** None.
 - **Status.** Open, observed once. The refusal itself was correct.
+- **Evidence.** `eval/neg_v2_run1_results.json`; the phrase is not in
+  `eval/neg_v2_final_results.json` (three runs per question).
+
+### DL-34. A quotation in the report to read says "gemini": copied from the hint of a rejected check
+
+- **Symptom.** `runs/final-v2-prices-b/report.md` and
+  `runs/final-v1-a/report.md` quote Alphabet's FY2025 10-K, page 5, as
+  "products - including seven with two billion users - use our gemini
+  models." The filing prints "Today, all 15 of our half-billion-user
+  products — including seven with two billion users — use our Gemini
+  models." Both reports count the quotation as verbatim. Found while the
+  Chinese version of the report was read against the original.
+- **Root cause.** Three steps, the same in both runs.
+  1. The extracted text breaks the compound word at a line end
+     ("half-billion-" and "user" on two lines), so the reader's correct
+     quotation was rejected as not verbatim.
+  2. The rejection carries a hint, the longest run of the quotation's
+     words found on the page, and the reader's prompt says to quote
+     exactly that run. The hint was built from the normalised words:
+     lower case, plain hyphens.
+  3. The check ignores letter case (the rule of the take-home's
+     `check_quotes.py`), so the copy passed.
+- **Fix.** The hint is given in the filing's own letters
+  (`QuoteIndex._closest`). The two reports stay as they were written.
+- **Status.** The hint is fixed. Two things are open.
+  - The check still ignores letter case. Of the 1,101 quotations of the
+    stored reports that are in their filing, this one differs from it in
+    letter case, in these two reports.
+  - A compound word broken at a line end ("cloud-" and "based", "full-"
+    and "stack") makes a correct quotation fail. In the 17 runs that have
+    the quote tool, 52 of 3,378 `verify_quote` calls were rejected as not
+    verbatim, and 32 of the 52 were correct but for such a break. Each
+    cost one more call and often a shorter quotation. Joining the two
+    parts in the check would also raise two stored counts
+    (`abl-v1-oldloop-raised` from 64 to 65 of 70, `abl-v2-oldloop-raised`
+    from 63 to 64 of 73), so the rule was left alone after the evaluation.
+    It is the next change to make to the check, with all runs evaluated
+    again.
+- **Evidence.** `runs/final-v2-prices-b/evidence.jsonl`: E402 (rejected,
+  with the hint) and E499 (the hint, accepted);
+  `runs/final-v1-a/evidence.jsonl`: E056 and E183;
+  `tests/test_deep_tools.py::test_reworded_quote_is_rejected_with_the_closest_run`.

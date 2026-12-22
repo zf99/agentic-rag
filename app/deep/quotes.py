@@ -16,7 +16,7 @@ from bisect import bisect_right
 from dataclasses import asdict, dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 MIN_WORDS = 5                    # shorter passages match too easily to prove anything
 CLOSEST_MIN_WORDS = 4
@@ -38,18 +38,24 @@ def page_set(expression: str) -> set[int]:
     return pages
 
 
-def load_filings(chunks_file: Path) -> FilingWords:
-    """Per filing, every chunk as (normalised words, page of each word)."""
-    filings: FilingWords = {}
+def chunk_words(chunks_file: Path) -> Iterator[tuple[Filing, list[str], list[int]]]:
+    """Per chunk of the index: its filing, its words as the filing prints them, and the page of each word."""
     for line in Path(chunks_file).read_text(encoding="utf-8").splitlines():
         chunk = json.loads(line)
         marks = chunk.get("page_marks") or [[0, chunk["page_start"]]]
         offsets = [mark[0] for mark in marks]
-        words, pages = [], []
+        printed, pages = [], []
         for match in re.finditer(r"\S+", chunk["text"]):
-            words.append(norm(match.group(0)))
+            printed.append(match.group(0))
             pages.append(marks[max(0, bisect_right(offsets, match.start()) - 1)][1])
-        filings.setdefault((chunk["company"], chunk["fiscal_year"]), []).append((words, pages))
+        yield (chunk["company"], chunk["fiscal_year"]), printed, pages
+
+
+def load_filings(chunks_file: Path) -> FilingWords:
+    """Per filing, every chunk as (normalised words, page of each word)."""
+    filings: FilingWords = {}
+    for filing, printed, pages in chunk_words(chunks_file):
+        filings.setdefault(filing, []).append(([norm(word) for word in printed], pages))
     return filings
 
 
@@ -94,21 +100,31 @@ class QuoteIndex:
 
     def __init__(self, chunks_file: Path):
         self.chunks_file = Path(chunks_file)
-        self.filings = load_filings(self.chunks_file)
+        self.filings: FilingWords = {}
+        self.printed: dict[Filing, list[list[str]]] = {}     # the same words before normalisation, for the hint
+        for filing, printed, pages in chunk_words(self.chunks_file):
+            self.filings.setdefault(filing, []).append(([norm(word) for word in printed], pages))
+            self.printed.setdefault(filing, []).append(printed)
 
     def has(self, company: str, fiscal_year: int) -> bool:
         return (company, fiscal_year) in self.filings
 
     def _closest(self, filing: Filing, page: int, part: str) -> str | None:
+        """The longest run of the quotation's words on the cited page, in the filing's own letters.
+
+        The reader is told to quote this run when it still says what is needed, so it
+        must not be the normalised text: a hint in lower case was copied into two
+        reports as "gemini" (DL-34).
+        """
         wanted = norm(part).split()
         best: list[str] = []
-        for words, pages in self.filings.get(filing, []):
-            on_page = [w for w, p in zip(words, pages) if p == page]
+        for (words, pages), printed in zip(self.filings.get(filing, []), self.printed.get(filing, [])):
+            on_page = [i for i, p in enumerate(pages) if p == page]
             if not on_page:
                 continue
-            match = SequenceMatcher(None, on_page, wanted, autojunk=False).find_longest_match()
+            match = SequenceMatcher(None, [words[i] for i in on_page], wanted, autojunk=False).find_longest_match()
             if match.size > len(best):
-                best = on_page[match.a:match.a + match.size]
+                best = [printed[i] for i in on_page[match.a:match.a + match.size]]
         return " ".join(best) if len(best) >= CLOSEST_MIN_WORDS else None
 
     def verify(self, company: str, fiscal_year: int, page: int, quote: str) -> QuoteCheck:

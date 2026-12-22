@@ -155,13 +155,14 @@ tools, can write only inside `runs/<run_id>/`, have no shell and never go online
 | The report | `runs/<run_id>/report.md`. The one to read: `runs/final-v2-prices-b/report.md` (Chinese: `docs/zh/report_final-v2-prices-b.md`) |
 | Evidence behind every figure and quotation | `runs/<run_id>/evidence.jsonl`: the ids `[E012]` cited in the report |
 | What each subagent found | `runs/<run_id>/notes/` |
-| Tokens, time and cost per agent and per subagent call | `runs/<run_id>/usage.json`; `python scripts/describe_run.py runs/<run_id>` tells the run as a story |
+| Tokens, time and cost per agent and per subagent call | `runs/<run_id>/usage.json`; `.venv/bin/python scripts/describe_run.py runs/<run_id>` tells the run as a story |
 | The trace | `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`, then Experiments, `deep_agent_reports`, Traces (the store is local and not in the repository) |
-| Evaluation of one run | `python scripts/evaluate_report.py runs/<run_id> --judge` |
+| Evaluation of one run | `.venv/bin/python scripts/evaluate_report.py runs/<run_id> --judge` |
 | All runs in one table | `eval/deep_agent_runs_r2.md`, `eval/deep_agent_cost_and_depth.md` |
 | Stability | `eval/stability_v1.md` (three runs), `eval/stability_v2.md` (two runs) |
 | Regression of the question-answering agent, negative cases, share-price questions | `eval/phase4_regression_table.md`, `eval/neg_v1_final_summary.md`, `eval/neg_v2_final_summary.md`, `eval/price_v2_summary.md` |
 | Progress, decisions, problems | `docs/progress.md`, `docs/decisions.md` (D18 to D45), `docs/deep_agent_debug_log.md` |
+| Chinese versions of these documents and of the report | `docs/zh/` |
 
 **Results** (details in section 7 of the walkthrough). Final v2 reports, two runs: every one
 of 1,176 and 1,132 figures is in the query result it cites; 44 of 44 and 64 of 64
@@ -220,7 +221,8 @@ scripts/        data download and build scripts (from the assignment), eval_dev.
                 report evaluation (evaluate_report, compare_runs, describe_run, summarise_runs), v2 data builders
 runs/           one directory per report run: report.md, evidence.jsonl, notes/, usage.json, evaluation files
 tests/          offline tests; real-API tests run with RUN_INTEGRATION=1
-docs/           decision log, figures, report
+docs/           decision log, progress log, debug log, Deep Agent walkthrough and plan, data notes,
+                figures, report; zh/ (Chinese versions)
 ASSIGNMENT.md   the original assignment text
 ```
 

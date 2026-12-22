@@ -615,7 +615,7 @@ quotations are verbatim on the page it cites; every configuration with a
 evidence ids, so a reader cannot go from a figure to its query.
 
 **3. Without subagents the deep agent is one fifth of the price on v2, and it
-reads one sixth as much.** 20 searches against 130. The cost of a run is
+reads one sixth as much.** 20 searches against 128 and 131. The cost of a run is
 almost exactly the text it reads plus the text it writes:
 
 | v2 with prices | Cache-hit input | Uncached input | Output | Total |
@@ -700,6 +700,7 @@ status and evidence.
 | DL-21 | CNY 3.57 and no report: reply cut off at the output limit | Look at `finish_reason`; reasoning counts against the output limit; make a run continuable |
 | DL-24 | the judge called arithmetic a causal claim | Test the judge; version the rubric; keep the old verdicts |
 | DL-32 | two runs stamped "uncommitted changes" for a file they never imported | Record the code version when a run starts |
+| DL-34 | a quotation with "gemini" in lower case: the hint of a rejected quote check was normalised text, and the reader is told to quote the hint | What a tool hands the model to copy must be in the form you want back |
 
 ---
 
@@ -775,8 +776,11 @@ draft; the second tells you whether the first can be trusted.
 - One to three runs per configuration. The ablation conclusions are
   directions, not measurements with error bars.
 - The reports describe; they do not value. Share prices come from one source
-  and were checked against Apple's own total-return table and nothing else
-  (D42).
+  and were checked only against figures the filings print (Apple's
+  total-return table, average repurchase prices), not against a second
+  vendor (D42).
+- The quote check ignores letter case, and it rejects a correct quotation
+  when the extracted text breaks a compound word at a line end (DL-34).
 - The fact checker's judgement is a model's. It found real problems in the
   run above; nothing measures what it misses.
 - No durable execution: a killed process loses the run (D39).

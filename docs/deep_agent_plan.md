@@ -127,8 +127,8 @@ First the two-step tool-call check of the LangChain path in thinking mode.
 
 Total expected: CNY 15 to 28 of the 40 available, under USD 1 on OpenAI
 (hard cap 3). The balance is read before every phase and every report run;
-a 402 or `is_available: false` stops all model calls. Peak hours (01:00 to
-05:00 US Eastern on working days) double DeepSeek prices, so the three-run
+a 402 or `is_available: false` stops all model calls. Peak hours (20:00 to
+23:00 and 01:00 to 05:00 US Eastern) double DeepSeek prices, so the three-run
 evaluation, the stability repeats and the ablations are scheduled after them
 where the order of work allows.
 

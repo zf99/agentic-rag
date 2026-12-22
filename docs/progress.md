@@ -36,6 +36,9 @@ It took 3.9 minutes, 2.58 million tokens, 103 model calls and CNY 2.03.
   then Experiments, `deep_agent_reports`, Traces.
 - `eval/deep_agent_runs_r2.md`: all 20 report runs in one table.
 - README, section "Research report (Deep Agent)": how to run it.
+- `docs/zh/`: Chinese versions of the report, the walkthrough, this log,
+  the decisions D18 to D45, the debug log, the plan, the two data notes and
+  the README section.
 
 **The numbers of Phase 4**
 - Question answering on v1, three runs per question: dev 25/30 (Phase 1:
@@ -70,11 +73,14 @@ measurements)
 - The rubric judge is the noisiest layer: its "no causal claim" verdict
   changed on 7 of 14 reports between two wordings of the rubric. No
   conclusion here rests on it alone.
-- Open items are listed at the end of the Phase 4 entry below.
+- One quotation in the report to read has "gemini" for "Gemini" (Alphabet
+  FY2025 10-K, page 5): the words are the filing's, the letter case is
+  not. The quote check ignores case; cause and fix are in DL-34.
+- Open items are listed at the end of the Phase 4 entries below.
 
 **Money.** DeepSeek: CNY 33.96 of 40.05 spent by the balance; **balance CNY
-6.09** (read at 11:50; the endpoint lags by some minutes and the key is
-shared with your other projects). The usage log of this project holds CNY
+6.09** (read at 11:50 and again at 12:02; the endpoint lags by some minutes
+and the key is shared with your other projects). The usage log of this project holds CNY
 32.42 (report runs 29.54, evaluation of the question-answering agent 2.88);
 the rest is key checks, smoke tests and small probes. OpenAI: USD 0.170 of
 the USD 3 cap.
@@ -439,9 +445,12 @@ What was done
     filings with Item 2.02 of the three companies since 2019, from EDGAR.
   - Every regular quarterly release (32 per company) was accepted by EDGAR
     after 16:00 Eastern, so the reaction day is the next trading day.
-  - One outside check: Apple's FY2026 10-K prints a five-year total-return
-    table; recomputed from the price file it gives 103.0, 117.9, 157.6,
-    177.6, 238.0 against the printed 103, 118, 158, 178, 238.
+  - Two outside checks, both against figures the filings print. Apple's
+    FY2026 10-K has a five-year total-return table; recomputed from the
+    price file it gives 103.0, 117.9, 157.6, 177.6, 238.0 against the
+    printed 103, 118, 158, 178, 238. And the average price paid in share
+    repurchases in three 10-Ks (eight figures) lies inside the range of
+    closes of its window each time.
 - **Into the v2 database through the build script** (`prepare_data_v2.py`):
   tables `prices_daily`, `earnings_events`, `market_meta`, views
   `annual_returns`, `earnings_reactions`. `run_sql` reads them with the
@@ -561,7 +570,7 @@ Files to open
 - MLflow: `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`,
   then Experiments, `deep_agent_reports`, Traces.
 - `docs/decisions.md` D40 to D45; `docs/deep_agent_debug_log.md` DL-24 to
-  DL-33.
+  DL-34.
 
 Open, and said where it matters
 - v1 reports do not mention Microsoft's August 2024 segment change (DL-25);
@@ -571,7 +580,46 @@ Open, and said where it matters
   reports between two wordings of the rubric (DL-24).
 - One to three runs per configuration; `deepseek-v4-pro` was not tried on
   the report.
+- The quote check ignores letter case and rejects a correct quotation when
+  the extracted text breaks a compound word at a line end (DL-34); prices
+  printed in a filing's tables are garbled in the extracted table rows
+  (DL-29).
 
 Spend in this part: DeepSeek CNY 11.80 (eleven report runs 11.16, four
 evaluation rounds of the question-answering agent 0.64), all off-peak;
 OpenAI USD 0.08 with Phase 3C (rubric, stability and answer judgements).
+
+## Phase 4, third part (2026-12-22, 12:10): Chinese versions and a last fix
+
+Done
+1. **Chinese versions** in `docs/zh/`, nine files: the report
+   (`report_final-v2-prices-b.md`, quotations kept in English with a
+   Chinese rendering after each), the walkthrough, this log, the decisions
+   D18 to D45, the debug log, the plan, the two data notes of Phase 3 and
+   the README section. Each was compared with its source by a script:
+   the same code blocks, headings, table rows, evidence, decision and
+   debug ids, and every number of the source present in the translation.
+2. **A defect found while the Chinese report was read against the
+   original** (DL-34): one quotation in `final-v2-prices-b` and in
+   `final-v1-a` reads "gemini" where the filing prints "Gemini". The
+   reader's correct quotation had been rejected because the extracted text
+   breaks "half-billion-user" at a line end; the hint of the rejected
+   check was in lower case; the reader quoted the hint, and the check
+   ignores case. The hint is now in the filing's own letters. The two
+   reports are kept as they were written.
+3. **Measured for the same entry**: in the 17 runs with the quote tool, 52
+   of 3,378 `verify_quote` calls were rejected as not verbatim, and 32 of
+   the 52 were correct but for a compound word broken at a line end. The
+   rule was not widened after the evaluation: it would raise two stored
+   counts by one quotation each.
+4. **Corrections to documents**: D42 and the Phase 3C entry name both
+   outside checks of the price file; DL-29 gives the exact garbled strings;
+   the README commands name the interpreter of the virtual environment.
+
+Files to open
+- `docs/zh/report_final-v2-prices-b.md`, `docs/zh/deep_agent_walkthrough.md`,
+  `docs/zh/progress.md`.
+- `docs/deep_agent_debug_log.md`, DL-34.
+
+Spend in this part: none. No model was called after 11:21. DeepSeek balance
+at 12:02: CNY 6.09. OpenAI: USD 0.170 of 3.

@@ -70,7 +70,9 @@ def test_quote_on_another_page_names_the_right_page(quote_index):
 def test_reworded_quote_is_rejected_with_the_closest_run(quote_index):
     check = quote_index.verify("MSFT", 2025, 7, GITHUB.replace("consumption-based", "usage-based"))
     assert not check.verified and check.status == "not_verbatim"
-    assert check.closest and check.closest.startswith("azure and other cloud services")
+    # in the filing's own letters: the reader quotes this run next, and the check ignores case (DL-34)
+    assert check.closest and check.closest.startswith("Azure and other cloud services")
+    assert quote_index.verify("MSFT", 2025, 7, check.closest).verified
 
 
 def test_quote_normalises_whitespace_quotes_and_case(quote_index):
