@@ -1,0 +1,432 @@
+{
+ "run_id": "dev02-v1",
+ "elapsed_seconds": 395.1,
+ "model": "deepseek-flash",
+ "total": {
+  "model_calls": 100,
+  "prompt_tokens": 2964139,
+  "cache_hit_tokens": 2299008,
+  "cache_miss_tokens": 665131,
+  "completion_tokens": 249176,
+  "reasoning_tokens": 117663,
+  "cost_cny": 3.41563,
+  "model_seconds": 812.06,
+  "tool_calls": {
+   "write_todos": 4,
+   "task": 11,
+   "search_filings": 83,
+   "run_sql": 60,
+   "verify_quote": 239,
+   "write_file": 13,
+   "check_report": 4,
+   "ls": 1,
+   "read_file": 2,
+   "edit_file": 9,
+   "get_evidence": 9
+  },
+  "total_tokens": 3213315
+ },
+ "by_agent": {
+  "fact_checker": {
+   "model_calls": 8,
+   "prompt_tokens": 458190,
+   "cache_hit_tokens": 409728,
+   "cache_miss_tokens": 48462,
+   "completion_tokens": 52267,
+   "reasoning_tokens": 48661,
+   "cost_cny": 0.531449,
+   "model_seconds": 188.7,
+   "tool_calls": {
+    "check_report": 1,
+    "read_file": 1,
+    "run_sql": 2,
+    "get_evidence": 9,
+    "write_file": 1
+   },
+   "total_tokens": 510457
+  },
+  "filing_reader": {
+   "model_calls": 40,
+   "prompt_tokens": 907410,
+   "cache_hit_tokens": 368640,
+   "cache_miss_tokens": 538770,
+   "completion_tokens": 99324,
+   "reasoning_tokens": 36795,
+   "cost_cny": 1.886878,
+   "model_seconds": 315.13,
+   "tool_calls": {
+    "search_filings": 83,
+    "verify_quote": 239,
+    "write_file": 6
+   },
+   "total_tokens": 1006734
+  },
+  "financial_analyst": {
+   "model_calls": 30,
+   "prompt_tokens": 432807,
+   "cache_hit_tokens": 384384,
+   "cache_miss_tokens": 48423,
+   "completion_tokens": 59153,
+   "reasoning_tokens": 14982,
+   "cost_cny": 0.585445,
+   "model_seconds": 173.63,
+   "tool_calls": {
+    "run_sql": 58,
+    "write_file": 5
+   },
+   "total_tokens": 491960
+  },
+  "lead": {
+   "model_calls": 22,
+   "prompt_tokens": 1165732,
+   "cache_hit_tokens": 1136256,
+   "cache_miss_tokens": 29476,
+   "completion_tokens": 38432,
+   "reasoning_tokens": 17225,
+   "cost_cny": 0.411858,
+   "model_seconds": 134.59,
+   "tool_calls": {
+    "write_todos": 4,
+    "task": 11,
+    "write_file": 1,
+    "check_report": 3,
+    "ls": 1,
+    "read_file": 1,
+    "edit_file": 9
+   },
+   "total_tokens": 1204164
+  }
+ },
+ "tasks": [
+  {
+   "task": "call_00_ET_nmAJhxxGL4ag2x2HDOIE3261",
+   "agent": "financial_analyst",
+   "description": "Company task: Apple (AAPL). Use the SQL financial database only (no outside knowledge). Fiscal years in scope: FY2023, FY2024, FY2025 (annual financial statements only).\n\nReturn complete tables with an evidence id column (\"Evidence\") that carries the id(s) of the SQL result containing each figure. I need these tables, exactly as I should paste them into the report:\n\n1. \"Revenue and growth\" — revenue for FY2023, FY2024, FY2025 and year-over-year growth rates (with evidence ids).\n2. \"Revenue by segment\" — revenue by reportable segment for FY2024 and FY2025 (as available), with shares of total if you can compute them, and any segment-definition caveat between years.\n3. \"Revenue by region\" — revenue by region/geography for FY2024 and FY2025 (as available).\n4. \"Profitability\" — gross margin, operating margin, net margin (and any other profitability metrics you compute: gross profit, operating income, net income levels and margins) for FY2023–FY2025.\n5. \"Balance sheet\" — key balance sheet items (cash and cash equivalents, total assets, total liabilities, total debt if in the data, shareholders' equity) for FY2023–FY2025, plus any ratio you compute.\n6. Year-over-year changes: the main figures that moved between FY2023→FY2024 and FY2024→FY2025 (revenue, each segment, margins, net income, balance sheet items), with evidence ids. Include differences in dollar terms and growth rates, computed by you.\n7. Risks the company states in Item 1A of its 10-Ks are handled by another agent — skip that.\n\nAlso write detailed notes to a file under /notes/ (name it clearly, e.g. /notes/aapl_financial_notes.md) listing each metric, value, fiscal year and evidence id.\n\nDo NOT use any figure you did not get from SQL. Do NOT use outside knowledge. Do not give ratings or forecasts. State explicitly anything you could not obtain.",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 42.76,
+   "status": "ok",
+   "returned_chars": 7665,
+   "model_calls": 7,
+   "prompt_tokens": 95449,
+   "cache_hit_tokens": 83840,
+   "cache_miss_tokens": 11609,
+   "completion_tokens": 15569,
+   "reasoning_tokens": 1508,
+   "cost_cny": 0.151124,
+   "model_seconds": 42.63,
+   "tool_calls": {
+    "run_sql": 16,
+    "write_file": 2
+   },
+   "total_tokens": 111018
+  },
+  {
+   "task": "call_03_ET_R8NkM1BscTkiu0OoxFIx8379",
+   "agent": "financial_analyst",
+   "description": "Comparison task across all three companies: Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL), fiscal years FY2023–FY2025, SQL database only (no outside knowledge).\n\nBuild one table titled \"Cross-company comparison\" that lets me say which company is largest, fastest-growing, had the largest increase in revenue, and is the most profitable. Include for each company rows/columns for: latest fiscal year revenue, revenue growth FY2024→FY2025 (and FY2023→FY2024), absolute revenue increase FY2024→FY2025, net margin (FY2025), operating margin (FY2025), net income (FY2025), and any other comparative metric you compute. Every figure must carry the evidence id of the SQL result containing it, in an \"Evidence\" column.\n\nThen write three to five sentences of findings (largest by revenue, fastest-growing, largest absolute revenue increase, most profitable on margins), each figure with its evidence id — computed by you from SQL, not by me.\n\nAlso write detailed notes to /notes/cross_company_notes.md with metric, company, fiscal year, value and evidence id.\n\nDo NOT use any figure you did not get from SQL. Do not give ratings, price targets or forecasts. State explicitly anything you could not obtain (e.g. if a segment or regional breakdown is missing for one company).",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 49.95,
+   "status": "ok",
+   "returned_chars": 3574,
+   "model_calls": 7,
+   "prompt_tokens": 127166,
+   "cache_hit_tokens": 112000,
+   "cache_miss_tokens": 15166,
+   "completion_tokens": 16753,
+   "reasoning_tokens": 5013,
+   "cost_cny": 0.168836,
+   "model_seconds": 49.8,
+   "tool_calls": {
+    "run_sql": 13,
+    "write_file": 1
+   },
+   "total_tokens": 143919
+  },
+  {
+   "task": "call_04_ET_e6N9CuFVnv4fhfrWZD783351",
+   "agent": "filing_reader",
+   "description": "Filing reader task: read ONE filing — Apple (AAPL) FY2024 10-K only. No outside knowledge, no other filings.\n\nReturn verified quotations only (verbatim, with page number and the id of the verification call that returned verified), covering:\n1. Management's statements on strategy and on AI / machine learning / artificial intelligence (Item 1 / Business, Item 7 MD&A).\n2. Capital expenditure and other investment: capital expenditures, property/plant/equipment purchases, R&D spending, infrastructure, and any stated plans or drivers (Item 7).\n3. What drove revenue change by reportable segment year-over-year (MD&A segment discussion).\n4. Segment definitions/descriptions as stated in the filing (Item 1 and the segment note), including any change in segment definition.\n5. Risks stated by the company in Item 1A (Risk Factors) — give me two or three, with verbatim quotations.\n\nFor each quotation give: the exact verbatim text, the page number, the filing (AAPL FY2024 10-K), and the verification evidence id. Also give the id/evidence reference for segment revenue figures you quote from the filing.\n\nWrite detailed notes to /notes/aapl_fy2024_filing_notes.md (quotation, page, id, and context for each).\n\nDo not paraphrase inside quotation marks. Do not give any rating, price target, forecast or outside fact. State explicitly anything you could not obtain.",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 55.57,
+   "status": "ok",
+   "returned_chars": 4276,
+   "model_calls": 7,
+   "prompt_tokens": 159497,
+   "cache_hit_tokens": 61312,
+   "cache_miss_tokens": 98185,
+   "completion_tokens": 16061,
+   "reasoning_tokens": 5547,
+   "cost_cny": 0.32731,
+   "model_seconds": 52.77,
+   "tool_calls": {
+    "search_filings": 16,
+    "verify_quote": 40,
+    "write_file": 1
+   },
+   "total_tokens": 175558
+  },
+  {
+   "task": "call_01_ET_sQeAnCMCF7EwWdAW3OE22079",
+   "agent": "financial_analyst",
+   "description": "Company task: Microsoft (MSFT). Use the SQL financial database only (no outside knowledge). Fiscal years in scope: FY2023, FY2024, FY2025 (annual financial statements only).\n\nReturn complete tables with an evidence id column (\"Evidence\") that carries the id(s) of the SQL result containing each figure. I need these tables, exactly as I should paste them into the report:\n\n1. \"Revenue and growth\" — revenue for FY2023, FY2024, FY2025 and year-over-year growth rates (with evidence ids).\n2. \"Revenue by segment\" — revenue by reportable segment for FY2024 and FY2025 (as available), with shares of total if you can compute them, and any segment-definition caveat between years.\n3. \"Revenue by region\" — revenue by region/geography for FY2024 and FY2025 (as available).\n4. \"Profitability\" — gross margin, operating margin, net margin (and any other profitability metrics you compute: gross profit, operating income, net income levels and margins) for FY2023–FY2025.\n5. \"Balance sheet\" — key balance sheet items (cash and cash equivalents, total assets, total liabilities, total debt if in the data, shareholders' equity) for FY2023–FY2025, plus any ratio you compute.\n6. Year-over-year changes: the main figures that moved between FY2023→FY2024 and FY2024→FY2025 (revenue, each segment, margins, net income, balance sheet items), with evidence ids. Include differences in dollar terms and growth rates, computed by you.\n\nAlso write detailed notes to a file under /notes/ (name it clearly, e.g. /notes/msft_financial_notes.md) listing each metric, value, fiscal year and evidence id.\n\nDo NOT use any figure you did not get from SQL. Do NOT use outside knowledge. Do not give ratings or forecasts. State explicitly anything you could not obtain.",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 29.37,
+   "status": "ok",
+   "returned_chars": 5658,
+   "model_calls": 6,
+   "prompt_tokens": 64655,
+   "cache_hit_tokens": 54912,
+   "cache_miss_tokens": 9743,
+   "completion_tokens": 10071,
+   "reasoning_tokens": 2345,
+   "cost_cny": 0.10225,
+   "model_seconds": 29.26,
+   "tool_calls": {
+    "run_sql": 15,
+    "write_file": 1
+   },
+   "total_tokens": 74726
+  },
+  {
+   "task": "call_02_ET_fIcbfJAv4eVYrL2cxbKG7889",
+   "agent": "financial_analyst",
+   "description": "Company task: Alphabet (GOOGL). Use the SQL financial database only (no outside knowledge). Fiscal years in scope: FY2023, FY2024, FY2025 (annual financial statements only).\n\nReturn complete tables with an evidence id column (\"Evidence\") that carries the id(s) of the SQL result containing each figure. I need these tables, exactly as I should paste them into the report:\n\n1. \"Revenue and growth\" — revenue for FY2023, FY2024, FY2025 and year-over-year growth rates (with evidence ids).\n2. \"Revenue by segment\" — revenue by reportable segment for FY2024 and FY2025 (as available), with shares of total if you can compute them, and any segment-definition caveat between years.\n3. \"Revenue by region\" — revenue by region/geography for FY2024 and FY2025 (as available).\n4. \"Profitability\" — gross margin, operating margin, net margin (and any other profitability metrics you compute: gross profit, operating income, net income levels and margins) for FY2023–FY2025.\n5. \"Balance sheet\" — key balance sheet items (cash and cash equivalents, total assets, total liabilities, total debt if in the data, shareholders' equity) for FY2023–FY2025, plus any ratio you compute.\n6. Year-over-year changes: the main figures that moved between FY2023→FY2024 and FY2024→FY2025 (revenue, each segment, margins, net income, balance sheet items), with evidence ids. Include differences in dollar terms and growth rates, computed by you.\n\nAlso write detailed notes to a file under /notes/ (name it clearly, e.g. /notes/googl_financial_notes.md) listing each metric, value, fiscal year and evidence id.\n\nDo NOT use any figure you did not get from SQL. Do NOT use outside knowledge. Do not give ratings or forecasts. State explicitly anything you could not obtain.",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 52.11,
+   "status": "ok",
+   "returned_chars": 6561,
+   "model_calls": 10,
+   "prompt_tokens": 145537,
+   "cache_hit_tokens": 133632,
+   "cache_miss_tokens": 11905,
+   "completion_tokens": 16760,
+   "reasoning_tokens": 6116,
+   "cost_cny": 0.163235,
+   "model_seconds": 51.94,
+   "tool_calls": {
+    "run_sql": 14,
+    "write_file": 1
+   },
+   "total_tokens": 162297
+  },
+  {
+   "task": "call_05_ET_g9BxgD0CspkjGeSm4LQu1016",
+   "agent": "filing_reader",
+   "description": "Filing reader task: read ONE filing — Apple (AAPL) FY2025 10-K only. No outside knowledge, no other filings.\n\nReturn verified quotations only (verbatim, with page number and the id of the verification call that returned verified), covering:\n1. Management's statements on strategy and on AI / machine learning / artificial intelligence (Item 1 / Business, Item 7 MD&A).\n2. Capital expenditure and other investment: capital expenditures, property/plant/equipment purchases, R&D spending, infrastructure, and any stated plans or drivers (Item 7).\n3. What drove revenue change by reportable segment year-over-year (MD&A segment discussion).\n4. Segment definitions/descriptions as stated in the filing (Item 1 and the segment note), including any change in segment definition versus prior years as the filing states it.\n5. Risks stated by the company in Item 1A (Risk Factors) — give me two or three, with verbatim quotations.\n\nFor each quotation give: the exact verbatim text, the page number, the filing (AAPL FY2025 10-K), and the verification evidence id. Also give the id/evidence reference for segment revenue figures you quote from the filing.\n\nWrite detailed notes to /notes/aapl_fy2025_filing_notes.md (quotation, page, id, and context for each).\n\nDo not paraphrase inside quotation marks. Do not give any rating, price target, forecast or outside fact. State explicitly anything you could not obtain.",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 68.36,
+   "status": "ok",
+   "returned_chars": 3755,
+   "model_calls": 7,
+   "prompt_tokens": 171845,
+   "cache_hit_tokens": 71936,
+   "cache_miss_tokens": 99909,
+   "completion_tokens": 20829,
+   "reasoning_tokens": 9098,
+   "cost_cny": 0.369327,
+   "model_seconds": 66.56,
+   "tool_calls": {
+    "search_filings": 16,
+    "verify_quote": 43,
+    "write_file": 1
+   },
+   "total_tokens": 192674
+  },
+  {
+   "task": "call_06_ET_2PlzYqag5NBh2yFkruVa1617",
+   "agent": "filing_reader",
+   "description": "Filing reader task: read ONE filing — Microsoft (MSFT) FY2024 10-K only. No outside knowledge, no other filings.\n\nReturn verified quotations only (verbatim, with page number and the id of the verification call that returned verified), covering:\n1. Management's statements on strategy and on AI / machine learning / artificial intelligence (Item 1 / Business, Item 7 MD&A).\n2. Capital expenditure and other investment: capital expenditures, property/plant/equipment purchases, R&D spending, infrastructure, and any stated plans or drivers (Item 7).\n3. What drove revenue change by reportable segment year-over-year (MD&A segment discussion).\n4. Segment definitions/descriptions as stated in the filing (Item 1 and the segment note), including any change in segment definition.\n5. Risks stated by the company in Item 1A (Risk Factors) — give me two or three, with verbatim quotations.\n\nFor each quotation give: the exact verbatim text, the page number, the filing (MSFT FY2024 10-K), and the verification evidence id. Also give the id/evidence reference for segment revenue figures you quote from the filing.\n\nWrite detailed notes to /notes/msft_fy2024_filing_notes.md (quotation, page, id, and context for each).\n\nDo not paraphrase inside quotation marks. Do not give any rating, price target, forecast or outside fact. State explicitly anything you could not obtain.",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 48.61,
+   "status": "ok",
+   "returned_chars": 4583,
+   "model_calls": 6,
+   "prompt_tokens": 121609,
+   "cache_hit_tokens": 44032,
+   "cache_miss_tokens": 77577,
+   "completion_tokens": 14235,
+   "reasoning_tokens": 5436,
+   "cost_cny": 0.270795,
+   "model_seconds": 46.97,
+   "tool_calls": {
+    "search_filings": 12,
+    "verify_quote": 27,
+    "write_file": 1
+   },
+   "total_tokens": 135844
+  },
+  {
+   "task": "call_08_ET_g2skg04s7RBvvYAGWW0A6931",
+   "agent": "filing_reader",
+   "description": "Filing reader task: read ONE filing — Alphabet (GOOGL) FY2024 10-K only. No outside knowledge, no other filings.\n\nReturn verified quotations only (verbatim, with page number and the id of the verification call that returned verified), covering:\n1. Management's statements on strategy and on AI / machine learning / artificial intelligence (Item 1 / Business, Item 7 MD&A).\n2. Capital expenditure and other investment: capital expenditures, property/plant/equipment purchases, R&D spending, infrastructure, and any stated plans or drivers (Item 7).\n3. What drove revenue change by reportable segment year-over-year (MD&A segment discussion).\n4. Segment definitions/descriptions as stated in the filing (Item 1 and the segment note), including any change in segment definition.\n5. Risks stated by the company in Item 1A (Risk Factors) — give me two or three, with verbatim quotations.\n\nFor each quotation give: the exact verbatim text, the page number, the filing (GOOGL FY2024 10-K), and the verification evidence id. Also give the id/evidence reference for segment revenue figures you quote from the filing.\n\nWrite detailed notes to /notes/googl_fy2024_filing_notes.md (quotation, page, id, and context for each).\n\nDo not paraphrase inside quotation marks. Do not give any rating, price target, forecast or outside fact. State explicitly anything you could not obtain.",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 47.46,
+   "status": "ok",
+   "returned_chars": 4040,
+   "model_calls": 6,
+   "prompt_tokens": 133191,
+   "cache_hit_tokens": 51968,
+   "cache_miss_tokens": 81223,
+   "completion_tokens": 15410,
+   "reasoning_tokens": 4796,
+   "cost_cny": 0.287805,
+   "model_seconds": 45.71,
+   "tool_calls": {
+    "search_filings": 12,
+    "verify_quote": 44,
+    "write_file": 1
+   },
+   "total_tokens": 148601
+  },
+  {
+   "task": "call_07_ET_tfzvIEZHU28MFt5vwgmF8630",
+   "agent": "filing_reader",
+   "description": "Filing reader task: read ONE filing — Microsoft (MSFT) FY2025 10-K only. No outside knowledge, no other filings.\n\nReturn verified quotations only (verbatim, with page number and the id of the verification call that returned verified), covering:\n1. Management's statements on strategy and on AI / machine learning / artificial intelligence (Item 1 / Business, Item 7 MD&A).\n2. Capital expenditure and other investment: capital expenditures, property/plant/equipment purchases, R&D spending, infrastructure, and any stated plans or drivers (Item 7).\n3. What drove revenue change by reportable segment year-over-year (MD&A segment discussion).\n4. Segment definitions/descriptions as stated in the filing (Item 1 and the segment note), including any change in segment definition as the filing states it.\n5. Risks stated by the company in Item 1A (Risk Factors) — give me two or three, with verbatim quotations.\n\nFor each quotation give: the exact verbatim text, the page number, the filing (MSFT FY2025 10-K), and the verification evidence id. Also give the id/evidence reference for segment revenue figures you quote from the filing.\n\nWrite detailed notes to /notes/msft_fy2025_filing_notes.md (quotation, page, id, and context for each).\n\nDo not paraphrase inside quotation marks. Do not give any rating, price target, forecast or outside fact. State explicitly anything you could not obtain.",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 52.83,
+   "status": "ok",
+   "returned_chars": 4621,
+   "model_calls": 7,
+   "prompt_tokens": 163091,
+   "cache_hit_tokens": 67712,
+   "cache_miss_tokens": 95379,
+   "completion_tokens": 15784,
+   "reasoning_tokens": 5867,
+   "cost_cny": 0.319738,
+   "model_seconds": 50.26,
+   "tool_calls": {
+    "search_filings": 14,
+    "verify_quote": 40,
+    "write_file": 1
+   },
+   "total_tokens": 178875
+  },
+  {
+   "task": "call_09_ET_CgH28AzE6Brd7YdQ116g8471",
+   "agent": "filing_reader",
+   "description": "Filing reader task: read ONE filing — Alphabet (GOOGL) FY2025 10-K only. No outside knowledge, no other filings.\n\nReturn verified quotations only (verbatim, with page number and the id of the verification call that returned verified), covering:\n1. Management's statements on strategy and on AI / machine learning / artificial intelligence (Item 1 / Business, Item 7 MD&A).\n2. Capital expenditure and other investment: capital expenditures, property/plant/equipment purchases, R&D spending, infrastructure, and any stated plans or drivers (Item 7).\n3. What drove revenue change by reportable segment year-over-year (MD&A segment discussion).\n4. Segment definitions/descriptions as stated in the filing (Item 1 and the segment note), including any change in segment definition as the filing states it.\n5. Risks stated by the company in Item 1A (Risk Factors) — give me two or three, with verbatim quotations.\n\nFor each quotation give: the exact verbatim text, the page number, the filing (GOOGL FY2025 10-K), and the verification evidence id. Also give the id/evidence reference for segment revenue figures you quote from the filing.\n\nWrite detailed notes to /notes/googl_fy2025_filing_notes.md (quotation, page, id, and context for each).\n\nDo not paraphrase inside quotation marks. Do not give any rating, price target, forecast or outside fact. State explicitly anything you could not obtain.",
+   "started_at": "2026-12-22T06:27:49+00:00",
+   "seconds": 55.22,
+   "status": "ok",
+   "returned_chars": 4384,
+   "model_calls": 7,
+   "prompt_tokens": 158177,
+   "cache_hit_tokens": 71680,
+   "cache_miss_tokens": 86497,
+   "completion_tokens": 17005,
+   "reasoning_tokens": 6051,
+   "cost_cny": 0.311901,
+   "model_seconds": 52.87,
+   "tool_calls": {
+    "search_filings": 13,
+    "verify_quote": 45,
+    "write_file": 1
+   },
+   "total_tokens": 175182
+  },
+  {
+   "task": "call_00_ET_MtoQvDPIE9ddC0lWOHta2919",
+   "agent": "fact_checker",
+   "description": "Fact-check the draft equity research report at /report.md. Run the deterministic checks, then read the draft for what a program cannot check: sentences that say something other than their evidence, figures that disagree with the tables, unstated or invented causes, overclaimed interpretations, quotations used out of context, and any statement that goes beyond the local data (financial statement database for FY2023-FY2025 plus the FY2024 and FY2025 10-K filings of Apple, Microsoft and Alphabet). Also flag any wording that reads like a rating, a price target or a forecast, and any place where a gap in the data should have been stated but was filled instead. Return RESULT: PASS if there are no problems, or a numbered list of specific problems with the sentence/line and what is wrong.",
+   "started_at": "2026-12-22T06:30:46+00:00",
+   "seconds": 189.61,
+   "status": "ok",
+   "returned_chars": 3471,
+   "model_calls": 8,
+   "prompt_tokens": 458190,
+   "cache_hit_tokens": 409728,
+   "cache_miss_tokens": 48462,
+   "completion_tokens": 52267,
+   "reasoning_tokens": 48661,
+   "cost_cny": 0.531449,
+   "model_seconds": 188.7,
+   "tool_calls": {
+    "check_report": 1,
+    "read_file": 1,
+    "run_sql": 2,
+    "get_evidence": 9,
+    "write_file": 1
+   },
+   "total_tokens": 510457
+  }
+ ],
+ "model_calls_in_peak_hours": 100,
+ "limits": {
+  "max_tokens": 6000000,
+  "max_seconds": 2700.0,
+  "max_task_calls": 40,
+  "model_calls": {
+   "lead": 50,
+   "filing_reader": 12,
+   "financial_analyst": 14,
+   "fact_checker": 22
+  },
+  "recursion_limit": 1000
+ },
+ "state": {
+  "elapsed_seconds": 399.4,
+  "task_calls": 11,
+  "forced_wrap_ups": [],
+  "refused_tasks": [],
+  "failed_tasks": [],
+  "incomplete": false,
+  "check_report_calls": [
+   {
+    "agent": "lead",
+    "task": null,
+    "result": "5 PROBLEMS",
+    "problems": 5,
+    "checked": {
+     "figures": 707,
+     "figures_supported": 703,
+     "quotations": 75,
+     "quotations_verbatim_on_page": 74,
+     "evidence_ids_cited": 110
+    },
+    "at_seconds": 170.6
+   },
+   {
+    "agent": "lead",
+    "task": null,
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 707,
+     "figures_supported": 707,
+     "quotations": 75,
+     "quotations_verbatim_on_page": 75,
+     "evidence_ids_cited": 111
+    },
+    "at_seconds": 191.0
+   },
+   {
+    "agent": "fact_checker",
+    "task": "call_00_ET_MtoQvDPIE9ddC0lWOHta2919",
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 707,
+     "figures_supported": 707,
+     "quotations": 75,
+     "quotations_verbatim_on_page": 75,
+     "evidence_ids_cited": 111
+    },
+    "at_seconds": 195.9
+   },
+   {
+    "agent": "lead",
+    "task": null,
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 707,
+     "figures_supported": 707,
+     "quotations": 75,
+     "quotations_verbatim_on_page": 75,
+     "evidence_ids_cited": 111
+    },
+    "at_seconds": 394.8
+   }
+  ]
+ }
+}

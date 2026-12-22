@@ -8,15 +8,23 @@ clock). The Chinese version is `docs/zh/progress.md`.
 _Work in progress. This section is rewritten at the end of every phase._
 
 - Done so far: Step 0 (keys), Phase 0 (plan), Phase 1 (the question-answering
-  agent runs on DeepSeek with OpenAI embeddings).
+  agent runs on DeepSeek with OpenAI embeddings), Phase 2 (the Deep Agent and
+  the first three-company report).
+- **First report: `runs/dev02-v1/report.md`** (Apple, Microsoft, Alphabet on
+  the take-home data). 3.2 million tokens, 100 model calls, 6.6 minutes,
+  CNY 3.42 at peak prices. All 707 figures are found in the SQL result they
+  cite and all 75 quotations are verbatim on the page they cite.
 - Phase 1 result: `deepseek-flash` with thinking on passes **25/30** dev runs
   and **30/33** extra runs; the Fireworks answers score 26/30 and 30/33 under
   the same (new, stricter) judge. Routing and retrieval are unchanged
   (30/30, 33/33, 15/15). 3.8 s and about CNY 0.008 per question.
 - Fireworks is unavailable (HTTP 412, the same error as the November
   suspension), so the judge is OpenAI's `gpt-6-luna`.
-- Spend so far: DeepSeek CNY 2.25 of 40.05 (balance **CNY 37.80**); OpenAI
-  USD 0.044 of the USD 3 cap.
+- The extended data set (v2) is built: 11 filings (FY2023 to FY2026; Alphabet
+  to FY2025), statements from FY2019, cash flows, a free-cash-flow view. Its
+  report is the next step.
+- Spend so far: DeepSeek CNY 8.07 of 40.05 (balance **CNY 31.98**); OpenAI
+  USD 0.063 of the USD 3 cap.
 
 ---
 
@@ -109,3 +117,76 @@ Files to open
 Spend in this phase: DeepSeek CNY 2.25 (probes 0.29, evaluations 1.96);
 OpenAI USD 0.044 (index 0.0106, judge 0.0331, queries 0.00002).
 DeepSeek balance after: **CNY 37.80**. All runs were off-peak.
+
+## Phase 2: the Deep Agent and the first report (2026-12-22, 01:50)
+
+What was done
+- New package `app/deep/` on `deepagents` 0.7.54 (`create_deep_agent`), with
+  DeepSeek through a small subclass of LangChain's `ChatDeepSeek`.
+- The reasoning check the task asked for: the stock LangChain class does not
+  send `reasoning_content` back (0 of N assistant messages; HTTP 400 when
+  thinking is switched on after a tool step). The subclass sends it, so
+  thinking stays on (D24, `eval/langchain_reasoning_check.txt`).
+- Tools: `run_sql` and `search_filings` wrapped unchanged, plus
+  `verify_quote`. The wrapper numbers every call in
+  `runs/<run_id>/evidence.jsonl`; the report cites `[E###]` after every
+  figure and every quotation.
+- Structure: a lead with no data tools (it plans with `write_todos`,
+  delegates with `task`, writes and corrects the report) and three
+  subagents with isolated contexts: `financial_analyst` (SQL only),
+  `filing_reader` (one filing per call), `fact_checker`.
+- File tools are confined to `runs/<run_id>/`; no shell, no delete; the
+  evidence log can be neither written nor read by an agent.
+- Budgets in one middleware: 6,000,000 tokens, 45 minutes, 40 subagent
+  calls, model calls per agent; when one runs out the agent must answer
+  from what it has and the report is marked INCOMPLETE.
+- Deterministic checks (`app/deep/checks.py`): every figure against the
+  evidence it cites, every quotation verbatim on its page, cited SQL run
+  again, headings, advice wording. The agents can call them (`check_report`)
+  and they run after every write of the draft.
+- MLflow tracing with a local SQLite store.
+
+Key numbers
+
+| run | scope | tokens | model calls | time | cost | checks |
+|---|---|---|---|---|---|---|
+| `dev01-v1-aapl` (first design) | Apple | 5,562,167 | 97 | 5.9 min | CNY 1.95 | 255/259 figures, 30/30 quotations |
+| **`dev02-v1`** (after the context work) | Apple, Microsoft, Alphabet | **3,213,315** | 100 | 6.6 min | **CNY 3.42** | **707/707 figures, 75/75 quotations** |
+
+- Both runs were at peak prices (01:00 to 05:00 Eastern, twice the normal
+  price); the same run off-peak costs about CNY 1.7.
+- The first design spent 5.6 million tokens on one company. Two agents kept
+  re-sending a growing context: the readers their old search excerpts, the
+  fact checker the evidence log it was paging through. After the changes
+  (D29) a reader uses about 165,000 tokens instead of 950,000 and the fact
+  checker 150,000 to 510,000 instead of 3.2 million.
+- `dev02-v1` by agent: lead 1,204,164 tokens (22 calls), six readers
+  1,006,959 (40 calls), four analyst tasks 491,735 (30 calls), fact checker
+  510,457 (8 calls).
+- In `dev02-v1` the first draft had 5 problems for the program (4 figures
+  with the wrong evidence id, 1 quotation not verbatim); after the lead's
+  corrections it was clean. The fact checker then found 4 more that no
+  program finds (a quotation used out of context, a limitation that
+  contradicted a quoted figure, a reference to a table column that does not
+  exist, a spliced quotation); all four were corrected.
+- After this run the lead's corrections were changed to one call
+  (`revise_report`); the next run is the first live use of it.
+- Offline tests: **361 passed, 2 skipped** (62 of them for `app/deep/`).
+
+Files to open
+- `runs/dev02-v1/report.md`: the report (44 KB)
+- `runs/dev02-v1/usage.json`: tokens, time and cost per agent and per
+  subagent call; `todos.json`: the plan and how it moved; `checks.json`: the
+  check results; `notes/`: what each subagent wrote; `transcripts/`: every
+  agent's messages in compact form
+- The trace: `mlflow ui --backend-store-uri sqlite:///mlflow.db`, then
+  Experiments > `deep_agent_reports` > Traces. One trace per run, 1,119 spans
+  for `dev02-v1`: the lead, each `task` call, the subagent under it, its
+  model and tool calls. (`mlflow.db` is local and not committed.)
+- `docs/decisions.md`, D24 to D31; `docs/deep_agent_debug_log.md`, DL-10 to
+  DL-18
+
+Spend in this phase: DeepSeek CNY 5.82 (trial run 1.95, two single-agent
+probes 0.43, the full run 3.42, small checks 0.03), all at peak prices.
+OpenAI USD 0.019 for the v2 index (958,812 tokens) and under USD 0.001 for
+query embeddings. DeepSeek balance after: **CNY 31.98**.

@@ -124,3 +124,123 @@ trace). Newest phases at the bottom. The Chinese version is
 - **Status.** Open, accepted.
 - **Evidence.** `eval/q014x10_ds_flash_none_summary.md`,
   `eval/q014x10_ds_flash_high_summary.md`.
+
+## Phase 2
+
+### DL-10. deepagents added a `general-purpose` subagent in the tests
+
+- **Symptom.** With the scripted test model the `task` tool offered
+  `general-purpose` next to the three specialists.
+- **Root cause.** The harness profile that disables it was registered for
+  the provider name `"deepseek"`; a profile is looked up by the provider of
+  the model object, and the test model is not a DeepSeek model.
+- **Fix.** `_register_profile(chat)` registers the profile for the provider
+  of whatever model is passed (and of the lead's model when it differs).
+- **Status.** Fixed.
+- **Evidence.** `tests/test_deep_agent.py::test_only_the_three_specialists_can_be_called`.
+
+### DL-11. The first trial used 5.56 million tokens for one company
+
+- **Symptom.** `runs/dev01-v1-aapl`: 5,562,167 tokens, CNY 1.95, for a
+  report on Apple alone. Three companies would not fit in the 6,000,000
+  allowed per run.
+- **Root cause.** Two agents kept growing contexts and re-sent them on every
+  call. The two readers held ten or eleven search replies each (864,280 and
+  1,040,139 tokens). The fact checker read `evidence.jsonl` in slices, 67
+  `read_file` calls in two rounds (2,020,205 and 1,213,140 tokens), and
+  re-verified 67 quotations that were already verified.
+- **Fix.** `app/deep/context.py` (search excerpts are shown once), read
+  permission on the evidence log removed, `get_evidence` and `check_report`
+  added, fact checker prompt rewritten (D29, D30).
+- **Status.** Fixed.
+- **Evidence.** One reader alone on MSFT FY2025: 143,878 tokens, 6 calls.
+  The fact checker alone on the same Apple draft: 152,111 tokens, 7 calls,
+  and it found the four wrong evidence ids that the first design missed.
+  `runs/dev02-v1`: three companies, 3,213,315 tokens.
+  `tests/test_deep_context.py`.
+
+### DL-12. The first trial's report compared Apple with companies outside its scope
+
+- **Symptom.** `--companies AAPL` produced a comparison with Microsoft and
+  Alphabet and the sentence that no filings were available for them.
+- **Root cause.** The analyst saw three companies in the database, and the
+  format asked for a comparison regardless of the scope.
+- **Fix.** A one-company report has no comparison section (prompts and
+  `checks.check_structure`); the prompts say not to query or report a
+  company outside the scope.
+- **Status.** Fixed in the prompts; not yet re-run on one company.
+- **Evidence.** `tests/test_deep_checks.py::test_a_one_company_report_needs_no_comparison_section`.
+
+### DL-13. The lead cited the wrong evidence id for correct figures
+
+- **Symptom.** Trial run: "Microsoft (14.9%) [E120]" where E120 holds only
+  the ranking winners and E118 holds the growth rates. First full run,
+  first draft: four such figures and one quotation that was not verbatim.
+- **Root cause.** The lead copies from several replies and attaches the id
+  nearest in its context.
+- **Fix.** `check_report` in the loop (D30). For a figure its id does not
+  support it names the results that do contain the value, those cited on
+  the same line first.
+- **Status.** Fixed: the final report of `runs/dev02-v1` has 707 of 707
+  figures and 75 of 75 quotations supported.
+- **Evidence.** `runs/dev02-v1/transcripts/lead.json` (the first
+  `check_report` reply lists 5 problems, the second is CLEAN);
+  `tests/test_deep_checks.py::test_lint_lists_only_problems_and_points_to_the_result_that_holds_the_figure`.
+
+### DL-14. The checks misread two kinds of figures
+
+- **Symptom.** On the trial report 13 figures were "unsupported"; 9 were not
+  wrong.
+- **Root cause.** "(6.4%)" was read with its bracket as a sign, and an
+  amount stated in a verified quotation ("$12,715 million" after the cash
+  flow line) was not accepted, because only the verdict of a `verify_quote`
+  record was searched, not the quotation.
+- **Fix.** A bracket is no sign; a verified quotation counts as filing text.
+  Derived figures must come from two values of one row or one column.
+- **Status.** Fixed.
+- **Evidence.** `tests/test_deep_checks.py` (three tests named after these
+  cases); the trial report now shows 255 of 259, the four being DL-13.
+
+### DL-15. Parallel `edit_file` calls on one file are refused
+
+- **Symptom.** The lead sent three `edit_file` calls in one turn, as told;
+  two came back with "Error: parallel file mutations to the same path are
+  not allowed." It then made eight corrections in eight turns.
+- **Root cause.** A guard in deepagents' file system middleware.
+- **Fix.** `revise_report(edits)` applies a list of replacements in one call
+  and returns the check result. `edit_file` is no longer offered to the lead.
+- **Status.** Fixed in code and tested offline; first live use is the next
+  run.
+- **Evidence.** `runs/dev02-v1/transcripts/lead.json`;
+  `tests/test_deep_agent.py::test_revise_report_applies_all_corrections_in_one_call_and_reports_the_rest`.
+
+### DL-16. A todo update of its own costs a whole model call
+
+- **Symptom.** Four of the lead's 22 calls in the first full run only called
+  `write_todos`, at about 55,000 tokens each.
+- **Root cause.** Every turn sends the whole context; the planning tool is
+  not free.
+- **Fix.** The lead's procedure says to update the list in the same turn as
+  another tool call.
+- **Status.** Changed in the prompt; to be confirmed by the next run.
+- **Evidence.** `runs/dev02-v1/todos.json`, `usage.json`.
+
+### DL-17. A reader's reply shortened citations to "(p. 3)"
+
+- **Symptom.** In a single-reader trial the reply gave quotations with
+  "(p. 3) [E036]" while the notes file had the full citation.
+- **Root cause.** The reply format said "the same bullet form" and the
+  model abbreviated under a heading that already named the filing.
+- **Fix.** The prompt now says that the lead copies from the reply, so every
+  quotation keeps `(TICKER FYyyyy 10-K, p. N)`.
+- **Status.** Fixed: all 75 quotations of `runs/dev02-v1` carry a citation.
+- **Evidence.** `runs/dev02-v1/checks.json` (`quotes_uncited: 0`).
+
+### DL-18. Two lock files were committed in Phase 1
+
+- **Symptom.** `usage/deepseek_runs.jsonl.lock` and
+  `usage/openai_ledger.json.lock` (both empty) are in commit 3c4f0a0.
+- **Root cause.** `git add usage/` took everything in the directory.
+- **Fix.** `usage/*.lock` is ignored and the two files are removed from the
+  index; history is not rewritten.
+- **Status.** Fixed.

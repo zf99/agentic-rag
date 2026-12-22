@@ -1,0 +1,947 @@
+{
+ "agent": "filing_reader",
+ "task": "call_09_ET_CgH28AzE6Brd7YdQ116g8471",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 1392,
+   "text": "Filing reader task: read ONE filing — Alphabet (GOOGL) FY2025 10-K only. No outside knowledge, no other filings.\n\nReturn verified quotations only (verbatim, with page number and the id of the verification call that returned verified), covering:\n1. Management's statements on strategy and on AI / machine learning / artificial intelligence (Item 1 / Business, Item 7 MD&A).\n2. Capital expenditure and other investment: capital expenditures, property/plant/equipment purchases, R&D spending, infrastructure, and any stated plans or drivers (Item 7).\n3. What drove revenue change by reportable segment year-over-year (MD&A segment discussion).\n4. Segment definitions/descriptions as stated in the filing (Item 1 and the segment note), including any change in segment definition as the filing states it.\n5. Risks stated by the company in Item 1A (Risk Factors) — give me two or three, with verbatim quotations.\n\nFor each quotation give: the exact verbatim text, the page number, the filing (GOOGL FY2025 10-K), and the verification evidence id. Also give the id/evidence reference for segment revenue figures you quote from the filing.\n\nWrite detailed notes to /notes/googl_fy2025_filing_notes.md (quotation, page, id, and context for each).\n\nDo not paraphrase inside quotation marks. Do not give any rating, price target, forecast or outside fact. State explicitly anything you could not obtain."
+  },
+  {
+   "role": "ai",
+   "chars": 84,
+   "text": "I'll start with a first round of searches covering strategy/AI, capex, and segments.",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "our strategy artificial intelligence Gemini models invest in AI infrastructure",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures purchases of property and equipment expectations for 2026",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Google Services Google Cloud Other Bets segment revenues increase driven by",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "reportable segments Google Services Google Cloud Other Bets description",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 488,
+   "text": "[E011] {\"query\": \"our strategy artificial intelligence Gemini models invest in AI infrastructure\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [\"p. 5-6 (Item 1)\", \"p. 4-5 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 6 (Item 1)\", \"p. 7-8 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 500,
+   "text": "[E021] {\"query\": \"capital expenditures purchases of property and equipment expectations for 2026\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 41-42 (Item 7)\", \"p. 40-41 (Item 7)\", \"p. 29-30 (Item 7)\", \"p. 42-43 (Item 7)\", \"p. 30-31 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 497,
+   "text": "[E031] {\"query\": \"Google Services Google Cloud Other Bets segment revenues increase driven by\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 37-39 (Item 7)\", \"p. 34-36 (Item 7)\", \"p. 36-37 (Item 7)\", \"p. 32-33 (Item 7)\", \"p. 31-32 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 481,
+   "text": "[E014] {\"query\": \"reportable segments Google Services Google Cloud Other Bets description\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [\"p. 6-7 (Item 1)\", \"p. 6 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 4-5 (Item 1)\", \"p. 7-8 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 106,
+   "text": "Now I'll verify the passages I want to keep and start round two (risks, segment note, supply/competition).",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "It led us to be a pioneer in the development of artificial intelligence (AI) and, since 2016, be an AI-first company."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "We believe AI is a profound platform shift that can bring meaningful and positive change to people and societies across the world, and to our business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "have invested more than $200 billion in research and development in the last five years in support of these efforts"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 30,
+      "quote": "We continue to invest in capital expenditures as we scale our technical infrastructure, in particular for AI, to meet the demand of our users and enterprise customers and to support research internally."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 41,
+      "quote": "During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 41,
+      "quote": "In 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 43,
+      "quote": "As of December 31, 2025, the total for these commitments was $149.1 billion, of which $113.0 billion was short-term, mostly related to technical infrastructure and inventory orders."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 35,
+      "quote": "Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google Services revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 37,
+      "quote": "Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 37,
+      "quote": "Google subscriptions, platforms, and devices revenues increased $7.7 billion from 2024 to 2025. The growth was primarily driven by an increase in subscriptions revenues."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 38,
+      "quote": "Research and development expenses increased $11.8 billion from 2024 to 2025, primarily driven by increases in employee compensation expenses of $6.9 billion and depreciation expense of $2.4 billion."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors artificial intelligence developing and deploying AI may result in competitive harm or reputational harm",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors antitrust regulatory scrutiny competition advertisers users shift to competing platforms",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Note 15 segment information operating segments Alphabet-level activities shared AI research and development costs not allocated",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "8"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors supply chain manufacturing suppliers capacity technical infrastructure energy constraints",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1A"
+     }
+    }
+   ],
+   "reasoning_chars": 6918
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E106] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4, 30], \"message\": \"verbatim on page 4 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E109] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E108] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E107] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E111] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 30, \"pages_found\": [30], \"message\": \"verbatim on page 30 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E110] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 41, \"pages_found\": [41], \"message\": \"verbatim on page 41 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E112] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 41, \"pages_found\": [30, 41], \"message\": \"verbatim on page 41 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E113] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 43, \"pages_found\": [43], \"message\": \"verbatim on page 43 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E114] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 35, \"pages_found\": [35], \"message\": \"verbatim on page 35 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E116] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 37, \"pages_found\": [37], \"message\": \"verbatim on page 37 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E115] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 37, \"pages_found\": [37], \"message\": \"verbatim on page 37 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E117] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 543,
+   "text": "[E121] {\"query\": \"risk factors artificial intelligence developing and deploying AI may result in competitive harm or reputational harm\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [\"p. 11-12 (Item 1A)\", \"p. 15-16 (Item 1A)\", \"p. 16-17 (Item 1A)\", \"p. 9-10 (Item 1A)\", \"p. 12-13 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 525,
+   "text": "[E135] {\"query\": \"risk factors antitrust regulatory scrutiny competition advertisers users shift to competing platforms\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [\"p. 20 (Item 1A)\", \"p. 18-19 (Item 1A)\", \"p. 20-21 (Item 1A)\", \"p. 9-10 (Item 1A)\", \"p. 11-12 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 549,
+   "text": "[E138] {\"query\": \"Note 15 segment information operating segments Alphabet-level activities shared AI research and development costs not allocated\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"8\"}, \"hits\": [\"p. 87-88 (Item 8)\", \"p. 88-89 (Item 8)\", \"p. 53-54 (Item 8)\", \"p. 56-57 (Item 8)\", \"p. 83-85 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 526,
+   "text": "[E122] {\"query\": \"risk factors supply chain manufacturing suppliers capacity technical infrastructure energy constraints\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [\"p. 13 (Item 1A)\", \"p. 13-14 (Item 1A)\", \"p. 12-13 (Item 1A)\", \"p. 9-10 (Item 1A)\", \"p. 11-12 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 57,
+   "text": "Now verifying round-two passages and opening round three.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 13,
+      "quote": "Our ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and land."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 13,
+      "quote": "manufacturing and supply of servers and network equipment for our technical infrastructure, particularly for specialized AI chips, is limited to a small number of qualified suppliers"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 10,
+      "quote": "Our investments ultimately may not be commercially viable or may not result in an adequate return of capital and, in pursuing new strategies, we may incur unanticipated liabilities."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 10,
+      "quote": "We generated more than 70% of total revenues from online advertising in 2025."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 15,
+      "quote": "Our evolving AI-enabled products and services may give rise to risks related to harmful content, inaccuracies, discrimination, intellectual property infringement or misappropriation, violation of rights of publicity, defamation, data privacy, cybersecurity, minor protection, and other issues."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 20,
+      "quote": "The US Department of Justice (DOJ), various states, and other plaintiffs have filed, and may continue to file in the future, several antitrust lawsuits about aspects of our business, including our advertising technologies and practices"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 88,
+      "quote": "Other Bets is a combination of multiple operating segments that are not individually material."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 88,
+      "quote": "certain AI-focused shared research and development activities, including employee compensation expenses and technical infrastructure usage costs associated with the development of our general AI models"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 88,
+      "quote": "Revenues from Other Bets are generated primarily from the sale of autonomous transportation services and internet services."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Google Services generates revenues primarily from advertising Google Search & other YouTube ads Google Network subscriptions platforms devices segment definition",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "8"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Other Bets operating loss increased primarily driven by Google Cloud operating income increase Google Services operating income",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Google Search & other revenues increased from 2024 to 2025 primarily driven by increases in search revenues and YouTube ads revenues",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "full-stack approach to AI innovation our most capable models Gemini TPUs data centers help people",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "1"
+     }
+    }
+   ],
+   "reasoning_chars": 7750
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E247] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 13, \"pages_found\": [13], \"message\": \"verbatim on page 13 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E244] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 13, \"pages_found\": [13], \"message\": \"verbatim on page 13 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E242] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 10, \"pages_found\": [10], \"message\": \"verbatim on page 10 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E240] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 10, \"pages_found\": [10], \"message\": \"verbatim on page 10 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E246] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 15, \"pages_found\": [15], \"message\": \"verbatim on page 15 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E245] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 20, \"pages_found\": [20], \"message\": \"verbatim on page 20 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E243] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 88, \"pages_found\": [88], \"message\": \"verbatim on page 88 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E241] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 88, \"pages_found\": [88], \"message\": \"verbatim on page 88 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E248] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 88, \"pages_found\": [33, 88], \"message\": \"verbatim on page 88 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 583,
+   "text": "[E252] {\"query\": \"Google Services generates revenues primarily from advertising Google Search & other YouTube ads Google Network subscriptions platforms devices segment definition\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"8\"}, \"hits\": [\"p. 54-55 (Item 8)\", \"p. 55-56 (Item 8)\", \"p. 61-62 (Item 8)\", \"p. 88-89 (Item 8)\", \"p. 87-88 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 549,
+   "text": "[E249] {\"query\": \"Other Bets operating loss increased primarily driven by Google Cloud operating income increase Google Services operating income\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 34-36 (Item 7)\", \"p. 37-39 (Item 7)\", \"p. 38-40 (Item 7)\", \"p. 36-37 (Item 7)\", \"p. 32-33 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 554,
+   "text": "[E251] {\"query\": \"Google Search & other revenues increased from 2024 to 2025 primarily driven by increases in search revenues and YouTube ads revenues\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 36-37 (Item 7)\", \"p. 34-36 (Item 7)\", \"p. 31-32 (Item 7)\", \"p. 37-39 (Item 7)\", \"p. 33-35 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 507,
+   "text": "[E250] {\"query\": \"full-stack approach to AI innovation our most capable models Gemini TPUs data centers help people\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [\"p. 5-6 (Item 1)\", \"p. 4-5 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 6 (Item 1)\", \"p. 7-8 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 113,
+   "text": "Final round: verifying quotations from the round-three excerpts, plus one search on the segment note definitions.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "We aim to build the most advanced, safe, and responsible AI through our full-stack approach, which spans AI-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring AI to billions of people, developers, and enterprises."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "Over the last decade, our research teams have pushed the boundaries of AI forward, which is displayed through Gemini 3, our most intelligent AI model yet."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "Our technical infrastructure allows us to use and offer our customers a range of AI accelerator options, including specialized Graphics Processing Units (GPUs) and our own custom-built Tensor Processing Units (TPUs)"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "For reporting purposes Google comprises two segments: Google Services and Google Cloud."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 6,
+      "quote": "Google Services generates revenues primarily by delivering both performance and brand advertising that appears on Google Search & other properties, YouTube, and Google Network partners' properties"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 6,
+      "quote": "Through our Google Cloud Platform and Google Workspace offerings, Google Cloud generates revenues primarily from consumption-based fees and subscriptions for infrastructure, platform, applications, and other cloud services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 35,
+      "quote": "Capital expenditures, which primarily reflected investments in technical infrastructure, were $91.4 billion for the year ended December 31, 2025."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 35,
+      "quote": "In 2025, we entered into definitive agreements to acquire Wiz, a leading cloud security platform, for $32.0 billion, and Intersect, a provider of data center and energy infrastructure solutions, for $4.8 billion in cash plus the assumption of debt."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 36,
+      "quote": "The overall growth was driven by interrelated factors including increases in search queries resulting from growth in user adoption and usage on mobile devices; growth in advertiser spending; and improvements we have made in ad formats and delivery."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 36,
+      "quote": "Google Network revenues decreased $567 million from 2024 to 2025, primarily due to a decrease in AdSense revenues, partially offset by an increase in AdMob revenues."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 36,
+      "quote": "The growth was driven by our direct response advertising products followed by our brand advertising products, both of which benefited from increased spending by our advertisers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 38,
+      "quote": "Alphabet-level activities primarily reflect expenses related to our shared AI research and development."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 39,
+      "quote": "The increase in operating income was primarily driven by an increase in revenues, partially offset by an increase in expenses related to legal and other matters, TAC, and content acquisition costs."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 39,
+      "quote": "Google Cloud operating income increased $7.8 billion from 2024 to 2025. The increase in operating income was primarily driven by an increase in revenues, partially offset by increases in usage costs for technical infrastructure and employee compensation expenses."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 39,
+      "quote": "Other Bets operating loss increased $3.1 billion from 2024 to 2025. The increase in operating loss was primarily driven by an increase in employee compensation expenses largely due to an increase in a valuation-based compensation charge related to Waymo."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 88,
+      "quote": "Google Cloud | 33,088 | 43,229 | 58,705"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 61,
+      "quote": "Google Services total | 272,543 | 304,930 | 342,721"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Note 15 how operating segments are determined Google Services Google Cloud Other Bets revenues generated description change in segment definition",
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "section": "8"
+     }
+    }
+   ],
+   "reasoning_chars": 9691
+  },
+  {
+   "role": "tool",
+   "chars": 711,
+   "text": "[E346] {\"verified\": false, \"status\": \"not_verbatim\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [], \"message\": \"not verbatim in the GOOGL FY2025 10-K: copy the passage exactly from a search_filings excerpt, without changing a word; the longest run found on page 5 is: \\\"approach, which spans ai-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring ai to billions of people, developers, and enterprises.\\\"\", \"closest\": \"approach, which spans ai-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring ai to billions of people, developers, and enterprises.\"}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E340] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E347] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E332] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E337] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E342] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E344] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 35, \"pages_found\": [35], \"message\": \"verbatim on page 35 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E348] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 35, \"pages_found\": [35], \"message\": \"verbatim on page 35 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E335] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 36, \"pages_found\": [36], \"message\": \"verbatim on page 36 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E341] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 36, \"pages_found\": [36], \"message\": \"verbatim on page 36 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E338] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 36, \"pages_found\": [36], \"message\": \"verbatim on page 36 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E345] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E333] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E330] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E349] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E352] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 88, \"pages_found\": [61, 88], \"message\": \"verbatim on page 88 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E351] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 61, \"pages_found\": [61], \"message\": \"verbatim on page 61 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 567,
+   "text": "[E355] {\"query\": \"Note 15 how operating segments are determined Google Services Google Cloud Other Bets revenues generated description change in segment definition\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2025, \"section\": \"8\"}, \"hits\": [\"p. 87-88 (Item 8)\", \"p. 88-89 (Item 8)\", \"p. 54-55 (Item 8)\", \"p. 86-88 (Item 8)\", \"p. 61-62 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 81,
+   "text": "Retrying the one failed quotation and verifying the Note 15 segment descriptions.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "approach, which spans AI-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring AI to billions of people, developers, and enterprises."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 87,
+      "quote": "Google Services includes products and services such as ads, Android, Chrome, devices, Google Maps, Google Play, Search, and YouTube."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 87,
+      "quote": "Google Cloud includes infrastructure and platform services, applications, and other services for enterprise customers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 87,
+      "quote": "We report our segment results as Google Services, Google Cloud, and Other Bets:"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 61,
+      "quote": "Google Search & other | 175,033 | 198,084 | 224,532"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 61,
+      "quote": "YouTube ads | 31,510 | 36,147 | 40,367"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2025,
+      "page": 88,
+      "quote": "Other Bets | 1,527 | 1,648 | 1,537"
+     }
+    }
+   ],
+   "reasoning_chars": 1111
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E364] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E360] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 87, \"pages_found\": [87], \"message\": \"verbatim on page 87 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E366] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 87, \"pages_found\": [87], \"message\": \"verbatim on page 87 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E361] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 87, \"pages_found\": [38, 87], \"message\": \"verbatim on page 87 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E362] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 61, \"pages_found\": [61], \"message\": \"verbatim on page 61 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E363] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 61, \"pages_found\": [61], \"message\": \"verbatim on page 61 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 201,
+   "text": "[E365] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2025, \"page\": 88, \"pages_found\": [61, 88], \"message\": \"verbatim on page 88 of the GOOGL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/googl_fy2025_filing_notes.md",
+      "content": "# Alphabet Inc. (GOOGL) FY2025 10-K — filing notes\n\nAll quotations below were confirmed verbatim by verify_quote on the page cited; the bracketed id is the evidence id of that verification call. Only GOOGL FY2025 10-K excerpts were used. No outside facts, ratings, price targets or forecasts.\n\n## 1. Strategy and AI / machine learning\n\n- Alphabet describes its founding approach as building search and then becoming AI-first, with AI framed as the organizing strategy of the company. \"It led us to be a pioneer in the development of artificial intelligence (AI) and, since 2016, be an AI-first company.\" (GOOGL FY2025 10-K, p. 4) [E109]\n- Management frames AI as a platform shift and states an ambition to build leading, safe AI through a full-stack approach. \"We believe AI is a profound platform shift that can bring meaningful and positive change to people and societies across the world, and to our business.\" (GOOGL FY2025 10-K, p. 5) [E108]\n- The filing states R&D investment supporting these efforts over five years. \"have invested more than $200 billion in research and development in the last five years in support of these efforts\" (GOOGL FY2025 10-K, p. 4) [E107]\n- The full-stack AI strategy spans infrastructure, research and product distribution. \"approach, which spans AI-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring AI to billions of people, developers, and enterprises.\" (GOOGL FY2025 10-K, p. 5) [E364]\n- Models are described as a lead product of that research. \"Over the last decade, our research teams have pushed the boundaries of AI forward, which is displayed through Gemini 3, our most intelligent AI model yet.\" (GOOGL FY2025 10-K, p. 5) [E340]\n- AI compute is offered to customers through GPUs and Alphabet's own TPUs. \"Our technical infrastructure allows us to use and offer our customers a range of AI accelerator options, including specialized Graphics Processing Units (GPUs) and our own custom-built Tensor Processing Units (TPUs)\" (GOOGL FY2025 10-K, p. 5) [E347]\n- R&D expense growth in 2025 was attributed mainly to employee compensation and depreciation. \"Research and development expenses increased $11.8 billion from 2024 to 2025, primarily driven by increases in employee compensation expenses of $6.9 billion and depreciation expense of $2.4 billion.\" (GOOGL FY2025 10-K, p. 38) [E117]\n- The filing states that shared AI research costs sit outside the segments. \"Alphabet-level activities primarily reflect expenses related to our shared AI research and development.\" (GOOGL FY2025 10-K, p. 38) [E345]\n\n## 2. Capital expenditure and investment\n\n- The filing states capital expenditures spend for both years in MD&A liquidity. \"During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively.\" (GOOGL FY2025 10-K, p. 41) [E110]\n- MD&A restates the 2025 figure and says it mainly funded technical infrastructure. \"Capital expenditures, which primarily reflected investments in technical infrastructure, were $91.4 billion for the year ended December 31, 2025.\" (GOOGL FY2025 10-K, p. 35) [E344]\n- The stated driver of infrastructure investment is AI demand. \"We continue to invest in capital expenditures as we scale our technical infrastructure, in particular for AI, to meet the demand of our users and enterprise customers and to support research internally.\" (GOOGL FY2025 10-K, p. 30) [E111]\n- Management guides to a significant further increase in 2026 infrastructure investment. \"In 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers.\" (GOOGL FY2025 10-K, p. 41) [E112]\n- The filing states the size of related commitments. \"As of December 31, 2025, the total for these commitments was $149.1 billion, of which $113.0 billion was short-term, mostly related to technical infrastructure and inventory orders.\" (GOOGL FY2025 10-K, p. 43) [E113]\n- The filing states two 2025 acquisition agreements in cloud security and data-center/energy infrastructure. \"In 2025, we entered into definitive agreements to acquire Wiz, a leading cloud security platform, for $32.0 billion, and Intersect, a provider of data center and energy infrastructure solutions, for $4.8 billion in cash plus the assumption of debt.\" (GOOGL FY2025 10-K, p. 35) [E348]\n- Segment operating income changes also reflect technical infrastructure usage costs (see Google Cloud finding below). \"The increase in operating income was primarily driven by an increase in revenues, partially offset by increases in usage costs for technical infrastructure and employee compensation expenses.\" (GOOGL FY2025 10-K, p. 39) [E330]\n\n## 3. What drove revenue change by reportable segment (MD&A)\n\n- Total 2025 revenue growth is attributed in MD&A to Google Services and Google Cloud. \"Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google Services revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%.\" (GOOGL FY2025 10-K, p. 35) [E114]\n- Google Services: the filing states the drivers of Search & other growth. \"The overall growth was driven by interrelated factors including increases in search queries resulting from growth in user adoption and usage on mobile devices; growth in advertiser spending; and improvements we have made in ad formats and delivery.\" (GOOGL FY2025 10-K, p. 36) [E335]\n- Google Services, subscriptions/platforms/devices, and YouTube ads growth were attributed to subscriptions and to advertising spending. \"Google subscriptions, platforms, and devices revenues increased $7.7 billion from 2024 to 2025. The growth was primarily driven by an increase in subscriptions revenues.\" (GOOGL FY2025 10-K, p. 37) [E115]\n- YouTube ads growth was attributed to direct response and brand advertising. \"The growth was driven by our direct response advertising products followed by our brand advertising products, both of which benefited from increased spending by our advertisers.\" (GOOGL FY2025 10-K, p. 36) [E338]\n- Google Network was the declining line, attributed to AdSense. \"Google Network revenues decreased $567 million from 2024 to 2025, primarily due to a decrease in AdSense revenues, partially offset by an increase in AdMob revenues.\" (GOOGL FY2025 10-K, p. 36) [E341]\n- Google Cloud revenue growth was attributed to Google Cloud Platform infrastructure and platform services. \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services.\" (GOOGL FY2025 10-K, p. 37) [E116]\n- Google Services operating income rose, with legal and other matters, TAC and content acquisition costs partly offsetting revenues. \"The increase in operating income was primarily driven by an increase in revenues, partially offset by an increase in expenses related to legal and other matters, TAC, and content acquisition costs.\" (GOOGL FY2025 10-K, p. 39) [E333]\n- Google Cloud operating income rose, partly offset by technical infrastructure usage costs. \"Google Cloud operating income increased $7.8 billion from 2024 to 2025. The increase in operating income was primarily driven by an increase in revenues, partially offset by increases in usage costs for technical infrastructure and employee compensation expenses.\" (GOOGL FY2025 10-K, p. 39) [E330]\n- Other Bets' operating loss widened, attributed largely to a Waymo-related compensation charge. \"Other Bets operating loss increased $3.1 billion from 2024 to 2025. The increase in operating loss was primarily driven by an increase in employee compensation expenses largely due to an increase in a valuation-based compensation charge related to Waymo.\" (GOOGL FY2025 10-K, p. 39) [E349]\n- Segment revenue figures as presented in the filing: Google Services total (2023, 2024, 2025) shown as \"Google Services total | 272,543 | 304,930 | 342,721\" (GOOGL FY2025 10-K, p. 61) [E351] and Google Cloud shown as \"Google Cloud | 33,088 | 43,229 | 58,705\" (GOOGL FY2025 10-K, p. 88) [E352]; Other Bets shown as \"Other Bets | 1,527 | 1,648 | 1,537\" (GOOGL FY2025 10-K, p. 88) [E365]. Product-line figures from the revenue disaggregation note: \"Google Search & other | 175,033 | 198,084 | 224,532\" (GOOGL FY2025 10-K, p. 61) [E362] and \"YouTube ads | 31,510 | 36,147 | 40,367\" (GOOGL FY2025 10-K, p. 61) [E363]. Amounts are as printed in the filing tables; no computation performed.\n\n## 4. Segment definitions / descriptions as stated in the filing\n\n- Item 1 states the two Google segments plus Other Bets. \"For reporting purposes Google comprises two segments: Google Services and Google Cloud.\" (GOOGL FY2025 10-K, p. 5) [E332] and \"We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets.\" (GOOGL FY2025 10-K, p. 4) [E106]\n- Google Services is defined by advertising and its properties. \"Google Services generates revenues primarily by delivering both performance and brand advertising that appears on Google Search & other properties, YouTube, and Google Network partners' properties\" (GOOGL FY2025 10-K, p. 6) [E337]\n- Google Cloud is defined by consumption-based fees and subscriptions. \"Through our Google Cloud Platform and Google Workspace offerings, Google Cloud generates revenues primarily from consumption-based fees and subscriptions for infrastructure, platform, applications, and other cloud services.\" (GOOGL FY2025 10-K, p. 6) [E342]\n- The segment note (Note 15) lists the same three reporting units. \"We report our segment results as Google Services, Google Cloud, and Other Bets:\" (GOOGL FY2025 10-K, p. 87) [E361]\n- Note 15 describes Google Services' product scope. \"Google Services includes products and services such as ads, Android, Chrome, devices, Google Maps, Google Play, Search, and YouTube.\" (GOOGL FY2025 10-K, p. 87) [E360]\n- Note 15 describes Google Cloud's scope. \"Google Cloud includes infrastructure and platform services, applications, and other services for enterprise customers.\" (GOOGL FY2025 10-K, p. 87) [E366]\n- Note 15 describes Other Bets as aggregating several smaller operating segments. \"Other Bets is a combination of multiple operating segments that are not individually material.\" (GOOGL FY2025 10-K, p. 88) [E243] and \"Revenues from Other Bets are generated primarily from the sale of autonomous transportation services and internet services.\" (GOOGL FY2025 10-K, p. 88) [E248]\n- Note 15 identifies the costs not allocated to segments. \"certain AI-focused shared research and development activities, including employee compensation expenses and technical infrastructure usage costs associated with the development of our general AI models\" (GOOGL FY2025 10-K, p. 88) [E241]\n- Change in segment definition: not found in this filing — no statement of a change in, or recasting of, the segment definitions was retrieved in the searches performed; the descriptions above are presented as current definitions.\n\n## 5. Risks stated in Item 1A (Risk Factors)\n\n- AI product risk: the filing says evolving AI products can create content, IP, privacy and other harms. \"Our evolving AI-enabled products and services may give rise to risks related to harmful content, inaccuracies, discrimination, intellectual property infringement or misappropriation, violation of rights of publicity, defamation, data privacy, cybersecurity, minor protection, and other issues.\" (GOOGL FY2025 10-K, p. 15) [E246]\n- Investment/return risk: new strategies and investments may not pay off. \"Our investments ultimately may not be commercially viable or may not result in an adequate return of capital and, in pursuing new strategies, we may incur unanticipated liabilities.\" (GOOGL FY2025 10-K, p. 10) [E242]\n- Advertising concentration risk. \"We generated more than 70% of total revenues from online advertising in 2025.\" (GOOGL FY2025 10-K, p. 10) [E240]\n- Infrastructure build-out constraints: availability of power, water and land. \"Our ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and land.\" (GOOGL FY2025 10-K, p. 13) [E247]\n- Supply risk: limited qualified suppliers, particularly for specialized AI chips. \"manufacturing and supply of servers and network equipment for our technical infrastructure, particularly for specialized AI chips, is limited to a small number of qualified suppliers\" (GOOGL FY2025 10-K, p. 13) [E244]\n- Antitrust/regulatory risk: pending lawsuits about advertising, Search and Android. \"The US Department of Justice (DOJ), various states, and other plaintiffs have filed, and may continue to file in the future, several antitrust lawsuits about aspects of our business, including our advertising technologies and practices\" (GOOGL FY2025 10-K, p. 20) [E245]\n\n## Not obtained / limitations\n\n- No statement of a change in reportable segment definitions was found in this filing (searched Item 1, Item 7 and Note 15).\n- A full-stack AI sentence beginning \"We aim to build the most advanced, safe, and responsible AI...\" did not verify verbatim as typed; only the verified fragment E364 above is quoted.\n- Detailed risk-factor wording on competition from AI rivals and on energy/power purchase costs was not separately verified in the searches performed.\n"
+     }
+    }
+   ],
+   "reasoning_chars": 134
+  },
+  {
+   "role": "tool",
+   "chars": 48,
+   "text": "Updated file /notes/googl_fy2025_filing_notes.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 4384,
+   "text": "Notes written to `/notes/googl_fy2025_filing_notes.md`. Key verified findings:\n\n**Strategy & AI**\n- Alphabet says it has been AI-first since 2016: \"It led us to be a pioneer in the development of artificial intelligence (AI) and, since 2016, be an AI-first company.\" (GOOGL FY2025 10-K, p. 4) [E109]\n- Management calls AI a platform shift: \"We believe AI is a profound platform shift that can bring meaningful and positive change to people and societies across the world, and to our business.\" (GOOGL FY2025 10-K, p. 5) [E108]\n- The filing states R&D spend over five years: \"have invested more than $200 billion in research and development in the last five years in support of these efforts\" (GOOGL FY2025 10-K, p. 4) [E107]\n- Full-stack AI strategy: \"approach, which spans AI-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring AI to billions of people, developers, and enterprises.\" (GOOGL FY2025 10-K, p. 5) [E364]\n\n**Capex & investment**\n- \"During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively.\" (GOOGL FY2025 10-K, p. 41) [E110]\n- Driver: \"We continue to invest in capital expenditures as we scale our technical infrastructure, in particular for AI, to meet the demand of our users and enterprise customers and to support research internally.\" (GOOGL FY2025 10-K, p. 30) [E111]\n- Forward plan: \"In 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers.\" (GOOGL FY2025 10-K, p. 41) [E112]\n- Commitments: \"As of December 31, 2025, the total for these commitments was $149.1 billion, of which $113.0 billion was short-term, mostly related to technical infrastructure and inventory orders.\" (GOOGL FY2025 10-K, p. 43) [E113]\n\n**Segment revenue drivers**\n- Total: \"Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google Services revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%.\" (GOOGL FY2025 10-K, p. 35) [E114]\n- Cloud: \"Google Cloud revenues increased $15.5 billion from 2024 to 2025, primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services.\" (GOOGL FY2025 10-K, p. 37) [E116]\n- Services mix: \"Google subscriptions, platforms, and devices revenues increased $7.7 billion from 2024 to 2025. The growth was primarily driven by an increase in subscriptions revenues.\" (GOOGL FY2025 10-K, p. 37) [E115]\n- Other Bets' operating loss widened, largely on a Waymo-related compensation charge. \"Other Bets operating loss increased $3.1 billion from 2024 to 2025.\" (GOOGL FY2025 10-K, p. 39) [E349]\n- Segment figures: \"Google Cloud | 33,088 | 43,229 | 58,705\" (GOOGL FY2025 10-K, p. 88) [E352]; \"Google Services total | 272,543 | 304,930 | 342,721\" (GOOGL FY2025 10-K, p. 61) [E351].\n\n**Segment definitions**\n- \"Google Services includes products and services such as ads, Android, Chrome, devices, Google Maps, Google Play, Search, and YouTube.\" (GOOGL FY2025 10-K, p. 87) [E360]; \"Google Cloud includes infrastructure and platform services, applications, and other services for enterprise customers.\" (GOOGL FY2025 10-K, p. 87) [E366]\n- No statement of a change in segment definition was found.\n\n**Risks (Item 1A)**\n- \"Our evolving AI-enabled products and services may give rise to risks related to harmful content, inaccuracies, discrimination, intellectual property infringement or misappropriation, violation of rights of publicity, defamation, data privacy, cybersecurity, minor protection, and other issues.\" (GOOGL FY2025 10-K, p. 15) [E246]\n- \"Our ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and land.\" (GOOGL FY2025 10-K, p. 13) [E247]\n- \"The US Department of Justice (DOJ), various states, and other plaintiffs have filed",
+   "reasoning_chars": 102
+  }
+ ]
+}

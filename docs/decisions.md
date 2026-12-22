@@ -947,3 +947,207 @@ replaces one, it says so.
 - **Why.** The prompt stated "FY2023 to FY2025" and "FY2024 and FY2025
   filings" as literals, and `search_filings` rejected any other year; the
   extended data needs both to change without touching v1.
+
+## D24. The Deep Agent keeps thinking on: a `ChatDeepSeek` subclass passes `reasoning_content` back
+
+- **Question.** Does the LangChain path return `reasoning_content` to
+  DeepSeek between tool steps, as the API requires in thinking mode?
+- **Measured** (`scripts/check_langchain_reasoning.py`, output in
+  `eval/langchain_reasoning_check.txt`; a two-step tool task whose second
+  query needs the first result):
+
+  | case | assistant messages sent with `reasoning_content` | result |
+  |---|---|---|
+  | A. stock `ChatDeepSeek` 1.2.1, thinking on throughout | 0 of 1, 0 of 2 | accepted, answer correct |
+  | B. stock class, first turn without thinking, then thinking on | 0 of 1 | **HTTP 400** |
+  | C. `app.deep.model.DeepSeekChat`, cases A and B | 1 of 1, 2 of 2 | accepted, answer correct |
+
+  The stock class stores the reasoning in `additional_kwargs` and never sends
+  it. The API tolerated that in case A and rejected case B, the same rule
+  that Phase 1 found on the raw API (D19).
+- **Chosen.** `DeepSeekChat(ChatDeepSeek)` overrides `_get_request_payload`
+  and sets `reasoning_content` on every assistant message when thinking is
+  on (the stored reasoning, or `""`). Thinking stays on (`reasoning_effort`
+  high), as for the question-answering agent (D21).
+- **Why not switch thinking off for this path,** as the task allowed: the
+  fix is fifteen lines and is tested offline
+  (`tests/test_deep_model.py`); the fact checker is the agent that gains most
+  from thinking (48,661 of its 52,267 output tokens in the first full run
+  were reasoning, and it found four problems no program found).
+- **Rejected.** `ChatOpenAI` with `base_url` set to DeepSeek: it drops
+  `reasoning_content` on the way in as well, so there is nothing to send back.
+
+## D25. How `create_deep_agent` is assembled: explicit planning, a confined file system, three specialists and nothing else
+
+- **Planning.** deepagents 0.7 does not install the todo tool by default, so
+  `TodoListMiddleware()` is added explicitly. The todo list is state: it is
+  saved to `runs/<run_id>/todos.json` with its history.
+- **File system.** `FilesystemBackend(root_dir=runs/<run_id>, virtual_mode=True)`.
+  Path traversal is refused by the backend. Each agent gets an allow-list of
+  file tools: the lead `ls`, `read_file`, `write_file`; the analyst and the
+  reader `read_file`, `write_file`; the checker `ls`, `read_file`,
+  `write_file`. `execute`, `delete`, `glob`, `grep` and `edit_file` are not
+  offered to anyone. `FilesystemPermission` rules allow writes only to
+  `/report.md` and `/notes/**` (the lead) or `/notes/**` (subagents) and deny
+  reading `/evidence.jsonl`.
+- **Subagents.** Three declarative specs (`financial_analyst`,
+  `filing_reader`, `fact_checker`), each with its own prompt, its own tools
+  and its own middleware. deepagents adds a `general-purpose` subagent with
+  all of the lead's tools unless the harness profile of the model's provider
+  disables it; `register_harness_profile(provider,
+  HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)))`
+  does that, so the lead cannot route around the specialists.
+- **Modes.** `isolated` (default: a subagent starts from the task
+  description alone), `fork` (a subagent inherits the lead's conversation)
+  and `single` (no subagents; the lead has the data tools) exist for the
+  ablations of Phase 4.
+- **Recursion.** `create_deep_agent` sets `recursion_limit` to 9,999; the run
+  passes its own (1,000) and relies on the budgets of D28.
+- **Checked by** `tests/test_deep_agent.py` with a scripted model: the tool
+  list of every agent, that no shell or delete tool is offered, that only
+  the three specialists can be called, that writes outside the run directory
+  and to the evidence log are refused.
+
+## D26. Evidence: every data call is numbered by the wrapper, and figures are rounded in SQL
+
+- **Chosen.** The wrapper around `run_sql`, `search_filings` and
+  `verify_quote` appends each call and its result to
+  `runs/<run_id>/evidence.jsonl` with an id (`E001`, ...), the calling agent
+  and the id of the `task` call it ran in. The tool's reply starts with the
+  id. The report cites `[E###]` after every figure (in a table: the last
+  column) and `"..." (TICKER FYyyyy 10-K, p. N) [E###]` after every
+  quotation.
+- **Rounding in SQL.** The analyst rounds in the query (USD billions and
+  percentages to one decimal, ratios and per-share amounts to two), so a
+  reported figure is literally a value in a logged result row. This is what
+  lets a program check a report: in the first full run all 707 figures were
+  found as displayed in the result they cite.
+- **`verify_quote`** reuses the logic of `scripts/check_quotes.py` (now in
+  `app/deep/quotes.py`; the script imports it and its output on two stored
+  evaluations is byte-identical): at least five consecutive words, verbatim
+  after normalising whitespace, quote marks and dashes, on the cited page.
+  A failed check says where the passage is, or shows the longest run found.
+- **Unchanged.** The two existing tools keep their validation, limits,
+  descriptions and parameter schemas
+  (`tests/test_deep_tools.py::test_wrappers_keep_the_question_answering_tool_descriptions_and_schemas`).
+- **Rejected.** Letting the model number its own sources: ids would be
+  claims. Here an id exists only if a tool ran.
+
+## D27. The lead has no data tools; each subagent has the least it needs
+
+- **Chosen.** The lead plans, delegates, writes and corrects. It learns
+  facts only from the final replies of subagents and from their notes files.
+  `financial_analyst` has `run_sql`; `filing_reader` has `search_filings` and
+  `verify_quote` and reads one filing per call; `fact_checker` has
+  `check_report`, `get_evidence`, `run_sql` and `verify_quote`.
+- **Why.** The lead's context is what every later step pays for. In the
+  first full run the ten subagent calls consumed 1.5 million tokens and
+  returned 49,000 characters to the lead.
+- **Fixed table layouts.** The prompts fix the column headers of the company
+  tables and the row names of the comparison table, so reports of different
+  runs and datasets can be compared cell by cell. The first trial ignored a
+  softer wording; "copy them exactly, do not add, drop or rename columns"
+  was followed in the next run.
+- **One company.** A report on one company has no comparison section, and
+  the prompts forbid querying companies outside the scope (the first trial,
+  on Apple alone, compared it with the other two companies in the database).
+
+## D28. Budgets in one middleware of our own; a budget that runs out forces a wrap-up
+
+- **Limits** (`app/deep/limits.py`): 6,000,000 tokens and 45 minutes per run,
+  40 `task` calls, model calls per agent (lead 50, reader 12, analyst 14,
+  checker 22), recursion limit 1,000.
+- **Behaviour.** Before every model call `RunMiddleware` checks the run and
+  the agent's own cap. On the last allowed call, or when the run is
+  exhausted, it appends a wrap-up instruction and sets `tool_choice="none"`,
+  so the agent must answer from what it has (the D8 forced final answer,
+  now per agent). A `task` call beyond the cap or after exhaustion is
+  refused with a message; a subagent that raises becomes a message to the
+  lead. If the lead was cut short, or a subagent result is missing, the
+  report starts with `> **INCOMPLETE REPORT.**` and the reason.
+- **Metering.** The same middleware records tokens (cache hits and misses
+  apart), cost, model time and tool calls per agent and per `task` call
+  (`usage.json`), and a compact transcript of every agent.
+- **Why not LangChain's `ModelCallLimitMiddleware` and
+  `ToolCallLimitMiddleware`.** They end the run or return an error at the
+  limit. The requirement here is different: finish with the evidence in
+  hand and say that the report is incomplete.
+- **Insufficient balance** (HTTP 402) is re-raised as `InsufficientBalance`
+  and stops the run; the partial report is kept and marked.
+
+## D29. Context is the budget: excerpts are shown once, the evidence log is not readable, corrections go in one call
+
+The first trial run (Apple only) used **5,562,167 tokens**, almost the whole
+allowance of a three-company run. Where they went, and what changed:
+
+| agent | first trial | cause | change | after |
+|---|---|---|---|---|
+| `filing_reader`, one filing | 864,280 and 1,040,139 tokens, 14 and 16 calls | every call re-sent all earlier search excerpts (about 6,500 tokens each) | `SearchWindowMiddleware`: the excerpts of a search are in the request of the next model call only; later requests carry a stub with the query and pages. The reader verifies what it wants to keep in that turn. | 135,844 to 192,674 tokens, 6 or 7 calls |
+| `fact_checker` | 2,020,205 tokens, then 1,213,140 in a second round | it paged through `evidence.jsonl` (764 KB) with `read_file`, 67 reads | the log is not readable; `get_evidence(ids)` returns a compact record; `check_report` does the mechanical checking | 152,111 tokens on the same draft; 510,457 on the three-company draft |
+| lead | 297,549 tokens, 14 calls | none at that size | see below | |
+
+- The three-company run after these changes used **3,213,315 tokens** in 100
+  model calls and 6.6 minutes.
+- **The lead** was then the largest consumer (1,204,164 tokens in 22 calls):
+  four calls only updated the todo list, and eight corrections took eight
+  calls, because deepagents refuses parallel `edit_file` calls on one file.
+  Now the todo list is updated in the same turn as another tool call, and
+  `revise_report(edits)` applies all corrections in one call.
+- **Money and tokens are different budgets on DeepSeek.** A cache hit costs
+  one fiftieth of a miss, so re-sending a long prefix is nearly free in
+  money and still counts as tokens. The search window lowers tokens by a
+  factor of six and leaves the reader's cost almost unchanged (CNY 0.30 and
+  0.34 before, 0.27 to 0.37 after, at peak prices): cost is the excerpts
+  seen once and the output.
+- **Rejected.** LangChain's `ContextEditingMiddleware`: it clears by a token
+  threshold with a moving window, so which excerpt disappears depends on
+  sizes; the reader needs a rule it can plan around ("you see it once").
+  deepagents' summarisation does not trigger at all here: it starts at 85%
+  of a 1,048,576-token window.
+
+## D30. The deterministic checks run inside the loop, and they are not the evaluation's only measure
+
+- **Chosen.** `app/deep/checks.py` checks a draft without a model: every
+  figure against the evidence it cites (the value as displayed, or two values
+  of one row or one column giving it by a difference, sum, ratio, share or
+  growth rate, or an amount inside a cited verified quotation), every
+  quotation verbatim on its cited page with the id of a verified check,
+  every cited SQL statement run again, the headings, and wording that reads
+  like advice. The same code is a tool (`check_report`), its result is
+  appended to every write of the draft, and it evaluates the finished
+  report.
+- **What it found.** First full run, first draft: 703 of 707 figures
+  supported, 74 of 75 quotations verbatim. The four figures were correct
+  values with the wrong id after them. After one round of corrections:
+  707 of 707 and 75 of 75.
+- **What it cannot find,** and the fact checker did in the same run: a
+  quotation used for something the filing does not say, a limitation that
+  contradicts another section, a reference to a table column that does not
+  exist, a spliced quotation. The checker's prompt therefore starts from
+  `check_report` and spends its calls on meaning.
+- **Consequence for the evaluation.** A high pass rate on these checks is
+  partly by construction. Phase 4 therefore also uses measures the agent
+  never sees: facts from the gold question sets, figures recomputed by code
+  for the new data, agreement between repeated runs, and a rubric judge.
+- **Rejected.** Having the fact checker call `verify_quote` on every
+  quotation and rebuild every table (the first design): 37 repeated
+  verifications and two million tokens to establish what a function
+  establishes in under a second.
+
+## D31. Tracing with MLflow in a local SQLite store; LangSmith is switched off
+
+- **Chosen.** `mlflow.langchain.autolog()` with the tracking URI
+  `sqlite:///mlflow.db` in the project root (git-ignored). One report run is
+  one MLflow run and one trace. `LANGSMITH_TRACING` and
+  `LANGCHAIN_TRACING_V2` are set to `false` in `app/deep/agent.py` before
+  LangChain is imported; MLflow's own telemetry is disabled by environment
+  variables in the entry point.
+- **Checked.** The trace of the first full run has 1,119 spans (100 model
+  calls, 435 tool calls, 584 chains) and is five levels deep: the run, the
+  lead's model and tool nodes, the `task` tool, the subagent, its model and
+  tool calls. Open it with `mlflow ui --backend-store-uri sqlite:///mlflow.db`
+  (experiment `deep_agent_reports`, tab Traces).
+- **Also kept outside MLflow,** because a trace store is not a deliverable:
+  `runs/<run_id>/usage.json`, `todos.json`, `transcripts/`, `checks.json` and
+  `run.json`.
+- **Cost.** About 50 MB of SQLite per report run.

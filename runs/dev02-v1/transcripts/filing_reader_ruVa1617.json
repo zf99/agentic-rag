@@ -1,0 +1,666 @@
+{
+ "agent": "filing_reader",
+ "task": "call_06_ET_2PlzYqag5NBh2yFkruVa1617",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 1366,
+   "text": "Filing reader task: read ONE filing — Microsoft (MSFT) FY2024 10-K only. No outside knowledge, no other filings.\n\nReturn verified quotations only (verbatim, with page number and the id of the verification call that returned verified), covering:\n1. Management's statements on strategy and on AI / machine learning / artificial intelligence (Item 1 / Business, Item 7 MD&A).\n2. Capital expenditure and other investment: capital expenditures, property/plant/equipment purchases, R&D spending, infrastructure, and any stated plans or drivers (Item 7).\n3. What drove revenue change by reportable segment year-over-year (MD&A segment discussion).\n4. Segment definitions/descriptions as stated in the filing (Item 1 and the segment note), including any change in segment definition.\n5. Risks stated by the company in Item 1A (Risk Factors) — give me two or three, with verbatim quotations.\n\nFor each quotation give: the exact verbatim text, the page number, the filing (MSFT FY2024 10-K), and the verification evidence id. Also give the id/evidence reference for segment revenue figures you quote from the filing.\n\nWrite detailed notes to /notes/msft_fy2024_filing_notes.md (quotation, page, id, and context for each).\n\nDo not paraphrase inside quotation marks. Do not give any rating, price target, forecast or outside fact. State explicitly anything you could not obtain."
+  },
+  {
+   "role": "ai",
+   "chars": 85,
+   "text": "I'll start with a first round of searches covering strategy, AI, capex, and segments.",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "our strategy and ambitions, what we focus on, cloud and AI platform",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "1",
+      "purpose": "Management strategy statements and AI description in Business section"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "AI opportunity, artificial intelligence, Copilot, investing in AI infrastructure and talent",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "MD&A statements on AI opportunity and investment"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures including finance leases, property and equipment, cloud and AI infrastructure",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Capex amounts, drivers and expectations in MD&A liquidity and capital resources"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "reportable segments Productivity and Business Processes, Intelligent Cloud, More Personal Computing descriptions",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "1",
+      "purpose": "Segment definitions in Item 1"
+     }
+    }
+   ],
+   "reasoning_chars": 154
+  },
+  {
+   "role": "tool",
+   "chars": 482,
+   "text": "[E024] {\"query\": \"our strategy and ambitions, what we focus on, cloud and AI platform\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [\"p. 3-4 (Item 1)\", \"p. 14-15 (Item 1)\", \"p. 4-5 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 11-12 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 512,
+   "text": "[E022] {\"query\": \"AI opportunity, artificial intelligence, Copilot, investing in AI infrastructure and talent\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 39-41 (Item 7)\", \"p. 39-40 (Item 7)\", \"p. 43-45 (Item 7)\", \"p. 40-41 (Item 7)\", \"p. 47-48 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 519,
+   "text": "[E030] {\"query\": \"capital expenditures including finance leases, property and equipment, cloud and AI infrastructure\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 50-51 (Item 7)\", \"p. 49-51 (Item 7)\", \"p. 39-41 (Item 7)\", \"p. 48-50 (Item 7)\", \"p. 43-45 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 528,
+   "text": "[E036] {\"query\": \"reportable segments Productivity and Business Processes, Intelligent Cloud, More Personal Computing descriptions\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [\"p. 8-9 (Item 1)\", \"p. 11-12 (Item 1)\", \"p. 3-4 (Item 1)\", \"p. 10-11 (Item 1)\", \"p. 9-10 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 77,
+   "text": "Now I'll verify round-1 passages and start round 2 searches in the same turn.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 3,
+      "quote": "Microsoft is a technology company committed to making digital technology and artificial intelligence (“AI”) available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 4,
+      "quote": "We have entered a new age of AI that will fundamentally transform productivity for every individual, organization, and industry on earth, while helping us address some of our most pressing challenges."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 50,
+      "quote": "We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 49,
+      "quote": "Cash used in investing increased $74.3 billion to $97.0 billion for fiscal year 2024, primarily due to a $67.5 billion increase in cash used for acquisitions of companies, net of cash acquired, and purchases of intangible and other assets and a $16.4 billion increase in additions to property and equipment."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 44,
+      "quote": "Server products and cloud services revenue increased $17.8 billion or 22% driven by Azure and other cloud services. Azure and other cloud services revenue grew 30% driven by growth in our consumption-based services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 9,
+      "quote": "We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors our AI products and services may be flawed, AI development and deployment risks, reputational or competitive harm",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "Risk factors on AI products and services"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "intense competition, competitors developing new software, datacenter capacity, availability of land, energy, GPUs and components",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "Risk factors on competition, supply, and datacenter capacity"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "research and development expenses increased, additions to property and equipment",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "R&D spending and property/equipment additions amounts in MD&A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Note 19 Segment Information and Geographic Data, segment revenue and operating income, reclassified prior year segment amounts",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "8",
+      "purpose": "Segment note definitions and any change in segment presentation"
+     }
+    }
+   ],
+   "reasoning_chars": 1834
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E048] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 3, \"pages_found\": [3, 39], \"message\": \"verbatim on page 3 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E047] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E049] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 50, \"pages_found\": [50], \"message\": \"verbatim on page 50 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E046] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 49, \"pages_found\": [49], \"message\": \"verbatim on page 49 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E045] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E050] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 553,
+   "text": "[E052] {\"query\": \"risk factors our AI products and services may be flawed, AI development and deployment risks, reputational or competitive harm\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [\"p. 27-28 (Item 1A)\", \"p. 32-33 (Item 1A)\", \"p. 22-23 (Item 1A)\", \"p. 27-28 (Item 1A)\", \"p. 26-27 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 555,
+   "text": "[E054] {\"query\": \"intense competition, competitors developing new software, datacenter capacity, availability of land, energy, GPUs and components\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [\"p. 27-28 (Item 1A)\", \"p. 21-22 (Item 1A)\", \"p. 20-21 (Item 1A)\", \"p. 28-29 (Item 1A)\", \"p. 22-23 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 501,
+   "text": "[E051] {\"query\": \"research and development expenses increased, additions to property and equipment\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 44-46 (Item 7)\", \"p. 49-51 (Item 7)\", \"p. 50-51 (Item 7)\", \"p. 51-52 (Item 7)\", \"p. 48-50 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 547,
+   "text": "[E053] {\"query\": \"Note 19 Segment Information and Geographic Data, segment revenue and operating income, reclassified prior year segment amounts\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"8\"}, \"hits\": [\"p. 91-92 (Item 8)\", \"p. 90-91 (Item 8)\", \"p. 82-83 (Item 8)\", \"p. 89-90 (Item 8)\", \"p. 60-61 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 78,
+   "text": "Now I'll verify round-2 passages and launch round 3 searches in the same turn.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or contain biased information. Content generated by AI systems may be offensive, illegal, inaccurate, or otherwise harmful."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 22,
+      "quote": "We are investing in artificial intelligence (“AI”) across the entire company and infusing generative AI capabilities into our consumer and commercial offerings. We expect AI technology and services to be a highly competitive and rapidly evolving market, and new competitors continue to enter the market."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 28,
+      "quote": "Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 50,
+      "quote": "Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 45,
+      "quote": "Research and development expenses increased $2.3 billion or 9% driven by Gaming, with 7 points of growth from the Activision Blizzard acquisition, and investments in cloud engineering."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 90,
+      "quote": "During the periods presented, we reported our financial performance based on the following segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 92,
+      "quote": "We have recast certain prior period amounts to conform to the way we internally manage and monitor our business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 91,
+      "quote": "Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that can power modern business and developers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 50,
+      "quote": "Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Productivity and Business Processes revenue increased Office Commercial products and cloud services Office 365 Commercial seats LinkedIn",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Drivers of Productivity and Business Processes revenue change"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Intelligent Cloud revenue increased Server products and cloud services Azure Enterprise and partner services",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Drivers of Intelligent Cloud revenue change"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Microsoft Cloud revenue increased driven by Azure and other cloud services, AI, Copilot demand",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "MD&A discussion of cloud and AI demand driving revenue"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "additions to property and equipment cash flows from investing activities",
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "section": "8",
+      "purpose": "Cash flow statement additions to property and equipment figure"
+     }
+    }
+   ],
+   "reasoning_chars": 7096
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E158] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E160] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 22, \"pages_found\": [22], \"message\": \"verbatim on page 22 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E164] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 28, \"pages_found\": [28], \"message\": \"verbatim on page 28 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E165] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 50, \"pages_found\": [50], \"message\": \"verbatim on page 50 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E159] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E161] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 90, \"pages_found\": [90], \"message\": \"verbatim on page 90 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E162] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 92, \"pages_found\": [92], \"message\": \"verbatim on page 92 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E163] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 91, \"pages_found\": [11, 91], \"message\": \"verbatim on page 91 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E166] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 50, \"pages_found\": [50], \"message\": \"verbatim on page 50 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 557,
+   "text": "[E168] {\"query\": \"Productivity and Business Processes revenue increased Office Commercial products and cloud services Office 365 Commercial seats LinkedIn\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 41-42 (Item 7)\", \"p. 40-41 (Item 7)\", \"p. 43-45 (Item 7)\", \"p. 42-43 (Item 7)\", \"p. 39-40 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 529,
+   "text": "[E170] {\"query\": \"Intelligent Cloud revenue increased Server products and cloud services Azure Enterprise and partner services\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 43-45 (Item 7)\", \"p. 42-43 (Item 7)\", \"p. 40-41 (Item 7)\", \"p. 41-42 (Item 7)\", \"p. 39-41 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 515,
+   "text": "[E167] {\"query\": \"Microsoft Cloud revenue increased driven by Azure and other cloud services, AI, Copilot demand\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [\"p. 42-43 (Item 7)\", \"p. 43-45 (Item 7)\", \"p. 41-42 (Item 7)\", \"p. 39-40 (Item 7)\", \"p. 44-46 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 493,
+   "text": "[E169] {\"query\": \"additions to property and equipment cash flows from investing activities\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2024, \"section\": \"8\"}, \"hits\": [\"p. 57-58 (Item 8)\", \"p. 65-66 (Item 8)\", \"p. 56-57 (Item 8)\", \"p. 83-85 (Item 8)\", \"p. 73-75 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 49,
+   "text": "Final verification round on the round-3 passages.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 43,
+      "quote": "Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 44,
+      "quote": "Revenue increased $8.5 billion or 12%."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 44,
+      "quote": "Office Commercial products and cloud services revenue increased $5.8 billion or 14%. Office 365 Commercial revenue grew 16% with seat growth of 7%, driven by small and medium business and frontline worker offerings, as well as growth in revenue per user."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 44,
+      "quote": "Revenue increased $17.5 billion or 20%."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 45,
+      "quote": "Revenue increased $7.3 billion or 13%."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 45,
+      "quote": "Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and services. Xbox content and services revenue increased 50% driven by 44 points of net impact from the Activision Blizzard acquisition."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 75,
+      "quote": "As of June 30, 2024, we have committed $35.4 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 39,
+      "quote": "We create platforms and tools, powered by AI, that deliver innovative solutions that meet the evolving needs of our customers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 40,
+      "quote": "The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 40,
+      "quote": "We continue to identify and evaluate opportunities to expand our datacenter locations and increase our server capacity to meet the evolving needs of our customers, particularly given the growing demand for AI services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 43,
+      "quote": "Productivity and Business Processes | 77,728 | 69,274 | 12%"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 58,
+      "quote": "Additions to property and equipment (44,477 ) (28,107 ) (23,886 )"
+     }
+    }
+   ],
+   "reasoning_chars": 10410
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E271] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 43, \"pages_found\": [43], \"message\": \"verbatim on page 43 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E280] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E275] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E276] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E272] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E281] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E279] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 75, \"pages_found\": [75], \"message\": \"verbatim on page 75 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E274] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 39, \"pages_found\": [3, 39], \"message\": \"verbatim on page 39 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E273] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 40, \"pages_found\": [40], \"message\": \"verbatim on page 40 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 203,
+   "text": "[E278] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 40, \"pages_found\": [14, 28, 40], \"message\": \"verbatim on page 40 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E277] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 43, \"pages_found\": [43], \"message\": \"verbatim on page 43 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E282] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 58, \"pages_found\": [58], \"message\": \"verbatim on page 58 of the MSFT FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/msft_fy2024_filing_notes.md",
+      "content": "# MSFT FY2024 10-K — Filing Notes\n\nSource: Microsoft Corporation Form 10-K for fiscal year ended June 30, 2024 (MSFT FY2024 10-K).\nAll quotations below were verified verbatim with verify_quote; the bracketed id is the evidence id of the verification call that returned verified = true. Nothing outside the filing excerpts is used. No ratings, targets or forecasts are given.\n\n## 1. Strategy and AI (Item 1 / Business, Item 7 MD&A)\n\n- The company frames its mission as making digital technology and AI broadly available, responsibly, to empower every person and organization.\n  \"Microsoft is a technology company committed to making digital technology and artificial intelligence (“AI”) available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more.\" (MSFT FY2024 10-K, p. 3) [E048]\n- Management characterizes the current period as a new AI age that it expects to transform productivity across every individual, organization and industry.\n  \"We have entered a new age of AI that will fundamentally transform productivity for every individual, organization, and industry on earth, while helping us address some of our most pressing challenges.\" (MSFT FY2024 10-K, p. 4) [E047]\n- In the MD&A overview the company describes its offerings as AI-powered platforms and tools aimed at customer needs.\n  \"We create platforms and tools, powered by AI, that deliver innovative solutions that meet the evolving needs of our customers.\" (MSFT FY2024 10-K, p. 39) [E274]\n- Management states that its cloud and AI infrastructure investment raises operating costs and may reduce operating margins.\n  \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2024 10-K, p. 40) [E273]\n- The company says it is expanding datacenter locations and server capacity specifically because of growing demand for AI services.\n  \"We continue to identify and evaluate opportunities to expand our datacenter locations and increase our server capacity to meet the evolving needs of our customers, particularly given the growing demand for AI services.\" (MSFT FY2024 10-K, p. 40) [E278]\n- In Risk Factors the company says it is investing in AI across the entire company and infusing generative AI capabilities into consumer and commercial offerings, while expecting AI to be a highly competitive and rapidly evolving market.\n  \"We are investing in artificial intelligence (“AI”) across the entire company and infusing generative AI capabilities into our consumer and commercial offerings. We expect AI technology and services to be a highly competitive and rapidly evolving market, and new competitors continue to enter the market.\" (MSFT FY2024 10-K, p. 22) [E160]\n\n## 2. Capital expenditure and other investment (Item 7; notes)\n\n- The filing states that cash used in investing rose on acquisitions and intangibles plus a $16.4 billion increase in additions to property and equipment.\n  \"Cash used in investing increased $74.3 billion to $97.0 billion for fiscal year 2024, primarily due to a $67.5 billion increase in cash used for acquisitions of companies, net of cash acquired, and purchases of intangible and other assets and a $16.4 billion increase in additions to property and equipment.\" (MSFT FY2024 10-K, p. 49) [E046]\n- The cash flow statement row for additions to property and equipment (three fiscal years shown in the filing's table) reads as stated by the filing:\n  \"Additions to property and equipment (44,477 ) (28,107 ) (23,886 )\" (MSFT FY2024 10-K, p. 58) [E282]\n- Management expects capital expenditures to rise in coming years to support cloud growth and AI infrastructure and training.\n  \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2024 10-K, p. 50) [E049]\n- The company says property and equipment additions will continue, including new facilities, datacenters and computer systems for R&D, sales and marketing, support and administrative staff.\n  \"Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff.\" (MSFT FY2024 10-K, p. 50) [E166]\n- Purchase commitments are described as primarily datacenter-related.\n  \"Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above.\" (MSFT FY2024 10-K, p. 50) [E165]\n- The notes state a construction commitment amount, primarily for datacenters.\n  \"As of June 30, 2024, we have committed $35.4 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2024 10-K, p. 75) [E279]\n- Research and development expense growth in the year is attributed to Gaming (including the Activision Blizzard acquisition) and cloud engineering investment.\n  \"Research and development expenses increased $2.3 billion or 9% driven by Gaming, with 7 points of growth from the Activision Blizzard acquisition, and investments in cloud engineering.\" (MSFT FY2024 10-K, p. 45) [E159]\n\nNot obtained: no specific dollar amount of planned future capital expenditures was verified (the filing's expectation statement quoted above is qualitative); no verified quotation of total capital expenditures presented as a single MD&A figure (the cash flow statement line is quoted instead).\n\n## 3. What drove revenue change by reportable segment (Item 7)\n\n- Total revenue growth was described as driven by growth in each of the three segments: Intelligent Cloud by Azure, Productivity and Business Processes by Office 365 Commercial, More Personal Computing by Gaming.\n  \"Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming.\" (MSFT FY2024 10-K, p. 43) [E271]\n- Segment revenue figures quoted from the MD&A segment table (Productivity and Business Processes; revenue, prior-year revenue, growth, as printed in the filing's table row):\n  \"Productivity and Business Processes | 77,728 | 69,274 | 12%\" (MSFT FY2024 10-K, p. 43) [E277]\n- Productivity and Business Processes: the filing states revenue rose $8.5 billion or 12%.\n  \"Revenue increased $8.5 billion or 12%.\" (MSFT FY2024 10-K, p. 44) [E280]\n  Context (same segment, p. 44): Office Commercial products and cloud services revenue increased $5.8 billion or 14%, with Office 365 Commercial revenue growth of 16% on 7% seat growth, driven by small and medium business and frontline worker offerings as well as growth in revenue per user.\n  \"Office Commercial products and cloud services revenue increased $5.8 billion or 14%. Office 365 Commercial revenue grew 16% with seat growth of 7%, driven by small and medium business and frontline worker offerings, as well as growth in revenue per user.\" (MSFT FY2024 10-K, p. 44) [E275]\n- Intelligent Cloud: the filing states revenue rose $17.5 billion or 20%, driven by server products and cloud services and Azure.\n  \"Revenue increased $17.5 billion or 20%.\" (MSFT FY2024 10-K, p. 44) [E276]\n  \"Server products and cloud services revenue increased $17.8 billion or 22% driven by Azure and other cloud services. Azure and other cloud services revenue grew 30% driven by growth in our consumption-based services.\" (MSFT FY2024 10-K, p. 44) [E045]\n- More Personal Computing: the filing states revenue rose $7.3 billion or 13%, with Gaming the stated driver.\n  \"Revenue increased $7.3 billion or 13%.\" (MSFT FY2024 10-K, p. 45) [E272]\n  \"Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and services. Xbox content and services revenue increased 50% driven by 44 points of net impact from the Activision Blizzard acquisition.\" (MSFT FY2024 10-K, p. 45) [E281]\n\n## 4. Segment definitions / descriptions (Item 1 and the segment note)\n\n- The company reports using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\n  \"We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\" (MSFT FY2024 10-K, p. 9) [E050]\n- The segment note repeats that reporting was based on those three segments for the periods presented.\n  \"During the periods presented, we reported our financial performance based on the following segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\" (MSFT FY2024 10-K, p. 90) [E161]\n- Intelligent Cloud is defined around public, private and hybrid server products and cloud services.\n  \"Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that can power modern business and developers.\" (MSFT FY2024 10-K, p. 91) [E163]\n- On change in segment presentation, the segment note states that certain prior-period amounts were recast to conform to how management internally manages and monitors the business.\n  \"We have recast certain prior period amounts to conform to the way we internally manage and monitor our business.\" (MSFT FY2024 10-K, p. 92) [E162]\n\nNot obtained: verified verbatim definition sentences for Productivity and Business Processes and for More Personal Computing from the segment note were not captured in this pass (only the Intelligent Cloud definition, the segment list on pp. 9 and 90, and the recast statement are quoted above).\n\n## 5. Risks stated in Item 1A (Risk Factors)\n\n- AI risk — flawed algorithms/training, overbroad or biased datasets, and harmful generated content.\n  \"AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or contain biased information. Content generated by AI systems may be offensive, illegal, inaccurate, or otherwise harmful.\" (MSFT FY2024 10-K, p. 27) [E158]\n- Competition/technology risk — AI described as a highly competitive, rapidly evolving market with new entrants, alongside company-wide AI investment.\n  \"We are investing in artificial intelligence (“AI”) across the entire company and infusing generative AI capabilities into our consumer and commercial offerings. We expect AI technology and services to be a highly competitive and rapidly evolving market, and new competitors continue to enter the market.\" (MSFT FY2024 10-K, p. 22) [E160]\n- Supply/infrastructure risk — datacenters depend on permitted and buildable land, predictable energy, networking supplies and servers including GPUs and other components.\n  \"Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2024 10-K, p. 28) [E164]\n\nNot obtained: no additional distinct regulatory risk quotation was verified beyond the three above; regulatory/legal exposure is only referenced within the AI risk language captured here and in the segment-related items above.\n\n## Evidence index (verification calls)\n\n- E045 p. 44 — Server products and cloud services / Azure revenue drivers\n- E046 p. 49 — cash used in investing, $16.4B increase in additions to property and equipment\n- E047 p. 4 — new age of AI\n- E048 p. 3 — mission / digital technology and AI available broadly\n- E049 p. 50 — expect capital expenditures to increase\n- E050 p. 9 — three reportable segments\n- E158 p. 27 — AI flaw/bias/harmful content risk\n- E159 p. 45 — R&D expense increase drivers\n- E160 p. 22 — AI investment and competition risk\n- E161 p. 90 — segment reporting basis\n- E162 p. 92 — recast of prior period amounts\n- E163 p. 91 — Intelligent Cloud definition\n- E164 p. 28 — datacenter land/energy/GPU supply risk\n- E165 p. 50 — purchase commitments primarily datacenters\n- E166 p. 50 — additions to property and equipment will continue\n- E271 p. 43 — total revenue growth and segment drivers\n- E272 p. 45 — More Personal Computing revenue increase\n- E273 p. 40 — cloud and AI infrastructure investments increase operating costs\n- E274 p. 39 — platforms and tools powered by AI\n- E275 p. 44 — Office Commercial revenue increase\n- E276 p. 44 — Intelligent Cloud revenue increase\n- E277 p. 43 — segment table row, Productivity and Business Processes\n- E278 p. 40 — expand datacenter locations / AI demand\n- E279 p. 75 — $35.4 billion construction commitments\n- E280 p. 44 — PBP revenue increase\n- E281 p. 45 — Gaming revenue increase, Activision Blizzard impact\n- E282 p. 58 — additions to property and equipment (cash flow statement)\n"
+     }
+    }
+   ],
+   "reasoning_chars": 2329
+  },
+  {
+   "role": "tool",
+   "chars": 47,
+   "text": "Updated file /notes/msft_fy2024_filing_notes.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 4583,
+   "text": "Notes written to /notes/msft_fy2024_filing_notes.md. Key verified findings (MSFT FY2024 10-K only):\n\n**Strategy & AI**\n- Mission framed around making digital technology and AI broadly available and responsibly: \"Microsoft is a technology company committed to making digital technology and artificial intelligence (“AI”) available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more.\" (MSFT FY2024 10-K, p. 3) [E048]\n- \"We have entered a new age of AI that will fundamentally transform productivity for every individual, organization, and industry on earth, while helping us address some of our most pressing challenges.\" (MSFT FY2024 10-K, p. 4) [E047]\n- \"We create platforms and tools, powered by AI, that deliver innovative solutions that meet the evolving needs of our customers.\" (MSFT FY2024 10-K, p. 39) [E274]\n- \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2024 10-K, p. 40) [E273]\n- \"We continue to identify and evaluate opportunities to expand our datacenter locations and increase our server capacity to meet the evolving needs of our customers, particularly given the growing demand for AI services.\" (MSFT FY2024 10-K, p. 40) [E278]\n\n**Capital expenditure & investment**\n- \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2024 10-K, p. 50) [E049]\n- Cash used in investing rose with \"a $16.4 billion increase in additions to property and equipment.\" (MSFT FY2024 10-K, p. 49) [E046]\n- Cash flow statement line: \"Additions to property and equipment (44,477 ) (28,107 ) (23,886 )\" (MSFT FY2024 10-K, p. 58) [E282]\n- \"As of June 30, 2024, we have committed $35.4 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2024 10-K, p. 75) [E279]\n- \"Research and development expenses increased $2.3 billion or 9% driven by Gaming, with 7 points of growth from the Activision Blizzard acquisition, and investments in cloud engineering.\" (MSFT FY2024 10-K, p. 45) [E159]\n\n**Segment revenue drivers**\n- \"Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming.\" (MSFT FY2024 10-K, p. 43) [E271]\n- Segment table row: \"Productivity and Business Processes | 77,728 | 69,274 | 12%\" (MSFT FY2024 10-K, p. 43) [E277]\n- \"Server products and cloud services revenue increased $17.8 billion or 22% driven by Azure and other cloud services. Azure and other cloud services revenue grew 30% driven by growth in our consumption-based services.\" (MSFT FY2024 10-K, p. 44) [E045]\n- \"Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and services.\" (MSFT FY2024 10-K, p. 45) [E281]\n\n**Segments**\n- \"We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\" (MSFT FY2024 10-K, p. 9) [E050]\n- \"Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that can power modern business and developers.\" (MSFT FY2024 10-K, p. 91) [E163]\n- \"We have recast certain prior period amounts to conform to the way we internally manage and monitor our business.\" (MSFT FY2024 10-K, p. 92) [E162]\n\n**Risks (Item 1A)**\n- \"AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or contain biased information. Content generated by AI systems may be offensive, illegal, inaccurate, or otherwise harmful.\" (MSFT FY2024 10-K, p. 27) [E158]\n- \"We expect AI technology and services"
+  }
+ ]
+}
