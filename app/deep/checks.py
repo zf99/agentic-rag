@@ -63,6 +63,7 @@ MASKS = [                                    # text that looks numeric but is no
     re.compile(r"\b10-K\b|\bItems?\s+\d+[A-C]?\b|\bpp?\.\s*\d+(?:\s?[–-]\s?\d+)?", re.I),
     re.compile(r"\b(?:Microsoft|Office|Dynamics|M)\s?365\b|\bWindows\s\d+\b|\biPhone\s\d+\b|\bQ[1-4]\b", re.I),
     re.compile(r"^\s*(?:[-*]\s+)?\d+[.)]\s"),                             # list numbering
+    re.compile(r"\b100\s?[x×*]\s?(?=\()"),                                 # "100 x (a / b - 1)": the factor of a formula
 ]
 SCALES = (("as is", 1.0), ("in billions", 1e-9), ("in millions", 1e-6), ("in thousands", 1e-3), ("as a percentage", 100.0))
 SMALL_BARE_INTEGER = 100                     # "3 segments", "8 searches": not financial figures

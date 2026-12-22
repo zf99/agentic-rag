@@ -31,6 +31,14 @@ def scope(settings):
 
 # ---- figure extraction -----------------------------------------------------------
 
+def test_the_factor_of_a_formula_is_not_a_figure_to_check():
+    """A report may state a definition, "100 x (a / b - 1)"; the 100 is no figure from the data (DL-31)."""
+    line = "Total return = 100 x (adjusted close at year end / adjusted close a year before - 1), 26.2% in the partial year [E047]."
+    assert [f["value"] for f in checks.figures(line)] == [26.2]
+    assert [f["value"] for f in checks.figures("Growth (%) = 100 × (this year - the year before) / the year before [E001].")] == []
+    assert [f["value"] for f in checks.figures("Capital expenditure rose 100x over the period [E002].")] == [100.0]      # a multiple is a figure
+
+
 def test_figures_in_a_sentence_belong_to_the_next_evidence_id():
     line = "Revenue rose 6.4% to $416.2 billion [E012], and Services reached $109.2 billion [E013][E014]."
     found = checks.figures(line)
