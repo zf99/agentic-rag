@@ -72,10 +72,12 @@ measurements)
   conclusion here rests on it alone.
 - Open items are listed at the end of the Phase 4 entry below.
 
-**Money.** DeepSeek: CNY 33.87 of 40.05 spent by the balance; **balance CNY
-6.18**. The usage log holds CNY 32.42 of it (report runs 29.54, evaluation
-of the question-answering agent 2.88); the rest is key checks, smoke tests
-and small probes. OpenAI: USD 0.170 of the USD 3 cap.
+**Money.** DeepSeek: CNY 33.96 of 40.05 spent by the balance; **balance CNY
+6.09** (read at 11:50; the endpoint lags by some minutes and the key is
+shared with your other projects). The usage log of this project holds CNY
+32.42 (report runs 29.54, evaluation of the question-answering agent 2.88);
+the rest is key checks, smoke tests and small probes. OpenAI: USD 0.170 of
+the USD 3 cap.
 
 **Tests.** Offline suite: 463 passed, 2 skipped (the two that call the
 real APIs; they run with `RUN_INTEGRATION=1`). The take-home had 206.
