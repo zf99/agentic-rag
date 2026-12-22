@@ -1,0 +1,657 @@
+{
+ "agent": "filing_reader",
+ "task": "call_05_ET_q3L9zS8rHpCbV4qC6pIt1734",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 163,
+   "text": "Write the equity research report on Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL). Today is 2026-12-22. Follow your procedure and save the report to /report.md."
+  },
+  {
+   "role": "human",
+   "chars": 3993,
+   "text": "[The messages above are a prior conversation you are continuing as the subagent that was just invoked. Any mention in them of delegating to a subagent already happened — you are that subagent, not the one being asked to delegate further. If you try to delegate to another subagent yourself, it will be refused — complete this task directly. Use the specific facts, figures, and identifiers already established in that conversation when completing the task below — do not answer generically when exact details are already available above. Your actual task is below.]\n\nYou read ONE 10-K filing for a research team: the company and the fiscal year named in your task. You work with search_filings and verify_quote.\n\nHow your context works\n- You see the excerpts of a search once: in the turn right after the search. In every later turn they are replaced by a stub with the query and the pages, to keep your context small.\n- So work in rounds. In the turn after a round of searches, call verify_quote for every passage you want to keep from the excerpts in front of you, and start the next round of searches in the same turn. A passage you did not verify in that turn is gone. A verified quotation stays in your context as your own verify_quote call, with its page and evidence id.\n- Plan three rounds of three or four searches, all searches of a round in one turn, then one last turn of verify_quote calls. Then write the notes. Twelve searches in all are the limit.\n\nRules\n- Pass `company` and `fiscal_year` of your filing in every search_filings call. Never search another company or another year. Leave top_k at its default.\n- Write focused queries in the filing's own wording and use the `section` filter: \"1\" business, \"1A\" risk factors, \"7\" management's discussion and analysis, \"8\" financial statements and notes.\n- Cover five topics:\n  1. Strategy: what the company says it focuses on (Item 1, Item 7).\n  2. AI: products and services, how the company describes the opportunity, what it says about investing in AI.\n  3. Capital expenditure and investment: what it spends on (data centers, servers, facilities), stated amounts and commitments, what it expects to spend (Item 7 liquidity and capital resources; the notes).\n  4. Risks: the main risk factors, including those on AI, competition, regulation and supply (Item 1A).\n  5. Segments: how each segment is defined and what the filing says drove each segment's revenue change (Item 1, Item 7).\n- Each finding is one or two sentences in your own words, then ONE verbatim quotation of 8 to 40 words copied exactly from an excerpt, with its page and the evidence id of its verify_quote call.\n- The page of a passage is the number in the last [p. N] marker before it in the excerpt.\n- If verify_quote returns verified false: when the message names another page, call again with that page; when it shows the longest run it found, call again with exactly that run if it still says what you need; otherwise drop the quotation. Only quotations with verified true may appear in your notes and your reply.\n- You may report an amount the filing states, as \"the filing states ...\" with its page, inside a verified quotation. Compute nothing.\n- Use nothing from outside the excerpts. If a topic is not found after two searches, write \"not found in this filing\".\n\nOutput\n1. Write /notes/filing_<TICKER>_FY<year>.md with one write_file call: one heading per topic, each finding a bullet in this form:\n   - <finding in your own words>. \"<verbatim quotation>\" (<TICKER> FY<year> 10-K, p. <page>) [E###]\n2. Reply with at most 500 words in exactly the same bullet form: the ten or so most important findings across the five topics. The lead analyst sees only this reply and copies from it, so every quotation keeps its full citation (<TICKER> FY<year> 10-K, p. <page>) and its evidence id; never shorten it to (p. <page>).\n\nFilings in the corpus: AAPL FY2024, AAPL FY2025, MSFT FY2024, MSFT FY2025, GOOGL FY2024, GOOGL FY2025.\n\n\nRead the AAPL FY2024 10-K."
+  },
+  {
+   "role": "ai",
+   "chars": 82,
+   "text": "I'll research the AAPL FY2024 10-K across strategy, AI, capex, risks and segments.",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Apple strategy focus on innovation and investment in the business",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1",
+      "purpose": "Strategy: what Apple says it focuses on"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence Apple Intelligence generative AI opportunity",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1",
+      "purpose": "AI: products, services and how Apple describes the opportunity"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures research and development purchases of property plant and equipment data centers",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Capital expenditure: stated amounts, plans and commitments"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "segment revenue increase iPhone Services Mac iPad Wearables Greater China Americas",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Segments: definitions and what drove each segment's revenue change"
+     }
+    }
+   ],
+   "reasoning_chars": 240
+  },
+  {
+   "role": "tool",
+   "chars": 18477,
+   "text": "[E024] {\"query\": \"Apple strategy focus on innovation and investment in the business\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1\", \"pages\": \"3-5\", \"text\": \"[p. 3] Item 1.    Business\\n\\nCompany Background\\n\\n[p. 4] The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells\\na variety of related services. The Company’s fiscal year is the 52- or 53-week period that ends on the last Saturday of September.\\n\\nProducts\\n\\niPhone\\n\\niPhone is the Company’s line of smartphones based on its iOS operating system. The iPhone line includes iPhone 16 Pro, iPhone\\n16, iPhone 15, iPhone 14 and iPhone SE .\\n\\nMac\\n\\nMac is the Company’s line of personal computers based on its macOS operating system. The Mac line includes laptops MacBook\\nAir and MacBook Pro , as well as desktops iMac , Mac mini , Mac Studio and Mac Pro .\\n\\niPad\\n\\niPad is the Company’s line of multipurpose tablets based on its iPadOS operating system. The iPad line includes iPad Pro , iPad\\nAir , iPad and iPad mini .\\n\\nWearables, Home and Accessories\\n\\nWearables includes smartwatches, wireless headphones and spatial computers. The Company’s line of smartwatches, based on its\\nwatchOS operating system, includes Apple Watch Ultra 2, Apple Watch Series 10 and Apple Watch SE . The Company’s line of\\nwireless headphones includes AirPods , AirPods Pro , AirPods Max and Beats products. Apple Vision Pro™ is the Company’s\\nfirst spatial computer based on its visionOS™ operating system.\\n\\nHome includes Apple TV , the Company’s media streaming and gaming device based on its tvOS operating system, and\\nHomePod and HomePod mini , high-fidelity wireless smart speakers.\\n\\nAccessories includes Apple-branded and third-party accessories.\\n\\nServices\\n\\nAdvertising\\n\\nThe Company’s advertising services include third-party licensing arrangements and the Company’s own advertising platforms.\\n\\nAppleCare\\n\\nThe Company offers a portfolio of fee-based service and support products under the AppleCare brand. The offerings provide\\npriority access to Apple technical support, access to the global Apple authorized service network for repair and replacement\\nservices, and in many cases additional coverage for instances of accidental damage or theft and loss, depending on the country and\\ntype of product.\\n\\nCloud Services\\n\\nThe Company’s cloud services store and keep customers’ content up-to-date and available across multiple Apple devices and\\nWindows personal computers.\\n\\nDigital Content\\n\\nThe Company operates various platforms, including the App Store , that allow customers to discover and download applications and\\ndigital content, such as books, music, video, games and podcasts.\\n\\nThe Company also offers digital content through subscription-based services, including Apple Arcade , a game subscription service;\\nApple Fitness+\\n, a personalized fitness service; Apple Music , which offers users a curated listening experience with on-demand\\n\\n®\\n\\n®\\n\\n®\\n®\\n\\n®\\n®\\n®\\n®\\n®\\n®\\n\\n®\\n®\\n®\\n\\n®\\n®\\n\\n®\\n®\\n®\\n®\\n\\n®\\n®\\n®\\n®\\n\\n®\\n®\\n\\n®\\n®\\n\\n®\\n\\n®\\n\\n®\\n\\nSM\\n®\\n\\n[p. 5] radio stations; Apple News+ , a subscription news and magazine service; and Apple TV+ , which offers exclusive original content\\nand live sports.\\n\\nPayment Services\\n\\nThe Company offers payment services, including Apple Card , a co-branded credit card, and Apple Pay , a cashless payment\\nservice.\\n\\nSegments\\n\\nThe Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas,\\nEurope, Greater China, Japan and Rest of Asia Pacific. Americas includes both North and South America. Europe includes\\nEuropean countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan.\\nRest of Asia Pacific includes Australia and those Asian countries not included in the Company",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 18480,
+   "text": "[E016] {\"query\": \"artificial intelligence Apple Intelligence generative AI opportunity\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1\", \"pages\": \"6-7\", \"text\": \"[p. 6] in part\\nto seasonal holiday demand. Additionally, new product and service introductions can significantly impact net sales, cost of sales and\\noperating expenses. The timing of product introductions can also impact the Company’s net sales to its indirect distribution channels\\nas these channels are filled with new inventory following a product launch, and channel inventory of an older product often declines\\nas the launch of a newer product approaches. Net sales can also be affected when consumers and distributors anticipate a product\\nintroduction.\\n\\nHuman Capital\\n\\nThe Company believes that its people play an important role in its success, and strives to attract, develop and retain the best talent.\\nThe Company works to create an inclusive, safe and supportive environment for all of its team members, so that its people can do\\nthe best work of their lives. As of September 28, 2024, the Company had approximately 164,000 full-time equivalent employees.\\n\\nCompensation and Benefits\\n\\n[p. 7] The Company believes that compensation should be competitive and equitable, and should enable employees to share in the\\nCompany’s success. The Company recognizes its people are most likely to thrive when they have the resources to meet their needs\\nand the time and support to succeed in their professional and personal lives. In support of this, the Company offers a wide variety of\\nbenefits for employees around the world, including health, wellness and time away.\\n\\nGrowth and Development\\n\\nThe Company invests in resources to help its people develop and achieve their career goals. The Company offers programs through\\nApple University on leadership, management and influence, as well as Apple culture and values. Team members can also take\\nadvantage of online classes for business, technical and personal development, as well as learning opportunities to support their well-\\nbeing.\\n\\nWorkplace Practices and Policies\\n\\nThe Company is an equal opportunity employer committed to inclusion and diversity and to providing a workplace free of\\nharassment or discrimination.\\n\\nInclusion and Diversity\\n\\nThe Company is committed to its vision to build and sustain a more inclusive workforce that is representative of the communities it\\nserves. The Company continues to work to increase diverse representation at every level, foster an inclusive culture, and support\\nequitable pay and access to opportunity for all employees.\\n\\nEngagement\\n\\nThe Company believes that open and honest communication among team members, managers and leaders helps create an open,\\ncollaborative work environment where everyone can contribute, grow and succeed. Team members are encouraged to come to their\\nmanagers with questions, feedback or concerns, and the Company conducts surveys that gauge employee sentiment in areas like\\ncareer development, manager performance and inclusivity.\\n\\nHealth and Safety\\n\\nThe Company is committed to protecting its team members everywhere it operates. The Company identifies potential workplace\\nrisks in order to develop measures to mitigate possible hazards. The Company supports employees with general safety, security and\\ncrisis management training, and by putting specific programs in place for those working in potentially high-hazard environments.\\nAdditionally, the Company works to protect the safety and security of its team members, visitors and customers through its global\\nsecurity team.\\n\\nAvailable Information\\n\\nThe Company’s Annual Reports on Form 10-K, Quarterly Reports on Form 10-Q, Current Reports on Form 8-K, and amendments to\\nreports filed pursuant to Sections 13(a) and 15(d) of the Securities Exchange Act of 1934, as amended (the “Exchange Act”), are\\nfiled with the U.S. ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 20642,
+   "text": "[E020] {\"query\": \"capital expenditures research and development purchases of property plant and equipment data centers\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\", \"pages\": \"26-28\", \"text\": \"[p. 26] | 60,345 | 56,054\\nTotal gross margin | 180,683 | 169,148 | 170,782\\nGross margin percentage:\\nProducts | 372% . | 365 . | % | 363% .\\nServices | 739% . | 708 . | % | 717% .\\nTotal gross margin percentage | 462% . | 441 . | % | 433% .\\n\\n[p. 27] Provision for Income Taxes\\n\\nProvision for income taxes, effective tax rate and statutory federal income tax rate for 2024, 2023 and 2022 were as follows (dollars\\nin millions):\\n\\n2024\\n2023\\n2022\\nProvision for income taxes\\n$\\n29,749\\n$\\n16,741\\n$\\n19,300\\nEffective tax rate\\n24.1 %\\n14.7 %\\n16.2 %\\nStatutory federal income tax rate\\n21 %\\n21 %\\n21 %\\n\\nThe Company’s effective tax rate for 2024 was higher than the statutory federal income tax rate due primarily to a one-time income\\ntax charge of $10.2  billion, net, related to the State Aid Decision (refer to Note 7, “Income Taxes” in the Notes to Consolidated\\nFinancial Statements in Part II, Item 8 of this Form 10-K) and state income taxes, partially offset by a lower effective tax rate on\\nforeign earnings, the impact of the U.S. federal R&D credit, and tax benefits from share-based compensation.\\n\\nThe Company’s effective tax rate for 2024 was higher compared to 2023 due primarily to a one-time income tax charge of\\n$10.2 billion, net, related to the State Aid Decision, a higher effective tax rate on foreign earnings and lower tax benefits from share-\\nbased compensation.\\n\\nLiquidity and Capital Resources\\n\\nThe Company believes its balances of unrestricted cash, cash equivalents and marketable securities, which totaled $140.8 billion as\\nof September 28, 2024, along with cash generated by ongoing operations and continued access to debt markets, will be sufficient to\\nsatisfy its cash requirements and capital return program over the next 12 months and beyond.\\n\\nThe Company’s material cash requirements include the following contractual obligations:\\n\\nDebt\\n\\nAs of September 28, 2024, the Company had outstanding fixed-rate notes with varying maturities for an aggregate principal amount\\nof $97.3 billion (collectively the “Notes”), with $10.9 billion payable within 12 months. Future interest payments associated with the\\nNotes total $38.5 billion, with $2.6 billion payable within 12 months.\\n\\nThe Company also issues unsecured short-term promissory notes pursuant to a commercial paper program. As of September 28,\\n2024, the Company had $10.0 billion of commercial paper outstanding, all of which was payable within 12 months.\\n\\nLeases\\n\\nThe Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail\\nspace. As of September 28, 2024, the Company had fixed lease payment obligations of $15.6 billion, with $2.0 billion payable within\\n12 months.\\n\\nManufacturing Purchase Obligations\\n\\nThe Company utilizes several outsourcing partners to manufacture subassemblies for the Company’s products and to perform final\\nassembly and testing of finished products. The Company also obtains individual components for its products from a wide variety of\\nindividual suppliers. As of September 28, 2024, the Company had manufacturing purchase obligations of $53.0 billion, with $52.9\\nbillion payable within 12 months.\\n\\nOther Purchase Obligations\\n\\nThe Company’s other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets\\nrelated to product manufacturing, and noncancelable obligations related to supplier arrangements, licensed intellectual property and\\ncontent, and distribution rights. As of September 28, 2024, the Company had other purchase obligations of $12.0 billion, with $4.1\\nbillion payable within 12 months.\\n\\nDeemed Repatriation",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 20624,
+   "text": "[E015] {\"query\": \"segment revenue increase iPhone Services Mac iPad Wearables Greater China Americas\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\", \"pages\": \"23-25\", \"text\": \"[p. 23] Item 7.    Management’s Discussion and Analysis of Financial Condition and Results of Operations\\n\\nThe following discussion should be read in conjunction with the consolidated financial statements and accompanying notes included\\nin Part II, Item 8 of this Form 10-K. This Item generally discusses 2024 and 2023 items and year-to-year comparisons between 2024\\nand 2023. Discussions of 2022 items and year-to-year comparisons between 2023 and 2022 are not included, and can be found in\\n“Management’s Discussion and Analysis of Financial Condition and Results of Operations” in Part II, Item 7 of the Company’s Annual\\nReport on Form 10-K for the fiscal year ended September 30, 2023.\\n\\nProduct, Service and Software Announcements\\n\\nThe Company announces new product, service and software offerings at various times during the year. Significant announcements\\nduring fiscal year 2024 included the following:\\n\\nFirst Quarter 2024:\\n\\n•\\nMacBook Pro 14-in.;\\n\\nSeptember 2019 | September 2020 | September 2021 | September 2022 | September 2023 | September 2024\\nApple Inc. | 100 | 207 | 273 | 281 | 322 | 430\\nS&P 500 Index | 100 | 113 | 156 | 131 | 155 | 210\\nDow Jones U.S. Technology Supersector Index | 100 | 146 | 216 | 156 | 215 | 322\\n\\n[p. 24] •\\nMacBook Pro 16-in.; and\\n•\\niMac.\\n\\nSecond Quarter 2024:\\n\\n•\\nMacBook Air 13-in.; and\\n•\\nMacBook Air 15-in.\\n\\nThird Quarter 2024:\\n\\n•\\niPad Air;\\n•\\niPad Pro;\\n•\\niOS 18, macOS Sequoia, iPadOS 18, watchOS 11, visionOS 2 and tvOS 18, updates to the Company’s operating systems;\\nand\\n•\\nApple Intelligence™, a personal intelligence system that uses generative models.\\n\\nFourth Quarter 2024:\\n\\n•\\niPhone 16, iPhone 16 Plus, iPhone 16 Pro and iPhone 16 Pro Max;\\n•\\nApple Watch Series 10; and\\n•\\nAirPods 4.\\n\\nFiscal Period\\n\\nThe Company’s fiscal year is the 52- or 53-week period that ends on the last Saturday of September. An additional week is included\\nin the first fiscal quarter every five or six years to realign the Company’s fiscal quarters with calendar quarters, which occurred in the\\nfirst quarter of 2023. The Company’s fiscal years 2024 and 2022 spanned 52 weeks each, whereas fiscal year 2023 spanned 53\\nweeks.\\n\\nMacroeconomic Conditions\\n\\nMacroeconomic conditions, including inflation, interest rates and currency fluctuations, have directly and indirectly impacted, and\\ncould in the future materially impact, the Company’s results of operations and financial condition.\\n\\nSegment Operating Performance\\n\\nThe following table shows net sales by reportable segment for 2024, 2023 and 2022 (dollars in millions):\\n\\n2024\\nChange\\n2023\\nChange\\n2022\\nAmericas\\n$\\n167,045\\n3 %\\n$\\n162,560\\n(4)%\\n$\\n169,658\\nEurope\\n101,328\\n7 %\\n94,294\\n(1)%\\n95,118\\nGreater China\\n66,952\\n(8)%\\n72,559\\n(2)%\\n74,200\\nJapan\\n25,052\\n3 %\\n24,257\\n(7)%\\n25,977\\nRest of Asia Pacific\\n30,658\\n4 %\\n29,615\\n1 %\\n29,375\\n\\nTotal net sales\\n$\\n391,035\\n2 %\\n$\\n383,285\\n(3)%\\n$\\n394,328\\n\\nAmericas\\n\\nAmericas net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services.\\n\\nEurope\\n\\nEurope net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services and iPhone.\\n\\nGreater China\\n\\nEurope | 101,328 | 7% | 94,294 | (1)% | 95,118\\nGreater China | 66,952 | (8)% | 72,559 | (2)% | 74,200\\nJapan | 25,052 | 3% | 24,257 | (7)% | 25,977\\nRest of Asia Pacific | 30,658 | 4% | 29,615 | 1% | 29,375\\nTotal net sales | 391,035 | 2% | 383,285 | (3)% | 394,328\\n\\n[p. 25] Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad. The\\nweakness in the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact on Greater China n",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 88,
+   "text": "Now I'll verify the passages I want to keep and start the risk-factor round in parallel.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 5,
+      "quote": "The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 24,
+      "quote": "Apple Intelligence™, a personal intelligence system that uses generative models."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "The Company’s other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing, and noncancelable obligations related to supplier arrangements, licensed intellectual property and content, and distribution rights."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 26,
+      "quote": "The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 24,
+      "quote": "Americas net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 25,
+      "quote": "Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 5,
+      "quote": "The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence machine learning risks failure to develop AI technologies competitive",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "Risks: artificial intelligence risk factor"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "intense competition competitors pricing pressure loss of market share products and services",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "Risks: competition risk factor"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "government regulation legal proceedings App Store antitrust digital markets fines",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "Risks: regulation and legal risk factor"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "supply chain single or limited sources outsourcing partners manufacturing concentrated reliance",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "Risks: supply and manufacturing risk factor"
+     }
+    }
+   ],
+   "reasoning_chars": 6024
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E053] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E055] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E057] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27, 43], \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E058] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E054] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 26, \"pages_found\": [26], \"message\": \"verbatim on page 26 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E056] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E059] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E060] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 5, \"pages_found\": [5, 48], \"message\": \"verbatim on page 5 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 21684,
+   "text": "[E089] {\"query\": \"artificial intelligence machine learning risks failure to develop AI technologies competitive\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\", \"pages\": \"12\", \"text\": \"[p. 12] competes.\\n\\nThe Company orders components for its products and builds inventory in advance of product announcements and shipments.\\nManufacturing purchase obligations cover the Company’s forecasted component and manufacturing requirements, typically for\\nperiods up to 150 days. Because the Company’s markets are volatile, competitive and subject to rapid technology and price\\nchanges, there is a risk the Company will forecast incorrectly and order or produce excess or insufficient amounts of components or\\nproducts, or not fully utilize firm purchase commitments.\\n\\nThe Company relies on access to third-party intellectual property, which may not be available to the Company on\\ncommercially reasonable terms, or at all.\\n\\nThe Company’s products and services are designed to include intellectual property owned by third parties, which requires licenses\\nfrom those third parties. In addition, because of technological changes in the industries in which the Company currently competes or\\nin the future may compete, current extensive patent coverage and the rapid rate of issuance of new patents, the Company’s\\nproducts and services can unknowingly infringe existing patents or intellectual property rights of others. From time to time, the\\nCompany has been notified that it may be infringing certain patents or other intellectual property rights of third parties. Based on\\nexperience and industry practice, the Company believes licenses to such third-party intellectual property can generally be obtained\\non commercially reasonable terms. However, there can be no assurance the necessary licenses can be obtained on commercially\\nreasonable terms or at all. Failure to obtain the right to use third-party intellectual property, or to use such intellectual property on\\ncommercially reasonable terms, can require the Company to modify certain products, services or features or preclude the Company\\nfrom selling certain products or services, or otherwise have a material adverse impact on the Company’s business, results of\\noperations and financial condition.\\n\\nThe Company’s future performance depends in part on support from third-party software developers.\\n\\nThe Company believes decisions by customers to purchase its hardware products depend in part on the availability of third-party\\nsoftware applications and services. There can be no assurance third-party developers will continue to develop and maintain software\\napplications and services for the Company’s products. If third-party software applications and services cease to be developed and\\nmaintained for the Company’s products, customers may choose not to buy the Company’s products.\\n\\nThe Company believes the availability of third-party software applications and services for its products depends in part on the\\ndevelopers’ perception and analysis of the relative benefits of developing, maintaining and upgrading such software and services for\\nthe Company’s products compared to competitors’ platforms, such as Android for smartphones and tablets, Windows for personal\\ncomputers and tablets, and PlayStation, Nintendo and Xbox for gaming platforms. This analysis may be based on factors such as\\nthe market position of the Company and its products, the anticipated revenue that may be generated, expected future growth of\\nproduct sales, and the costs of developing such applications and services.\\n\\nThe Company’s minority market share in the global smartphone, personal computer and tablet markets can make developers less\\ninclined to develop or upgrade software for the Company’s products and more inclined to devote their resources to developing and\\nupgrading software for competitors’ products with larger market share. Whe",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 22952,
+   "text": "[E087] {\"query\": \"intense competition competitors pricing pressure loss of market share products and services\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\", \"pages\": \"9-10\", \"text\": \"[p. 9] seek to compete primarily through\\naggressive pricing and very low cost structures, and by imitating the Company’s products and infringing on its intellectual property.\\nEffective intellectual property protection is not consistently available in every country in which the Company operates. If the\\nCompany is unable to continue to develop and sell innovative new products with attractive margins or if competitors infringe on the\\nCompany’s intellectual property, the Company’s ability to maintain a competitive advantage could be materially adversely affected.\\n\\nThe Company has a minority market share in the global smartphone, personal computer and tablet markets. The Company faces\\nsubstantial competition in these markets from companies that have significant technical, marketing, distribution and other resources,\\nas well as established hardware, software and digital content supplier relationships. In addition, some of the Company’s competitors\\nhave broader product lines, lower-priced products and a larger installed base of active devices. Competition has been particularly\\nintense as competitors have aggressively cut prices and lowered product margins. Certain competitors have the resources,\\nexperience or cost structures to provide products at little or no profit or even at a loss. Some of the markets in which the Company\\ncompetes have from time to time experienced little to no growth or contracted overall.\\n\\n[p. 10] Additionally, the Company faces significant competition as competitors imitate the Company’s product features and applications\\nwithin their products or collaborate to offer solutions that are more competitive than those they currently offer. The Company also\\nexpects competition to intensify as competitors imitate the Company’s approach to providing components seamlessly within their\\nofferings or work collaboratively to offer integrated solutions.\\n\\nThe Company’s services also face substantial competition, including from companies that have significant resources and experience\\nand have established service offerings with large customer bases. The Company competes with business models that provide\\ncontent to users for free. The Company also competes with illegitimate means to obtain third-party digital content and applications.\\n\\nThe Company’s business, results of operations and financial condition depend substantially on the Company’s ability to continually\\nimprove its products and services to maintain their functional and design advantages. There can be no assurance the Company will\\nbe able to continue to provide products and services that compete effectively.\\n\\nBusiness Risks\\n\\nTo remain competitive and stimulate customer demand, the Company must successfully manage frequent introductions\\nand transitions of products and services.\\n\\nDue to the highly volatile and competitive nature of the markets and industries in which the Company competes, the Company must\\ncontinually introduce new products, services and technologies, enhance existing products and services, effectively stimulate\\ncustomer demand for new and upgraded products and services, and successfully manage the transition to these new and upgraded\\nproducts and services. The success of new product and service introductions depends on a number of factors, including timely and\\nsuccessful development, market acceptance, the Company’s ability to manage the risks associated with new technologies and\\nproduction ramp-up issues, the availability of application software or other third-party support for the Company’s products and\\nservices, the effective management of purchase commitments and inventory levels in line with anticipated product demand, the\\navailability of pr",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 21205,
+   "text": "[E080] {\"query\": \"government regulation legal proceedings App Store antitrust digital markets fines\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\", \"pages\": \"16-17\", \"text\": \"[p. 16] that such policies\\nand procedures will be effective in preventing a violation or a claim of a violation. As a result, the Company’s products could be\\nbanned, delayed or prohibited from importation, which could materially adversely affect the Company’s business, reputation, results\\nof operations and financial condition.\\n\\nExpectations relating to environmental, social and governance considerations and related reporting obligations expose the\\nCompany to potential liabilities, increased costs, reputational harm, and other adverse effects on the Company’s business.\\n\\nMany governments, regulators, investors, employees, customers and other stakeholders are increasingly focused on environmental,\\nsocial and governance considerations relating to businesses, including climate change and greenhouse gas emissions, human and\\ncivil rights, and diversity, equity and inclusion. In addition, the Company makes statements about its goals and initiatives through its\\nvarious non-financial reports, information provided on its website, press statements and other communications. Responding to these\\nenvironmental, social and governance considerations and implementation of the Company’s announced goals and initiatives\\ninvolves risks and uncertainties, requires investments, and depends in part on third-party performance or data that is outside the\\nCompany’s control. The Company cannot guarantee that it will achieve its announced environmental, social and governance goals\\nand initiatives. In addition, some stakeholders may disagree with the Company’s goals and initiatives. Any failure, or perceived\\nfailure, by the Company to achieve its goals, further its initiatives, adhere to its public statements, comply with federal, state and\\ninternational environmental, social and governance laws and regulations, or meet evolving and varied stakeholder expectations and\\nstandards could result in legal and regulatory proceedings against the Company and materially adversely affect the Company’s\\nbusiness, reputation, results of operations, financial condition and stock price.\\n\\nThe technology industry, including, in some instances, the Company, is subject to intense media, political and regulatory\\nscrutiny, which exposes the Company to increasing regulation, government investigations, legal actions and penalties.\\n\\nFrom time to time, the Company has made changes to its App Store, including actions taken in response to litigation, competition,\\nmarket conditions and legal and regulatory requirements. The Company expects to make further business changes in the future. For\\nexample, in the U.S. the Company has implemented changes to how developers communicate with consumers within apps on the\\nU.S. storefront of the iOS and iPadOS App Store regarding alternative purchasing mechanisms.\\n\\n[p. 17] The Company has also implemented changes to iOS, iPadOS, the App Store and Safari in the EU as it seeks to comply with the\\nDMA, including new business terms and alternative fee structures for iOS and iPadOS apps, alternative methods of distribution for\\niOS and iPadOS apps, alternative payment processing for apps across the Company’s operating systems, and additional tools and\\nAPIs for developers. The Company has also continued to make changes to its compliance plan in response to feedback and\\nengagement with the European Commission (the “Commission”). Although the Company’s compliance plan is intended to address\\nthe DMA’s obligations, it has been challenged by the Commission and may be challenged further by private litigants. The DMA\\nprovides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make\\nchanges to its business. W",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 20638,
+   "text": "[E088] {\"query\": \"supply chain single or limited sources outsourcing partners manufacturing concentrated reliance\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1A\", \"pages\": \"10-11\", \"text\": \"[p. 10] defects or deficiencies. New products, services and technologies may replace or supersede\\nexisting offerings and may produce lower revenues and lower profit margins, which can materially adversely impact the Company’s\\nbusiness, results of operations and financial condition. There can be no assurance the Company will successfully manage future\\nintroductions and transitions of products and services.\\n\\nThe Company depends on component and product manufacturing and logistical services provided by outsourcing\\npartners, many of which are located outside of the U.S.\\n\\nSubstantially all of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China\\nmainland, India, Japan, South Korea, Taiwan and Vietnam, and a significant concentration of this manufacturing is currently\\nperformed by a small number of outsourcing partners, often in single locations. The Company has also outsourced much of its\\ntransportation and logistics management. While these arrangements can lower operating costs, they also reduce the Company’s\\ndirect control over production and distribution. Such diminished control has from time to time and may in the future have an adverse\\neffect on the quality or quantity of products manufactured or services provided, or adversely affect the Company’s flexibility to\\nrespond to changing conditions. Although arrangements with these partners may contain provisions for product defect expense\\nreimbursement, the Company generally remains responsible to the consumer for warranty and out-of-warranty service in the event\\nof product defects and experiences unanticipated product defect liabilities from time to time. While the Company relies on its\\npartners to adhere to its supplier code of conduct, violations of the supplier code of conduct occur from time to time and can\\nmaterially adversely affect the Company’s business, reputation, results of operations and financial condition.\\n\\nThe Company relies on single-source outsourcing partners in the U.S., Asia and Europe to supply and manufacture many\\ncomponents, and on outsourcing partners primarily located in Asia, for final assembly of substantially all of the Company’s hardware\\nproducts. Any failure of these partners to perform can have a negative impact on the Company’s cost or supply of components or\\nfinished goods. In addition, manufacturing or logistics in these locations or transit to final destinations can be disrupted for a variety\\nof reasons, including natural and man-made disasters, information technology system failures, commercial disputes, economic,\\nbusiness, labor, environmental, public health or political issues, trade and other international disputes, geopolitical tensions, or\\nconflict.\\n\\nThe Company has invested in manufacturing process equipment, much of which is held at certain of its outsourcing partners, and\\nhas made prepayments to certain of its suppliers associated with long-term supply agreements. While these arrangements help\\nensure the supply of components and finished goods, if these outsourcing partners or suppliers experience severe financial\\n\\n[p. 11] problems or other disruptions in their business, such continued supply can be disrupted or terminated, and the recoverability of\\nmanufacturing process equipment or prepayments can be negatively impacted.\\n\\nChanges or additions to the Company’s supply chain require considerable time and resources and involve significant risks and\\nuncertainties, including exposure to additional regulatory and operational risks.\\n\\nFuture operating results depend upon the Company’s ability to obtain components in sufficient quantities on commercially\\nreasonable terms.\", ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 66,
+   "text": "Verifying the risk passages now and running my final search round.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 11,
+      "quote": "The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 9,
+      "quote": "The Company has a minority market share in the global smartphone, personal computer and tablet markets. The Company faces substantial competition in these markets from companies that have significant technical, marketing, distribution and other resources"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 17,
+      "quote": "The Company is also currently subject to antitrust investigations and litigation in various jurisdictions around the world, which can result in legal proceedings and claims against the Company"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 17,
+      "quote": "The DMA provides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make changes to its business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 10,
+      "quote": "Substantially all of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 9,
+      "quote": "Because the Company relies on single or limited sources for the supply and manufacture of many critical components, a business interruption affecting such sources would exacerbate any negative consequences to the Company."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "payments for property plant and equipment capital expenditures 2024 liquidity and capital resources",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Capital expenditure: stated amounts spent during 2024"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Apple Intelligence generative AI investment research and development future products Services growth",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "AI and investment: management commentary in MD&A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "products iPhone Mac iPad Wearable Home and Accessories Services business description markets customers",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "1",
+      "purpose": "Segments: product and services categories as described in the business section"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "segment information net sales by category Services advertising App Store cloud services AppleCare",
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "section": "8",
+      "purpose": "Segments: note defining products, services categories and geographic segments"
+     }
+    }
+   ],
+   "reasoning_chars": 6957
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E160] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 11, \"pages_found\": [11], \"message\": \"verbatim on page 11 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E161] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E164] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 17, \"pages_found\": [17], \"message\": \"verbatim on page 17 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E165] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 17, \"pages_found\": [17], \"message\": \"verbatim on page 17 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E162] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 10, \"pages_found\": [8, 10], \"message\": \"verbatim on page 10 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E163] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 20641,
+   "text": "[E167] {\"query\": \"payments for property plant and equipment capital expenditures 2024 liquidity and capital resources\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\", \"pages\": \"26-28\", \"text\": \"[p. 26] | 60,345 | 56,054\\nTotal gross margin | 180,683 | 169,148 | 170,782\\nGross margin percentage:\\nProducts | 372% . | 365 . | % | 363% .\\nServices | 739% . | 708 . | % | 717% .\\nTotal gross margin percentage | 462% . | 441 . | % | 433% .\\n\\n[p. 27] Provision for Income Taxes\\n\\nProvision for income taxes, effective tax rate and statutory federal income tax rate for 2024, 2023 and 2022 were as follows (dollars\\nin millions):\\n\\n2024\\n2023\\n2022\\nProvision for income taxes\\n$\\n29,749\\n$\\n16,741\\n$\\n19,300\\nEffective tax rate\\n24.1 %\\n14.7 %\\n16.2 %\\nStatutory federal income tax rate\\n21 %\\n21 %\\n21 %\\n\\nThe Company’s effective tax rate for 2024 was higher than the statutory federal income tax rate due primarily to a one-time income\\ntax charge of $10.2  billion, net, related to the State Aid Decision (refer to Note 7, “Income Taxes” in the Notes to Consolidated\\nFinancial Statements in Part II, Item 8 of this Form 10-K) and state income taxes, partially offset by a lower effective tax rate on\\nforeign earnings, the impact of the U.S. federal R&D credit, and tax benefits from share-based compensation.\\n\\nThe Company’s effective tax rate for 2024 was higher compared to 2023 due primarily to a one-time income tax charge of\\n$10.2 billion, net, related to the State Aid Decision, a higher effective tax rate on foreign earnings and lower tax benefits from share-\\nbased compensation.\\n\\nLiquidity and Capital Resources\\n\\nThe Company believes its balances of unrestricted cash, cash equivalents and marketable securities, which totaled $140.8 billion as\\nof September 28, 2024, along with cash generated by ongoing operations and continued access to debt markets, will be sufficient to\\nsatisfy its cash requirements and capital return program over the next 12 months and beyond.\\n\\nThe Company’s material cash requirements include the following contractual obligations:\\n\\nDebt\\n\\nAs of September 28, 2024, the Company had outstanding fixed-rate notes with varying maturities for an aggregate principal amount\\nof $97.3 billion (collectively the “Notes”), with $10.9 billion payable within 12 months. Future interest payments associated with the\\nNotes total $38.5 billion, with $2.6 billion payable within 12 months.\\n\\nThe Company also issues unsecured short-term promissory notes pursuant to a commercial paper program. As of September 28,\\n2024, the Company had $10.0 billion of commercial paper outstanding, all of which was payable within 12 months.\\n\\nLeases\\n\\nThe Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail\\nspace. As of September 28, 2024, the Company had fixed lease payment obligations of $15.6 billion, with $2.0 billion payable within\\n12 months.\\n\\nManufacturing Purchase Obligations\\n\\nThe Company utilizes several outsourcing partners to manufacture subassemblies for the Company’s products and to perform final\\nassembly and testing of finished products. The Company also obtains individual components for its products from a wide variety of\\nindividual suppliers. As of September 28, 2024, the Company had manufacturing purchase obligations of $53.0 billion, with $52.9\\nbillion payable within 12 months.\\n\\nOther Purchase Obligations\\n\\nThe Company’s other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets\\nrelated to product manufacturing, and noncancelable obligations related to supplier arrangements, licensed intellectual property and\\ncontent, and distribution rights. As of September 28, 2024, the Company had other purchase obligations of $12.0 billion, with $4.1\\nbillion payable within 12 months.\\n\\nDeemed Repatriation ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 20642,
+   "text": "[E168] {\"query\": \"Apple Intelligence generative AI investment research and development future products Services growth\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"7\", \"pages\": \"23-25\", \"text\": \"[p. 23] Item 7.    Management’s Discussion and Analysis of Financial Condition and Results of Operations\\n\\nThe following discussion should be read in conjunction with the consolidated financial statements and accompanying notes included\\nin Part II, Item 8 of this Form 10-K. This Item generally discusses 2024 and 2023 items and year-to-year comparisons between 2024\\nand 2023. Discussions of 2022 items and year-to-year comparisons between 2023 and 2022 are not included, and can be found in\\n“Management’s Discussion and Analysis of Financial Condition and Results of Operations” in Part II, Item 7 of the Company’s Annual\\nReport on Form 10-K for the fiscal year ended September 30, 2023.\\n\\nProduct, Service and Software Announcements\\n\\nThe Company announces new product, service and software offerings at various times during the year. Significant announcements\\nduring fiscal year 2024 included the following:\\n\\nFirst Quarter 2024:\\n\\n•\\nMacBook Pro 14-in.;\\n\\nSeptember 2019 | September 2020 | September 2021 | September 2022 | September 2023 | September 2024\\nApple Inc. | 100 | 207 | 273 | 281 | 322 | 430\\nS&P 500 Index | 100 | 113 | 156 | 131 | 155 | 210\\nDow Jones U.S. Technology Supersector Index | 100 | 146 | 216 | 156 | 215 | 322\\n\\n[p. 24] •\\nMacBook Pro 16-in.; and\\n•\\niMac.\\n\\nSecond Quarter 2024:\\n\\n•\\nMacBook Air 13-in.; and\\n•\\nMacBook Air 15-in.\\n\\nThird Quarter 2024:\\n\\n•\\niPad Air;\\n•\\niPad Pro;\\n•\\niOS 18, macOS Sequoia, iPadOS 18, watchOS 11, visionOS 2 and tvOS 18, updates to the Company’s operating systems;\\nand\\n•\\nApple Intelligence™, a personal intelligence system that uses generative models.\\n\\nFourth Quarter 2024:\\n\\n•\\niPhone 16, iPhone 16 Plus, iPhone 16 Pro and iPhone 16 Pro Max;\\n•\\nApple Watch Series 10; and\\n•\\nAirPods 4.\\n\\nFiscal Period\\n\\nThe Company’s fiscal year is the 52- or 53-week period that ends on the last Saturday of September. An additional week is included\\nin the first fiscal quarter every five or six years to realign the Company’s fiscal quarters with calendar quarters, which occurred in the\\nfirst quarter of 2023. The Company’s fiscal years 2024 and 2022 spanned 52 weeks each, whereas fiscal year 2023 spanned 53\\nweeks.\\n\\nMacroeconomic Conditions\\n\\nMacroeconomic conditions, including inflation, interest rates and currency fluctuations, have directly and indirectly impacted, and\\ncould in the future materially impact, the Company’s results of operations and financial condition.\\n\\nSegment Operating Performance\\n\\nThe following table shows net sales by reportable segment for 2024, 2023 and 2022 (dollars in millions):\\n\\n2024\\nChange\\n2023\\nChange\\n2022\\nAmericas\\n$\\n167,045\\n3 %\\n$\\n162,560\\n(4)%\\n$\\n169,658\\nEurope\\n101,328\\n7 %\\n94,294\\n(1)%\\n95,118\\nGreater China\\n66,952\\n(8)%\\n72,559\\n(2)%\\n74,200\\nJapan\\n25,052\\n3 %\\n24,257\\n(7)%\\n25,977\\nRest of Asia Pacific\\n30,658\\n4 %\\n29,615\\n1 %\\n29,375\\n\\nTotal net sales\\n$\\n391,035\\n2 %\\n$\\n383,285\\n(3)%\\n$\\n394,328\\n\\nAmericas\\n\\nAmericas net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services.\\n\\nEurope\\n\\nEurope net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services and iPhone.\\n\\nGreater China\\n\\nEurope | 101,328 | 7% | 94,294 | (1)% | 95,118\\nGreater China | 66,952 | (8)% | 72,559 | (2)% | 74,200\\nJapan | 25,052 | 3% | 24,257 | (7)% | 25,977\\nRest of Asia Pacific | 30,658 | 4% | 29,615 | 1% | 29,375\\nTotal net sales | 391,035 | 2% | 383,285 | (3)% | 394,328\\n\\n[p. 25] Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad. The\\nweakness in the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 18514,
+   "text": "[E166] {\"query\": \"products iPhone Mac iPad Wearable Home and Accessories Services business description markets customers\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"1\", \"pages\": \"3-5\", \"text\": \"[p. 3] Item 1.    Business\\n\\nCompany Background\\n\\n[p. 4] The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells\\na variety of related services. The Company’s fiscal year is the 52- or 53-week period that ends on the last Saturday of September.\\n\\nProducts\\n\\niPhone\\n\\niPhone is the Company’s line of smartphones based on its iOS operating system. The iPhone line includes iPhone 16 Pro, iPhone\\n16, iPhone 15, iPhone 14 and iPhone SE .\\n\\nMac\\n\\nMac is the Company’s line of personal computers based on its macOS operating system. The Mac line includes laptops MacBook\\nAir and MacBook Pro , as well as desktops iMac , Mac mini , Mac Studio and Mac Pro .\\n\\niPad\\n\\niPad is the Company’s line of multipurpose tablets based on its iPadOS operating system. The iPad line includes iPad Pro , iPad\\nAir , iPad and iPad mini .\\n\\nWearables, Home and Accessories\\n\\nWearables includes smartwatches, wireless headphones and spatial computers. The Company’s line of smartwatches, based on its\\nwatchOS operating system, includes Apple Watch Ultra 2, Apple Watch Series 10 and Apple Watch SE . The Company’s line of\\nwireless headphones includes AirPods , AirPods Pro , AirPods Max and Beats products. Apple Vision Pro™ is the Company’s\\nfirst spatial computer based on its visionOS™ operating system.\\n\\nHome includes Apple TV , the Company’s media streaming and gaming device based on its tvOS operating system, and\\nHomePod and HomePod mini , high-fidelity wireless smart speakers.\\n\\nAccessories includes Apple-branded and third-party accessories.\\n\\nServices\\n\\nAdvertising\\n\\nThe Company’s advertising services include third-party licensing arrangements and the Company’s own advertising platforms.\\n\\nAppleCare\\n\\nThe Company offers a portfolio of fee-based service and support products under the AppleCare brand. The offerings provide\\npriority access to Apple technical support, access to the global Apple authorized service network for repair and replacement\\nservices, and in many cases additional coverage for instances of accidental damage or theft and loss, depending on the country and\\ntype of product.\\n\\nCloud Services\\n\\nThe Company’s cloud services store and keep customers’ content up-to-date and available across multiple Apple devices and\\nWindows personal computers.\\n\\nDigital Content\\n\\nThe Company operates various platforms, including the App Store , that allow customers to discover and download applications and\\ndigital content, such as books, music, video, games and podcasts.\\n\\nThe Company also offers digital content through subscription-based services, including Apple Arcade , a game subscription service;\\nApple Fitness+\\n, a personalized fitness service; Apple Music , which offers users a curated listening experience with on-demand\\n\\n®\\n\\n®\\n\\n®\\n®\\n\\n®\\n®\\n®\\n®\\n®\\n®\\n\\n®\\n®\\n®\\n\\n®\\n®\\n\\n®\\n®\\n®\\n®\\n\\n®\\n®\\n®\\n®\\n\\n®\\n®\\n\\n®\\n®\\n\\n®\\n\\n®\\n\\n®\\n\\nSM\\n®\\n\\n[p. 5] radio stations; Apple News+ , a subscription news and magazine service; and Apple TV+ , which offers exclusive original content\\nand live sports.\\n\\nPayment Services\\n\\nThe Company offers payment services, including Apple Card , a co-branded credit card, and Apple Pay , a cashless payment\\nservice.\\n\\nSegments\\n\\nThe Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas,\\nEurope, Greater China, Japan and Rest of Asia Pacific. Americas includes both North and South America. Europe includes\\nEuropean countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan.\\nRest of Asia Pacific includes Australia and those Asian ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23944,
+   "text": "[E169] {\"query\": \"segment information net sales by category Services advertising App Store cloud services AppleCare\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"8\"}, \"hits\": [{\"company\": \"AAPL\", \"fiscal_year\": 2024, \"section\": \"8\", \"pages\": \"37-38\", \"text\": \"[p. 37] and recognized on a straight-line basis over\\nthe estimated period they are expected to be provided.\\n\\nFor certain long-term service arrangements, the Company has performance obligations for services it has not yet delivered. For\\nthese arrangements, the Company does not have a right to bill for the undelivered services. The Company has determined that any\\nunbilled consideration relates entirely to the value of the undelivered services. Accordingly, the Company has not recognized\\nrevenue, and does not disclose amounts, related to these undelivered services.\\n\\nFor the sale of third-party products where the Company obtains control of the product before transferring it to the customer, the\\nCompany recognizes revenue based on the gross amount billed to customers. The Company considers multiple factors when\\ndetermining whether it obtains control of third-party products, including evaluating if it can establish the price of the product, retains\\ninventory risk for tangible products or has the responsibility for ensuring acceptability of the product. For third-party applications sold\\nthrough the App Store, the Company does not obtain control of the product before transferring it to the customer. Therefore, the\\nCompany accounts for all third-party application–related sales on a net basis by recognizing in Services net sales only the\\ncommission it retains.\\n\\nNet sales disaggregated by significant products and services for 2024, 2023 and 2022 were as follows (in millions):\\n\\n2024\\n2023\\n2022\\niPhone\\n$\\n201,183\\n$\\n200,583\\n$\\n205,489\\nMac\\n29,984\\n29,357\\n40,177\\niPad\\n26,694\\n28,300\\n29,292\\nWearables, Home and Accessories\\n37,005\\n39,845\\n41,241\\nServices\\n96,169\\n85,200\\n78,129\\n\\nTotal net sales\\n$\\n391,035\\n$\\n383,285\\n$\\n394,328\\n\\n(1)\\nServices net sales include amortization of the deferred value of services bundled in the sales price of certain products.\\n\\nTotal net sales include $7.7 billion of revenue recognized in 2024 that was included in deferred revenue as of September 30, 2023,\\n$8.2 billion of revenue recognized in 2023 that was included in deferred revenue as of September 24, 2022, and $7.5 billion of\\nrevenue recognized in 2022 that was included in deferred revenue as of September 25, 2021.\\n\\nThe Company’s proportion of net sales by disaggregated revenue source was generally consistent for each reportable segment in\\nNote 13, “Segment Information and Geographic Data” for 2024, 2023 and 2022, except in Greater China, where iPhone revenue\\nrepresented a moderately higher proportion of net sales.\\n\\n®\\n®\\n\\n(1)\\n\\nMac | 29,984 | 29,357 | 40,177\\niPad | 26,694 | 28,300 | 29,292\\nWearables, Home and Accessories | 37,005 | 39,845 | 41,241\\nServices (1) | 96,169 | 85,200 | 78,129\\nTotal net sales | 391,035 | 383,285 | 394,328\\n\\n[p. 38] As of September 28, 2024 and September 30, 2023, the Company had total deferred revenue of $12.8 billion and $12.1 billion,\\nrespectively. As of September 28, 2024, the Company expects 64% of total deferred revenue to be realized in less than a year, 25%\\nwithin one-to-two years, 9% within two-to-three years and 2% in greater than three years.\\n\\nNote 3 – Earnings Per Share\\n\\nThe following table shows the computation of basic and diluted earnings per share for 2024, 2023 and 2022 (net income in millions\\nand shares in thousands):\\n\\n2024\\n2023\\n2022\\nNumerator:\\n\\nNet income\\n$\\n93,736\\n$\\n96,995\\n$\\n99,803\\n\\nDenominator:\\n\\nWeighted-average basic shares outstanding\\n15,343,783\\n15,744,231\\n16,215,963\\nEffect of dilutive share-based awards\\n64,312\\n68,316\\n109,856\\nWeighted-average diluted shares\\n15,408,095\\n15,812,547\\n16,325,819\\n\\nBasic earnings per share\\n$\\n6.11\\n$\\n6.16\\n$\\n6.15\\nDiluted ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 33,
+   "text": "Now the final verification round.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 4,
+      "quote": "The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 6,
+      "quote": "The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 5,
+      "quote": "Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 24,
+      "quote": "Europe net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services and iPhone."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 25,
+      "quote": "Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 25,
+      "quote": "Mac net sales increased during 2024 compared to 2023 due primarily to higher net sales of laptops."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 25,
+      "quote": "iPhone net sales were relatively flat during 2024 compared to 2023."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 26,
+      "quote": "Products gross margin and Products gross margin percentage increased during 2024 compared to 2023 due to cost savings, partially offset by a different Products mix and the weakness in foreign currencies relative to the U.S. dollar."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "As of September 28, 2024, the Company had fixed lease payment obligations of $15.6 billion, with $2.0 billion payable within 12 months."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "As of September 28, 2024, the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 27,
+      "quote": "The Company believes its balances of unrestricted cash, cash equivalents and marketable securities, which totaled $140.8 billion as of September 28, 2024, ... will be sufficient to satisfy its cash requirements"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2024,
+      "page": 28,
+      "quote": "In May 2024, the Company announced a new share repurchase program of up to $110 billion and raised its quarterly dividend from $0.24 to $0.25 per share beginning in May 2024."
+     }
+    }
+   ],
+   "reasoning_chars": 10093
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E257] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E263] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E261] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 5, \"pages_found\": [5, 48], \"message\": \"verbatim on page 5 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E265] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E258] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E262] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E259] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E260] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 26, \"pages_found\": [26], \"message\": \"verbatim on page 26 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E267] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E266] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E264] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E268] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2024, \"page\": 28, \"pages_found\": [28], \"message\": \"verbatim on page 28 of the AAPL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 48,
+   "text": "All quotations verified. Writing the notes file.",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_AAPL_FY2024.md",
+      "content": "# AAPL FY2024 10-K — filing reader notes\n\n## Strategy\n- Apple describes its business as designing, manufacturing and marketing smartphones, personal computers, tablets, wearables and accessories and selling related services. \"The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services.\" (AAPL FY2024 10-K, p. 4) [E257]\n- It says it is focused on expanding market opportunities across its device categories and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2024 10-K, p. 5) [E053]\n- It states it keeps developing new technologies and expands its offerings through R&D, IP licensing and acquisitions. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.\" (AAPL FY2024 10-K, p. 6) [E263]\n\n## AI\n- In the FY2024 MD&A (Third Quarter 2024 events), Apple introduces Apple Intelligence, a personal intelligence system using generative models. \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E055]\n- No stated AI-specific spending amount or AI investment commitment was found in the searched excerpts of this filing; the filing states capital-asset and lease obligations at the total level only (see Capital expenditure). Risk-framing of AI appears in Item 1A (see Risks).\n\n## Capital expenditure and investment\n- The filing states lease arrangements for equipment and facilities including data center space. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2024 10-K, p. 27) [E057]\n- The filing states that its purchase obligations include noncancelable obligations to acquire capital assets, including assets related to product manufacturing. \"The Company’s other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing, and noncancelable obligations related to supplier arrangements, licensed intellectual property and content, and distribution rights.\" (AAPL FY2024 10-K, p. 27) [E058]\n- The filing states fixed lease payment obligations of $15.6 billion as of September 28, 2024. \"As of September 28, 2024, the Company had fixed lease payment obligations of $15.6 billion, with $2.0 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E267]\n- The filing states other purchase obligations of $12.0 billion as of September 28, 2024. \"As of September 28, 2024, the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E266]\n- The filing states its cash and marketable securities totalled $140.8 billion and that it considers this sufficient for its cash requirements. \"The Company believes its balances of unrestricted cash, cash equivalents and marketable securities, which totaled $140.8 billion as of September 28, 2024, ... will be sufficient to satisfy its cash requirements\" (AAPL FY2024 10-K, p. 27) [E264]\n- The filing states R&D expense growth was driven primarily by headcount-related expenses. \"The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses.\" (AAPL FY2024 10-K, p. 26) [E054]\n- The filing states a new share repurchase authorisation of up to $110 billion and a dividend increase. \"In May 2024, the Company announced a new share repurchase program of up to $110 billion and raised its quarterly dividend from $0.24 to $0.25 per share beginning in May 2024.\" (AAPL FY2024 10-K, p. 28) [E268]\n- Not found in this filing (searched Item 7 excerpts): a total capital expenditure dollar amount for FY2024.\n\n## Risks\n- AI/safety risk: new complex technologies such as AI features can increase safety risks. \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2024 10-K, p. 11) [E160]\n- Competition risk: Apple holds a minority market share and faces competitors with significant resources. \"The Company has a minority market share in the global smartphone, personal computer and tablet markets. The Company faces substantial competition in these markets from companies that have significant technical, marketing, distribution and other resources\" (AAPL FY2024 10-K, p. 9) [E161]\n- Regulatory risk: antitrust investigations and litigation worldwide. \"The Company is also currently subject to antitrust investigations and litigation in various jurisdictions around the world, which can result in legal proceedings and claims against the Company\" (AAPL FY2024 10-K, p. 17) [E164]\n- Regulation risk: the DMA carries significant fines and other jurisdictions may impose changes. \"The DMA provides for significant fines and penalties for noncompliance, and other jurisdictions may seek to require the Company to make changes to its business.\" (AAPL FY2024 10-K, p. 17) [E165]\n- Supply risk: manufacturing is performed largely by outsourcing partners concentrated in a few countries. \"Substantially all of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2024 10-K, p. 10) [E162]\n- Supply risk: reliance on single or limited sources for critical components. \"Because the Company relies on single or limited sources for the supply and manufacture of many critical components, a business interruption affecting such sources would exacerbate any negative consequences to the Company.\" (AAPL FY2024 10-K, p. 9) [E163]\n\n## Segments\n- Apple manages the business primarily on a geographic basis with five reportable segments. \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2024 10-K, p. 5) [E060]\n- The filing defines what each geographic segment includes. \"Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan.\" (AAPL FY2024 10-K, p. 5) [E261]\n- Americas revenue rose on Services. \"Americas net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services.\" (AAPL FY2024 10-K, p. 24) [E056]\n- Europe rose on Services and iPhone. \"Europe net sales increased during 2024 compared to 2023 due primarily to higher net sales of Services and iPhone.\" (AAPL FY2024 10-K, p. 24) [E265]\n- Greater China fell on iPhone and iPad. \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\" (AAPL FY2024 10-K, p. 25) [E258]\n- Services rose on advertising, the App Store and cloud services. \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E059]\n- Mac rose on laptops. \"Mac net sales increased during 2024 compared to 2023 due primarily to higher net sales of laptops.\" (AAPL FY2024 10-K, p. 25) [E262]\n- iPhone was flat year over year. \"iPhone net sales were relatively flat during 2024 compared to 2023.\" (AAPL FY2024 10-K, p. 25) [E259]\n- Products gross margin increased on cost savings, partly offset by mix and currency. \"Products gross margin and Products gross margin percentage increased during 2024 compared to 2023 due to cost savings, partially offset by a different Products mix and the weakness in foreign currencies relative to the U.S. dollar.\" (AAPL FY2024 10-K, p. 26) [E260]\n"
+     }
+    }
+   ],
+   "reasoning_chars": 2492
+  },
+  {
+   "role": "tool",
+   "chars": 41,
+   "text": "Updated file /notes/filing_AAPL_FY2024.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 3929,
+   "text": "- Strategy: Apple keeps developing new technologies and expands its offerings through R&D, IP licensing and acquisitions. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.\" (AAPL FY2024 10-K, p. 6) [E263]\n- AI: Apple introduces Apple Intelligence, a personal intelligence system using generative models. \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E055]\n- Capex: the filing states lease arrangements including data center space. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2024 10-K, p. 27) [E057]\n- Capex commitments: the filing states other purchase obligations of $12.0 billion. \"As of September 28, 2024, the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E266]\n- Liquidity: cash and marketable securities of $140.8 billion are said to be sufficient. \"The Company believes its balances of unrestricted cash, cash equivalents and marketable securities, which totaled $140.8 billion as of September 28, 2024, ... will be sufficient to satisfy its cash requirements\" (AAPL FY2024 10-K, p. 27) [E264]\n- AI risk: new AI features can increase safety risks. \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2024 10-K, p. 11) [E160]\n- Competition risk: minority market share against well-resourced rivals. \"The Company has a minority market share in the global smartphone, personal computer and tablet markets. The Company faces substantial competition in these markets from companies that have significant technical, marketing, distribution and other resources\" (AAPL FY2024 10-K, p. 9) [E161]\n- Regulatory risk: antitrust investigations worldwide. \"The Company is also currently subject to antitrust investigations and litigation in various jurisdictions around the world, which can result in legal proceedings and claims against the Company\" (AAPL FY2024 10-K, p. 17) [E164]\n- Supply risk: manufacturing concentrated with outsourcing partners. \"Substantially all of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2024 10-K, p. 10) [E162]\n- Segments: five geographic reportable segments. \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2024 10-K, p. 5) [E060]\n- Services driver: \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E059]\n- Greater China driver: \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\" (AAPL FY2024 10-K, p. 25) [E258]\n- Mac driver: \"Mac net sales increased during 2024 compared to 2023 due primarily to higher net sales of laptops.\" (AAPL FY2024 10-K, p. 25) [E262]\n\nFull notes: /notes/filing_AAPL_FY2024.md (includes R&D headcount driver [E054], DMA fines [E165], Americas [E056], Europe [E265], iPhone flat [E259], Products gross margin [E260], leasing $15.6bn [E267], buyback [E268], region definitions [E261], single-source risk [E163], business description [E257]). Not found in this filing: a total FY2024 capital expenditure dollar amount and any AI-specific investment amount.",
+   "reasoning_chars": 5083
+  }
+ ]
+}

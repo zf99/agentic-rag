@@ -1,0 +1,960 @@
+{
+ "source": "the final state of the run",
+ "todos": [
+  {
+   "content": "Run financial_analyst company tasks (AAPL, MSFT, GOOGL) and comparison task",
+   "status": "completed"
+  },
+  {
+   "content": "Run filing_reader for all six 10-K filings (FY2024, FY2025 each company)",
+   "status": "completed"
+  },
+  {
+   "content": "Write complete draft to /report.md",
+   "status": "completed"
+  },
+  {
+   "content": "Fix check_report issues via revise_report until CLEAN",
+   "status": "completed"
+  },
+  {
+   "content": "Run fact_checker and fix its problems",
+   "status": "completed"
+  },
+  {
+   "content": "Final reply",
+   "status": "completed"
+  }
+ ],
+ "messages": [
+  {
+   "type": "human",
+   "data": {
+    "content": "Write the equity research report on Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL). Today is 2026-12-22. Follow your procedure and save the report to /report.md.",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "human",
+    "name": null,
+    "id": "lc_bee9dfb5-9320-4f7a-82f8-de1d0be48a97"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "I'll start by setting up the plan and launching all independent research calls in parallel.",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": ""
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 758,
+      "prompt_tokens": 5363,
+      "total_tokens": 6121,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 0,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 5120,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 5120,
+      "prompt_cache_miss_tokens": 243
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "a7fbcacd-9cac-487c-a822-ca4cd32b2b05",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e8c-5c1a-7185-91a4-ea8f23f2cbf1-0",
+    "tool_calls": [
+     {
+      "name": "write_todos",
+      "args": {
+       "todos": [
+        {
+         "content": "Run financial_analyst company tasks (AAPL, MSFT, GOOGL) and comparison task",
+         "status": "in_progress"
+        },
+        {
+         "content": "Run filing_reader for all six 10-K filings (FY2024, FY2025 each company)",
+         "status": "in_progress"
+        },
+        {
+         "content": "Write complete draft to /report.md",
+         "status": "pending"
+        },
+        {
+         "content": "Fix check_report issues via revise_report until CLEAN",
+         "status": "pending"
+        },
+        {
+         "content": "Run fact_checker and fix its problems",
+         "status": "pending"
+        },
+        {
+         "content": "Final reply",
+         "status": "pending"
+        }
+       ]
+      },
+      "id": "call_00_ET_TGDWohYALUpWAOV5X6YI0572",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Company task: Apple (AAPL).",
+       "subagent_type": "financial_analyst"
+      },
+      "id": "call_01_ET_9MnfXPAOltHO6BUouxjC5917",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Company task: Microsoft (MSFT).",
+       "subagent_type": "financial_analyst"
+      },
+      "id": "call_02_ET_jPsI1sOIvMELgGt8UVvi3896",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Company task: Alphabet (GOOGL).",
+       "subagent_type": "financial_analyst"
+      },
+      "id": "call_03_ET_vpqb8vO7bbnu2wzADM2l6574",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Comparison task: all companies.",
+       "subagent_type": "financial_analyst"
+      },
+      "id": "call_04_ET_j254PD0pJojCCpR4MoDe8495",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the AAPL FY2024 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_05_ET_q3L9zS8rHpCbV4qC6pIt1734",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the AAPL FY2025 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_06_ET_4Qtz3XBQuOeR3SWb6w2g4081",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the MSFT FY2024 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_07_ET_GTYSReCzRhO0Sx09cwpO7294",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the MSFT FY2025 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_08_ET_ibs1aogB2gL9FuAZvVOI4885",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the GOOGL FY2024 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_09_ET_QmLdrIhMnACjCixom8Cs5326",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Read the GOOGL FY2025 10-K.",
+       "subagent_type": "filing_reader"
+      },
+      "id": "call_10_ET_M3XoQu5tFsytamG4Qtin8658",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 5363,
+     "output_tokens": 758,
+     "total_tokens": 6121,
+     "input_token_details": {
+      "cache_read": 5120
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Updated todo list to [{'content': 'Run financial_analyst company tasks (AAPL, MSFT, GOOGL) and comparison task', 'status': 'in_progress'}, {'content': 'Run filing_reader for all six 10-K filings (FY2024, FY2025 each company)', 'status': 'in_progress'}, {'content': 'Write complete draft to /report.md', 'status': 'pending'}, {'content': 'Fix check_report issues via revise_report until CLEAN', 'status': 'pending'}, {'content': 'Run fact_checker and fix its problems', 'status': 'pending'}, {'content': 'Final reply', 'status': 'pending'}]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "write_todos",
+    "id": "lc_c0d48a1e-4d6c-4656-9f4e-075175907537",
+    "tool_call_id": "call_00_ET_TGDWohYALUpWAOV5X6YI0572",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Notes written to /notes/financials_AAPL.md. Tables and findings below.\n\n## Revenue and growth\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 383.3 | n/a | 114.3 | 97.0 | n/a | 6.13 | [E034] |\n| FY2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E034] |\n| FY2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E034] |\n\nRevenue growth (%) = 100 x (revenue - revenue of the year before) / revenue of the year before (n/a for FY2023, first year in the database). Net income growth (%) uses the same formula on net income. Money in USD bn = reported USD / 1e9, one decimal.\n\n## Revenue by segment (FY2025 vs FY2024)\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 201.2 | 209.6 | 4.2 | 50.4 | [E035] |\n| Services | 96.2 | 109.2 | 13.5 | 26.2 | [E035] |\n| Wearables, Home and Accessories | 37.0 | 35.7 | -3.6 | 8.6 | [E035] |\n| Mac | 30.0 | 33.7 | 12.4 | 8.1 | [E035] |\n| iPad | 26.7 | 28.0 | 5.0 | 6.7 | [E035] |\n\nGrowth (%) = 100 x (FY2025 - FY2024) / FY2024. Share of FY2025 revenue (%) = 100 x FY2025 segment revenue / consolidated FY2025 revenue.\n\n## Revenue by region (FY2025 vs FY2024)\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 167.0 | 178.4 | 6.8 | 42.9 | [E033] |\n| Europe | 101.3 | 111.0 | 9.6 | 26.7 | [E033] |\n| Greater China | 67.0 | 64.4 | -3.8 | 15.5 | [E033] |\n| Rest of Asia Pacific | 30.7 | 33.7 | 9.9 | 8.1 | [E033] |\n| Japan | 25.1 | 28.7 | 14.6 | 6.9 | [E033] |\n\nGrowth (%) = 100 x (FY2025 - FY2024) / FY2024. Share of FY2025 revenue (%) = 100 x FY2025 region revenue / consolidated FY2025 revenue.\n\n## Profitability\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2023 | 44.1 | 29.8 | 25.3 | 7.8 | [E032] |\n| FY2024 | 46.2 | 31.5 | 24.0 | 8.0 | [E032] |\n| FY2025 | 46.9 | 32.0 | 26.9 | 8.3 | [E032] |\n\nGross margin = gross_profit / revenue; operating margin = operating_income / revenue; net margin = net_income / revenue; R&D as % of revenue = research_and_development / revenue (all x 100).\n\n## Balance sheet\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2023 | 30.0 | 352.6 | 290.4 | 62.1 | 105.1 | 0.99 | 1.69 | [E031] |\n| FY2024 | 29.9 | 365.0 | 308.0 | 57.0 | 96.7 | 0.87 | 1.70 | [E031] |\n| FY2025 | 35.9 | 359.2 | 285.5 | 73.7 | 90.7 | 0.89 | 1.23 | [E031] |\n\nCurrent ratio = total_current_assets / total_current_liabilities; debt to equity = total_debt / stockholders_equity; money in USD bn = reported USD / 1e9.\n\n## Findings\n- Revenue grew 2.0% to 391.0 USD bn in FY2024 and 6.4% to 416.2 USD bn in FY2025 [E034]; the fastest growth in the income statement table was FY2025 net income, up 19.5% to 112.0 USD bn [E034], after a 3.4% decline to 93.7 USD bn in FY2024 [E034], and diluted EPS rose to 7.46 USD in FY2025 from 6.08 USD in FY2024 [E034].\n- Among segments, Services grew fastest at 13.5% to 109.2 USD bn and Mac at 12.4% to 33.7 USD bn [E035], while iPhone remained the largest at 209.6 USD bn, or 50.4% of FY2025 revenue [E035]; Wearables, Home and Accessories was the only segment to decline, down 3.6% to 35.7 USD bn [E035].\n- By region, Japan grew fastest at 14.6% and Rest of Asia Pacific at 9.9% [E033], Americas remained the largest at 178.4 USD bn (42.9% of FY2025 revenue) [E033], and Greater China declined 3.8% to 64.4 USD bn [E033].\n- Gross margin rose each year, from 44.1% in FY2023 to 46.9% in FY2025 [E032], and operating margin from 29.8% to 32.0% [E032]; net margin fell to 24.0% in FY2024 before recovering to 26.9% in FY2025 [E032], while R&D as % of revenue moved from 7.8% to 8.3% [E032].\n- On the balance sheet, equity rose from 57.0 USD bn in FY2024 to 73.7 USD bn in FY2025 [E031] as total debt fell from 96.7 to 90.7 USD bn [E031], taking debt to equity from 1.70 to 1.23 [E031]; the current ratio stayed below 1.00 in all three years (0.99, 0.87, 0.89) [E031].\n- Cash and equivalents increased to 35.9 USD bn in FY2025 from 29.9 USD bn in FY2024 [E031], while total assets were 359.2 USD bn at FY2025 [E031], slightly below the FY2024 level of 365.0 USD bn [E031].",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_c2642b4a-77fc-4dcf-a359-b589d483e67e",
+    "tool_call_id": "call_01_ET_9MnfXPAOltHO6BUouxjC5917",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Company task: Microsoft (MSFT) — tables written to /notes/financials_MSFT.md.\n\n## Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 211.9 | n/a | 88.5 | 72.4 | n/a | 9.68 | [E026] |\n| FY2024 | 245.1 | 15.7 | 109.4 | 88.1 | 21.8 | 11.80 | [E026] |\n| FY2025 | 281.7 | 14.9 | 128.5 | 101.8 | 15.5 | 13.64 | [E026] |\n\n## Revenue by segment\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Productivity and Business Processes | 106.8 | 120.8 | 13.1 | 42.9 | [E027] |\n| Intelligent Cloud | 87.5 | 106.3 | 21.5 | 37.7 | [E027] |\n| More Personal Computing | 50.8 | 54.6 | 7.5 | 19.4 | [E027] |\n\n## Revenue by region\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| United States | 124.7 | 144.5 | 15.9 | 51.3 | [E030] |\n| Other countries | 120.4 | 137.2 | 13.9 | 48.7 | [E030] |\n\n## Profitability\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2023 | 68.9 | 41.8 | 34.1 | 12.8 | [E028] |\n| FY2024 | 69.8 | 44.6 | 36.0 | 12.0 | [E028] |\n| FY2025 | 68.8 | 45.6 | 36.1 | 11.5 | [E028] |\n\n## Balance sheet\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2023 | 34.7 | 412.0 | 205.8 | 206.2 | 47.2 | 1.77 | 0.23 | [E029] |\n| FY2024 | 18.3 | 512.2 | 243.7 | 268.5 | 44.9 | 1.27 | 0.17 | [E029] |\n| FY2025 | 30.2 | 619.0 | 275.5 | 343.5 | 43.2 | 1.35 | 0.13 | [E029] |\n\nFindings: Revenue rose 15.7% in FY2024 to 245.1 USD bn and 14.9% in FY2025 to 281.7 USD bn [E026], with net income up 21.8% in FY2024 to 88.1 USD bn and 15.5% in FY2025 to 101.8 USD bn [E026]. Intelligent Cloud was the fastest-growing segment in FY2025 at 21.5% to 106.3 USD bn [E027], ahead of Productivity and Business Processes at 13.1% to 120.8 USD bn [E027] and More Personal Computing at 7.5% to 54.6 USD bn [E027]; by region, United States grew 15.9% to 144.5 USD bn and Other countries 13.9% to 137.2 USD bn [E030]. Gross margin was little changed at 68.9% in FY2023, 69.8% in FY2024 and 68.8% in FY2025 [E028], while operating margin rose from 41.8% to 45.6% and net margin from 34.1% to 36.1% [E028], and R&D as % of revenue declined from 12.8% to 11.5% [E028]. On the balance sheet, total assets expanded from 412.0 USD bn in FY2023 to 619.0 USD bn in FY2025 [E029] and stockholders' equity from 206.2 USD bn to 343.5 USD bn [E029]. Total debt fell from 47.2 USD bn to 43.2 USD bn [E029], taking debt to equity from 0.23 to 0.13 [E029]. The current ratio moved from 1.77 in FY2023 to 1.27 in FY2024 and 1.35 in FY2025 [E029], while cash and equivalents went from 34.7 USD bn to 18.3 USD bn and then 30.2 USD bn [E029].",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_972b43d7-78f7-4dc0-80fa-ad21cd4df599",
+    "tool_call_id": "call_02_ET_jPsI1sOIvMELgGt8UVvi3896",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Tables for Alphabet (GOOGL), all figures rounded in SQL. Notes file written to /notes/financials_GOOGL.md.\n\n## Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 307.4 | n/a | 84.3 | 73.8 | n/a | 5.80 | [E037] |\n| FY2024 | 350.0 | 13.9 | 112.4 | 100.1 | 35.7 | 8.04 | [E037] |\n| FY2025 | 402.8 | 15.1 | 129.0 | 132.2 | 32.0 | 10.81 | [E037] |\n\nRevenue growth = 100 x (revenue - revenue of the year before) / revenue of the year before (n/a for FY2023); net income growth likewise.\n\n## Revenue by segment\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Google Services | 304.9 | 342.7 | 12.4 | 85.1 | [E036] |\n| Google Cloud | 43.2 | 58.7 | 35.8 | 14.6 | [E036] |\n| Other Bets | 1.6 | 1.5 | -6.7 | 0.4 | [E036] |\n| Hedging gains (losses) — reconciliation item | 0.2 | -0.1 | -160.2 | -0.0 | [E036] |\n\n\"Hedging gains (losses)\" is a reconciliation item, not a business segment.\n\n## Revenue by region\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| United States | 170.4 | 194.2 | 14.0 | 48.2 | [E040] |\n| EMEA | 102.1 | 117.2 | 14.7 | 29.1 | [E040] |\n| APAC | 56.8 | 67.7 | 19.1 | 16.8 | [E040] |\n| Other Americas | 20.4 | 23.9 | 17.1 | 5.9 | [E040] |\n| Hedging gains (losses) — reconciliation item | 0.2 | -0.1 | -160.2 | -0.0 | [E040] |\n\n\"Hedging gains (losses)\" is a reconciliation item; segment and region rows must not be added together.\n\n## Profitability\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2023 | 56.6 | 27.4 | 24.0 | 14.8 | [E039] |\n| FY2024 | 58.2 | 32.1 | 28.6 | 14.1 | [E039] |\n| FY2025 | 59.7 | 32.0 | 32.8 | 15.2 | [E039] |\n\nGross margin = (revenue - cost_of_revenue) / revenue, because Alphabet does not report gross_profit (NULL for all three fiscal years in the database).\n\n## Balance sheet\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2023 | 24.0 | 402.4 | 119.0 | 283.4 | 13.0 | 2.10 | 0.05 | [E038] |\n| FY2024 | 23.5 | 450.3 | 125.2 | 325.1 | 12.0 | 1.84 | 0.04 | [E038] |\n| FY2025 | 30.7 | 595.3 | 180.0 | 415.3 | 49.1 | 2.01 | 0.12 | [E038] |\n\nCurrent ratio = total_current_assets / total_current_liabilities; debt to equity = total_debt / stockholders_equity.\n\n## Findings\n\nRevenue rose from $307.4 bn in FY2023 [E037] to $402.8 bn in FY2025 [E037], with growth accelerating from 13.9% in FY2024 to 15.1% in FY2025 [E037]. The fastest-growing segment was Google Cloud at 35.8% growth to $58.7 bn [E036], while Google Services, at 85.1% of FY2025 revenue, grew 12.4% [E036]; Other Bets declined 6.7% [E036]. Net income grew faster than revenue in FY2025, up 32.0% to $132.2 bn [E037], with diluted EPS of $10.81 [E037]. The gross margin rose from 56.6% in FY2023 to 59.7% in FY2025 [E039] and the net margin from 24.0% to 32.8% [E039], while the operating margin dipped slightly from 32.1% in FY2024 to 32.0% in FY2025 [E039] and R&D rose to 15.2% of revenue from 14.1% [E039]. APAC was the fastest-growing region at 19.1% [E040], and the United States remained the largest at $194.2 bn, or 48.2% of revenue [E040]. On the balance sheet, total assets reached $595.3 bn, total debt rose from $12.0 bn in FY2024 to $49.1 bn in FY2025 [E038], lifting debt to equity from 0.04 to 0.12 [E038], while the current ratio recovered from 1.84 to 2.01 [E038] and cash rose to $30.7 bn [E038].",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_caa730a3-1a0c-4f1c-b95b-7d716e68005a",
+    "tool_call_id": "call_03_ET_vpqb8vO7bbnu2wzADM2l6574",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Comparison task: all companies. Notes written to /notes/financials_comparison.md. All figures below come from one query, evidence [E009].\n\n| Metric | AAPL | MSFT | GOOGL | Evidence |\n|---|---:|---:|---:|---|\n| Latest fiscal year | 2025 | 2025 | 2025 | [E009] |\n| Fiscal year end | 2025-09-27 | 2025-06-30 | 2025-12-31 | [E009] |\n| Revenue (USD bn) | 416.2 | 281.7 | 402.8 | [E009] |\n| Revenue growth (%) | 6.4 | 14.9 | 15.1 | [E009] |\n| Revenue increase (USD bn) | 25.1 | 36.6 | 52.8 | [E009] |\n| Net income (USD bn) | 112.0 | 101.8 | 132.2 | [E009] |\n| Gross margin (%) | 46.9 | 68.8 | 59.7 | [E009] |\n| Operating margin (%) | 32.0 | 45.6 | 32.0 | [E009] |\n| Net margin (%) | 26.9 | 36.1 | 32.8 | [E009] |\n| R&D as % of revenue | 8.3 | 11.5 | 15.2 | [E009] |\n| Current ratio | 0.89 | 1.35 | 2.01 | [E009] |\n| Debt to equity | 1.23 | 0.13 | 0.12 | [E009] |\n\nDefinitions: revenue growth = 100 x (revenue - prior-year revenue) / prior-year revenue; revenue increase = revenue - prior-year revenue; gross margin = gross_profit / revenue, except GOOGL where gross_profit is NULL and (revenue - cost_of_revenue) / revenue was used; operating margin = operating_income / revenue; net margin = net_income / revenue; R&D as % of revenue = research_and_development / revenue; current ratio = total_current_assets / total_current_liabilities; debt to equity = total_debt / stockholders_equity. Each company is shown at its own latest fiscal year (all labelled FY2025), but the fiscal year ends differ: AAPL 2025-09-27 [E009], MSFT 2025-06-30 [E009], GOOGL 2025-12-31 [E009], so the three periods are not coterminous.\n\nFindings:\n- Largest by revenue is AAPL with $416.2 bn [E009], ahead of GOOGL at $402.8 bn [E009] and MSFT at $281.7 bn [E009].\n- Fastest revenue growth is GOOGL at 15.1% [E009], just above MSFT at 14.9% [E009], while AAPL grew 6.4% [E009].\n- The largest revenue increase in dollars was GOOGL, +$52.8 bn [E009], followed by MSFT +$36.6 bn [E009] and AAPL +$25.1 bn [E009].\n- Most profitable depends on the measure: MSFT has the highest gross margin at 68.8% [E009] and the highest operating margin at 45.6% [E009], GOOGL has the highest net margin at 32.8% [E009] and the largest net income at $132.2 bn [E009]; AAPL's net margin is 26.9% [E009].\n- On the balance sheet, GOOGL shows the highest current ratio at 2.01 [E009] with debt to equity of 0.12 [E009], MSFT 1.35 [E009] and 0.13 [E009], while AAPL has a current ratio below one at 0.89 [E009] and the highest debt to equity at 1.23 [E009].",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_dc1b2e20-944b-4adb-97bb-1f9557b443e9",
+    "tool_call_id": "call_04_ET_j254PD0pJojCCpR4MoDe8495",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "- Strategy: Apple keeps developing new technologies and expands its offerings through R&D, IP licensing and acquisitions. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.\" (AAPL FY2024 10-K, p. 6) [E263]\n- AI: Apple introduces Apple Intelligence, a personal intelligence system using generative models. \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E055]\n- Capex: the filing states lease arrangements including data center space. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2024 10-K, p. 27) [E057]\n- Capex commitments: the filing states other purchase obligations of $12.0 billion. \"As of September 28, 2024, the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E266]\n- Liquidity: cash and marketable securities of $140.8 billion are said to be sufficient. \"The Company believes its balances of unrestricted cash, cash equivalents and marketable securities, which totaled $140.8 billion as of September 28, 2024, ... will be sufficient to satisfy its cash requirements\" (AAPL FY2024 10-K, p. 27) [E264]\n- AI risk: new AI features can increase safety risks. \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2024 10-K, p. 11) [E160]\n- Competition risk: minority market share against well-resourced rivals. \"The Company has a minority market share in the global smartphone, personal computer and tablet markets. The Company faces substantial competition in these markets from companies that have significant technical, marketing, distribution and other resources\" (AAPL FY2024 10-K, p. 9) [E161]\n- Regulatory risk: antitrust investigations worldwide. \"The Company is also currently subject to antitrust investigations and litigation in various jurisdictions around the world, which can result in legal proceedings and claims against the Company\" (AAPL FY2024 10-K, p. 17) [E164]\n- Supply risk: manufacturing concentrated with outsourcing partners. \"Substantially all of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2024 10-K, p. 10) [E162]\n- Segments: five geographic reportable segments. \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2024 10-K, p. 5) [E060]\n- Services driver: \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E059]\n- Greater China driver: \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\" (AAPL FY2024 10-K, p. 25) [E258]\n- Mac driver: \"Mac net sales increased during 2024 compared to 2023 due primarily to higher net sales of laptops.\" (AAPL FY2024 10-K, p. 25) [E262]\n\nFull notes: /notes/filing_AAPL_FY2024.md (includes R&D headcount driver [E054], DMA fines [E165], Americas [E056], Europe [E265], iPhone flat [E259], Products gross margin [E260], leasing $15.6bn [E267], buyback [E268], region definitions [E261], single-source risk [E163], business description [E257]). Not found in this filing: a total FY2024 capital expenditure dollar amount and any AI-specific investment amount.",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_b3540e1d-b43b-44fa-85e4-ce171c124788",
+    "tool_call_id": "call_05_ET_q3L9zS8rHpCbV4qC6pIt1734",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "AAPL FY2025 10-K — key findings (notes at /notes/filing_AAPL_FY2025.md):\n\n**Strategy**\n- Focus is on expanding market opportunities across smartphones, computers, tablets, wearables and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2025 10-K, p. 5) [E070]\n- Growth is pursued through R&D, IP licensing and acquisitions. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.\" (AAPL FY2025 10-K, p. 6) [E231]\n- Direct and indirect channels accounted for 40% and 60% of total net sales in 2025. \"During 2025, the Company’s net sales through its direct and indirect distribution channels accounted for 40% and 60%, respectively, of total net sales.\" (AAPL FY2025 10-K, p. 5) [E228]\n\n**AI**\n- No named AI products or AI opportunity are described in Item 1 or Item 7 (searched twice); AI appears as a risk topic: training and output of copyrighted material. \"and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training as well as the potential reproduction of copyrighted materials in their outputs.\" (AAPL FY2025 10-K, p. 12) [E078]\n- Expanding AI features brings new legal, regulatory and ethical considerations. \"Risks and costs related to new and changing laws, regulations, executive orders, directives, and enforcement priorities increase as the Company’s products and services are introduced into specialized applications, including health and financial services, or as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies.\" (AAPL FY2025 10-K, p. 15) [E082]\n\n**Capital expenditure and investment**\n- R&D expense growth was driven by headcount-related expenses and infrastructure-related costs. \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\" (AAPL FY2025 10-K, p. 26) [E077]\n- The filing states other purchase obligations of $14.8 billion as of September 27, 2025, $7.0 billion payable within 12 months, primarily noncancelable obligations to acquire capital assets. \"As of September 27, 2025, the Company had other purchase obligations of $14.8 billion, with $7.0 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E227]\n- Depreciation on property, plant and equipment was $8.0 billion in 2025, $8.2 billion in 2024 and $8.5 billion in 2023. \"Depreciation expense on property, plant and equipment was $8.0 billion, $8.2 billion and $8.5 billion during 2025, 2024 and 2023, respectively.\" (AAPL FY2025 10-K, p. 40) [E153]\n\n**Risks (Item 1A)**\n- New U.S. tariffs were announced from Q2 2025. \"Beginning in the second quarter of 2025, new U.S. Tariffs were announced, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.\" (AAPL FY2025 10-K, p. 23) [E223]\n- Minority market share in smartphones, PCs, tablets and wearables. \"The Company has a minority market share in the global smartphone, personal computer, tablet and wearables markets, and some of the markets in which the Company competes have from time to time experienced little to no growth or contracted overall.\" (AAPL FY2025 10-K, p. 10) [E086]\n\n**Segments**\n- Reportable segments are geographic. \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2025 10-K, p. 5) [E067]\n- Greater China declined, on lower iPhone partly offset by Mac. \"Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\" (AAPL FY2025 10-K, p. 24) [E071]\n- Services grew on advertising, the App Store and cloud. \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E072]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_a4d89560-ea11-44bc-96ed-2b2aee390efc",
+    "tool_call_id": "call_06_ET_4Qtz3XBQuOeR3SWb6w2g4081",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "MSFT FY2024 10-K — top findings (notes at /notes/filing_MSFT_FY2024.md):\n\n**Strategy**\n- Mission framed around broad, responsible AI availability. \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more.\" (MSFT FY2024 10-K, p. 39) [E216]\n- Priority is customer value from digital spend while leading in AI. \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\" (MSFT FY2024 10-K, p. 6) [E099]\n\n**AI**\n- Developing new AI platform services and embedding AI in existing products. \"In addition, we are focused on developing new AI platform services and incorporating AI into existing products and services.\" (MSFT FY2024 10-K, p. 23) [E176]\n- Long-term OpenAI partnership; Azure is OpenAI's exclusive cloud provider. \"We have a long-term partnership with OpenAI, a leading AI research and deployment company. We deploy OpenAI's models across our consumer and enterprise products. As OpenAI's exclusive cloud provider, Azure powers all of OpenAI's workloads.\" (MSFT FY2024 10-K, p. 5) [E102]\n- AI infrastructure scaling cited in cloud gross margin. \"Microsoft Cloud gross margin percentage decreased slightly to 71%. Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased slightly driven by improvements in Azure and Office 365 Commercial, inclusive of scaling our AI infrastructure, offset in part by sales mix shift to Azure.\" (MSFT FY2024 10-K, p. 43) [E220]\n- Cloud and AI investment expected to raise operating costs. \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2024 10-K, p. 40) [E105]\n\n**Capital expenditure and investment**\n- Cash used in investing rose $74.3 billion to $97.0 billion in FY2024, including a $16.4 billion rise in additions to property and equipment. \"Cash used in investing increased $74.3 billion to $97.0 billion for fiscal year 2024, primarily due to a $67.5 billion increase in cash used for acquisitions of companies, net of cash acquired, and purchases of intangible and other assets and a $16.4 billion increase in additions to property and equipment.\" (MSFT FY2024 10-K, p. 49) [E104]\n- Cash flow statement shows FY2024 additions to property and equipment of $44,477 million. \"Additions to property and equipment (44,477 ) (28,107 ) (23,886 )\" (MSFT FY2024 10-K, p. 58) [E215]\n- Capex expected to rise for cloud and AI. \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2024 10-K, p. 50) [E100]\n\n**Risks**\n- AI risk factor. \"AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or contain biased information. Content generated by AI systems may be offensive, illegal, inaccurate, or otherwise harmful.\" (MSFT FY2024 10-K, p. 27) [E171]\n- Supply and datacenter capacity for AI demand. \"We may experience quality or supply problems. There are limited suppliers for certain device and datacenter components. We continue to identify and evaluate opportunities to expand our datacenter locations and increase our server capacity to meet the evolving needs of our customers, particularly given the growing demand for AI services.\" (MSFT FY2024 10-K, p. 28) [E106]\n- Competition-law scrutiny. \"Government agencies closely scrutinize us under U.S. and foreign competition laws.\" (MSFT FY2024 10-K, p. 29) [E110]\n\n**Segments**\n- Total revenue +16%. \"Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming.\" (MSFT FY2024 10-K, p. 43) [E107]\n- Server products and cloud services +22%, Azure +30%. \"Server products and cloud services revenue increased $17.8 billion or 22% driven by Azure and other cloud services. Azure and other cloud services revenue grew 30% driven by growth in our consumption-based services.\" (MSFT FY2024 10-K, p. 44) [E109]\n- Gaming +39% on Activision Blizzard. \"Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and services. Xbox content and services revenue increased 50% driven by 44 points of net impact from the Activision Blizzard acquisition.\" (MSFT FY2024 10-K, p. 45) [E217]\n- Microsoft Cloud revenue, the filing states. \"Microsoft Cloud revenue increased 23% to $137.4 billion.\" (MSFT FY2024 10-K, p. 39) [E214]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_829e9c0e-dacd-4ad6-96fb-e35766d1c799",
+    "tool_call_id": "call_07_ET_GTYSReCzRhO0Sx09cwpO7294",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "- The company describes itself as committed to making digital technology and AI broadly available and doing so responsibly. \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly.\" (MSFT FY2025 10-K, p. 3) [E041]\n- Management's stated long-term goal is to lead in several distinct areas of technology, which it expects to translate into sustained growth. \"Our goal is to lead the industry in several distinct areas of technology over the long term, which we expect will translate to sustained growth.\" (MSFT FY2025 10-K, p. 4) [E186]\n- The filing frames AI as transforming productivity for individuals, organizations and industries. \"AI is fundamentally transforming productivity for every individual, organization, and industry.\" (MSFT FY2025 10-K, p. 3) [E187]\n- A stated priority is applying AI and ambient intelligence through Microsoft 365 Copilot and agents. \"Applying AI and ambient intelligence to drive insights, revolutionize many types of work and business processes, and provide substantive productivity gains using Microsoft 365 Copilot and agents.\" (MSFT FY2025 10-K, p. 4) [E044]\n- The filing states Microsoft is a major investor in OpenAI with reciprocal revenue-sharing arrangements. \"Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\" (MSFT FY2025 10-K, p. 34) [E042]\n- Management says cloud and AI infrastructure investment will keep raising operating costs and may lower operating margins. \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2025 10-K, p. 34) [E046]\n- Capital expenditure is expected to continue for cloud growth and AI infrastructure and training. \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2025 10-K, p. 44) [E045]\n- Committed construction spending as of June 30, 2025 is stated, primarily for datacenters. \"As of June 30, 2025, we have committed $32.1 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2025 10-K, p. 65) [E043]\n- Scaling AI infrastructure is cited as a driver of lower Microsoft Cloud gross margin percentage. \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\" (MSFT FY2025 10-K, p. 37) [E181]\n- The filing cites datacenter dependence on land, energy and servers including GPUs as a risk. \"Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2025 10-K, p. 23) [E114]\n- AI issues are stated to carry reputational, competitive or liability risk. \"Issues in the development, deployment, and use of AI may result in reputational or competitive harm or liability.\" (MSFT FY2025 10-K, p. 23) [E116]\n- The company states it faces intense competition across all markets. \"We face intense competition across all markets for our products and services, which could adversely affect our results of operations.\" (MSFT FY2025 10-K, p. 16) [E117]\n- Segment composition changed in August 2024, bringing commercial Microsoft 365 components into Productivity and Business Processes. \"In August 2024, we announced changes to the composition of our segments. These changes align our segments with how we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment.\" (MSFT FY2025 10-K, p. 5) [E182]\n- Total revenue rose $36.6 billion or 15% with growth in each segment. \"Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligent Cloud revenue increased driven by Azure.\" (MSFT FY2025 10-K, p. 37) [E188]\n- Azure and other cloud services drove server products and cloud services revenue up $18.6 billion or 23%. \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services.\" (MSFT FY2025 10-K, p. 38) [E047]\n\nFull notes are at /notes/filing_MSFT_FY2025.md.",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_cc897ad8-a4c8-42c7-b5c5-32c8458cb2bf",
+    "tool_call_id": "call_08_ET_ibs1aogB2gL9FuAZvVOI4885",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Read GOOGL FY2024 10-K. Notes at /notes/filing_GOOGL_FY2024.md (full quotation set there). Key findings:\n\n- Strategy: the filing restates the company's mission as the anchor of its product work. \"Our mission to organize the world's information and make it universally accessible and useful is as relevant today as it was when we were founded in 1998.\" (GOOGL FY2024 10-K, p. 5) [E127]\n- Management supports product innovation with large cumulative R&D spending. \"We are continually innovating and building new products and features to help our users, partners, customers, and communities and have invested more than $150 billion in research and development in the last five years in support of these efforts.\" (GOOGL FY2024 10-K, p. 5) [E130]\n- AI is presented as a full-stack effort reaching from data centers and chips to models. \"We aim to build the most advanced, safe, and responsible AI through a full stack of robust AI-optimized infrastructure, including data centers, chips, and a global fiber network\" (GOOGL FY2024 10-K, p. 6) [E133]\n- Management says all seven of its two-billion-user products use Gemini. \"Today, all seven of our two billion-user products — Android, Chrome, Gmail, Maps, Play Store, Search, and YouTube — are using Gemini.\" (GOOGL FY2024 10-K, p. 6) [E128]\n- Capital expenditure: the filing states the 2023 and 2024 amounts. \"During the years ended December 31, 2023 and 2024, we spent $32.3 billion and $52.5 billion on capital expenditures, respectively.\" (GOOGL FY2024 10-K, p. 45) [E137]\n- Management expects to raise technical infrastructure investment relative to 2024, citing AI. \"We expect to increase, relative to 2024, our investment in our technical infrastructure, including servers, network equipment, and data centers, to support the growth of our business and our long-term initiatives, in particular in support of AI products and services.\" (GOOGL FY2024 10-K, p. 45) [E135]\n- The filing discloses purchase commitments of $55.4 billion, mostly short-term. \"As of December 31, 2024, we had material purchase commitments and other contractual obligations of $55.4 billion, of which $32.5 billion was short-term.\" (GOOGL FY2024 10-K, p. 47) [E136]\n- Risk factor: AI development is highly competitive, fast-moving and capital intensive. \"AI technology and services are highly competitive, rapidly evolving, and require significant investment, including technical infrastructure, development and operational costs\" (GOOGL FY2024 10-K, p. 13) [E249]\n- Risk factor: a U.S. court ruled in August 2024 that Google violated antitrust laws in Search and Search advertising. \"The DOJ and a number of state Attorneys General filed a lawsuit alleging that Google violated antitrust laws relating to Search and Search advertising, and in August 2024, the U.S. District Court for the District of Columbia ruled that Google violated such antitrust laws.\" (GOOGL FY2024 10-K, p. 22) [E241]\n- Segments: 2024 revenues of $350.0 billion, up 14%, attributed to Services and Cloud. \"Revenues were $350.0 billion, an increase of 14% year over year, primarily driven by an increase in Google Services revenues of $32.4 billion, or 12%, and an increase in Google Cloud revenues of $10.1 billion, or 31%.\" (GOOGL FY2024 10-K, p. 38) [E247]\n- Google Cloud revenue growth is attributed to Google Cloud Platform, largely infrastructure services. \"Google Cloud revenues increased $10.1 billion from 2023 to 2024 primarily driven by growth in Google Cloud Platform largely from infrastructure services.\" (GOOGL FY2024 10-K, p. 40) [E240]\n\nAlso verified and in the notes: reporting structure and Other Bets definition (p. 5 [E138], p. 9 [E139]); Google Services revenue composition (p. 35 [E302]); Search & other drivers (p. 39 [E245]); YouTube ads and Google Network changes (p. 39 [E248], [E243]); subscriptions growth (p. 40 [E244]); Cloud operating income (p. 43 [E252]); AI product quotes (Gemini 2.0 p. 6 [E129]; AI Overviews p. 7 [E131]; TPUs p. 6 [E296]; advertising AI p. 8 [E294]; devices p. 8 [E293]; Cloud AI offerings p. 36 [E253]); leases not yet commenced (p. 75 [E303]); Waymo funding (p. 76 [E295]); AI liability risk (p. 18 [E242], [E239]); regulation (p. 21 [E250]); remedies proceeding (p. 22 [E246]). Not found in this filing: specific forward capex dollar guidance beyond the stated expectation to increase.",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_6e71c372-518b-4746-929e-8ac042aebc8d",
+    "tool_call_id": "call_09_ET_QmLdrIhMnACjCixom8Cs5326",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "GOOGL FY2025 10-K — key findings (notes at /notes/filing_GOOGL_FY2025.md)\n\n**Strategy**\n- Mission statement unchanged; AI positioned as the central long-term investment. \"Our mission to organize the world’s information and make it universally accessible and useful is as relevant today as it was when we were founded in 1998.\" (GOOGL FY2025 10-K, p. 4) [E061]\n- Management calls AI a profound platform shift. \"We believe AI is a profound platform shift that can bring meaningful and positive change to people and societies across the world, and to our business.\" (GOOGL FY2025 10-K, p. 5) [E065]\n- Full-stack approach spans AI-optimized infrastructure, models and products. \"approach, which spans AI-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring AI to billions of people, developers, and enterprises.\" (GOOGL FY2025 10-K, p. 5) [E197]\n- Infrastructure offers third-party GPUs and its own TPUs. \"Our technical infrastructure allows us to use and offer our customers a range of AI accelerator options, including specialized Graphics Processing Units (GPUs) and our own custom-built Tensor Processing Units (TPUs), such as Ironwood, our seventh-generation TPU.\" (GOOGL FY2025 10-K, p. 5) [E271]\n\n**AI**\n- Frontier-model work and AI embedding are company-wide. \"We are developing frontier generative AI models and building AI capabilities into products and services across the company, tailoring them to the evolving preferences of our users and customers.\" (GOOGL FY2025 10-K, p. 11) [E193]\n- Gemini 3 called its most intelligent model yet. \"Over the last decade, our research teams have pushed the boundaries of AI forward, which is displayed through Gemini 3, our most intelligent AI model yet.\" (GOOGL FY2025 10-K, p. 5) [E279]\n- AI Overviews and AI Mode rely on Gemini reasoning and multimodal capabilities. \"For example, AI Overviews makes it easier to ask Google anything and get a helpful response. AI Mode allows users to ask more nuanced questions that might have previously taken multiple searches, using Gemini’s advanced reasoning, thinking, and multimodal capabilities.\" (GOOGL FY2025 10-K, p. 6) [E277]\n- Filing cautions AI may change monetization. \"As we continue to incorporate AI into our products and services, such as with AI Overviews and AI Mode in Search, and with enterprise AI solutions on our Google Cloud Platform, we may monetize differently than our historical consumer and enterprise offerings\" (GOOGL FY2025 10-K, p. 30) [E068]\n\n**Capital expenditure and investment**\n- Capex rose from $52.5 billion (2024) to $91.4 billion (2025). \"During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively.\" (GOOGL FY2025 10-K, p. 41) [E069]\n- 2026 technical infrastructure investment expected to increase significantly versus 2025. \"We invested heavily in capital expenditures in 2025 and in 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers.\" (GOOGL FY2025 10-K, p. 30) [E066]\n- Purchase commitments and other contractual obligations of $149.1 billion, $113.0 billion short-term. \"We have material purchase commitments and other contractual obligations primarily related to energy take-or-pay contracts, licenses (including content licenses), and technical infrastructure and inventory orders. As of December 31, 2025, the total for these commitments was $149.1 billion, of which $113.0 billion was short-term, mostly related to technical infrastructure and inventory orders.\" (GOOGL FY2025 10-K, p. 43) [E081]\n- 2025 acquisitions: Wiz $32.0 billion and Intersect $4.8 billion. \"In 2025, we entered into definitive agreements to acquire Wiz, a leading cloud security platform, for $32.0 billion, and Intersect, a provider of data center and energy infrastructure solutions, for $4.8 billion in cash plus the assumption of debt.\" (GOOGL FY2025 10-K, p. 35) [E282]\n\n**Risks**\n- Scale-up constrained by power, water and land. \"Our ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and land.\" (GOOGL FY2025 10-K, p. 13) [E204]\n- Antitrust litigation across ad tech, Search and Android/Play. \"The US Department of Justice (DOJ), various states, and other plaintiffs have filed, and may continue to file in the future, several antitrust lawsuits about aspects of our business, including our advertising technologies and practices, the operation and distribution of Google Search, and the operation and distribution of Android operating system and Play Store.\" (GOOGL FY2025 10-K, p. 20) [E195]\n- Over 70% of 2025 revenues came from online advertising. \"We generated more than 70% of total revenues from online advertising in 2025.\" (GOOGL FY2025 10-K, p. 10) [E202]\n\n**Segments**\n- Two reporting segments: Google Services and Google Cloud; Other Bets reported separately. \"For reporting purposes Google comprises two segments: Google Services and Google Cloud.\" (GOOGL FY2025 10-K, p. 5) [E273]\n- Total revenues $402.8 billion, +15%; Services +$37.8 billion (12%), Cloud +$15.5 billion (36%). \"Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google Services revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%.\" (GOOGL FY2025 10-K, p. 35) [E073]\n- Search & other growth drivers. \"Google Search & other revenues increased $26.4 billion from 2024 to 2025. The overall growth was driven by interrelated factors including increases in search queries resulting from growth in user adoption and usage on mobile devices; growth in advertiser spending; and improvements we have made in ad formats and delivery.\" (GOOGL FY2025 10-K, p. 36) [E076]\n- Google Cloud operating income rose $7.8 billion. \"Google Cloud operating income increased $7.8 billion from 2024 to 2025. The increase in operating income was primarily driven by an increase in revenues, partially offset by increases in usage costs for technical infrastructure and employee compensation expenses.\" (GOOGL FY2025 10-K, p. 39) [E276]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_ef8293bd-2310-4c08-9946-fc84bf20f582",
+    "tool_call_id": "call_10_ET_M3XoQu5tFsytamG4Qtin8658",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "All research is in. Writing the complete draft now.",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "I have all the data. Let me write the report.\n\nNote evidence id collisions: AAPL uses E031-E035, E054-E060, E070-E082, E153, E160-E165, E223-E231, E257-E268, E263, E266, E264. MSFT E026-E030, E041-E047, E099-E117, E171, E176, E181-E188, E214-E220. GOOGL E036-E040, E061-E069, E073, E076, E127-E139, E193-E204, E239-E250, E271-E303. Comparison E009.\n\nCareful: AAPL balance sheet uses [E031] and the comparison uses E009. Fine.\n\nNow write the report. Section order fixed. Let me write it.\n\nSummary bullets: 5-8 bullets with figures and ids.\n\nLet me be careful with quotation formatting: verbatim quote in double quotes, then (FILING, p. X) [Eid]. The filing reader gave quotes with trailing or leading partial words sometimes. I must copy verbatim as given. For quotes that begin mid-sentence like \"approach, which spans AI-optimized infrastructure; ...\" — the reader gave it as verified, so keep verbatim.\n\nNote MSFT FY2024 quote \"Additions to property and equipment (44,477 ) (28,107 ) (23,886 )\" — that's fine verbatim.\n\nLet's write.\n\nFor the header note: \"Prepared on 2026-12-22 from local data only (dataset v1).\" then one sentence: which fiscal years and filings. Financial statements FY2023–FY2025 for each company, 10-K filings FY2024 and FY2025 for each.\n\nNow year-over-year changes sections.\n\nAAPL YoY: revenue grew 2.0% to 391.0 in FY2024 then 6.4% to 416.2 in FY2025 [E034]; net income fell 3.4% to 93.7 in FY2024 then rose 19.5% to 112.0 [E034]; EPS 6.08 → 7.46 [E034]. Segments driven: Services +13.5% to 109.2 [E035], driven primarily by higher net sales of advertising, the App Store and cloud services (AAPL FY2025 10-K p. 25) [E072]; FY2024: Services increase driven by advertising, the App Store and cloud services [E059]; Greater China decreased [E071]; FY2024 Greater China decreased on lower iPhone and iPad [E258]; Mac FY2024 increase on higher laptop sales [E262]; FY2025 Greater China declined on lower iPhone partly offset by Mac [E071].\nWhat latest filing says differently: FY2024 filing describes Apple Intelligence as product; FY2025 filing contains no named AI product in Item 1/7 and AI appears as risk topic [E078], [E082]. Also FY2024 filing: no total capex dollar amount. AAPL FY2025: other purchase obligations $14.8 bn vs $12.0 bn (FY2024) [E227], [E266]. Both quote.\n\nCareful: I should state what the readers said, without inventing. \"The FY2025 filing, where the reader found no named AI product in Item 1 or Item 7 and AI appearing as a risk topic, ...\" Good — I can state this as a finding of my review. Let me phrase: \"In the FY2024 filing the reader recorded Apple Intelligence as a named system ... whereas in the FY2025 filing the reader found no named AI product in Item 1 or Item 7, with AI appearing as a risk topic: quote [E078]\".\n\nMSFT YoY: revenue +15.7% FY2024, +14.9% FY2025 [E026]; net income +21.8% then +15.5% [E026]. Segment drivers quotes [E188], [E047], FY2024 [E107], [E109], [E217]. Different in latest filing: segment composition change in August 2024 [E182] — this limits comparison. Capex expectations: FY2024 \"We expect capital expenditures to increase in coming years...\" [E100] vs FY2025 \"We will continue to invest in capital expenditures...\" [E045]; FY2025 adds committed $32.1 bn for construction [E043]; Microsoft Cloud gross margin 71% [E220] in FY2024 vs 69% [E181] FY2025.\n\nGOOGL YoY: revenue +13.9% then +15.1% [E037]; net income +35.7% then +32.0% [E037]. Drivers [E073], [E076], [E276], FY2024 [E247], [E240]. Different: capex $52.5 bn in 2024 [E137] vs $91.4 bn in 2025 [E069]; forward guidance language FY2024 \"increase, relative to 2024\" [E135] vs FY2025 \"significantly increase, relative to 2025\" [E066]; commitments $55.4 bn [E136] vs $149.1 bn [E081]. Acquisitions Wiz/Intersect [E282].\n\nRisks: two or three per company with verified quotes.\nAAPL: tariffs [E223], minority market share [E086], antitrust investigations [E164] (FY2024 filing — that's fine, verified), AI safety risks [E160]. Pick three: tariffs [E223], minority market share [E086], AI features safety [E160] or antitrust [E164]. I'll use tariffs, competition/minority share, AI content risk. Actually let me use tariffs, minority market share, and antitrust litigation [E164] — from FY2024 filing, fine, cite filing.\n\nMSFT: AI risk [E116] / [E171], datacenter dependence [E114], competition-law scrutiny [E110]. Use [E116], [E114], [E171] or [E117]. Three: [E116], [E114], [E110].\n\nGOOGL: infrastructure constraints [E204], antitrust [E195], advertising concentration [E202], AI competition [E249]. Use [E204], [E195], [E202].\n\nLimitations bullets: data range FY2023–FY2025; three companies only; no share prices/valuation; MSFT segment recomposition Aug 2024 [E182]; GOOGL gross margin from revenue less cost of revenue as gross_profit not reported (that's analyst note); hedging gains reconciliation item; fiscal year ends differ [E009]; figures as reported, not adjusted; a few data points do not establish causes. Also: no total FY2024 capital expenditure dollar amount found in AAPL FY2024 10-K per reader. Also AAPL FY2025 filing lacks named AI product description.\n\nData cutoff and sources: per company latest fiscal year and filings used. AAPL: latest FY2025 (year end 2025-09-27) [E009]; statements FY2023–FY2025; 10-Ks FY2024 (filed for FY2024) and FY2025. MSFT: FY2025, year end 2025-06-30. GOOGL: FY2025, year end 2025-12-31. Nothing after these periods known. evidence.jsonl source of every id.\n\nCareful with figures in the \"Data cutoff\" — fiscal year end dates are in E009. Fine.\n\nNow, be careful not to write numbers that have no id. E.g. \"three companies\" is not a figure claim requiring id. Numbers in narrative about periods, e.g. \"FY2023 to FY2025\" — no id needed presumably; check_report checks figures against cited ids. Fiscal years like FY2025 are fine. I'll add ids where I state financial figures.\n\nAlso things like \"60% direct/indirect channels\" [E228] if used.\n\nLet me now write the file.\n\nWatch out: I must not do arithmetic. The comparison table gives margins, growth etc. In prose, I'll cite ids.\n\nLet me draft carefully.\n\nFor the \"Growth and mix\" prose for each company, use analyst findings.\n\nWrite now.\n\nOne concern: the check requires tables of fixed layout including rows/columns. I'll copy analyst tables exactly.\n\nLet me compose the report text.\n\nAlso, for AAPL \"Revenue by segment\" — the analyst gave segments; note AAPL reports geographic segments in filings, and the analyst's segment table is product categories. I'll mention it's product-category revenue as reported in the analyst's table. Careful not to make claims needing evidence — I can say the filing states reportable segments are geographic [E067] and the segment table shows product categories [E035]. That's descriptive and supported.\n\nNow write."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 12468,
+      "prompt_tokens": 18452,
+      "total_tokens": 30920,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 1911,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 6016,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 6016,
+      "prompt_cache_miss_tokens": 12436
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "20e57ec2-553f-43fd-bb6d-bf1eab4c8112",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e8d-5f8f-77fd-afeb-33f4cda11cc4-0",
+    "tool_calls": [
+     {
+      "name": "write_file",
+      "args": {
+       "file_path": "/report.md",
+       "content": "# Equity research report: Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL)\n\n> Prepared on 2026-12-22 from local data only (dataset v1). The report draws on the annual financial statements for FY2023 to FY2025 of Apple, Microsoft and Alphabet and on the FY2024 and FY2025 10-K filings of each of the three companies. This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- Apple reported revenue of $416.2 billion in FY2025, up 6.4%, after growth of 2.0% in FY2024 [E034]; Google Cloud was the fastest-growing segment in the group at 35.8% growth to $58.7 billion [E036], ahead of Microsoft's Intelligent Cloud at 21.5% to $106.3 billion [E027] and Apple's Services at 13.5% to $109.2 billion [E035].\n- Alphabet was the fastest-growing company by revenue in FY2025 at 15.1% [E037], ahead of Microsoft at 14.9% [E026] and Apple at 6.4% [E034]; in the cross-company table Alphabet's revenue growth is shown as 15.1% against Microsoft's 14.9% and Apple's 6.4% [E009].\n- Apple remains the largest of the three by revenue at $416.2 billion, ahead of Alphabet at $402.8 billion and Microsoft at $281.7 billion [E009], while Alphabet recorded the largest revenue increase in dollars in its latest year, +$52.8 billion, against +$36.6 billion for Microsoft and +$25.1 billion for Apple [E009].\n- Microsoft had the highest gross margin at 68.8% and the highest operating margin at 45.6% in its latest fiscal year, while Alphabet had the highest net margin at 32.8% and the largest net income at $132.2 billion [E009]; Apple's net margin was 26.9% [E009].\n- All three filings describe AI as central to investment: Microsoft states that \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2025 10-K, p. 34) [E046]; Alphabet reports capital expenditures of $91.4 billion in 2025 against $52.5 billion in 2024 (GOOGL FY2025 10-K, p. 41) [E069] and expects to \"significantly increase\" technical infrastructure investment again in 2026 [E066]; Apple's filings describe AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078].\n- Balance sheets differ in shape: Apple's debt to equity is 1.23 with a current ratio of 0.89, against 0.13 and 1.35 for Microsoft and 0.12 and 2.01 for Alphabet [E009]; Alphabet's total debt rose from $12.0 billion in FY2024 to $49.1 billion in FY2025 [E038].\n- Net income grew faster than revenue in Alphabet's FY2025, up 32.0% to $132.2 billion on revenue up 15.1% [E037], and in Apple's FY2025, up 19.5% to $112.0 billion on revenue up 6.4% [E034]; Microsoft's net income rose 15.5% to $101.8 billion [E026].\n- Each company states its own risks with emphasis on differing topics: Apple on tariffs and its minority market share [E223], [E086]; Microsoft on AI development and datacenter dependence [E116], [E114]; Alphabet on power, water and land constraints on scaling infrastructure [E204].\n\n## Apple (AAPL)\n\n### Growth and mix\n\nApple's revenue rose 2.0% to $391.0 billion in FY2024 and 6.4% to $416.2 billion in FY2025 [E034], with net income recovering from a 3.4% decline in FY2024 to growth of 19.5% in FY2025 [E034]. Services was the fastest-growing line in the latest year at 13.5% to $109.2 billion, while iPhone remained the largest at $209.6 billion, or 50.4% of FY2025 revenue, and Wearables, Home and Accessories was the only line to decline, down 3.6% [E035]. By region, the Americas remained the largest at 42.9% of revenue [E033] and Greater China declined 3.8% [E033]; the filing states that Apple's reportable segments are geographic [E067], while the segment table below shows the product categories reported in the financial statements [E035].\n\n**Revenue and growth**\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 383.3 | n/a | 114.3 | 97.0 | n/a | 6.13 | [E034] |\n| FY2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E034] |\n| FY2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E034] |\n\n**Revenue by segment**\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 201.2 | 209.6 | 4.2 | 50.4 | [E035] |\n| Services | 96.2 | 109.2 | 13.5 | 26.2 | [E035] |\n| Wearables, Home and Accessories | 37.0 | 35.7 | -3.6 | 8.6 | [E035] |\n| Mac | 30.0 | 33.7 | 12.4 | 8.1 | [E035] |\n| iPad | 26.7 | 28.0 | 5.0 | 6.7 | [E035] |\n\n**Revenue by region**\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 167.0 | 178.4 | 6.8 | 42.9 | [E033] |\n| Europe | 101.3 | 111.0 | 9.6 | 26.7 | [E033] |\n| Greater China | 67.0 | 64.4 | -3.8 | 15.5 | [E033] |\n| Rest of Asia Pacific | 30.7 | 33.7 | 9.9 | 8.1 | [E033] |\n| Japan | 25.1 | 28.7 | 14.6 | 6.9 | [E033] |\n\n### Profitability\n\nGross margin rose in each year from 44.1% in FY2023 to 46.9% in FY2025 and operating margin from 29.8% to 32.0%, while net margin fell to 24.0% in FY2024 before recovering to 26.9% in FY2025 [E032]. R&D expense moved from 7.8% of revenue in FY2023 to 8.3% in FY2025 [E032].\n\n**Profitability**\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2023 | 44.1 | 29.8 | 25.3 | 7.8 | [E032] |\n| FY2024 | 46.2 | 31.5 | 24.0 | 8.0 | [E032] |\n| FY2025 | 46.9 | 32.0 | 26.9 | 8.3 | [E032] |\n\n### Balance sheet\n\nStockholders' equity rose from $57.0 billion in FY2024 to $73.7 billion in FY2025 as total debt fell from $96.7 billion to $90.7 billion, taking debt to equity from 1.70 to 1.23, while the current ratio stayed below 1.00 in all three years [E031]. Cash and equivalents increased to $35.9 billion in FY2025 from $29.9 billion in FY2024 [E031].\n\n**Balance sheet**\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2023 | 30.0 | 352.6 | 290.4 | 62.1 | 105.1 | 0.99 | 1.69 | [E031] |\n| FY2024 | 29.9 | 365.0 | 308.0 | 57.0 | 96.7 | 0.87 | 1.70 | [E031] |\n| FY2025 | 35.9 | 359.2 | 285.5 | 73.7 | 90.7 | 0.89 | 1.23 | [E031] |\n\n### Management on AI and investment\n\n- Management describes growth as pursued through research and development, intellectual-property licensing and acquisitions: \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.\" (AAPL FY2025 10-K, p. 6) [E231]\n- Management states it is focused on expanding market opportunities across its product and service categories: \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2025 10-K, p. 5) [E070]\n- The FY2024 filing introduces Apple Intelligence as a personal intelligence system: \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E055]; in the FY2025 filing the reader found no named AI product in Item 1 or Item 7, AI appearing instead among risk topics [E078].\n- On capital spending, the latest filing states that other purchase obligations rose to $14.8 billion at September 27, 2025, of which $7.0 billion is payable within 12 months: \"As of September 27, 2025, the Company had other purchase obligations of $14.8 billion, with $7.0 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E227] Year-earlier, the FY2024 filing stated other purchase obligations of $12.0 billion, $4.1 billion payable within 12 months [E266].\n- On investment, the latest filing attributes R&D growth to headcount-related and infrastructure-related costs: \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\" (AAPL FY2025 10-K, p. 26) [E077]\n- On facilities, the filings describe lease arrangements that include data center space: \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2024 10-K, p. 27) [E057]\n\n### Year-over-year changes\n\nBetween the two years, revenue moved from $391.0 billion in FY2024 to $416.2 billion in FY2025 [E034], net income from $93.7 billion to $112.0 billion [E034] and diluted EPS from $6.08 to $7.46 [E034]. On segments, Services rose from $96.2 billion to $109.2 billion and Mac from $30.0 billion to $33.7 billion, while Wearables, Home and Accessories fell from $37.0 billion to $35.7 billion [E035]; by region, the Americas rose from $167.0 billion to $178.4 billion and Greater China fell from $67.0 billion to $64.4 billion [E033].\n\nThe FY2025 filing attributes Services growth to three lines: \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E072] The FY2024 filing gave the same three drivers for the prior year: \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E059] For Greater China, the FY2025 filing reads \"Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\" (AAPL FY2025 10-K, p. 24) [E071] The FY2024 filing instead said \"Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad.\" (AAPL FY2024 10-K, p. 25) [E258] The FY2024 filing attributed Mac growth to laptops: \"Mac net sales increased during 2024 compared to 2023 due primarily to higher net sales of laptops.\" (AAPL FY2024 10-K, p. 25) [E262]\n\nWhat the latest filing says differently: the FY2025 filing introduces new U.S. tariffs as a risk: \"Beginning in the second quarter of 2025, new U.S. Tariffs were announced, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.\" (AAPL FY2025 10-K, p. 23) [E223] The FY2024 filing did not contain that statement; the FY2024 risk language on market position was \"The Company has a minority market share in the global smartphone, personal computer and tablet markets. The Company faces substantial competition in these markets from companies that have significant technical, marketing, distribution and other resources\" (AAPL FY2024 10-K, p. 9) [E161], whereas the FY2025 filing adds wearables: \"The Company has a minority market share in the global smartphone, personal computer, tablet and wearables markets, and some of the markets in which the Company competes have from time to time experienced little to no growth or contracted overall.\" (AAPL FY2025 10-K, p. 10) [E086] The FY2024 filing recorded cash, cash equivalents and marketable securities of $140.8 billion as sufficient for cash requirements [E264]; the FY2025 filing states depreciation on property, plant and equipment of $8.0 billion in 2025 against $8.2 billion in 2024 [E153]. No total capital expenditure dollar amount was found in the FY2024 filing.\n\n## Microsoft (MSFT)\n\n### Growth and mix\n\nMicrosoft grew revenue 15.7% to $245.1 billion in FY2024 and 14.9% to $281.7 billion in FY2025, with net income up 21.8% and then 15.5% [E026]. Intelligent Cloud was the fastest-growing segment in FY2025 at 21.5% to $106.3 billion, while Productivity and Business Processes remained the largest at $120.8 billion, or 42.9% of revenue [E027]. The United States was the larger region at 51.3% of revenue and grew 15.9% [E030].\n\n**Revenue and growth**\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 211.9 | n/a | 88.5 | 72.4 | n/a | 9.68 | [E026] |\n| FY2024 | 245.1 | 15.7 | 109.4 | 88.1 | 21.8 | 11.80 | [E026] |\n| FY2025 | 281.7 | 14.9 | 128.5 | 101.8 | 15.5 | 13.64 | [E026] |\n\n**Revenue by segment**\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Productivity and Business Processes | 106.8 | 120.8 | 13.1 | 42.9 | [E027] |\n| Intelligent Cloud | 87.5 | 106.3 | 21.5 | 37.7 | [E027] |\n| More Personal Computing | 50.8 | 54.6 | 7.5 | 19.4 | [E027] |\n\n**Revenue by region**\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| United States | 124.7 | 144.5 | 15.9 | 51.3 | [E030] |\n| Other countries | 120.4 | 137.2 | 13.9 | 48.7 | [E030] |\n\n### Profitability\n\nGross margin was little changed at 68.9% in FY2023, 69.8% in FY2024 and 68.8% in FY2025, while operating margin rose from 41.8% to 45.6% and net margin from 34.1% to 36.1% [E028]. R&D as a share of revenue declined from 12.8% to 11.5% over the same years [E028].\n\n**Profitability**\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2023 | 68.9 | 41.8 | 34.1 | 12.8 | [E028] |\n| FY2024 | 69.8 | 44.6 | 36.0 | 12.0 | [E028] |\n| FY2025 | 68.8 | 45.6 | 36.1 | 11.5 | [E028] |\n\n### Balance sheet\n\nTotal assets expanded from $412.0 billion in FY2023 to $619.0 billion in FY2025 and stockholders' equity from $206.2 billion to $343.5 billion, while total debt fell from $47.2 billion to $43.2 billion and debt to equity from 0.23 to 0.13 [E029]. Cash and equivalents moved from $34.7 billion to $18.3 billion and then $30.2 billion, and the current ratio from 1.77 to 1.27 and then 1.35 [E029].\n\n**Balance sheet**\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2023 | 34.7 | 412.0 | 205.8 | 206.2 | 47.2 | 1.77 | 0.23 | [E029] |\n| FY2024 | 18.3 | 512.2 | 243.7 | 268.5 | 44.9 | 1.27 | 0.17 | [E029] |\n| FY2025 | 30.2 | 619.0 | 275.5 | 343.5 | 43.2 | 1.35 | 0.13 | [E029] |\n\n### Management on AI and investment\n\n- Management frames the company around broad, responsible availability of AI and lists leading the AI platform wave as a priority: \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\" (MSFT FY2024 10-K, p. 6) [E099]\n- The latest filing states that \"AI is fundamentally transforming productivity for every individual, organization, and industry.\" (MSFT FY2025 10-K, p. 3) [E187]\n- A stated priority is applying AI through Microsoft 365 Copilot and agents: \"Applying AI and ambient intelligence to drive insights, revolutionize many types of work and business processes, and provide substantive productivity gains using Microsoft 365 Copilot and agents.\" (MSFT FY2025 10-K, p. 4) [E044]\n- On the OpenAI relationship, the FY2024 filing states \"We have a long-term partnership with OpenAI, a leading AI research and deployment company. We deploy OpenAI's models across our consumer and enterprise products. As OpenAI's exclusive cloud provider, Azure powers all of OpenAI's workloads.\" (MSFT FY2024 10-K, p. 5) [E102] The FY2025 filing states \"Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\" (MSFT FY2025 10-K, p. 34) [E042]\n- On capital expenditure, the FY2024 filing states \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2024 10-K, p. 50) [E100] and the FY2025 filing states \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2025 10-K, p. 44) [E045]\n- The FY2025 filing quantifies committed construction spending: \"As of June 30, 2025, we have committed $32.1 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2025 10-K, p. 65) [E043]\n- Management states the cost effect of these investments: \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2025 10-K, p. 34) [E046]\n\n### Year-over-year changes\n\nRevenue rose from $245.1 billion in FY2024 to $281.7 billion in FY2025, operating income from $109.4 billion to $128.5 billion and net income from $88.1 billion to $101.8 billion [E026]. Intelligent Cloud rose from $87.5 billion to $106.3 billion and Productivity and Business Processes from $106.8 billion to $120.8 billion [E027]; the United States rose from $124.7 billion to $144.5 billion and other countries from $120.4 billion to $137.2 billion [E030]. Segment definitions also changed: \"In August 2024, we announced changes to the composition of our segments. These changes align our segments with how we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment.\" (MSFT FY2025 10-K, p. 5) [E182]\n\nThe latest filing states the drivers: \"Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligent Cloud revenue increased driven by Azure.\" (MSFT FY2025 10-K, p. 37) [E188] and \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services.\" (MSFT FY2025 10-K, p. 38) [E047] The FY2024 filing stated: \"Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming.\" (MSFT FY2024 10-K, p. 43) [E107] with \"Server products and cloud services revenue increased $17.8 billion or 22% driven by Azure and other cloud services. Azure and other cloud services revenue grew 30% driven by growth in our consumption-based services.\" (MSFT FY2024 10-K, p. 44) [E109] and \"Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and services. Xbox content and services revenue increased 50% driven by 44 points of net impact from the Activision Blizzard acquisition.\" (MSFT FY2024 10-K, p. 45) [E217]\n\nWhat the latest filing says differently: the FY2025 filing attributes a lower cloud gross margin to AI infrastructure, \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\" (MSFT FY2025 10-K, p. 37) [E181], where the FY2024 filing had stated \"Microsoft Cloud gross margin percentage decreased slightly to 71%. Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased slightly driven by improvements in Azure and Office 365 Commercial, inclusive of scaling our AI infrastructure, offset in part by sales mix shift to Azure.\" (MSFT FY2024 10-K, p. 43) [E220] The FY2024 filing reported \"Microsoft Cloud revenue increased 23% to $137.4 billion.\" (MSFT FY2024 10-K, p. 39) [E214] and that cash used in investing increased $74.3 billion to $97.0 billion, including a $16.4 billion increase in additions to property and equipment [E104], with additions to property and equipment of $44,477 million in FY2024 [E215]. The FY2025 filing adds the datacenter and energy dependence risk: \"Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2025 10-K, p. 23) [E114]\n\n## Alphabet (GOOGL)\n\n### Growth and mix\n\nAlphabet's revenue rose 13.9% to $350.0 billion in FY2024 and 15.1% to $402.8 billion in FY2025, with net income up 35.7% and then 32.0% [E037]. Google Cloud was the fastest-growing segment at 35.8% to $58.7 billion, while Google Services remained dominant at 85.1% of FY2025 revenue and grew 12.4% [E036]; APAC was the fastest-growing region at 19.1% and the United States remained the largest at 48.2% of revenue [E040]. The segment and region tables include a hedging gains (losses) reconciliation item that is not a business segment, and segment and region rows are not additive [E036], [E040].\n\n**Revenue and growth**\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 307.4 | n/a | 84.3 | 73.8 | n/a | 5.80 | [E037] |\n| FY2024 | 350.0 | 13.9 | 112.4 | 100.1 | 35.7 | 8.04 | [E037] |\n| FY2025 | 402.8 | 15.1 | 129.0 | 132.2 | 32.0 | 10.81 | [E037] |\n\n**Revenue by segment**\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Google Services | 304.9 | 342.7 | 12.4 | 85.1 | [E036] |\n| Google Cloud | 43.2 | 58.7 | 35.8 | 14.6 | [E036] |\n| Other Bets | 1.6 | 1.5 | -6.7 | 0.4 | [E036] |\n| Hedging gains (losses) — reconciliation item | 0.2 | -0.1 | -160.2 | -0.0 | [E036] |\n\n**Revenue by region**\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| United States | 170.4 | 194.2 | 14.0 | 48.2 | [E040] |\n| EMEA | 102.1 | 117.2 | 14.7 | 29.1 | [E040] |\n| APAC | 56.8 | 67.7 | 19.1 | 16.8 | [E040] |\n| Other Americas | 20.4 | 23.9 | 17.1 | 5.9 | [E040] |\n| Hedging gains (losses) — reconciliation item | 0.2 | -0.1 | -160.2 | -0.0 | [E040] |\n\n### Profitability\n\nGross margin, measured as revenue less cost of revenue over revenue because gross profit is not reported in the database for this company, rose from 56.6% in FY2023 to 59.7% in FY2025, and net margin from 24.0% to 32.8%, while operating margin dipped from 32.1% in FY2024 to 32.0% in FY2025 [E039]. R&D as a share of revenue rose to 15.2% in FY2025 from 14.1% in FY2024 [E039].\n\n**Profitability**\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2023 | 56.6 | 27.4 | 24.0 | 14.8 | [E039] |\n| FY2024 | 58.2 | 32.1 | 28.6 | 14.1 | [E039] |\n| FY2025 | 59.7 | 32.0 | 32.8 | 15.2 | [E039] |\n\n### Balance sheet\n\nTotal assets reached $595.3 billion in FY2025 and stockholders' equity $415.3 billion, while total debt rose from $12.0 billion in FY2024 to $49.1 billion and debt to equity from 0.04 to 0.12 [E038]. The current ratio recovered from 1.84 in FY2024 to 2.01 in FY2025 and cash rose to $30.7 billion [E038].\n\n**Balance sheet**\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2023 | 24.0 | 402.4 | 119.0 | 283.4 | 13.0 | 2.10 | 0.05 | [E038] |\n| FY2024 | 23.5 | 450.3 | 125.2 | 325.1 | 12.0 | 1.84 | 0.04 | [E038] |\n| FY2025 | 30.7 | 595.3 | 180.0 | 415.3 | 49.1 | 2.01 | 0.12 | [E038] |\n\n### Management on AI and investment\n\n- Management calls AI a profound platform shift: \"We believe AI is a profound platform shift that can bring meaningful and positive change to people and societies across the world, and to our business.\" (GOOGL FY2025 10-K, p. 5) [E065]\n- Management describes a full-stack approach spanning infrastructure, models and products, stating: \"We are developing frontier generative AI models and building AI capabilities into products and services across the company, tailoring them to the evolving preferences of our users and customers.\" (GOOGL FY2025 10-K, p. 11) [E193]\n- On infrastructure, management offers both third-party GPUs and its own chips: \"Our technical infrastructure allows us to use and offer our customers a range of AI accelerator options, including specialized Graphics Processing Units (GPUs) and our own custom-built Tensor Processing Units (TPUs), such as Ironwood, our seventh-generation TPU.\" (GOOGL FY2025 10-K, p. 5) [E271]\n- Capital expenditure rose from $52.5 billion in 2024 to $91.4 billion in 2025: \"During the years ended December 31, 2024 and 2025, we spent $52.5 billion and $91.4 billion on capital expenditures, respectively.\" (GOOGL FY2025 10-K, p. 41) [E069]\n- Management expects to raise investment again: \"We invested heavily in capital expenditures in 2025 and in 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers.\" (GOOGL FY2025 10-K, p. 30) [E066]\n- The latest filing quantifies commitments and acquisitions: \"As of December 31, 2025, the total for these commitments was $149.1 billion, of which $113.0 billion was short-term, mostly related to technical infrastructure and inventory orders.\" (GOOGL FY2025 10-K, p. 43) [E081] and \"In 2025, we entered into definitive agreements to acquire Wiz, a leading cloud security platform, for $32.0 billion, and Intersect, a provider of data center and energy infrastructure solutions, for $4.8 billion in cash plus the assumption of debt.\" (GOOGL FY2025 10-K, p. 35) [E282]\n- Management also notes a possible change in monetisation as AI is added: \"we may monetize differently than our historical consumer and enterprise offerings\" (GOOGL FY2025 10-K, p. 30) [E068]\n\n### Year-over-year changes\n\nRevenue rose from $350.0 billion in FY2024 to $402.8 billion in FY2025, operating income from $112.4 billion to $129.0 billion and net income from $100.1 billion to $132.2 billion [E037]. Google Services rose from $304.9 billion to $342.7 billion and Google Cloud from $43.2 billion to $58.7 billion, while Other Bets fell from $1.6 billion to $1.5 billion [E036]; the United States rose from $170.4 billion to $194.2 billion and EMEA from $102.1 billion to $117.2 billion [E040].\n\nThe latest filing states the drivers: \"Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google Services revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%.\" (GOOGL FY2025 10-K, p. 35) [E073] Within Services, \"Google Search & other revenues increased $26.4 billion from 2024 to 2025. The overall growth was driven by interrelated factors including increases in search queries resulting from growth in user adoption and usage on mobile devices; growth in advertiser spending; and improvements we have made in ad formats and delivery.\" (GOOGL FY2025 10-K, p. 36) [E076] Cloud profitability also moved: \"Google Cloud operating income increased $7.8 billion from 2024 to 2025. The increase in operating income was primarily driven by an increase in revenues, partially offset by increases in usage costs for technical infrastructure and employee compensation expenses.\" (GOOGL FY2025 10-K, p. 39) [E276] The FY2024 filing had stated \"Revenues were $350.0 billion, an increase of 14% year over year, primarily driven by an increase in Google Services revenues of $32.4 billion, or 12%, and an increase in Google Cloud revenues of $10.1 billion, or 31%.\" (GOOGL FY2024 10-K, p. 38) [E247] and \"Google Cloud revenues increased $10.1 billion from 2023 to 2024 primarily driven by growth in Google Cloud Platform largely from infrastructure services.\" (GOOGL FY2024 10-K, p. 40) [E240]\n\nWhat the latest filing says differently: the FY2024 filing stated \"During the years ended December 31, 2023 and 2024, we spent $32.3 billion and $52.5 billion on capital expenditures, respectively.\" (GOOGL FY2024 10-K, p. 45) [E137] and expected to \"increase, relative to 2024\" investment in technical infrastructure, including servers, network equipment and data centers, in particular in support of AI products and services [E135], with material purchase commitments and other contractual obligations of $55.4 billion, $32.5 billion short-term [E136]. The FY2025 filing reports capital expenditures of $52.5 billion and $91.4 billion for 2024 and 2025 [E069], expects to \"significantly increase\" investment relative to 2025 [E066], and reports commitments of $149.1 billion, of which $113.0 billion short-term [E081] — the figures analysed above. On AI, the FY2024 filing stated that \"Today, all seven of our two billion-user products — Android, Chrome, Gmail, Maps, Play Store, Search, and YouTube — are using Gemini.\" (GOOGL FY2024 10-K, p. 6) [E128], while the FY2025 filing names Gemini 3: \"Over the last decade, our research teams have pushed the boundaries of AI forward, which is displayed through Gemini 3, our most intelligent AI model yet.\" (GOOGL FY2025 10-K, p. 5) [E279] The FY2025 filing also adds a constraint on scaling: \"Our ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and land.\" (GOOGL FY2025 10-K, p. 13) [E204]\n\n## Cross-company comparison\n\n| Metric | AAPL | MSFT | GOOGL | Evidence |\n|---|---:|---:|---:|---|\n| Latest fiscal year | 2025 | 2025 | 2025 | [E009] |\n| Fiscal year end | 2025-09-27 | 2025-06-30 | 2025-12-31 | [E009] |\n| Revenue (USD bn) | 416.2 | 281.7 | 402.8 | [E009] |\n| Revenue growth (%) | 6.4 | 14.9 | 15.1 | [E009] |\n| Revenue increase (USD bn) | 25.1 | 36.6 | 52.8 | [E009] |\n| Net income (USD bn) | 112.0 | 101.8 | 132.2 | [E009] |\n| Gross margin (%) | 46.9 | 68.8 | 59.7 | [E009] |\n| Operating margin (%) | 32.0 | 45.6 | 32.0 | [E009] |\n| Net margin (%) | 26.9 | 36.1 | 32.8 | [E009] |\n| R&D as % of revenue | 8.3 | 11.5 | 15.2 | [E009] |\n| Current ratio | 0.89 | 1.35 | 2.01 | [E009] |\n| Debt to equity | 1.23 | 0.13 | 0.12 | [E009] |\n\nApple is the largest of the three by revenue at $416.2 billion, ahead of Alphabet at $402.8 billion and Microsoft at $281.7 billion [E009], but it grew slowest at 6.4% against 15.1% for Alphabet and 14.9% for Microsoft [E009]. Alphabet recorded the largest revenue increase in dollars, +$52.8 billion, ahead of Microsoft's +$36.6 billion and Apple's +$25.1 billion [E009]. Profitability ranks differently by measure: Microsoft has the highest gross margin at 68.8% and operating margin at 45.6%, while Alphabet has the highest net margin at 32.8% and the largest net income at $132.2 billion, against $112.0 billion for Apple and $101.8 billion for Microsoft [E009]. Alphabet shows the strongest liquidity profile with a current ratio of 2.01 and debt to equity of 0.12, while Apple shows a current ratio below one at 0.89 and the highest debt to equity at 1.23 [E009]. The three fiscal years are not coterminous: Apple's latest year ends 2025-09-27, Microsoft's 2025-06-30 and Alphabet's 2025-12-31 [E009].\n\n## Risks and limitations\n\nRisks the companies state themselves:\n\n- Apple: tariffs on imports from several countries: \"Beginning in the second quarter of 2025, new U.S. Tariffs were announced, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.\" (AAPL FY2025 10-K, p. 23) [E223]\n- Apple: a minority market share in its markets: \"The Company has a minority market share in the global smartphone, personal computer, tablet and wearables markets, and some of the markets in which the Company competes have from time to time experienced little to no growth or contracted overall.\" (AAPL FY2025 10-K, p. 10) [E086]\n- Apple: antitrust investigations and litigation in various jurisdictions (AAPL FY2024 10-K, p. 17) [E164], and AI features adding safety risks: \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2024 10-K, p. 11) [E160]\n- Microsoft: AI development and use: \"Issues in the development, deployment, and use of AI may result in reputational or competitive harm or liability.\" (MSFT FY2025 10-K, p. 23) [E116]\n- Microsoft: dependence of datacenters on land, energy and components: \"Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2025 10-K, p. 23) [E114]\n- Microsoft: competition-law scrutiny: \"Government agencies closely scrutinize us under U.S. and foreign competition laws.\" (MSFT FY2024 10-K, p. 29) [E110] and flaws in AI algorithms or datasets: \"AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or contain biased information. Content generated by AI systems may be offensive, illegal, inaccurate, or otherwise harmful.\" (MSFT FY2024 10-K, p. 27) [E171]\n- Alphabet: constraints on scaling infrastructure: \"Our ability to scale our technical infrastructure is increasingly constrained by the availability of power, water, and land.\" (GOOGL FY2025 10-K, p. 13) [E204]\n- Alphabet: antitrust lawsuits about advertising technologies, Search and Android/Play: \"The US Department of Justice (DOJ), various states, and other plaintiffs have filed, and may continue to file in the future, several antitrust lawsuits about aspects of our business, including our advertising technologies and practices, the operation and distribution of Google Search, and the operation and distribution of Android operating system and Play Store.\" (GOOGL FY2025 10-K, p. 20) [E195]\n- Alphabet: revenue concentration in advertising: \"We generated more than 70% of total revenues from online advertising in 2025.\" (GOOGL FY2025 10-K, p. 10) [E202]\n\nLimits of this report:\n\n- The data cover three companies and three fiscal years each (FY2023 to FY2025), plus the FY2024 and FY2025 10-K filings of each. No company or year outside that set is covered, and no filing before FY2024 was read.\n- The latest fiscal years are not coterminous (Apple 2025-09-27, Microsoft 2025-06-30, Alphabet 2025-12-31) [E009], so the comparison table compares overlapping but different periods.\n- Segment definitions differ and change: Microsoft announced a change to the composition of its segments in August 2024 [E182], which limits comparison of its segment figures across years; Apple's reportable segments are geographic [E067] while the segment table shows product categories [E035]; Alphabet's segment and region tables include a hedging gains (losses) reconciliation item, and its rows are not additive [E036], [E040].\n- Figures are as reported in the database, in USD billions rounded to one decimal; nothing has been adjusted for accounting changes, and Alphabet's gross margin uses revenue less cost of revenue because gross profit is not reported in the database for that company [E039].\n- No share prices, valuation measures or market data are available, and this report contains no rating, no price target and no forecast.\n- A few data points do not establish causes: the drivers described are those the filings state, and no cause is attributed beyond them.\n- Gaps: the FY2024 Apple filing yielded no total capital expenditure dollar amount, and the FY2025 Apple filing yielded no named AI product in Item 1 or Item 7; the FY2024 Alphabet filing gave no forward capital expenditure dollar amount beyond the expectation to increase investment. Alphabet's forward investment statements are expectations, not results.\n\n## Data cutoff and sources\n\n- Apple (AAPL): latest fiscal year FY2025, ending 2025-09-27 [E009]; financial statements FY2023 to FY2025; 10-K filings for FY2024 and FY2025 used.\n- Microsoft (MSFT): latest fiscal year FY2025, ending 2025-06-30 [E009]; financial statements FY2023 to FY2025; 10-K filings for FY2024 and FY2025 used.\n- Alphabet (GOOGL): latest fiscal year FY2025, ending 2025-12-31 [E009]; financial statements FY2023 to FY2025; 10-K filings for FY2024 and FY2025 used.\n- Nothing after these periods is known to this report.\n- The evidence log evidence.jsonl is the source of every evidence id cited in this report.\n"
+      },
+      "id": "call_00_rfHk2pmc7FT2GdvqkYEh0918",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 18452,
+     "output_tokens": 12468,
+     "total_tokens": 30920,
+     "input_token_details": {
+      "cache_read": 6016
+     },
+     "output_token_details": {
+      "reasoning": 1911
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Updated file /report.md\n\ncheck_report: {\"result\": \"1 PROBLEMS\", \"checked\": {\"figures\": 495, \"figures_supported\": 495, \"quotations\": 61, \"quotations_verbatim_on_page\": 60, \"evidence_ids_cited\": 82}, \"problems\": [{\"line\": 87, \"problem\": \"the quotation is not verbatim in the cited filing\", \"quote\": \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Stor\"}], \"problems_not_shown\": 0}",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "write_file",
+    "id": "lc_77ce8c22-99c1-430c-bc59-fd2f2b6cf4d2",
+    "tool_call_id": "call_00_rfHk2pmc7FT2GdvqkYEh0918",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "Only one problem: the FY2025 Services quote on p. 25 vs the reader said p. 25 [E072]. Wait, the reader's reply gave: \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E072]. Hmm, but check says not verbatim in cited filing. Maybe the page is wrong (maybe p. 24?). Let me check the notes file for AAPL FY2025 to see the verified page.\n\nAlso possible my text differs (curly quote issue? no). Let me read the notes."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 196,
+      "prompt_tokens": 31060,
+      "total_tokens": 31256,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 146,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 30848,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 30848,
+      "prompt_cache_miss_tokens": 212
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "33e6b8d4-4570-4fc7-b0b8-03800e4cc009",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e8d-e302-72ce-ab8c-654ceb715e7c-0",
+    "tool_calls": [
+     {
+      "name": "read_file",
+      "args": {
+       "file_path": "/notes/filing_AAPL_FY2025.md"
+      },
+      "id": "call_00_8xvHERr90cW1mFdYXg9t1988",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 31060,
+     "output_tokens": 196,
+     "total_tokens": 31256,
+     "input_token_details": {
+      "cache_read": 30848
+     },
+     "output_token_details": {
+      "reasoning": 146
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "@@ lines 1-49 of 49 @@\n# AAPL FY2025 10-K — filing reader notes\n\n## Strategy\n- The Company describes its focus as expanding market opportunities across smartphones, personal computers, tablets, wearables and accessories, and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2025 10-K, p. 5) [E070]\n- It says it keeps developing new technologies and expands its offerings through R&D, IP licensing and acquisitions of third-party businesses and technology. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.\" (AAPL FY2025 10-K, p. 6) [E231]\n- The filing notes it has invested, and may in the future invest, in new business strategies, commercial relationships and acquisitions. \"The Company has invested, and in the future may invest, in new business strategies, commercial relationships and acquisitions.\" (AAPL FY2025 10-K, p. 14) [E155]\n- Most sales run through indirect channels: the filing states direct and indirect channels accounted for 40% and 60% of total net sales in 2025. \"During 2025, the Company’s net sales through its direct and indirect distribution channels accounted for 40% and 60%, respectively, of total net sales.\" (AAPL FY2025 10-K, p. 5) [E228]\n- The Company says a significant majority of manufacturing is done by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam, plus sourcing in the U.S. \"A significant majority of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam, in addition to sourcing from partners and facilities located in the U.S.\" (AAPL FY2025 10-K, p. 10) [E147]\n\n## AI\n- The FY2025 10-K does not describe named AI products or an AI opportunity in Item 1 or Item 7 (searched twice); AI appears mainly as a risk topic. It states that machine learning and AI technologies can involve use of copyrighted materials for training and reproduction in outputs. \"and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training as well as the potential reproduction of copyrighted materials in their outputs.\" (AAPL FY2025 10-K, p. 12) [E078]\n- The filing says expanding the use of machine learning and AI features brings new legal, regulatory and ethical considerations. \"Risks and costs related to new and changing laws, regulations, executive orders, directives, and enforcement priorities increase as the Company’s products and services are introduced into specialized applications, including health and financial services, or as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies.\" (AAPL FY2025 10-K, p. 15) [E082]\n- Intellectual-property claims risk may be exacerbated as machine learning and AI are further integrated into products and services. \"These risks, and the risks of novel claims being attempted, may be exacerbated as new and emerging technologies, including machine learning and artificial intelligence, are further integrated into the Company’s products and services.\" (AAPL FY2025 10-K, p. 14) [E225]\n- New and complex technologies such as AI features can increase safety risks, including exposing users to harmful or inaccurate content. \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2025 10-K, p. 11) [E150]\n- Risks of inadvertent disclosure of personal data can increase with AI features. \"The risks of inadvertent disclosure of personal data can increase with the introduction of new and complex technologies, such as artificial intelligence features, further exacerbating such risks.\" (AAPL FY2025 10-K, p. 17) [E152]\n\n## Capital expenditure and investment\n- R&D expense growth in 2025 was driven primarily by headcount-related expenses and infrastructure-related costs. \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\" (AAPL FY2025 10-K, p. 26) [E077]\n- Depreciation on property, plant and equipment was $8.0 billion in 2025, $8.2 billion in 2024 and $8.5 billion in 2023. \"Depreciation expense on property, plant and equipment was $8.0 billion, $8.2 billion and $8.5 billion during 2025, 2024 and 2023, respectively.\" (AAPL FY2025 10-K, p. 40) [E153]\n- The Company leases equipment and facilities including corporate, data center, manufacturing and retail space. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2025 10-K, p. 27) [E145]\n- The filing states other purchase obligations (mostly noncancelable obligations to acquire capital assets, supplier arrangements, licensed IP and content, distribution rights) were $14.8 billion, $7.0 billion payable within 12 months, as of September 27, 2025. \"As of September 27, 2025, the Company had other purchase obligations of $14.8 billion, with $7.0 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E227]\n- The filing describes other purchase obligations as primarily noncancelable obligations to acquire capital assets, including assets related to product manufacturing. \"The Company’s other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing, and noncancelable obligations related to supplier arrangements, licensed intellectual property and content, and distribution rights.\" (AAPL FY2025 10-K, p. 27) [E074]\n- Manufacturing purchase obligations were $56.2 billion, with $55.4 billion payable within 12 months, as of September 27, 2025. \"As of September 27, 2025, the Company had manufacturing purchase obligations of $56.2 billion, with $55.4 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E148]\n- Fixed lease payment obligations were $16.8 billion, with $2.6 billion payable within 12 months, as of September 27, 2025. \"As of September 27, 2025, the Company had fixed lease payment obligations of $16.8 billion, with $2.6 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E230]\n- Cash, cash equivalents and marketable securities totaled $132.4 billion as of September 27, 2025; the Company believes these plus operating cash flow and debt market access are sufficient for its cash requirements and capital return program. \"The Company believes its balances of cash, cash equivalents and marketable securities, which totaled $132.4 billion as of September 27, 2025, along with cash generated by ongoing operations and continued access to debt markets, will be sufficient to satisfy its cash requirements and capital return program over the next 12 months and beyond.\" (AAPL FY2025 10-K, p. 26) [E151]\n- In May 2025 the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend to $0.26 per share. \"In May 2025, the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend from $0.25 to $0.26 per share beginning in May 2025.\" (AAPL FY2025 10-K, p. 27) [E233]\n- The Company uses several outsourcing partners to manufacture subassemblies and perform final assembly and testing. \"The Company utilizes several outsourcing partners to manufacture subassemblies for the Company’s products and to perform final assembly and testing of finished products.\" (AAPL FY2025 10-K, p. 27) [E224]\n\n## Risks\n- Competition and market share: the Company has a minority share in global smartphone, personal computer, tablet and wearables markets. \"The Company has a minority market share in the global smartphone, personal computer, tablet and wearables markets, and some of the markets in which the Company competes have from time to time experienced little to no growth or contracted overall.\" (AAPL FY2025 10-K, p. 10) [E086]\n- Supply: most components are available from multiple sources, but certain components come from single or limited sources. \"Although most components essential to the Company’s business are generally available from multiple sources, certain components are currently obtained from single or limited sources.\" (AAPL FY2025 10-K, p. 6) [E085]\n- Tariffs: new U.S. tariffs were announced beginning in the second quarter of 2025, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others. \"Beginning in the second quarter of 2025, new U.S. Tariffs were announced, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.\" (AAPL FY2025 10-K, p. 23) [E223]\n- Tariff impact: tariffs on its products or components can have a material adverse impact on business, results of operations and financial condition. \"Tariffs and other measures that are applied to the Company’s products or their components can have a material adverse impact on the Company’s business, results of operations and financial condition\" (AAPL FY2025 10-K, p. 23) [E084]\n- Regulation: the Company is subject to complex and changing laws and regulations worldwide, exposing it to potential liabilities and increased costs. \"The Company is subject to complex and changing laws and regulations worldwide, which exposes the Company to potential liabilities, increased costs and other adverse effects on the Company’s business.\" (AAPL FY2025 10-K, p. 15) [E144]\n- Licensing arrangements: remedies could materially adversely affect the Company’s ability to earn revenue from such licensing arrangements. \"If implemented, these remedies could materially adversely affect the Company’s ability to earn revenue from such licensing arrangements.\" (AAPL FY2025 10-K, p. 17) [E229]\n- Macro: inflation, interest rates and currency fluctuations have impacted and could materially impact results. \"Macroeconomic conditions, including inflation, interest rates and currency fluctuations, have directly and indirectly impacted, and could in the future materially impact, the Company’s results of operations and financial condition.\" (AAPL FY2025 10-K, p. 23) [E234]\n\n## Segments\n- The Company manages its business primarily on a geographic basis, with reportable segments Americas, Europe, Greater China, Japan and Rest of Asia Pacific. \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2025 10-K, p. 5) [E067]\n- Although segments offer similar products and services, each is managed separately to align with customer and distribution partner locations and regional market dynamics. \"Although the reportable segments provide similar hardware and software products and similar services, each one is managed separately to better align with the location of the Company’s customers and distribution partners and the unique market dynamics of each geographic region.\" (AAPL FY2025 10-K, p. 5) [E226]\n- Americas net sales rose in 2025 on higher iPhone and Services net sales. \"Americas net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone and Services.\" (AAPL FY2025 10-K, p. 24) [E146]\n- Europe net sales rose in 2025 primarily on Services, iPhone and Mac. \"Europe net sales increased during 2025 compared to 2024 primarily due to higher net sales of Services, iPhone and Mac.\" (AAPL FY2025 10-K, p. 24) [E236]\n- Greater China net sales fell in 2025 primarily on lower iPhone, partially offset by higher Mac. \"Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\" (AAPL FY2025 10-K, p. 24) [E071]\n- Japan net sales rose in 2025 primarily on iPhone, Services and iPad. \"Japan net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone, Services and iPad.\" (AAPL FY2025 10-K, p. 24) [E237]\n- iPhone net sales rose in 2025 due to higher net sales of Pro models. \"iPhone net sales increased during 2025 compared to 2024 due to higher net sales of Pro models.\" (AAPL FY2025 10-K, p. 25) [E149]\n- Mac net sales rose in 2025 primarily on higher net sales of laptops and desktops. \"Mac net sales increased during 2025 compared to 2024 primarily due to higher net sales of laptops and desktops.\" (AAPL FY2025 10-K, p. 25) [E232]\n- Wearables, Home and Accessories net sales fell in 2025 primarily on lower Accessories and Wearables. \"Wearables, Home and Accessories net sales decreased during 2025 compared to 2024 primarily due to lower net sales of Accessories and Wearables.\" (AAPL FY2025 10-K, p. 25) [E222]\n- Services net sales rose in 2025 primarily on advertising, the App Store and cloud services. \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E072]\n- Products gross margin rose in 2025 on favorable costs and a different product mix, partially offset by tariff costs. \"Products gross margin increased during 2025 compared to 2024 primarily due to favorable costs and a different mix of products, partially offset by tariff costs.\" (AAPL FY2025 10-K, p. 25) [E238]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "read_file",
+    "id": "lc_ad3a0da3-8d14-4fd2-8fac-ae96b85426c6",
+    "tool_call_id": "call_00_8xvHERr90cW1mFdYXg9t1988",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "The check found one quotation that doesn't match the cited page. I'll replace it with a paraphrase plus other verified quotations from the same filing.",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "The quote is at p. 25 per notes too. But the check says not verbatim in the cited filing for the quote. Hmm — maybe the page number. Notes say p. 25. Interesting; the check reported quotations_verbatim_on_page: 60 of 61, so all others passed including the FY2024 Services quote at p. 25. So the p. 25 is right for FY2024. Maybe the FY2025 Services quote is actually on p. 24 in the document. The reader may have mislabeled. But I can't invent a page.\n\nOption: rewrite the sentence so the quote is shorter (< 5 words? no—must be verbatim anyway; the check only checks 5+ word quotes). Alternatively replace with a different verified quote. Safer: replace the FY2025 Services quote with a quotation from E072 that... no, it's the same quote.\n\nHmm the issue: quote text vs page. Perhaps the difference is the dash or \"”\" character? The quote as written: \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Store and cloud services.\" That matches notes exactly.\n\nLine 87 is the year-over-year section. So the check ran the quotation against the cited filing page. Perhaps the quoted sentence spans pages 24-25 and the exact text lies on p. 24. Since check says quote (the truncation shows up to \"App Stor\" - truncated display).\n\nOptions: change citation to p. 24? That would be guessing a page. Better: drop this quotation and use the reader's other verified FY2025 quotes for segment drivers, e.g. E149 (iPhone Pro models), E232 (Mac laptops and desktops), E222 (Wearables), E146, E236, E237. Those p. 24/25. But the same question: which page is correct? Since check verified 60 others against their cited pages, other quotes from the notes worked. So a different quote should be fine.\n\nBut wait — maybe the issue is the quotation has a special character mismatch, e.g. \"Store\" vs \"Store\". Let me consider: maybe in the filing it's \"the App Store, and cloud\" or similar. Reader might have normalized. Safest path: replace that sentence's quotation with a different verified quote, e.g. E232 (Mac) and E222 (Wearables). Actually the paragraph discusses Services growth and Greater China. I could restructure: rather than the Services quote, use E149 for iPhone (the largest line) — but the paragraph's point is Services/FY2025 drivers.\n\nSimplest fix preserving intent: replace the quote with an alternative from the same filing, keeping the point about segment drivers. I could use E146 (Americas) and E236 (Europe) which are about regions, not segments. Hmm.\n\nAlternative: keep the sentence but without quotation: paraphrase the Services driver without quotes and cite [E072]? Rule: figures need citations; a paraphrase without quote is fine. E072 is an evidence id from a filing reader (not SQL) though — citing it in prose without a quote should be OK since it's a verified quote id. But check for figures: no figures there. Actually the evidence rule says every figure followed by id of SQL result; quotations need ids. Paraphrases need nothing. But citing an id in a non-figure context is fine.\n\nBetter yet: I'd like to keep a quotation for the drivers. Let me use the reader's verified quote E149 (iPhone Pro models) and E222 (Wearables) instead? That changes paragraph structure a bit but fine.\n\nActually let me try a lighter approach: reword the quotation introducing text and keep the quote but maybe the reader's quote is a fragment across a page break. Risky second failure.\n\nDecision: I'll replace the FY2025 Services quotation with a paraphrase plus citation, and add the Mac FY2025 quote [E232] (p. 25) and Wearables [E222] (p. 25) to supply the driver detail with quotations. Hmm, but if the p. 25 attribution for E072 is wrong, E232/E222 at p. 25 might also be wrong... they were verified by the reader though. Check verifies all 60 others, so notes' page labels generally correct.\n\nWait—could the issue be that the FY2025 filing's Services sentence reads \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Store and cloud services.\" while actually the filing says \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Store, and cloud services,\" — trivial. I can't verify.\n\nI'll go with: remove the FY2025 Services quote, replace with paraphrase citing [E072], and add E149 (iPhone) and E222 (Wearables) quotes. Let me craft edits.\n\nCurrent text in YoY section:\n\"The FY2025 filing attributes Services growth to three lines: \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E072] The FY2024 filing gave the same three drivers for the prior year: ...\"\n\nNew: \"The FY2025 filing attributes Services growth to advertising, the App Store and cloud services [E072], the same three drivers the FY2024 filing gave for the prior year: \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E059] On the product lines it states \"iPhone net sales increased during 2025 compared to 2024 due to higher net sales of Pro models.\" (AAPL FY2025 10-K, p. 25) [E149] and \"Wearables, Home and Accessories net sales decreased during 2025 compared to 2024 primarily due to lower net sales of Accessories and Wearables.\" (AAPL FY2025 10-K, p. 25) [E222]\"\n\nGood. Let me do the revise with one edit."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 1739,
+      "prompt_tokens": 34479,
+      "total_tokens": 36218,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 1340,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 31232,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 31232,
+      "prompt_cache_miss_tokens": 3247
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "5590bcd7-a4d7-4416-8f34-4cdee044078e",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e8d-e962-708d-ac8b-9c467d59274a-0",
+    "tool_calls": [
+     {
+      "name": "revise_report",
+      "args": {
+       "edits": [
+        {
+         "old": "The FY2025 filing attributes Services growth to three lines: \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales of advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E072] The FY2024 filing gave the same three drivers for the prior year: \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E059]",
+         "new": "The FY2025 filing attributes Services growth to advertising, the App Store and cloud services [E072], the same three drivers the FY2024 filing gave for the prior year: \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E059] On the product lines, the FY2025 filing states \"iPhone net sales increased during 2025 compared to 2024 due to higher net sales of Pro models.\" (AAPL FY2025 10-K, p. 25) [E149] and \"Wearables, Home and Accessories net sales decreased during 2025 compared to 2024 primarily due to lower net sales of Accessories and Wearables.\" (AAPL FY2025 10-K, p. 25) [E222]"
+        }
+       ]
+      },
+      "id": "call_00_GQMeWbHJu99qBaS18u9E8449",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 34479,
+     "output_tokens": 1739,
+     "total_tokens": 36218,
+     "input_token_details": {
+      "cache_read": 31232
+     },
+     "output_token_details": {
+      "reasoning": 1340
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "{\"applied\": 1, \"skipped\": [], \"edits_not_read\": 0, \"check_report\": {\"result\": \"CLEAN\", \"checked\": {\"figures\": 495, \"figures_supported\": 495, \"quotations\": 62, \"quotations_verbatim_on_page\": 62, \"evidence_ids_cited\": 84}, \"problems\": [], \"problems_not_shown\": 0}}",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "revise_report",
+    "id": "lc_be1e1490-8e60-4330-b778-5d3b345b24c9",
+    "tool_call_id": "call_00_GQMeWbHJu99qBaS18u9E8449",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "The draft is CLEAN. Now starting the fact checker.",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "CLEAN. Now start fact_checker, and update todos in same turn."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 256,
+      "prompt_tokens": 36322,
+      "total_tokens": 36578,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 17,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 36096,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 36096,
+      "prompt_cache_miss_tokens": 226
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "e12b8cc1-158a-4862-a282-086a99cc5a2f",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e8e-0886-70b6-9bbc-89eb4892885c-0",
+    "tool_calls": [
+     {
+      "name": "write_todos",
+      "args": {
+       "todos": [
+        {
+         "content": "Run financial_analyst company tasks (AAPL, MSFT, GOOGL) and comparison task",
+         "status": "completed"
+        },
+        {
+         "content": "Run filing_reader for all six 10-K filings (FY2024, FY2025 each company)",
+         "status": "completed"
+        },
+        {
+         "content": "Write complete draft to /report.md",
+         "status": "completed"
+        },
+        {
+         "content": "Fix check_report issues via revise_report until CLEAN",
+         "status": "completed"
+        },
+        {
+         "content": "Run fact_checker and fix its problems",
+         "status": "in_progress"
+        },
+        {
+         "content": "Final reply",
+         "status": "pending"
+        }
+       ]
+      },
+      "id": "call_00_UHkJYH2AxUqoOqSfp2Ym4682",
+      "type": "tool_call"
+     },
+     {
+      "name": "task",
+      "args": {
+       "description": "Check /report.md.",
+       "subagent_type": "fact_checker"
+      },
+      "id": "call_01_JAazGuh2Fp6rfwlDXxSv2624",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 36322,
+     "output_tokens": 256,
+     "total_tokens": 36578,
+     "input_token_details": {
+      "cache_read": 36096
+     },
+     "output_token_details": {
+      "reasoning": 17
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Updated todo list to [{'content': 'Run financial_analyst company tasks (AAPL, MSFT, GOOGL) and comparison task', 'status': 'completed'}, {'content': 'Run filing_reader for all six 10-K filings (FY2024, FY2025 each company)', 'status': 'completed'}, {'content': 'Write complete draft to /report.md', 'status': 'completed'}, {'content': 'Fix check_report issues via revise_report until CLEAN', 'status': 'completed'}, {'content': 'Run fact_checker and fix its problems', 'status': 'in_progress'}, {'content': 'Final reply', 'status': 'pending'}]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "write_todos",
+    "id": "lc_4f73bad1-3846-42c8-a5d3-d518067f2f09",
+    "tool_call_id": "call_00_UHkJYH2AxUqoOqSfp2Ym4682",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "RESULT: 6 PROBLEMS\n\n1. Summary, bullet 5, opening clause — text: \"All three filings describe AI as central to investment\". Wrong for Apple: the citation [E078] is a risk-factor sentence about copyrighted materials, and the report's own Apple sections say the FY2025 filing presents AI mainly as a risk topic. Only Microsoft ([E046]) and Alphabet ([E069], [E066]) support the clause. Fix: scope the lead-in to those two, e.g. \"Microsoft and Alphabet describe AI as central to investment: ...\", and treat Apple in a separate clause.\n\n2. Summary, bullet 5, last clause — text: \"Apple's filings describe AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078]\". Wrong as written: the FY2024 Apple filing does name an AI product — \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E055] — which the report itself quotes in the Apple section. Only the FY2025 filing was found to contain no named AI product in Item 1 or Item 7. Fix: \"Apple's FY2025 filing describes AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078]\".\n\n3. Apple → Year-over-year changes, last paragraph — text: \"The FY2024 filing did not contain that statement\". This is a negative claim about the FY2024 filing; the quotation next to it ([E161]) is about market share, not tariffs, and no filing reader reported tariffs as absent from the FY2024 filing. Fix: drop the clause and write e.g. \"What the latest filing says: the FY2025 filing introduces new U.S. tariffs as a risk: \\\"Beginning in the second quarter of 2025, ...\\\" (AAPL FY2025 10-K, p. 23) [E223]\".\n\n4. Microsoft → Management on AI and investment, bullet 1 — text: \"Management frames the company around broad, responsible availability of AI and lists leading the AI platform wave as a priority\". The quotation next to it [E099] supports only the \"leading the AI platform wave\" part. The \"available broadly and doing so responsibly\" wording is in [E216] — \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\\\"AI\\\") available broadly and doing so responsibly...\" (MSFT FY2024 10-K, p. 39). Fix: trim the lead-in to \"Management lists leading the AI platform wave as a priority\" or add [E216] with its filing and page.\n\n5. Alphabet → Management on AI and investment, bullet 2 — text: \"Management describes a full-stack approach spanning infrastructure, models and products\". The quotation next to it [E193] does not mention infrastructure. The full-stack wording is in [E197] — \"approach, which spans AI-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring AI to billions of people, developers, and enterprises.\" (GOOGL FY2025 10-K, p. 5). Fix: trim the lead-in to \"Management describes developing frontier models and building AI into its products\" or add [E197] with filing and page.\n\n6. Risks and limitations → Apple risk bullets, third bullet — text: \"Apple: antitrust investigations and litigation in various jurisdictions (AAPL FY2024 10-K, p. 17) [E164]\". This item carries page and id but no quotation text, although each stated risk is meant to carry a verified quotation. Fix: add the verified wording — \"The Company is also currently subject to antitrust investigations and litigation in various jurisdictions around the world, which can result in legal proceedings and claims against the Company\" (AAPL FY2024 10-K, p. 17) [E164].\n\nEverything else checked clean: all five tables per company and the comparison table agree with their SQL ids; the growth, profitability and balance-sheet prose agrees with the report's own tables; the segment, regional and margin rankings are correct; the year-over-year driver statements for all three companies match the quoted text on the cited pages; the limits of the data (range, non-coterminous year ends, Microsoft's August 2024 segment change, Apple's geographic segments vs product table, Alphabet's hedging reconciliation item, as-reported figures, no prices or valuation) are stated; and there is no rating, price target or forecast. Notes are at /notes/fact_check.md.",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "task",
+    "id": "lc_50ed8792-8a56-405b-be6e-626fa33753c1",
+    "tool_call_id": "call_01_JAazGuh2Fp6rfwlDXxSv2624",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "Fact checker returned 6 problems. Applying all fixes in one call and closing out the todo list.",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": "Apply all 6 fixes in one revise_report, and mark todos complete in same turn.\n\nEdit 1: Summary bullet 5 text:\n\"- All three filings describe AI as central to investment: Microsoft states that \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2025 10-K, p. 34) [E046]; Alphabet reports capital expenditures of $91.4 billion in 2025 against $52.5 billion in 2024 (GOOGL FY2025 10-K, p. 41) [E069] and expects to \"significantly increase\" technical infrastructure investment again in 2026 [E066]; Apple's filings describe AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078].\"\n\nNew: split lead-in. \"Microsoft and Alphabet describe AI as central to investment: ...; ...; Apple's FY2025 filing describes AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078], while its FY2024 filing named Apple Intelligence [E055].\"\n\nEdit 2 combines with edit 1 since same bullet.\n\nEdit 3: Apple YoY: \"What the latest filing says differently: the FY2025 filing introduces new U.S. tariffs as a risk:\" and following \"The FY2024 filing did not contain that statement; the FY2024 risk language on market position was\". Rewrite: \"What the latest filing says: the FY2025 filing introduces new U.S. tariffs as a risk: \"... [E223] The FY2024 risk language on market position was \"... [E161], whereas the FY2025 filing adds wearables: ...\"\n\nEdit 4: MSFT bullet 1: change lead-in to \"Management frames the company around broad, responsible availability of AI and lists leading the AI platform wave as a priority\" → add E216. Simpler: \"Management states the company is committed to making digital technology and AI available broadly and responsibly, and lists leading the AI platform wave as a priority: \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly.\" (MSFT FY2024 10-K, p. 39) [E216] \"We are focused on helping customers use...\" [E099]\"\n\nCareful with the quote containing double quotes: \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly.\" The reader used straight quotes inside. I'll copy verbatim as given.\n\nEdit 5: GOOGL bullet 2: \"Management describes a full-stack approach spanning infrastructure, models and products, stating: \"We are developing frontier generative AI models...\" → replace lead-in and add E197.\n\nNew: \"- Management describes a full-stack approach: \"approach, which spans AI-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring AI to billions of people, developers, and enterprises.\" (GOOGL FY2025 10-K, p. 5) [E197] and states \"We are developing frontier generative AI models and building AI capabilities into products and services across the company, tailoring them to the evolving preferences of our users and customers.\" (GOOGL FY2025 10-K, p. 11) [E193]\"\n\nNote the quoted fragment starts lowercase \"approach\" — fine, verbatim.\n\nEdit 6: Apple risk bullet 3: add quote.\n\nNow the exact old strings. Let me construct them carefully from what I wrote.\n\nBullet 5 in summary as written:\n\"- All three filings describe AI as central to investment: Microsoft states that \\\"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\\\" (MSFT FY2025 10-K, p. 34) [E046]; Alphabet reports capital expenditures of $91.4 billion in 2025 against $52.5 billion in 2024 (GOOGL FY2025 10-K, p. 41) [E069] and expects to \\\"significantly increase\\\" technical infrastructure investment again in 2026 [E066]; Apple's filings describe AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078].\"\n\nI'll do two edits: one for the lead-in \"All three filings describe AI as central to investment: Microsoft states that\" → \"Microsoft and Alphabet describe AI as central to investment: Microsoft states that\"; another for the tail: \"Apple's filings describe AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078].\" → \"Apple's FY2025 filing describes AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078], while its FY2024 filing named Apple Intelligence [E055].\"\n\nWait — \"significantly increase\" quotation is 2 words; I wrote it in quotes in the summary without page/id: `expects to \"significantly increase\" technical infrastructure investment again in 2026 [E066]`. Check requires quotations of five or more words to be verified; 2 words fine, and check passed. Also \"in 2026\" is a forecast-ish? It's the company's stated expectation. Check passed for rating/forecast wording. And I said \"again in 2026\" — factual from filing. OK.\n\nNow the todos: mark fact_checker fix in progress/completed and final reply... Instruction: fix every problem fact_checker lists with one revise_report call, and mark the todo list complete in that same turn. Then fix what the check result lists if anything. So in this turn: revise_report + write_todos (all completed). Then final message after.\n\nLet me write the edits."
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 2346,
+      "prompt_tokens": 37722,
+      "total_tokens": 40068,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 1246,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 36480,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 36480,
+      "prompt_cache_miss_tokens": 1242
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "5aa4e076-65fd-445a-a27f-706abe72c9e0",
+     "finish_reason": "tool_calls",
+     "logprobs": null,
+     "normalized_finish_reason": "tool_call"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e8e-c1e7-7361-acc4-1253f2338bd4-0",
+    "tool_calls": [
+     {
+      "name": "revise_report",
+      "args": {
+       "edits": [
+        {
+         "old": "- All three filings describe AI as central to investment: Microsoft states that",
+         "new": "- Microsoft and Alphabet describe AI as central to investment: Microsoft states that"
+        },
+        {
+         "old": "Apple's filings describe AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078].",
+         "new": "Apple's FY2025 filing describes AI mainly through risk factors rather than as a named product line in Item 1 or Item 7 [E078], while its FY2024 filing did name Apple Intelligence [E055]."
+        },
+        {
+         "old": "What the latest filing says differently: the FY2025 filing introduces new U.S. tariffs as a risk: \"Beginning in the second quarter of 2025, new U.S. Tariffs were announced, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.\" (AAPL FY2025 10-K, p. 23) [E223] The FY2024 filing did not contain that statement; the FY2024 risk language on market position was",
+         "new": "What the latest filing says differently: the FY2025 filing introduces new U.S. tariffs as a risk: \"Beginning in the second quarter of 2025, new U.S. Tariffs were announced, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.\" (AAPL FY2025 10-K, p. 23) [E223] The FY2024 risk language on market position was"
+        },
+        {
+         "old": "- Management frames the company around broad, responsible availability of AI and lists leading the AI platform wave as a priority: \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\" (MSFT FY2024 10-K, p. 6) [E099]",
+         "new": "- Management states the company is committed to making AI available broadly and responsibly: \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more.\" (MSFT FY2024 10-K, p. 39) [E216] and lists leading the AI platform wave as a priority: \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\" (MSFT FY2024 10-K, p. 6) [E099]"
+        },
+        {
+         "old": "- Management describes a full-stack approach spanning infrastructure, models and products, stating: \"We are developing frontier generative AI models and building AI capabilities into products and services across the company, tailoring them to the evolving preferences of our users and customers.\" (GOOGL FY2025 10-K, p. 11) [E193]",
+         "new": "- Management describes a full-stack approach: \"approach, which spans AI-optimized infrastructure; world-class research, including models and tooling; and our products and platforms that bring AI to billions of people, developers, and enterprises.\" (GOOGL FY2025 10-K, p. 5) [E197] and states \"We are developing frontier generative AI models and building AI capabilities into products and services across the company, tailoring them to the evolving preferences of our users and customers.\" (GOOGL FY2025 10-K, p. 11) [E193]"
+        },
+        {
+         "old": "- Apple: antitrust investigations and litigation in various jurisdictions (AAPL FY2024 10-K, p. 17) [E164], and AI features adding safety risks:",
+         "new": "- Apple: antitrust investigations: \"The Company is also currently subject to antitrust investigations and litigation in various jurisdictions around the world, which can result in legal proceedings and claims against the Company\" (AAPL FY2024 10-K, p. 17) [E164], and AI features adding safety risks:"
+        }
+       ]
+      },
+      "id": "call_00_p6nHEZV0UjMBqsv5pALV1257",
+      "type": "tool_call"
+     },
+     {
+      "name": "write_todos",
+      "args": {
+       "todos": [
+        {
+         "content": "Run financial_analyst company tasks (AAPL, MSFT, GOOGL) and comparison task",
+         "status": "completed"
+        },
+        {
+         "content": "Run filing_reader for all six 10-K filings (FY2024, FY2025 each company)",
+         "status": "completed"
+        },
+        {
+         "content": "Write complete draft to /report.md",
+         "status": "completed"
+        },
+        {
+         "content": "Fix check_report issues via revise_report until CLEAN",
+         "status": "completed"
+        },
+        {
+         "content": "Run fact_checker and fix its problems",
+         "status": "completed"
+        },
+        {
+         "content": "Final reply",
+         "status": "completed"
+        }
+       ]
+      },
+      "id": "call_01_cBCxJODKjC8OCpbarydN6307",
+      "type": "tool_call"
+     }
+    ],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 37722,
+     "output_tokens": 2346,
+     "total_tokens": 40068,
+     "input_token_details": {
+      "cache_read": 36480
+     },
+     "output_token_details": {
+      "reasoning": 1246
+     }
+    }
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "{\"applied\": 6, \"skipped\": [], \"edits_not_read\": 0, \"check_report\": {\"result\": \"CLEAN\", \"checked\": {\"figures\": 495, \"figures_supported\": 495, \"quotations\": 66, \"quotations_verbatim_on_page\": 66, \"evidence_ids_cited\": 86}, \"problems\": [], \"problems_not_shown\": 0}}",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "revise_report",
+    "id": "lc_a3ceb8a5-bf8e-4e40-a36b-26cfaf6e1d7a",
+    "tool_call_id": "call_00_p6nHEZV0UjMBqsv5pALV1257",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "tool",
+   "data": {
+    "content": "Updated todo list to [{'content': 'Run financial_analyst company tasks (AAPL, MSFT, GOOGL) and comparison task', 'status': 'completed'}, {'content': 'Run filing_reader for all six 10-K filings (FY2024, FY2025 each company)', 'status': 'completed'}, {'content': 'Write complete draft to /report.md', 'status': 'completed'}, {'content': 'Fix check_report issues via revise_report until CLEAN', 'status': 'completed'}, {'content': 'Run fact_checker and fix its problems', 'status': 'completed'}, {'content': 'Final reply', 'status': 'completed'}]",
+    "additional_kwargs": {},
+    "response_metadata": {},
+    "type": "tool",
+    "name": "write_todos",
+    "id": "lc_e7b9850f-4eda-44f5-985a-e670c4ea252a",
+    "tool_call_id": "call_01_cBCxJODKjC8OCpbarydN6307",
+    "artifact": null,
+    "status": "success"
+   }
+  },
+  {
+   "type": "ai",
+   "data": {
+    "content": "The report is finished at /report.md and the final deterministic check is CLEAN (495 figures supported, 66 quotations verified on their cited pages).\n\nWhat it covers: Apple, Microsoft and Alphabet, each with growth and mix, profitability, balance-sheet tables, management statements on AI and investment (verified quotations with filing, page and evidence id), and a year-over-year section comparing the FY2024 and FY2025 10-K language; a cross-company comparison table with ranking commentary; company-stated risks; limits; and data cutoff and sources.\n\nWhat is missing or limited: only FY2023–FY2025 statements and the FY2024/FY2025 10-Ks of these three companies; the latest fiscal years are not coterminous (Apple 2025-09-27, Microsoft 2025-06-30, Alphabet 2025-12-31); Apple's FY2024 filing yielded no total capital expenditure dollar amount and its FY2025 filing no named AI product in Item 1 or Item 7; Alphabet's FY2024 filing gave no forward capex dollar figure beyond an expectation to increase; Microsoft changed segment composition in August 2024, which limits cross-year segment comparison; no share prices, valuation, rating, price target or forecast.\n\nThe report is saved at /report.md.",
+    "additional_kwargs": {
+     "refusal": null,
+     "reasoning_content": ""
+    },
+    "response_metadata": {
+     "token_usage": {
+      "completion_tokens": 274,
+      "prompt_tokens": 40326,
+      "total_tokens": 40600,
+      "completion_tokens_details": {
+       "accepted_prediction_tokens": null,
+       "audio_tokens": null,
+       "reasoning_tokens": 0,
+       "rejected_prediction_tokens": null,
+       "text_tokens": null,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "audio_tokens": null,
+       "cache_write_tokens": null,
+       "cached_tokens": 40064,
+       "image_tokens": null,
+       "text_tokens": null
+      },
+      "prompt_cache_hit_tokens": 40064,
+      "prompt_cache_miss_tokens": 262
+     },
+     "model_provider": "deepseek",
+     "model_name": "deepseek-flash",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "id": "f5154208-69c3-4948-9724-73799aa8ecd0",
+     "finish_reason": "stop",
+     "logprobs": null,
+     "normalized_finish_reason": "stop"
+    },
+    "type": "ai",
+    "name": "lead",
+    "id": "lc_run--01a29e8e-df5d-7743-a2a5-8b45c9df6771-0",
+    "tool_calls": [],
+    "invalid_tool_calls": [],
+    "usage_metadata": {
+     "input_tokens": 40326,
+     "output_tokens": 274,
+     "total_tokens": 40600,
+     "input_token_details": {
+      "cache_read": 40064
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   }
+  }
+ ]
+}

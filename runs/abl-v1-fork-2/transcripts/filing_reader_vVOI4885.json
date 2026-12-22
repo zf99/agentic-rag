@@ -1,0 +1,694 @@
+{
+ "agent": "filing_reader",
+ "task": "call_08_ET_ibs1aogB2gL9FuAZvVOI4885",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 163,
+   "text": "Write the equity research report on Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL). Today is 2026-12-22. Follow your procedure and save the report to /report.md."
+  },
+  {
+   "role": "human",
+   "chars": 3993,
+   "text": "[The messages above are a prior conversation you are continuing as the subagent that was just invoked. Any mention in them of delegating to a subagent already happened — you are that subagent, not the one being asked to delegate further. If you try to delegate to another subagent yourself, it will be refused — complete this task directly. Use the specific facts, figures, and identifiers already established in that conversation when completing the task below — do not answer generically when exact details are already available above. Your actual task is below.]\n\nYou read ONE 10-K filing for a research team: the company and the fiscal year named in your task. You work with search_filings and verify_quote.\n\nHow your context works\n- You see the excerpts of a search once: in the turn right after the search. In every later turn they are replaced by a stub with the query and the pages, to keep your context small.\n- So work in rounds. In the turn after a round of searches, call verify_quote for every passage you want to keep from the excerpts in front of you, and start the next round of searches in the same turn. A passage you did not verify in that turn is gone. A verified quotation stays in your context as your own verify_quote call, with its page and evidence id.\n- Plan three rounds of three or four searches, all searches of a round in one turn, then one last turn of verify_quote calls. Then write the notes. Twelve searches in all are the limit.\n\nRules\n- Pass `company` and `fiscal_year` of your filing in every search_filings call. Never search another company or another year. Leave top_k at its default.\n- Write focused queries in the filing's own wording and use the `section` filter: \"1\" business, \"1A\" risk factors, \"7\" management's discussion and analysis, \"8\" financial statements and notes.\n- Cover five topics:\n  1. Strategy: what the company says it focuses on (Item 1, Item 7).\n  2. AI: products and services, how the company describes the opportunity, what it says about investing in AI.\n  3. Capital expenditure and investment: what it spends on (data centers, servers, facilities), stated amounts and commitments, what it expects to spend (Item 7 liquidity and capital resources; the notes).\n  4. Risks: the main risk factors, including those on AI, competition, regulation and supply (Item 1A).\n  5. Segments: how each segment is defined and what the filing says drove each segment's revenue change (Item 1, Item 7).\n- Each finding is one or two sentences in your own words, then ONE verbatim quotation of 8 to 40 words copied exactly from an excerpt, with its page and the evidence id of its verify_quote call.\n- The page of a passage is the number in the last [p. N] marker before it in the excerpt.\n- If verify_quote returns verified false: when the message names another page, call again with that page; when it shows the longest run it found, call again with exactly that run if it still says what you need; otherwise drop the quotation. Only quotations with verified true may appear in your notes and your reply.\n- You may report an amount the filing states, as \"the filing states ...\" with its page, inside a verified quotation. Compute nothing.\n- Use nothing from outside the excerpts. If a topic is not found after two searches, write \"not found in this filing\".\n\nOutput\n1. Write /notes/filing_<TICKER>_FY<year>.md with one write_file call: one heading per topic, each finding a bullet in this form:\n   - <finding in your own words>. \"<verbatim quotation>\" (<TICKER> FY<year> 10-K, p. <page>) [E###]\n2. Reply with at most 500 words in exactly the same bullet form: the ten or so most important findings across the five topics. The lead analyst sees only this reply and copies from it, so every quotation keeps its full citation (<TICKER> FY<year> 10-K, p. <page>) and its evidence id; never shorten it to (p. <page>).\n\nFilings in the corpus: AAPL FY2024, AAPL FY2025, MSFT FY2024, MSFT FY2025, GOOGL FY2024, GOOGL FY2025.\n\n\nRead the MSFT FY2025 10-K."
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "our strategy and ambition, what we focus on, cloud and AI platform",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1",
+      "purpose": "Strategy: what management says the company focuses on"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "AI opportunity, Copilot, investing in AI infrastructure and talent",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7",
+      "purpose": "AI: products, opportunity and investment"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures, property and equipment purchases, data centers, servers",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7",
+      "purpose": "Capital expenditure: amounts spent and expectations"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "significant capital expenditures, data centers, servers, purchase commitments",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "8",
+      "purpose": "Capital expenditure and commitments in the notes"
+     }
+    }
+   ],
+   "reasoning_chars": 190
+  },
+  {
+   "role": "tool",
+   "chars": 22286,
+   "text": "[E005] {\"query\": \"our strategy and ambition, what we focus on, cloud and AI platform\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1\", \"pages\": \"3-4\", \"text\": \"[p. 3] ITEM 1. BUSINESS\\n\\nGENERAL\\n\\nMicrosoft is a technology company committed to making digital technology and artificial intelligence (“AI”) available\\nbroadly and doing so responsibly. Our mission is to empower every person and every organization on the planet to\\nachieve more.\\n\\nWe develop and support a broad portfolio of technology solutions for individuals and businesses, focusing on secure,\\ntrusted, and innovative platforms and tools that meet evolving customer needs across cloud computing, productivity\\nand collaboration, and personal computing. We strive to create opportunity, growth, and impact in every country around\\nthe world.\\n\\nAI is fundamentally transforming productivity for every individual, organization, and industry. Microsoft's AI offerings\\nspan every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity\\nfor every country, community, and individual.\\n\\nWe believe AI should be as empowering as it is powerful, and we’re committed to designing and deploying AI\\nresponsibly with safety and security from the outset.\\n\\nWhat We Offer\\n\\nFounded in 1975, we develop and support software, services, devices, and solutions that deliver new value for\\ncustomers and help people and businesses realize their full potential.\\n\\nWe offer an array of services, including cloud-based solutions that provide customers with software, services,\\nplatforms, and content, and we provide solution support and consulting services. We also deliver relevant online\\nadvertising to a global audience.\\n\\n[p. 4] 3\\n\\nOur products include operating systems, cross-device productivity and collaboration applications, server applications,\\nbusiness solution applications, desktop and server management tools, software development tools, and video games.\\nWe also design and sell devices, including PCs, tablets, gaming and entertainment consoles, other intelligent devices,\\nand related accessories.\\n\\nDigital transformation and adoption of AI continues to revolutionize more business workstreams for organizations in\\nevery sector across the globe. For enterprises, digital technology empowers employees, optimizes operations, engages\\ncustomers, and in some cases, changes the very core of products and services.\\n\\nThe Microsoft Cloud provides integration across the technology stack while offering openness, improving time to value,\\nreducing costs, and increasing agility. Our cloud business benefits from three economies of scale: datacenters that\\ndeploy computational resources at significantly lower cost per unit than smaller ones; datacenters that coordinate and\\naggregate diverse customer, geographic, and application demand patterns, improving the utilization of computing,\\nstorage, and network resources; and multi-tenancy locations that lower application maintenance labor costs.\\n\\nWe prioritize security above all else and we offer our customers integrated AI-driven products addressing security,\\ncompliance, identity, management, and privacy across customers’ multi-cloud, application, and device assets.\\n\\nThe Ambitions That Drive Us\\n\\nTo achieve our vision, our research and development efforts focus on three interconnected ambitions:\\n\\n•\\nReinvent productivity and business processes to help organizations and individuals work and collaborate\\nmore securely and efficiently.\\n\\n•\\nBuild the intelligent cloud and intelligent edge platform to provide a foundation for our customers’ digital\\nworkloads including hybrid consistency, developer productivity, data and AI capabilities, and trusted security\\nand compliance.\\n\\n•\\nCreate more personal computing to enable users to interact with technology in more intuitive, engaging, and\\ndynamic ways.\\n\\nOur Fut",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23586,
+   "text": "[E004] {\"query\": \"AI opportunity, Copilot, investing in AI infrastructure and talent\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\", \"pages\": \"33-34\", \"text\": \"[p. 33] ITEM 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND\\n\\nRESULTS OF OPERATIONS\\n\\nThe following Management’s Discussion and Analysis of Financial Condition and Results of Operations (“MD&A”) is\\nintended to help the reader understand the results of operations and financial condition of Microsoft Corporation. MD&A\\nis provided as a supplement to, and should be read in conjunction with, our consolidated financial statements and the\\naccompanying Notes to Financial Statements (Part II, Item 8 of this Form 10-K). This section generally discusses the\\nresults of our operations for the year ended June 30, 2025 compared to the year ended June 30, 2024. For a\\ndiscussion of the year ended June 30, 2024 compared to the year ended June 30, 2023, please refer to Part II, Item 7,\\n“Management’s Discussion and Analysis of Financial Condition and Results of Operations” in our Annual Report on\\nForm 10-K for the year ended June 30, 2024 and our Form 8-K filed on December 3, 2024.\\n\\nOVERVIEW\\n\\nMicrosoft is a technology company committed to making digital technology and artificial intelligence (“AI”) available\\nbroadly and doing so responsibly, with a mission to empower every person and every organization on the planet to\\nachieve more. We create platforms and tools, powered by AI, that deliver innovative solutions that meet the evolving\\nneeds of our customers.\\n\\nWe generate revenue by offering a wide range of cloud-based solutions, content, and other services to people and\\nbusinesses; licensing and supporting an array of software products; delivering relevant online advertising to a global\\naudience; and designing and selling devices. Our most significant expenses are related to compensating employees;\\nsupporting and investing in our cloud-based services, including datacenter operations; designing, manufacturing,\\nmarketing, and selling our other products and services; and income taxes.\\n\\nHighlights from fiscal year 2025 compared with fiscal year 2024 included:\\n\\n•\\nMicrosoft Cloud revenue increased 23% to $168.9 billion.\\n\\n[p. 34] 35\\n\\n•\\nMicrosoft 365 Commercial products and cloud services revenue increased 14% driven by Microsoft 365\\nCommercial cloud revenue growth of 15%.\\n\\n•\\nMicrosoft 365 Consumer products and cloud services revenue increased 11% driven by Microsoft 365\\nConsumer cloud revenue growth of 11%.\\n\\n•\\nLinkedIn revenue increased 9%.\\n\\n•\\nDynamics products and cloud services revenue increased 15% driven by Dynamics 365 revenue growth of\\n19%.\\n\\n•\\nServer products and cloud services revenue increased 23% driven by Azure and other cloud services\\nrevenue growth of 34%.\\n\\n•\\nWindows OEM and Devices revenue increased 3%.\\n\\n•\\nXbox content and services revenue increased 16%.\\n\\n•\\nSearch and news advertising revenue excluding traffic acquisition costs increased 20%.\\n\\nIndustry Trends and Opportunities\\n\\nOur industry is dynamic and highly competitive, with frequent changes in both technologies and business models. Each\\nindustry shift is an opportunity to conceive new products, new technologies, or new ideas that can further transform the\\nindustry and our business. At Microsoft, we push the boundaries of what is possible through a broad range of research\\nand development activities that seek to identify and address the changing demands of customers and users, industry\\ntrends, and competitive forces.\\n\\nMicrosoft and OpenAI maintain a long-term strategic partnership originally established in 2019. Microsoft is a major\\ninvestor in OpenAI, and the companies have reciprocal revenue-sharing arrangements. We hold rights to OpenAI’s\\nintellectual property, including models and infrastructure, for integration into our products. The OpenAI API is exc",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 22863,
+   "text": "[E012] {\"query\": \"capital expenditures, property and equipment purchases, data centers, servers\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\", \"pages\": \"43-44\", \"text\": \"[p. 43] $\\n148,106  $\\n248,939  $\\n397,045\\n\\n(a)\\nRefer to Note 10 – Debt of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\\n(b)\\nRefer to Note 6 – Property and Equipment of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\\n(c)\\nRefer to Note 13 – Leases of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\\n(d)\\nPurchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay\\ncontracts that are not presented as construction commitments above.\\n\\n(a)\\n\\n(b)\\n\\n(c)\\n\\n(d)\\n\\nIncome Taxes\\n\\nAs a result of the TCJA, we are required to pay a one-time transition tax on deferred foreign income not previously\\nsubject to U.S. income tax. Under the TCJA, the transition tax is payable in interest-free installments over eight years,\\nwith 8% due in each of the first five years, 15% in year six, 20% in year seven, and 25% in year eight. As of June 30,\\n2025, our eighth transition tax installment of $4.4 billion is short-term and payable in the first quarter of fiscal year 2026.\\n\\nShare Repurchases\\n\\nDuring fiscal years 2025 and 2024, we repurchased 31 million shares and 32 million shares of our common stock for\\n$13.0 billion and $12.0 billion, respectively, through our share repurchase program. All repurchases were made using\\ncash resources. As of June 30, 2025, $57.3 billion remained of our $60 billion share repurchase program. Refer to Note\\n15 – Stockholders’ Equity of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\\n\\nDividends\\n\\nDuring fiscal years 2025 and 2024, our Board of Directors declared dividends totaling $24.7 billion and $22.3 billion,\\nrespectively. We intend to continue returning capital to shareholders in the form of dividends, subject to declaration by\\n\\nSeptember 30, 2025 | 25,191\\nDecember 31, 2025 | 19,733\\nMarch 31, 2026 | 13,742\\nJune 30, 2026 | 5,889\\nThereafter | 2,710\\nTotal | 67,265\\n\\n(In millions) | 2026 | Thereafter | Total\\nLong-term debt: (a)\\nPrincipal payments | 3,000 | 46,206 | 49,206\\nInterest payments Construction commitments (b) | 150,926,859 | 255,275,290 | 2,703,632,149\\nOperating and finance leases, including imputed interest Purchase commitments (c) (d) | 12,798,103,940 | 1,659,036,013 | 178,701,109,953\\nTotal | 148,106 | 248,939 | 397,045\\n\\n[p. 44] 45\\n\\nour Board of Directors. Refer to Note 15 – Stockholders’ Equity of the Notes to Financial Statements (Part II, Item 8 of\\nthis Form 10-K).\\n\\nOther Planned Uses of Capital\\n\\nWe will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of\\ntechnology, as well as acquisitions that align with our business strategy. Additions to property and equipment will\\ncontinue, including new facilities, datacenters, and computer systems for research and development, sales and\\nmarketing, support, and administrative staff. We will continue to invest in capital expenditures to support growth in our\\ncloud offerings and our investments in AI infrastructure and training. We have operating and finance leases for\\ndatacenters, corporate offices, research and development facilities, Microsoft Experience Centers, and certain\\nequipment. We have not engaged in any related party transactions or arrangements with unconsolidated entities or\\nother persons that are reasonably likely to materially affect liquidity or the availability of capital resources.\\n\\nRECENT ACCOUNTING GUIDANCE\\n\\nRefer to Note 1 – Accounting Policies of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\\n\\nCRITICAL ACCOUNTING ESTIMATES\\n\\nOur consolidated financial statements and accompanying notes are prepared in accordance with GAAP. Pre",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23544,
+   "text": "[E008] {\"query\": \"significant capital expenditures, data centers, servers, purchase commitments\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"8\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"8\", \"pages\": \"55-56\", \"text\": \"[p. 55] costs to obtain a contract were immaterial during the periods\\npresented and are included in other current and long-term assets in our consolidated balance sheets.\\n\\nWe apply a practical expedient to expense costs as incurred for costs to obtain a contract with a customer when the\\namortization period would have been one year or less. These costs include our internal sales organization\\ncompensation program and certain partner sales incentive programs as we have determined annual compensation is\\ncommensurate with annual sales activities.\\n\\nCost of Revenue\\n\\nCost of revenue includes: costs incurred to support and maintain cloud-based and other online products and services,\\nincluding datacenter costs and royalties; manufacturing and distribution costs for products sold and programs licensed;\\noperating costs related to product support service centers and product distribution centers; traffic acquisition costs to\\ndrive traffic to our websites and to acquire online advertising space; and costs associated with the delivery of consulting\\nservices.\\n\\nResearch and Development\\n\\nResearch and development expenses include payroll, employee benefits, stock-based compensation expense, and\\nother headcount-related expenses associated with product development. Research and development expenses also\\ninclude third-party development and programming costs and the depreciation and amortization of assets used to\\nconduct research and development. Such costs related to software development are included in research and\\ndevelopment expense until the point that technological feasibility is reached, which for our software products is\\ngenerally shortly before the products are released to production. Once technological feasibility is reached, such costs\\nare capitalized and amortized to cost of revenue over the estimated lives of the products.\\n\\nSales and Marketing\\n\\nSales and marketing expenses include payroll, employee benefits, stock-based compensation expense, and other\\nheadcount-related expenses associated with sales and marketing personnel, and the costs of advertising, promotions,\\ntrade shows, seminars, and other programs. Advertising costs are expensed as incurred. Advertising expense was $2.1\\nbillion, $1.7 billion, and $904 million in fiscal years 2025, 2024, and 2023, respectively.\\n\\nStock-Based Compensation\\n\\nCompensation cost for stock awards, which include restricted stock units (“RSUs”) and performance stock units\\n(“PSUs”), is measured at the fair value on the grant date and recognized as expense, net of estimated forfeitures, over\\nthe related service or performance period. The fair value of stock awards is based on the quoted price of our common\\nstock on the grant date less the present value of expected dividends not received during the vesting period. We\\nmeasure the fair value of PSUs using a Monte Carlo valuation model. Compensation cost for RSUs is recognized using\\nthe straight-line method and for PSUs is recognized using the accelerated method.\\n\\nCompensation expense for the employee stock purchase plan (“ESPP”) is measured as the discount the employee is\\nentitled to upon purchase and is recognized in the period of purchase.\\n\\nIncome Taxes\\n\\nIncome tax expense includes U.S. and international income taxes, and interest and penalties on uncertain tax\\npositions. Certain income and expenses are not reported in tax returns and financial statements in the same year. The\\ntax effect of such temporary differences is reported as deferred income taxes. Deferred tax assets are reported net of a\\nvaluation allowance when it is more likely than not that a tax benefit will not be realized. All deferred income taxes are\\nclassified as long-term in our consoli",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 3,
+      "quote": "Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "Applying AI and ambient intelligence to drive insights, revolutionize many types of work and business processes, and provide substantive productivity gains using Microsoft 365 Copilot and agents."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 34,
+      "quote": "The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 34,
+      "quote": "Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 65,
+      "quote": "As of June 30, 2025, we have committed $32.1 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 44,
+      "quote": "We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 38,
+      "quote": "Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 7,
+      "quote": "Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that power modern business and developers."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risks related to artificial intelligence, AI products may not be successful, safety and responsible AI",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1A",
+      "purpose": "Risk factors on AI"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "intense competition, competitors may develop new products or services, pricing",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1A",
+      "purpose": "Risk factors on competition"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "datacenter capacity, supply of servers, GPUs, energy, construction, capital expenditures may not achieve expected returns",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1A",
+      "purpose": "Risk factors on capacity, supply and capital spending"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "regulation, laws and regulations, antitrust, data privacy, AI regulation, compliance",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1A",
+      "purpose": "Risk factors on regulation"
+     }
+    }
+   ],
+   "reasoning_chars": 3303
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E041] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 3, \"pages_found\": [3, 33], \"message\": \"verbatim on page 3 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E044] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E046] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 34, \"pages_found\": [34], \"message\": \"verbatim on page 34 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E042] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 34, \"pages_found\": [34], \"message\": \"verbatim on page 34 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E043] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 65, \"pages_found\": [65], \"message\": \"verbatim on page 65 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E045] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E047] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E048] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 7, \"pages_found\": [7, 78], \"message\": \"verbatim on page 7 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 20171,
+   "text": "[E050] {\"query\": \"risks related to artificial intelligence, AI products may not be successful, safety and responsible AI\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"22-23\", \"text\": \"[p. 22] Our customers also operate complex systems\\nwith third-party hardware and software from multiple vendors whose products or personnel may take or fail to take\\nactions which impact the reliability or security of our products and services. If our products and services do not work as\\nintended, are utilized in methods not intended, violate the law, or harm individuals or businesses, we may be subject to\\nlegal claims or enforcement actions. These risks, if realized, may increase our costs, damage our reputation, or\\nadversely affect our results of operations.\\n\\n[p. 23] 23\\n\\nIssues in the development, deployment, and use of AI may result in reputational or competitive harm or\\nliability. We are building AI into many of our offerings, including our productivity services, and we are also making AI\\navailable for our customers to use in solutions that they build. This AI may be developed by Microsoft or others,\\nincluding our strategic partner, OpenAI. We expect these elements of our business to grow. We envision a future in\\nwhich AI operating in devices, applications, and the cloud helps our customers be more productive in their work and\\npersonal lives. As with many innovations, AI presents risks and challenges that could affect its adoption, and therefore\\nour business. AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or\\ncontain biased or inaccurate information. Content generated by AI systems may be offensive, illegal, inaccurate, or\\notherwise harmful. Ineffective or inadequate AI development or deployment practices by Microsoft or others could result\\nin incidents that impair the acceptance of AI solutions, cause harm to individuals, customers, or society, or result in our\\nproducts and services not working as intended. Human review of certain inputs and outputs may be required, including\\nfor agentic AI systems that can take actions autonomously. Our implementation of AI systems could result in legal\\nliability, regulatory action, brand, reputational, or competitive harm, or other adverse impacts. These risks may stem\\nfrom issues related to intellectual property, data privacy, and other claims associated with AI training and outputs. They\\nare further compounded by the evolving regulatory landscape, with new laws emerging globally, including the European\\nUnion (“EU”). Some AI scenarios present ethical issues or may have broad impacts on society. There is also rising\\ndivergence globally in how to address these issues and impacts, with the result that we will need to navigate a web of\\ndifferent tensions across geographies. Finally, if we enable or offer AI solutions that have unintended consequences,\\nunintended usage or customization by our customers and partners, are contrary to our responsible AI policies and\\npractices, or are otherwise controversial because of the impact on human rights, privacy, employment, or other social,\\neconomic, or political issues, our reputation, competitive position, business, financial condition, and results of\\noperations could be adversely affected.\\n\\nOPERATIONAL RISKS\", \"score\": 0.0489}, {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"22-23\", \"text\": \"[p. 22] In certain cases, we have made commitments to our members and users to limit access to or use\\nof this information. Changes in the law or interpretations of the law may weaken our ability to prevent third parties from\\nscraping or gathering information or content through use of bots or other measures and using it for their own benefit\\nwhich could adversely affect our business, financial condition, and results of operations.\\n\\nAbuse of our platforms may harm our reputation ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 19511,
+   "text": "[E051] {\"query\": \"intense competition, competitors may develop new products or services, pricing\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"16-17\", \"text\": \"[p. 16] when switching\\nplatforms. To compete, we must successfully enlist developers to write applications for our platform and\\nensure that these applications have high quality, security, customer appeal, and value. Efforts to compete\\nwith competitors’ content and application marketplaces may increase our cost of revenue and lower our\\noperating margins. Competitors’ rules governing their content and applications marketplaces may restrict our\\nability to distribute products and services through them in accordance with our technical and business model\\nobjectives.\\n\\nFor all of these reasons, we may not be able to compete successfully against our current and future competitors, which\\ncould adversely affect our business, operations, financial condition, and results of operations.\\n\\n[p. 17] 16\\n\\nBusiness model competition\\n\\nCompanies compete with us based on a growing variety of business models.\\n\\n•\\nA material part of our business involves cloud-based services available across the spectrum of computing\\ndevices. We and our competitors continue to devote significant resources to developing and deploying\\ncloud-based strategies and services for consumers and business customers, and pricing and delivery\\nmodels are evolving.\\n\\n•\\nWe are investing in artificial intelligence (“AI”) across the entire company and infusing generative AI\\ncapabilities into our consumer and commercial offerings. AI technology and services are a highly competitive\\nand rapidly evolving market, and new competitors continue to enter the market. We will bear significant\\ndevelopment and operational costs to build and support the AI models, services, platforms, and\\ninfrastructure necessary to meet the needs of our customers. To compete effectively we must also be\\nresponsive to technological change, new and potential regulatory developments, and public scrutiny.\\n\\n•\\nEven as we transition more of our business to infrastructure-, platform-, and software-as-a-service business\\nmodels, the license-based proprietary software model generates a substantial portion of our software\\nrevenue. We bear the costs of converting original ideas into software products through investments in\\nresearch and development, offsetting these costs with the revenue received from licensing our products.\\nMany of our competitors also develop and sell software to businesses and consumers under this model.\\n\\n•\\nOther competitors develop and offer free applications, online services, and content, and make money by\\nselling third-party advertising. Advertising revenue funds development of products and services these\\ncompetitors provide to users at little or no cost, competing directly with our revenue-generating products.\\n\\n•\\nSome companies compete with us by modifying and then distributing open source software at little or no\\ncost to end users, developing, making available, or using AI models that are open, and earning revenue on\\nadvertising or integrated products and services. These firms do not bear the full costs of research and\\ndevelopment for the open source products. Some open source products mimic the features and functionality\\nof our products.\\n\\nThe competitive pressures described above may cause decreased sales volumes, price reductions, and/or increased\\noperating costs, such as for research and development, marketing, and sales incentives, which could adversely affect\\nour financial condition and results of operations.\\n\\nOur focus on cloud-based and AI services presents execution and competitive risks. We are incurring significant\\ncosts to build and maintain infrastructure to support cloud-based and AI services, reducing operating margins. Whether\\nwe succeed in cloud-based and AI services depends on",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 21811,
+   "text": "[E052] {\"query\": \"datacenter capacity, supply of servers, GPUs, energy, construction, capital expenditures may not achieve expected returns\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"23\", \"text\": \"[p. 23] that we will need to navigate a web of\\ndifferent tensions across geographies. Finally, if we enable or offer AI solutions that have unintended consequences,\\nunintended usage or customization by our customers and partners, are contrary to our responsible AI policies and\\npractices, or are otherwise controversial because of the impact on human rights, privacy, employment, or other social,\\neconomic, or political issues, our reputation, competitive position, business, financial condition, and results of\\noperations could be adversely affected.\\n\\nOPERATIONAL RISKS\\n\\nWe may have excessive outages, data losses, and disruptions of our online services if we fail to maintain an\\nadequate operations infrastructure. Our increasing user traffic, growth in services, and the complexity of our\\nproducts and services demand more computing power. We spend substantial amounts to build, purchase, or lease\\ndatacenters and equipment and to upgrade our technology and network infrastructure to handle more traffic on our\\nwebsites and in our datacenters. Our datacenters depend on the availability of permitted and buildable land, predictable\\nenergy, networking supplies, and servers, including graphics processing units and other components. The cost or\\navailability of these dependencies could be adversely affected by a variety of factors, including the transition to a clean\\nenergy economy, local and regional environmental regulations, and geopolitical disruptions. These demands continue\\nto increase as we introduce new products and services and support the growth and the augmentation of existing\\nservices, including through the incorporation of AI features and/or functionality. We are rapidly growing our business of\\nproviding a platform and back-end hosting for services provided by third parties to their end users. Maintaining,\\nsecuring, and expanding this infrastructure is expensive and complex, and requires development of principles for\\ndatacenter builds in geographies with higher safety and reliability risks. It requires that we maintain an Internet\\nconnectivity infrastructure and storage and compute capacity that is robust and reliable within competitive and\\nregulatory constraints that continue to evolve. Inefficiencies or operational failures, including temporary or permanent\\nloss of customer data, outages, insufficient Internet connectivity, insufficient or unavailable power or water supply, or\\ninadequate storage and compute capacity could diminish the quality of our products, services, and user experience,\\nresulting in contractual liability, claims by customers and other third parties, regulatory actions, damage to our\\nreputation, and loss of current and potential users, subscribers, and advertisers, each of which could adversely affect\\nour business, operations, financial condition, and results of operations.\\n\\nWe may experience supply or quality problems. There are limited suppliers for certain device and datacenter\\ncomponents. We continue to identify and evaluate opportunities to expand our datacenter locations and increase our\\nserver capacity to meet the evolving needs of our customers, particularly given the growing demand for AI services.\\nCapacity available to us may be affected as competitors use some of the same suppliers and materials for hardware\\ncomponents. If components are delayed or become unavailable, whether because of supplier capacity constraint,\\nindustry shortages, legal or regulatory changes that restrict supply sources, or other reasons, we may not obtain timely\\nreplacement supplies, resulting in reduced sales or inadequate datacenter capacity to support the delivery and\\ncontinued development of",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 19409,
+   "text": "[E049] {\"query\": \"regulation, laws and regulations, antitrust, data privacy, AI regulation, compliance\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"24-25\", \"text\": \"[p. 24] enforcement and governmental authorities are\\nexpanding and the requests we are experiencing are increasing in volume and complexity.\\n\\nNew, existing, and evolving laws and regulations, or interpretations or applications of existing laws and regulations in a\\nmanner inconsistent with our interpretations of such laws and regulations or our practices, may result in modification of\\nour products and services, altered business models and operations, increased costs, reputational damage, and civil or\\ncriminal liability. Examples include laws and regulations regarding:\\n\\n•\\nCompetition laws and new market regulation: Government agencies closely scrutinize us under U.S. and\\nforeign competition laws. Governments are actively enforcing competition laws and regulations and enacting\\nnew regulations to intervene in digital markets, and this includes markets such as the EU, the United\\nKingdom, the U.S., and China. Some jurisdictions also allow competitors or consumers to assert claims of\\nanti-competitive conduct. U.S. and foreign antitrust authorities have previously brought enforcement actions\\nand continue to scrutinize our business. Competition law enforcement actions and court decisions along with\\nnew market regulations may result in fines or hinder our ability to provide the benefits of our software to\\nconsumers and businesses, reducing the attractiveness of our products and the revenue that comes from\\nthem. New competition law actions or obligations under market regulation schemes could be initiated,\\npotentially using previous actions as precedent.\\n\\n•\\nAI: Legislative and regulatory action is emerging in AI, which could increase costs or restrict opportunity. For\\nexample, the EU’s AI Act may increase costs or impact the provision or operation of our AI models and\\nservices in the European market. AI regulatory areas include model and system development and\\ndeployment, frontier model safety, transparency, and content provenance.\\n\\n•\\nAnti-corruption: The Foreign Corrupt Practices Act (“FCPA”) and other anti-corruption laws and regulations\\n(“Anti-Corruption Laws”) prohibit corrupt payments by our employees, vendors, or agents, and the\\naccounting provisions of the FCPA require us to maintain accurate books and records and adequate internal\\ncontrols. From time to time, we receive inquiries from authorities in the U.S. and elsewhere which may be\\nbased on reports from employees and others about our business activities and our compliance with Anti-\\nCorruption Laws. Periodically, we receive such reports directly and investigate them and also cooperate with\\ninvestigations by U.S. and foreign law enforcement authorities.\\n\\n[p. 25] 24\", \"score\": 0.0492}, {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1A\", \"pages\": \"24-25\", \"text\": \"[p. 24] prohibit corrupt payments by our employees, vendors, or agents, and the\\naccounting provisions of the FCPA require us to maintain accurate books and records and adequate internal\\ncontrols. From time to time, we receive inquiries from authorities in the U.S. and elsewhere which may be\\nbased on reports from employees and others about our business activities and our compliance with Anti-\\nCorruption Laws. Periodically, we receive such reports directly and investigate them and also cooperate with\\ninvestigations by U.S. and foreign law enforcement authorities.\\n\\n[p. 25] 24\\n\\n•\\nTrade: Increasing trade laws, policies, sanctions, and other regulatory requirements also affect our\\noperations in and outside the U.S. relating to trade and investment. Economic sanctions in the U.S., the EU,\\nand other countries prohibit most business with restricted entities or countries. U.S. export controls restrict\\nMicrosoft fr",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 23,
+      "quote": "Issues in the development, deployment, and use of AI may result in reputational or competitive harm or liability."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 23,
+      "quote": "Our implementation of AI systems could result in legal liability, regulatory action, brand, reputational, or competitive harm, or other adverse impacts."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 16,
+      "quote": "We face intense competition across all markets for our products and services, which could adversely affect our results of operations."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2024,
+      "page": 17,
+      "quote": "We will bear significant development and operational costs to build and support the AI models, services, platforms, and infrastructure necessary to meet the needs of our customers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 23,
+      "quote": "Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 23,
+      "quote": "There are limited suppliers for certain device and datacenter components."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 24,
+      "quote": "Legislative and regulatory action is emerging in AI, which could increase costs or restrict opportunity."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 25,
+      "quote": "U.S. tariff and shifting AI export controls policies, like the AI Diffusion Rule, could increase operational costs, create uncertainty in the continuity of our products, and accelerate sovereignty initiatives among international partners and customers."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Productivity and Business Processes, Intelligent Cloud, More Personal Computing segment definitions products",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "1",
+      "purpose": "How each segment is defined"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud, More Personal Computing revenue increased",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7",
+      "purpose": "What drove each segment's revenue change"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "changes to the composition of our segments, August 2024, recast prior period segment results",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7",
+      "purpose": "Segment definition changes in the year"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "additions to property and equipment, capital expenditures, cash used in investing, financing activities",
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "section": "7",
+      "purpose": "Capital expenditure amounts in liquidity discussion"
+     }
+    }
+   ],
+   "reasoning_chars": 2689
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E116] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 23, \"pages_found\": [23], \"message\": \"verbatim on page 23 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E118] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 23, \"pages_found\": [23], \"message\": \"verbatim on page 23 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E117] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 16, \"pages_found\": [16], \"message\": \"verbatim on page 16 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 248,
+   "text": "[E121] {\"verified\": false, \"status\": \"other_page\", \"company\": \"MSFT\", \"fiscal_year\": 2024, \"page\": 17, \"pages_found\": [22], \"message\": \"the passage is verbatim in the MSFT FY2024 10-K on page(s) 22, not on page 17; cite that page\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E114] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 23, \"pages_found\": [23], \"message\": \"verbatim on page 23 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E115] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 23, \"pages_found\": [23], \"message\": \"verbatim on page 23 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E120] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E119] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 22475,
+   "text": "[E126] {\"query\": \"Productivity and Business Processes, Intelligent Cloud, More Personal Computing segment definitions products\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"1\", \"pages\": \"4-5\", \"text\": \"[p. 4] to develop complete,\\nintelligent solutions for our customers that empower people to be productive and collaborate, while safeguarding\\nbusinesses and simplifying IT management. Our goal is to lead the industry in several distinct areas of technology over\\nthe long term, which we expect will translate to sustained growth. We are investing significant resources in:\\n\\n•\\nTransforming the workplace to deliver new, modern, modular business applications, drive deeper insights,\\nand improve how people communicate, collaborate, learn, work, and interact with one another.\\n\\n•\\nBuilding and running cloud-based services in ways that utilize ubiquitous computing to unleash new\\nexperiences and opportunities for businesses and individuals.\\n\\n•\\nApplying AI and ambient intelligence to drive insights, revolutionize many types of work and business\\nprocesses, and provide substantive productivity gains using Microsoft 365 Copilot and agents.\\n\\n•\\nProviding training on generative AI and greater access to digital learning and resources through skilling\\nprograms and initiatives, grants, and LinkedIn learning pathways.\\n\\n•\\nInventing new gaming experiences that bring people together around their shared love for games on any\\ndevice and pushing the boundaries of innovation with console and PC gaming.\\n\\n•\\nLeveraging Windows to fuel our cloud business, grow our share of the PC market, and drive increased\\nengagement with our services like Microsoft Edge, Bing, Copilot, Microsoft Teams, Microsoft 365 Consumer,\\nXbox Game Pass, and more.\\n\\n[p. 5] 4\\n\\n•\\nTackling security from all angles with our integrated, end-to-end solutions spanning security, compliance,\\nidentity, and management, across all clouds and platforms.\\n\\nOur future growth depends on our ability to transcend current product category definitions, business models, and sales\\nmotions.\\n\\nCommitment to Sustainability\\n\\nMicrosoft is committed to sustainability and our approach to addressing climate change starts with the sustainability of\\nour own business. In 2020, we announced goals to become a carbon negative, water positive, and zero waste\\ncompany by 2030. Since announcing these goals, we have made meaningful progress while having seen major\\nchanges in both the technology sector and in our understanding of what it will take to meet our goals. Progress toward\\nthese goals can be found in our annual Environmental Sustainability Report.\\n\\nOPERATING SEGMENTS\\n\\nWe operate our business and report our financial performance using three segments: Productivity and Business\\nProcesses, Intelligent Cloud, and More Personal Computing. Our segments provide management with a\\ncomprehensive financial view of our key businesses. The segments enable the alignment of strategies and objectives\\nacross the development, sales, marketing, and services organizations, and they provide a framework for timely and\\nrational allocation of resources within businesses.\\n\\nIn August 2024, we announced changes to the composition of our segments. These changes align our segments with\\nhow we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in\\nthe Productivity and Business Processes segment. Beginning in fiscal year 2025, the information that our chief\\noperating decision maker is regularly provided and reviews for purposes of allocating resources and assessing\\nperformance reflects these segment changes.\\n\\nAdditional information on our operating segments and geographic and product information is contained in Note 18 –\\nSegment Information and Geographic Data of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\\n\\nOur reportable segments a",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23689,
+   "text": "[E123] {\"query\": \"Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud, More Personal Computing revenue increased\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\", \"pages\": \"36-38\", \"text\": \"[p. 36] Xbox Cloud Gaming, advertising, and other cloud services\\nSearch and news advertising revenue (ex TAC) growth | Revenue from search and news advertising excluding traffic acquisition costs (“TAC”) paid to Bing Ads network publishers and news partners\\n\\n[p. 37] 38\\n\\n(In millions, except percentages and per share amounts)\\n2025\\n2024\\nPercentage\\n\\nChange\\n\\nRevenue\\n$\\n281,724  $\\n245,122\\n15%\\nGross margin\\n193,893\\n171,008\\n13%\\nOperating income\\n128,528\\n109,433\\n17%\\nNet income\\n101,832\\n88,136\\n16%\\nDiluted earnings per share\\n13.64\\n11.80\\n16%\\n\\nFiscal Year 2025 Compared with Fiscal Year 2024\\n\\nRevenue increased $36.6 billion or 15% with growth across each of our segments. Intelligent Cloud revenue increased\\ndriven by Azure. Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud.\\nMore Personal Computing revenue increased driven by Gaming and Search and news advertising.\\n\\nCost of revenue increased $13.7 billion or 19% driven by growth in Microsoft Cloud.\\n\\nGross margin increased $22.9 billion or 13% with growth across each of our segments.\\n\\n•\\nGross margin percentage decreased slightly driven by Intelligent Cloud, offset in part by More Personal\\nComputing.\\n\\n•\\nMicrosoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI\\ninfrastructure, offset in part by efficiency gains in Azure.\\n\\nOperating expenses increased $3.8 billion or 6% driven by investments in cloud and AI engineering and Gaming,\\nincluding the impact of the Activision Blizzard acquisition.\\n\\nOperating income increased $19.1 billion or 17% with growth across each of our segments.\\n\\nSEGMENT RESULTS OF OPERATIONS\\n\\n(In millions, except percentages)\\n2025\\n2024\\nPercentage\\n\\nChange\\n\\nProductivity and Business Processes\\n\\nRevenue\\n$\\n120,810  $\\n106,820\\n13%\\nCost of revenue\\n22,422\\n19,611\\n14%\\nOperating expenses\\n28,615\\n27,548\\n4%\\n\\nOperating Income\\n$\\n69,773  $\\n59,661\\n17%\\n\\nIntelligent Cloud\\n\\nRevenue\\n$\\n106,265  $\\n87,464\\n21%\\nCost of revenue\\n40,171\\n29,611\\n36%\\nOperating expenses\\n21,505\\n20,040\\n7%\\n\\nOperating Income\\n$\\n44,589    $\\n37,813\\n18%\\n\\nMore Personal Computing\\n\\nRevenue\\n$\\n54,649    $\\n50,838\\n7%\\nCost of revenue\\n25,238\\n24,892\\n1%\\nOperating expenses\\n15,245\\n13,987\\n9%\\n\\nOperating Income\\n$\\n14,166    $\\n11,959\\n18%\\n\\nTotal\\n\\nRevenue\\n$\\n281,724    $\\n245,122\\n15%\\nCost of revenue\\n87,831\\n74,114\\n19%\\nOperating expenses\\n65,365\\n61,575\\n6%\\n\\n(In millions, except percentages and per share amounts) | 2025 | 2024 | Percentage Change\\nRevenue | 281,724 | 245,122 | 15%\\nGross margin | 193,893 | 171,008 | 13%\\nOperating income | 128,528 | 109,433 | 17%\\nNet income | 101,832 | 88,136 | 16%\\nDiluted earnings per share | 1364 . | 1180 . | 16%\\n\\n(In millions, except percentages) | 2025 | 2024 | Percentage Change\\nProductivity and Business Processes\\nRevenue | 120,810 | 106,820 | 13%\\nCost of revenue | 22,422 | 19,611 | 14%\\nOperating expenses | 28,615 | 27,548 | 4%\\nOperating Income | 69,773 | 59,661 | 17%\\nIntelligent Cloud\\nRevenue | 106,265 | 87,464 | 21%\\nCost of revenue | 40,171 | 29,611 | 36%\\nOperating expenses | 21,505 | 20,040 | 7%\\nOperating Income | 44,589 | 37,813 | 18%\\nMore Personal Computing\\nRevenue | 54,649 | 50,838 | 7%\\nCost of revenue | 25,238 | 24,892 | 1%\\nOperating expenses | 15,245 | 13,987 | 9%\\nOperating Income | 14,166 | 11,959 | 18%\\nTotal\\nRevenue | 281,724 | 245,122 | 15%\\nCost of revenue | 87,831 | 74,114 | 19%\\nOperating expenses | 65,365 | 61,575 | 6%\\n\\n[p. 38] 39\\n\\nOperating Income\\n$\\n128,528    $\\n109,433\\n17%\\n\\nReportable Segments\\n\\nFiscal Year 2025 Compared with Fiscal Year 202",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23319,
+   "text": "[E125] {\"query\": \"changes to the composition of our segments, August 2024, recast prior period segment results\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\", \"pages\": \"34-35\", \"text\": \"[p. 34] are\\ndeveloping new software and devices, while also deploying competing cloud-based services for consumers and\\nbusinesses. The devices and form factors customers prefer evolve rapidly, influencing how users access services in\\nthe cloud and, in some cases, the user’s choice of which suite of cloud-based services to use. Aggregate demand for\\nour software, services, and devices is also correlated to global macroeconomic and geopolitical factors, which remain\\ndynamic. We must continue to evolve and adapt over an extended time in pace with this changing environment.\\n\\nThe investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs\\nand may decrease our operating margins. We continue to identify and evaluate opportunities to expand our datacenter\\nlocations and increase our server capacity to meet the evolving needs of our customers, particularly given the growing\\ndemand for AI services. Our datacenters depend on the availability of permitted and buildable land, predictable energy,\\nnetworking supplies, and servers, including graphics processing units (“GPUs”) and other components. Our devices are\\nprimarily manufactured by third-party contract manufacturers. For the majority of our products, we have the ability to\\nuse other manufacturers if a current vendor becomes unavailable or unable to meet our requirements. However, some\\nof our products contain certain components for which there are very few qualified suppliers. Extended disruptions at\\nthese suppliers could impact our ability to manufacture devices on time to meet consumer demand.\\n\\nOur success is highly dependent on our ability to attract and retain qualified employees. We hire a mix of university and\\nindustry talent worldwide. We compete for talented individuals globally by offering an exceptional working environment,\\nbroad customer reach, scale in resources, the ability to grow one’s career across many different products and\\nbusinesses, and competitive compensation and benefits.\\n\\n[p. 35] 36\\n\\nOur international operations provide a significant portion of our total revenue and expenses. Many of these revenue\\nand expenses are denominated in currencies other than the U.S. dollar. As a result, changes in foreign exchange rates\\nmay significantly affect revenue and expenses. Fluctuations in the U.S. dollar relative to certain foreign currencies did\\nnot have a material impact on reported revenue and expenses from our international operations in fiscal year 2025.\\n\\nFurther, global, regional, and local economic developments and changes in global trade policies such as restrictions on\\ninternational trade, including tariffs and other controls on imports or exports, could result in increased supply chain\\nchallenges, cost volatility, and consumer and economic uncertainty which may adversely affect our results of\\noperations.\\n\\nRefer to Risk Factors (Part I, Item 1A of this Form 10-K) for a discussion of these factors and other risks.\\n\\nSeasonality\\n\\nOur revenue fluctuates quarterly and is generally higher in the fourth quarter of our fiscal year. Fourth quarter revenue\\nis driven by a higher volume of multi-year contracts executed during the period.\\n\\nReportable Segments\\n\\nWe report our financial performance based on the following segments: Productivity and Business Processes, Intelligent\\nCloud, and More Personal Computing. The segment amounts included in MD&A are presented on a basis consistent\\nwith our internal management reporting.\\n\\nIn August 2024, we announced changes to the composition of our segments. These changes align our segments with\\nhow we currently manage our business, most notably bringing the commercial compo",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 22403,
+   "text": "[E124] {\"query\": \"additions to property and equipment, capital expenditures, cash used in investing, financing activities\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [{\"company\": \"MSFT\", \"fiscal_year\": 2025, \"section\": \"7\", \"pages\": \"41-42\", \"text\": \"[p. 41] thereafter.\\n\\nLIQUIDITY AND CAPITAL RESOURCES\\n\\nWe expect existing cash, cash equivalents, short-term investments, cash flows from operations, and access to capital\\nmarkets to continue to be sufficient to fund our operating activities and cash commitments for investing and financing\\nactivities, such as dividends, share repurchases, debt maturities, material capital expenditures, and the transition tax\\nrelated to the Tax Cuts and Jobs Act (“TCJA”), for at least the next 12 months and thereafter for the foreseeable future.\\n\\nCash, Cash Equivalents, and Investments\\n\\nCash, cash equivalents, and short-term investments totaled $94.6 billion and $75.5 billion as of June 30, 2025 and\\n2024, respectively. Equity and other investments were $15.4 billion and $14.6 billion as of June 30, 2025 and 2024,\\nrespectively. Our short-term investments are primarily intended to facilitate liquidity and capital preservation. They\\nconsist predominantly of highly liquid investment-grade fixed-income securities, diversified among industries and\\nindividual issuers. The investments are predominantly U.S. dollar-denominated securities, but also include foreign\\ncurrency-denominated securities to diversify risk. Our fixed-income investments are exposed to interest rate risk and\\ncredit risk. The credit risk and average maturity of our fixed-income portfolio are managed to achieve economic returns\\nthat correlate to certain fixed-income indices. The settlement risk related to these investments is insignificant given that\\nthe short-term investments held are primarily highly liquid investment-grade fixed-income securities.\\n\\n[p. 42] 43\\n\\nValuation\\n\\nIn general, and where applicable, we use quoted prices in active markets for identical assets or liabilities to determine\\nthe fair value of our financial instruments. This pricing methodology applies to our Level 1 investments, such as U.S.\\ngovernment securities, common and preferred stock, and mutual funds. If quoted prices in active markets for identical\\nassets or liabilities are not available to determine fair value, then we use quoted prices for similar assets and liabilities\\nor inputs other than the quoted prices that are observable either directly or indirectly. This pricing methodology applies\\nto our Level 2 investments, such as commercial paper, certificates of deposit, U.S. agency securities, foreign\\ngovernment bonds, mortgage- and asset-backed securities, corporate notes and bonds, and municipal securities. Level\\n3 investments are valued using internally-developed models with unobservable inputs. Assets and liabilities measured\\nat fair value on a recurring basis using unobservable inputs are an immaterial portion of our portfolio.\\n\\nA majority of our investments are priced by pricing vendors and are generally Level 1 or Level 2 investments as these\\nvendors either provide a quoted market price in an active market or use observable inputs for their pricing without\\napplying significant adjustments. Broker pricing is used mainly when a quoted price is not available, the investment is\\nnot priced by our pricing vendors, or when a broker price is more reflective of fair values in the market in which the\\ninvestment trades. Our broker-priced investments are generally classified as Level 2 investments because the broker\\nprices these investments based on similar assets without applying significant adjustments. In addition, all our broker-\\npriced investments have a sufficient level of trading volume to demonstrate that the fair values used are appropriate for\\nthese investments. Our fair value processes include controls that are designed to ensure appropriate fair values are\\nrecorded. These contro",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "In August 2024, we announced changes to the composition of our segments. These changes align our segments with how we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "Our goal is to lead the industry in several distinct areas of technology over the long term, which we expect will translate to sustained growth."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 3,
+      "quote": "AI is fundamentally transforming productivity for every individual, organization, and industry."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 37,
+      "quote": "Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligent Cloud revenue increased driven by Azure."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 37,
+      "quote": "Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 42,
+      "quote": "Cash used in investing decreased $24.4 billion to $72.6 billion for fiscal year 2025"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 43,
+      "quote": "Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 8,
+      "quote": "Our More Personal Computing segment consists of products and services that put customers at the center of the experience with our technology."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "Our Productivity and Business Processes segment consists of products and services in our portfolio of productivity, communication, and information services, spanning a variety of devices and platforms."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 38,
+      "quote": "Microsoft 365 Commercial products and cloud services revenue increased $10.8 billion or 14%."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 39,
+      "quote": "Gaming revenue increased $2.0 billion or 9% driven by growth in Xbox content and services, offset in part by a decline in Xbox hardware."
+     }
+    }
+   ],
+   "reasoning_chars": 6220
+  },
+  {
+   "role": "tool",
+   "chars": 200,
+   "text": "[E182] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5, 35, 51], \"message\": \"verbatim on page 5 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E186] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E187] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 3, \"pages_found\": [3], \"message\": \"verbatim on page 3 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E188] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 37, \"pages_found\": [37], \"message\": \"verbatim on page 37 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E181] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 37, \"pages_found\": [37], \"message\": \"verbatim on page 37 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E189] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 42, \"pages_found\": [42], \"message\": \"verbatim on page 42 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E190] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 43, \"pages_found\": [43], \"message\": \"verbatim on page 43 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E191] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 8, \"pages_found\": [8, 79], \"message\": \"verbatim on page 8 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E183] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5, 78], \"message\": \"verbatim on page 5 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E184] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E185] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2025,
+      "page": 17,
+      "quote": "We will bear significant development and operational costs to build and support the AI models, services, platforms, and infrastructure necessary to meet the needs of our customers."
+     }
+    }
+   ],
+   "reasoning_chars": 1231
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E192] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2025, \"page\": 17, \"pages_found\": [17], \"message\": \"verbatim on page 17 of the MSFT FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_MSFT_FY2025.md",
+      "content": "# MSFT FY2025 10-K — filing reader notes\n\n## Strategy\n- The company describes itself as a technology company whose commitment is to make digital technology and AI broadly available and to do so responsibly. \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\\\"AI\\\") available broadly and doing so responsibly.\" (MSFT FY2025 10-K, p. 3) [E041]\n- Management states its long-term goal is to lead in several distinct areas of technology and expects that to translate into sustained growth. \"Our goal is to lead the industry in several distinct areas of technology over the long term, which we expect will translate to sustained growth.\" (MSFT FY2025 10-K, p. 4) [E186]\n\n## AI\n- The filing frames AI as transforming productivity across individuals, organizations and industries. \"AI is fundamentally transforming productivity for every individual, organization, and industry.\" (MSFT FY2025 10-K, p. 3) [E187]\n- Among the company's stated priorities is applying AI and ambient intelligence to generate insights and productivity gains through Microsoft 365 Copilot and agents. \"Applying AI and ambient intelligence to drive insights, revolutionize many types of work and business processes, and provide substantive productivity gains using Microsoft 365 Copilot and agents.\" (MSFT FY2025 10-K, p. 4) [E044]\n- The filing states that Microsoft is a major investor in OpenAI and that the two have reciprocal revenue-sharing arrangements. \"Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\" (MSFT FY2025 10-K, p. 34) [E042]\n- Management states that spending on cloud and AI infrastructure and devices will keep raising operating costs and may lower operating margins. \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2025 10-K, p. 34) [E046]\n- The filing states that supporting AI models and services for customers carries significant development and operational costs. \"We will bear significant development and operational costs to build and support the AI models, services, platforms, and infrastructure necessary to meet the needs of our customers.\" (MSFT FY2025 10-K, p. 17) [E192]\n\n## Capital expenditure and investment\n- Management says capital expenditures will continue in order to support cloud growth and AI infrastructure and training. \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2025 10-K, p. 44) [E045]\n- The filing states committed construction amounts as of June 30, 2025, primarily for datacenters. \"As of June 30, 2025, we have committed $32.1 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2025 10-K, p. 65) [E043]\n- Purchase commitments are described as mainly datacenter related and include open purchase orders and take-or-pay contracts not shown as construction commitments. \"Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above.\" (MSFT FY2025 10-K, p. 43) [E190]\n- Scaling AI infrastructure is cited as a reason for lower Microsoft Cloud gross margin percentage. \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\" (MSFT FY2025 10-K, p. 37) [E181]\n- The filing states the year-over-year change in cash used in investing. \"Cash used in investing decreased $24.4 billion to $72.6 billion for fiscal year 2025\" (MSFT FY2025 10-K, p. 42) [E189]\n\n## Risks (Item 1A)\n- The filing states that datacenters depend on land, energy, networking supplies and servers including GPUs. \"Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2025 10-K, p. 23) [E114]\n- The filing states that there are limited suppliers for certain device and datacenter components. \"There are limited suppliers for certain device and datacenter components.\" (MSFT FY2025 10-K, p. 23) [E115]\n- The filing states that AI development, deployment and use issues may cause reputational or competitive harm or liability. \"Issues in the development, deployment, and use of AI may result in reputational or competitive harm or liability.\" (MSFT FY2025 10-K, p. 23) [E116]\n- The filing states that implementing AI systems could bring legal liability, regulatory action and other harm. \"Our implementation of AI systems could result in legal liability, regulatory action, brand, reputational, or competitive harm, or other adverse impacts.\" (MSFT FY2025 10-K, p. 23) [E118]\n- The filing states that the company faces intense competition across all markets for its products and services. \"We face intense competition across all markets for our products and services, which could adversely affect our results of operations.\" (MSFT FY2025 10-K, p. 16) [E117]\n- Emerging AI legislation and regulation could raise costs or restrict opportunity. \"Legislative and regulatory action is emerging in AI, which could increase costs or restrict opportunity.\" (MSFT FY2025 10-K, p. 24) [E120]\n- The filing cites tariff and shifting AI export control policies, including the AI Diffusion Rule, as cost and uncertainty risks. \"U.S. tariff and shifting AI export controls policies, like the AI Diffusion Rule, could increase operational costs, create uncertainty in the continuity of our products, and accelerate sovereignty initiatives among international partners and customers.\" (MSFT FY2025 10-K, p. 25) [E119]\n\n## Segments\n- Productivity and Business Processes is defined around productivity, communication and information services. \"Our Productivity and Business Processes segment consists of products and services in our portfolio of productivity, communication, and information services, spanning a variety of devices and platforms.\" (MSFT FY2025 10-K, p. 5) [E183]\n- Intelligent Cloud is defined as server products and cloud services, public, private and hybrid. \"Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that power modern business and developers.\" (MSFT FY2025 10-K, p. 7) [E048]\n- More Personal Computing is defined as products and services that put customers at the center of the technology experience. \"Our More Personal Computing segment consists of products and services that put customers at the center of the experience with our technology.\" (MSFT FY2025 10-K, p. 8) [E191]\n- The filing states that segment composition changed in August 2024, aligning segments with how the business is managed and bringing commercial Microsoft 365 components into Productivity and Business Processes. \"In August 2024, we announced changes to the composition of our segments. These changes align our segments with how we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment.\" (MSFT FY2025 10-K, p. 5) [E182]\n- Total revenue growth of $36.6 billion or 15% was reported with growth in each segment, with Intelligent Cloud driven by Azure. \"Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligent Cloud revenue increased driven by Azure.\" (MSFT FY2025 10-K, p. 37) [E188]\n- Server products and cloud services revenue rose $18.6 billion or 23%, driven by Azure and other cloud services. \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services.\" (MSFT FY2025 10-K, p. 38) [E047]\n- Microsoft 365 Commercial products and cloud services revenue rose $10.8 billion or 14%. \"Microsoft 365 Commercial products and cloud services revenue increased $10.8 billion or 14%.\" (MSFT FY2025 10-K, p. 38) [E184]\n- Gaming revenue rose $2.0 billion or 9%, driven by Xbox content and services and partly offset by lower Xbox hardware. \"Gaming revenue increased $2.0 billion or 9% driven by growth in Xbox content and services, offset in part by a decline in Xbox hardware.\" (MSFT FY2025 10-K, p. 39) [E185]\n"
+     }
+    }
+   ],
+   "reasoning_chars": 3183
+  },
+  {
+   "role": "tool",
+   "chars": 41,
+   "text": "Updated file /notes/filing_MSFT_FY2025.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 4402,
+   "text": "- The company describes itself as committed to making digital technology and AI broadly available and doing so responsibly. \"Microsoft is a technology company committed to making digital technology and artificial intelligence (\"AI\") available broadly and doing so responsibly.\" (MSFT FY2025 10-K, p. 3) [E041]\n- Management's stated long-term goal is to lead in several distinct areas of technology, which it expects to translate into sustained growth. \"Our goal is to lead the industry in several distinct areas of technology over the long term, which we expect will translate to sustained growth.\" (MSFT FY2025 10-K, p. 4) [E186]\n- The filing frames AI as transforming productivity for individuals, organizations and industries. \"AI is fundamentally transforming productivity for every individual, organization, and industry.\" (MSFT FY2025 10-K, p. 3) [E187]\n- A stated priority is applying AI and ambient intelligence through Microsoft 365 Copilot and agents. \"Applying AI and ambient intelligence to drive insights, revolutionize many types of work and business processes, and provide substantive productivity gains using Microsoft 365 Copilot and agents.\" (MSFT FY2025 10-K, p. 4) [E044]\n- The filing states Microsoft is a major investor in OpenAI with reciprocal revenue-sharing arrangements. \"Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\" (MSFT FY2025 10-K, p. 34) [E042]\n- Management says cloud and AI infrastructure investment will keep raising operating costs and may lower operating margins. \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2025 10-K, p. 34) [E046]\n- Capital expenditure is expected to continue for cloud growth and AI infrastructure and training. \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2025 10-K, p. 44) [E045]\n- Committed construction spending as of June 30, 2025 is stated, primarily for datacenters. \"As of June 30, 2025, we have committed $32.1 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2025 10-K, p. 65) [E043]\n- Scaling AI infrastructure is cited as a driver of lower Microsoft Cloud gross margin percentage. \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\" (MSFT FY2025 10-K, p. 37) [E181]\n- The filing cites datacenter dependence on land, energy and servers including GPUs as a risk. \"Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2025 10-K, p. 23) [E114]\n- AI issues are stated to carry reputational, competitive or liability risk. \"Issues in the development, deployment, and use of AI may result in reputational or competitive harm or liability.\" (MSFT FY2025 10-K, p. 23) [E116]\n- The company states it faces intense competition across all markets. \"We face intense competition across all markets for our products and services, which could adversely affect our results of operations.\" (MSFT FY2025 10-K, p. 16) [E117]\n- Segment composition changed in August 2024, bringing commercial Microsoft 365 components into Productivity and Business Processes. \"In August 2024, we announced changes to the composition of our segments. These changes align our segments with how we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment.\" (MSFT FY2025 10-K, p. 5) [E182]\n- Total revenue rose $36.6 billion or 15% with growth in each segment. \"Revenue increased $36.6 billion or 15% with growth across each of our s"
+  }
+ ]
+}
