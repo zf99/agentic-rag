@@ -156,7 +156,9 @@ def finalise_report(run_dir: Path, run: RunState, final_text: str, failure: str 
 def code_version(scope: prompts.Scope, mode: str) -> dict[str, Any]:
     """What produced a run: the commit, whether the tree had changes, and a hash of the prompts for this scope.
 
-    Runs with the same prompt hash, model and mode are repetitions of one configuration."""
+    Runs with the same prompt hash, model and mode are repetitions of one configuration.
+    The caller takes it when the run starts: modules are imported then, and a file edited while the run is
+    in flight is not what produced it."""
     def git(*command: str) -> str:
         try:
             return subprocess.run(["git", *command], cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
@@ -220,6 +222,7 @@ def main(argv: list[str] | None = None) -> int:
 
     scope = prompts.read_scope(companies, coverage, args.data, f"{started_at:%Y-%m-%d}", settings.db_path,
                                market=not args.no_prices)
+    version = code_version(scope, args.mode)        # taken now: the code that is about to run, not the tree at the end (DL-32)
     limits = RunLimits(max_tokens=args.max_tokens, max_seconds=args.max_minutes * 60, max_task_calls=args.max_task_calls)
     run = RunState(RunUsage(settings.chat_model), limits)
     evidence = EvidenceLog(run_dir / EVIDENCE_FILE)
@@ -302,7 +305,7 @@ def main(argv: list[str] | None = None) -> int:
     write_json(run_dir / "run.json", {
         "run_id": run_id, "started_at": started_at.isoformat(timespec="seconds"), "elapsed_seconds": round(elapsed, 1),
         "dataset": args.data, "companies": companies, "mode": args.mode, "model": settings.chat_model,
-        "request": args.request or None, **code_version(scope, args.mode),
+        "request": args.request or None, **version,
         "share_prices": None if not scope.market else {"cutoff": scope.market.cutoff, "source": scope.market.source},
         "continued_from": None if not continued else {
             key: continued.get(key) for key in ("run_id", "prompt_sha256", "total_tokens", "cost_cny", "model_calls",
