@@ -213,3 +213,21 @@ def test_single_loop_tool_results_become_numbered_records_and_figures_are_checke
     report = "Revenue was $416.2 billion and capex $12,715 million; net income was $999.9 billion.\n"
     summary = ablation_single_loop.check(report, records, index, scope)["summary"]
     assert summary["figures"] == 3 and summary["figures_direct"] == 2 and summary["missing_sections"] > 0
+
+
+# ---- evaluation files ------------------------------------------------------------------------
+
+def test_an_evaluation_under_a_new_rubric_or_quote_rule_never_goes_into_an_earlier_file(tmp_path, monkeypatch):
+    import evaluate_report
+
+    def name(rubric_version, quote_rule_version):
+        monkeypatch.setattr(rubric, "RUBRIC_VERSION", rubric_version)
+        monkeypatch.setattr(evaluate_report, "QUOTE_RULE_VERSION", quote_rule_version)
+        return evaluate_report.evaluation_file(tmp_path).name
+
+    # the three files the stored runs hold, each written under the versions of its day
+    assert name(1, 1) == "evaluation.json"
+    assert name(2, 1) == "evaluation_r2.json"
+    assert name(2, 2) == "evaluation_r2_q2.json"
+    assert len({name(r, q) for r in (1, 2, 3) for q in (1, 2, 3)}) == 9
+

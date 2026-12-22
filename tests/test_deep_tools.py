@@ -7,7 +7,7 @@ import pytest
 from app.agent import coverage_of
 from app.config import load_settings
 from app.deep import evidence as ev
-from app.deep.quotes import QuoteIndex, split_quote
+from app.deep.quotes import QuoteIndex, load_filings, locate, split_quote
 from app.deep.tools import build_tools
 from app.tools import pdf_tool, sql_tool
 
@@ -82,6 +82,58 @@ def test_quote_normalises_whitespace_quotes_and_case(quote_index):
 def test_ellipsis_joins_two_passages_of_one_page(quote_index):
     joined = "Azure and other cloud services, comprising cloud and AI consumption-based services ... SQL Server, Windows Server, Visual Studio, System Center"
     assert quote_index.verify("MSFT", 2025, 7, joined).verified
+
+
+# A compound word broken at a line end, as the extracted text of Alphabet's FY2025 10-K has it on page 5 (DL-34).
+BROKEN = ("Today, all 15 of our half-billion-\nuser products — including seven with two billion users — use our "
+          "Gemini models. For our Google Cloud customers, our offerings are full-\nstack and enterprise-ready.")
+GEMINI = "Today, all 15 of our half-billion-user products — including seven with two billion users — use our Gemini models."
+
+
+def chunks_file(tmp_path, text, page_marks):
+    chunk = {"company": "GOOGL", "fiscal_year": 2025, "text": text, "page_start": page_marks[0][1], "page_marks": page_marks}
+    path = tmp_path / "chunks.jsonl"
+    path.write_text(json.dumps(chunk) + "\n", encoding="utf-8")
+    return path
+
+
+def test_a_compound_word_broken_at_a_line_end_is_read_as_the_filing_prints_it(tmp_path):
+    index = QuoteIndex(chunks_file(tmp_path, BROKEN, [[0, 5]]))
+    assert index.verify("GOOGL", 2025, 5, GEMINI).verified
+    assert index.verify("GOOGL", 2025, 5, "our offerings are full-stack and enterprise-ready").verified
+    # copied from the excerpt with its line break, it counts as before
+    assert index.verify("GOOGL", 2025, 5, "all 15 of our half-billion-\nuser products").verified
+    # and nothing else is joined: the two parts without their hyphen are not the filing's word
+    assert index.verify("GOOGL", 2025, 5, "all 15 of our half-billionuser products").status == "not_verbatim"
+
+
+def test_the_joined_word_is_on_the_page_where_it_starts(tmp_path):
+    index = QuoteIndex(chunks_file(tmp_path, BROKEN, [[0, 5], [BROKEN.index("user products"), 6]]))
+    assert index.verify("GOOGL", 2025, 5, "Today, all 15 of our half-billion-user").verified            # ends in the joined word
+    assert index.verify("GOOGL", 2025, 6, "including seven with two billion users").verified
+    crossing = index.verify("GOOGL", 2025, 6, GEMINI)                                                    # starts on 5, ends on 6
+    assert crossing.verified and crossing.pages_found == [5, 6]
+
+
+def test_a_dash_at_a_line_end_joins_nothing(tmp_path):
+    text = "Revenue grew in every segment -\nwhich the company expects to continue - and margins held."
+    index = QuoteIndex(chunks_file(tmp_path, text, [[0, 9]]))
+    assert index.verify("GOOGL", 2025, 9, "grew in every segment - which the company expects").verified
+    assert index.verify("GOOGL", 2025, 9, "grew in every segment -which the company expects").status == "not_verbatim"
+
+
+def test_the_question_answering_check_keeps_the_reading_of_the_take_home(tmp_path):
+    # scripts/check_quotes.py reads load_filings and locate; its published counts must stay reproducible
+    filings = load_filings(chunks_file(tmp_path, BROKEN, [[0, 5]]))
+    assert locate(filings, ("GOOGL", 2025), GEMINI) == set()
+    assert locate(filings, ("GOOGL", 2025), "including seven with two billion users") == {5}
+
+
+def test_the_sentence_that_was_rejected_in_two_runs_is_verbatim_on_its_page():
+    v2 = load_settings("v2")
+    index = QuoteIndex(v2.index_dir / pdf_tool.CHUNKS_FILE)
+    check = index.verify("GOOGL", 2025, 5, GEMINI)
+    assert check.verified and check.pages_found == [5]
 
 
 def test_short_or_unknown_filing_is_not_verified(quote_index):

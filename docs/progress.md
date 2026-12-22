@@ -34,10 +34,10 @@ It took 3.9 minutes, 2.58 million tokens, 103 model calls and CNY 2.03.
   evaluation, the ablations, and the points marked "Interview:".
 - The trace: `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`,
   then Experiments, `deep_agent_reports`, Traces.
-- `eval/deep_agent_runs_r2.md`: all 20 report runs in one table.
+- `eval/deep_agent_runs_r2_q2.md`: all 20 report runs in one table.
 - README, section "Research report (Deep Agent)": how to run it.
 - `docs/zh/`: Chinese versions of the report, the walkthrough, this log,
-  the decisions D18 to D45, the debug log, the plan, the two data notes and
+  the decisions D18 to D46, the debug log, the plan, the two data notes and
   the README section.
 
 **The numbers of Phase 4**
@@ -53,7 +53,7 @@ It took 3.9 minutes, 2.58 million tokens, 103 model calls and CNY 2.03.
 **What the ablations showed** (one to three runs each, so directions, not
 measurements)
 - The old single loop cannot finish the report as built. With raised limits
-  it gets every table right for CNY 0.22 to 0.35, and 86 to 91% of its
+  it gets every table right for CNY 0.22 to 0.35, and 88 to 93% of its
   quotations are verbatim on the page it cites.
 - The Deep Agent without subagents passes every deterministic check at
   CNY 0.39, one fifth of the full run on v2. It reads one sixth as much.
@@ -75,17 +75,20 @@ measurements)
   conclusion here rests on it alone.
 - One quotation in the report to read has "gemini" for "Gemini" (Alphabet
   FY2025 10-K, page 5): the words are the filing's, the letter case is
-  not. The quote check ignores case; cause and fix are in DL-34.
+  not. The quote check ignores case; the cause and the two fixes that
+  followed are in DL-34 and D46.
 - Open items are listed at the end of the Phase 4 entries below.
 
 **Money.** DeepSeek: CNY 33.96 of 40.05 spent by the balance; **balance CNY
-6.09** (read at 11:50 and again at 12:02; the endpoint lags by some minutes
-and the key is shared with your other projects). The usage log of this project holds CNY
+6.09** at 11:50 and at 12:02, and **CNY 6.05 at 12:22**. This project called
+no model after 11:21 (its usage log ends there), so the last CNY 0.04 is
+late accounting by the endpoint or one of your other projects on the same
+key. The usage log of this project holds CNY
 32.42 (report runs 29.54, evaluation of the question-answering agent 2.88);
 the rest is key checks, smoke tests and small probes. OpenAI: USD 0.170 of
 the USD 3 cap.
 
-**Tests.** Offline suite: 463 passed, 2 skipped (the two that call the
+**Tests.** Offline suite: 469 passed, 2 skipped (the two that call the
 real APIs; they run with `RUN_INTEGRATION=1`). The take-home had 206.
 
 ---
@@ -580,10 +583,8 @@ Open, and said where it matters
   reports between two wordings of the rubric (DL-24).
 - One to three runs per configuration; `deepseek-v4-pro` was not tried on
   the report.
-- The quote check ignores letter case and rejects a correct quotation when
-  the extracted text breaks a compound word at a line end (DL-34); prices
-  printed in a filing's tables are garbled in the extracted table rows
-  (DL-29).
+- The quote check ignores letter case (DL-34); prices printed in a
+  filing's tables are garbled in the extracted table rows (DL-29).
 
 Spend in this part: DeepSeek CNY 11.80 (eleven report runs 11.16, four
 evaluation rounds of the question-answering agent 0.64), all off-peak;
@@ -623,3 +624,50 @@ Files to open
 
 Spend in this part: none. No model was called after 11:21. DeepSeek balance
 at 12:02: CNY 6.09. OpenAI: USD 0.170 of 3.
+
+## Phase 4, fourth part (2026-12-22, 12:25): the quote rule joins words broken at a line end; all runs evaluated again
+
+Asked for after the third part ("修并重评").
+
+Done
+1. **The rule** (D46, DL-34). `QuoteIndex` reads a compound word that the
+   extracted text breaks at a line end ("half-billion-" and "user") as one
+   word as well. The 32 quotations that had been rejected wrongly now
+   verify, and so does the sentence that led to "gemini". Six new tests,
+   one of them that an evaluation under a new rule never goes into an
+   earlier file.
+   `scripts/check_quotes.py`, the check of the question-answering agent's
+   answers, keeps the rule of the take-home.
+2. **All twenty runs evaluated again, offline.** No model call, no cost.
+   New files: `runs/<id>/evaluation_r2_q2.json` and
+   `eval/deep_agent_runs_r2_q2.md`. The earlier files are kept, and the
+   rubric verdicts are the stored ones.
+3. **Three rows of twenty changed**, compared field by field:
+   - `abl-v1-oldloop-raised`: 65 of 70 quotations verbatim (was 64).
+   - `abl-v2-oldloop-raised`: 64 of 73 (was 63). The single loop with
+     raised limits is at 88 to 93%, not 86 to 91%.
+   - `abl-v1-oldloop`: 407 of 408 figures (was 413 of 414). The rows of the
+     single loop are now computed again like all others, and six formula
+     factors are no longer figures (DL-31).
+   - Every Deep Agent run is unchanged. The report to read is still at 64
+     of 64 quotations, 1,132 of 1,132 figures and 931 of 931 cells.
+4. **Documents.** D46 added; DL-34 closed except for letter case; the
+   walkthrough, the README and the summary above carry the new numbers and
+   the new table. Earlier entries of this log keep the counts and file
+   names of their time (64/70, 63/73, 86 to 91%,
+   `eval/deep_agent_runs_r2.md`). This replaces item 3 of the third part.
+
+Not done
+- No report run was made under the new rule: it would cost about CNY 2 and
+  be a third final report.
+- The reports were not edited. The "gemini" quotation stays in the two
+  reports, and the check still ignores letter case.
+
+Files to open
+- `eval/deep_agent_runs_r2_q2.md`, against `eval/deep_agent_runs_r2.md`.
+- `docs/decisions.md`, D46; `docs/deep_agent_debug_log.md`, DL-34.
+
+Spend in this part: none. DeepSeek balance at 12:22: CNY 6.05 (6.09 at
+12:02; no call of this project in between). OpenAI: USD 0.170 of 3, ledger
+unchanged since 11:22. Tests: 469 passed, 2 skipped.
+

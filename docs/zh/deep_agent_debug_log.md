@@ -252,7 +252,7 @@
 - **现象。** `final-v2-prices-b`，第一版草稿："the cited evidence neither contains this figure nor produces it"，数字是 "100 x"，在 "Total return = 100 x (adjusted close at year end / ...)" 这句话里。
 - **根因。** 检查的数字模式把 "100 x" 读成了倍数，和 "8.33x" 一样。
 - **修复。** 为 `100 x (` 加了一个屏蔽：百分比公式的系数不是数据里的数字。作为倍数的 "100x" 仍然会被检查。
-- **状态。** 已修。全部二十次已保存运行的计数没有变化（它们的最终报告里已经没有这句话）。
+- **状态。** 已修。Deep Agent 已保存的各次运行的计数没有变化（它们的最终报告里已经没有这句话）。`abl-v1-oldloop` 那一行当时还是从它的 `run.json` 读的；重新计算之后（D46），它是 408 个数字中的 407 个，而不是 414 个中的 413 个，少了六个公式系数。
 - **证据。** `tests/test_deep_checks.py::test_the_factor_of_a_formula_is_not_a_figure_to_check`。
 
 ### DL-32. 两次运行被标上"有未提交的改动"，原因是它们从未导入的一个文件
@@ -277,8 +277,9 @@
   1. 抽取出的文本在行尾把这个复合词断开了（"half-billion-" 和 "user" 分在两行），所以阅读员那段正确的引文被判为不是逐字一致。
   2. 被拒的结果带有一条提示，即在该页上找到的、引文中连续词语的最长一段；阅读员的提示词要求它原样引用这一段。这条提示是用归一化后的词拼出来的：全小写，连字符也被换成普通的。
   3. 核查不区分大小写（沿用 take-home 的 `check_quotes.py` 的规则），所以照抄的那段通过了。
-- **修复。** 提示改为按年报原样的字母给出（`QuoteIndex._closest`）。两份报告保持写出时的样子。
-- **状态。** 提示已修。还有两件事未解决。
-  - 核查仍然不区分大小写。已保存的报告里、能在对应年报中找到的 1,101 段引文中，只有这一段与年报的大小写不同，出现在这两份报告里。
-  - 复合词在行尾被断开（"cloud-" 和 "based"、"full-" 和 "stack"）会让正确的引文不通过。在有引文工具的 17 次运行里，3,378 次 `verify_quote` 调用中有 52 次被判为不是逐字一致，这 52 次里有 32 次除了这种断行之外是正确的。每一次都多花一次调用，引文也常常因此变短。如果在核查里把断开的两部分接起来，还会让两个已保存的计数各多一段（`abl-v1-oldloop-raised` 从 70 段中的 64 段变成 65 段，`abl-v2-oldloop-raised` 从 73 段中的 63 段变成 64 段），所以评估做完之后没有动这条规则。它是这项核查下一步该改的地方，改的同时要把所有运行重新评估一遍。
-- **证据。** `runs/final-v2-prices-b/evidence.jsonl`：E402（被拒，带提示）和 E499（提示本身，通过）；`runs/final-v1-a/evidence.jsonl`：E056 和 E183；`tests/test_deep_tools.py::test_reworded_quote_is_rejected_with_the_closest_run`。
+- **测量。** 复合词在行尾被断开（"cloud-" 和 "based"、"full-" 和 "stack"），在有引文工具的 17 次运行中的 14 次里让正确的引文不通过。这 17 次运行的 3,378 次 `verify_quote` 调用中有 52 次被判为不是逐字一致，这 52 次里有 32 次除了这种断行之外是正确的。每一次都多花一次调用，引文也常常因此变短。还有一次“在另一页”的判定因为同样的原因判错了（`final-v2-1c`，E180：那段话就在所引的第 6 页上，那里 "industry-" 和 "wide" 分在两行）。
+- **修复。** 两处改动。
+  1. 提示改为按年报原样的字母给出（`QuoteIndex._closest`）。
+  2. 核查把在行尾断开的复合词也读成一个词（D46）。那 32 段引文和上面那句话现在都能通过。全部二十次运行用新的文件名重新评估了一遍：有三行变了，其中 `abl-v1-oldloop-raised` 的引文从 70 段中的 64 段变成 65 段，`abl-v2-oldloop-raised` 从 73 段中的 63 段变成 64 段。
+- **状态。** 已修，还有一件事未解决：核查仍然不区分大小写。已保存的报告里、能在对应年报中找到的 1,101 段引文中，只有这一段与年报的大小写不同，出现在这两份报告里；两份报告保持写出时的样子。
+- **证据。** `runs/final-v2-prices-b/evidence.jsonl`：E402（被拒，带提示）和 E499（提示本身，通过）；`runs/final-v1-a/evidence.jsonl`：E056 和 E183；`tests/test_deep_tools.py::test_reworded_quote_is_rejected_with_the_closest_run`、`::test_a_compound_word_broken_at_a_line_end_is_read_as_the_filing_prints_it`、`::test_the_sentence_that_was_rejected_in_two_runs_is_verbatim_on_its_page` 以及它们之间的三个测试；`eval/deep_agent_runs_r2_q2.md` 对照 `eval/deep_agent_runs_r2.md`。

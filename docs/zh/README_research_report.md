@@ -36,10 +36,10 @@
 | 每个 agent 和每次子 agent 调用的 token、时间和成本 | `runs/<run_id>/usage.json`；`.venv/bin/python scripts/describe_run.py runs/<run_id>` 把这次运行讲成一个故事 |
 | trace | `.venv/bin/mlflow ui --backend-store-uri sqlite:///mlflow.db`，然后 Experiments、`deep_agent_reports`、Traces（存储在本地，不在仓库里） |
 | 一次运行的评估 | `.venv/bin/python scripts/evaluate_report.py runs/<run_id> --judge` |
-| 所有运行放在一张表里 | `eval/deep_agent_runs_r2.md`、`eval/deep_agent_cost_and_depth.md` |
+| 所有运行放在一张表里 | `eval/deep_agent_runs_r2_q2.md`、`eval/deep_agent_cost_and_depth.md` |
 | 稳定性 | `eval/stability_v1.md`（三次运行）、`eval/stability_v2.md`（两次运行） |
 | 问答 agent 的回归、反例、股价问题 | `eval/phase4_regression_table.md`、`eval/neg_v1_final_summary.md`、`eval/neg_v2_final_summary.md`、`eval/price_v2_summary.md` |
-| 进展、决定、问题 | `docs/progress.md`、`docs/decisions.md`（D18 到 D45）、`docs/deep_agent_debug_log.md` |
+| 进展、决定、问题 | `docs/progress.md`、`docs/decisions.md`（D18 到 D46）、`docs/deep_agent_debug_log.md` |
 | 这些文档和这份报告的中文版 | `docs/zh/` |
 
 **结果**（细节见 walkthrough 的第 7 节）。最终的 v2 报告，两次运行：1,176 个和 1,132 个数字

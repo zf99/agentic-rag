@@ -17,9 +17,9 @@ Where things are:
 | Evidence log and data tools | `app/deep/evidence.py`, `app/deep/tools.py` |
 | Checks the agents can call | `app/deep/checks.py`, `app/deep/review.py` |
 | Evaluation the agents never see | `app/deep/truth.py`, `app/deep/facts.py`, `app/deep/rubric.py` |
-| One table of all runs | `eval/deep_agent_runs_r2.md`, `eval/deep_agent_cost_and_depth.md` |
+| One table of all runs | `eval/deep_agent_runs_r2_q2.md`, `eval/deep_agent_cost_and_depth.md` |
 | The story of any run | `python scripts/describe_run.py runs/<run_id>` |
-| Decisions and what went wrong | `docs/decisions.md` (D24 to D45), `docs/deep_agent_debug_log.md` |
+| Decisions and what went wrong | `docs/decisions.md` (D24 to D46), `docs/deep_agent_debug_log.md` |
 
 Contents: 1. the loop we started from; 2. what `create_deep_agent`
 assembles; 3. the four additions (planning, file system, subagents, context
@@ -524,7 +524,7 @@ Five layers, in the order in which they can be trusted (D30, D38, D41).
 Plus negative cases: questions and report requests about a company, a year
 or a share price the data does not hold.
 
-**Results** (all runs: `eval/deep_agent_runs_r2.md`):
+**Results** (all runs: `eval/deep_agent_runs_r2_q2.md`):
 
 | Configuration | Runs | Figures in cited evidence | Quotations verbatim on page | Recomputed cells right | Gold facts | Rubric |
 |---|---|---|---|---|---|---|
@@ -584,7 +584,7 @@ list, the file system and the checks. All costs at off-peak prices.
 | Configuration | Runs | Tokens | Model calls | Minutes | CNY | Searches | Recomputed cells | Quotations verbatim on page | Rubric (v2) |
 |---|---|---|---|---|---|---|---|---|---|
 | a. old loop as built (8 steps, 4,096 output tokens) | 1 | 328 k | 6 | 1.7 | 0.19 | 18 | 249/285, incomplete | 63/72 | 3/6 |
-| a. old loop, limits raised (24 steps, 32,000 output tokens) | 1 | 417 k | 6 | 1.9 | 0.22 | 23 | 285/285 | 64/70 | 5/6 |
+| a. old loop, limits raised (24 steps, 32,000 output tokens) | 1 | 417 k | 6 | 1.9 | 0.22 | 23 | 285/285 | 65/70 | 5/6 |
 | b. deep agent, no subagents | 2 | 924 k, 711 k | 16, 12 | 3.1, 2.6 | 0.40, 0.39 | 25, 24 | 285/285 both | 69/69, 48/48 | 5/6, 6/6 |
 | c. subagents, fork | 2 | 1,745 k, 1,712 k | 65, 63 | 2.6, 2.8 | 1.15, 1.13 | 70, 71 | 285/285 both | 71/71, 66/66 | 5/6, 6/6 |
 | subagents, isolated (default) | 3 | 1,327 k, 1,289 k, 1,578 k | 67, 64, 72 | 3.1, 2.8, 3.3 | 1.06, 1.07, 1.13 | 70, 71, 71 | 285/285 each | 61/61, 50/50, 68/68 | 5/6, 5/6, 6/6 |
@@ -593,12 +593,16 @@ list, the file system and the checks. All costs at off-peak prices.
 
 | Configuration | Runs | Tokens | Model calls | Minutes | CNY | Searches | Recomputed cells | Quotations verbatim on page | Rubric (v2) |
 |---|---|---|---|---|---|---|---|---|---|
-| old loop, limits raised (30 steps, 48,000 output tokens), no prices | 1 | 776 k | 9 | 2.3 | 0.35 | 27 | 870/870 | 63/73 | 6/6 |
+| old loop, limits raised (30 steps, 48,000 output tokens), no prices | 1 | 776 k | 9 | 2.3 | 0.35 | 27 | 870/870 | 64/73 | 6/6 |
 | deep agent, no subagents, with prices | 1 | 1,058 k | 22 | 2.8 | 0.39 | 20 | 931/931 | 43/43 | 6/7 |
 | subagents, isolated, with prices | 2 | 2,773 k, 2,580 k | 110, 103 | 4.8, 3.9 | 1.99, 2.03 | 128, 131 | 931/931 both | 44/44, 64/64 | 7/7, 7/7 |
 
 Small samples: one to three runs per row. The differences below are the ones
-that are larger than the spread between repetitions.
+that are larger than the spread between repetitions. The quotation column is
+measured under quote rule 2, which reads a compound word broken at a line
+end as one word (D46); under the first rule the old loop's two finished
+reports had one verbatim quotation fewer each
+(`eval/deep_agent_runs_r2.md`).
 
 ### What the numbers say
 
@@ -609,7 +613,7 @@ is a task for one context.
 
 **2. The old loop fails on two things the harness fixes, not on
 intelligence.** As built, it cannot finish (the report does not fit in 4,096
-output tokens). With raised limits it finishes, but 86 to 91% of its
+output tokens). With raised limits it finishes, but 88 to 93% of its
 quotations are verbatim on the page it cites; every configuration with a
 `verify_quote` tool and a check in the loop has 100%. It also has no
 evidence ids, so a reader cannot go from a figure to its query.
@@ -700,7 +704,7 @@ status and evidence.
 | DL-21 | CNY 3.57 and no report: reply cut off at the output limit | Look at `finish_reason`; reasoning counts against the output limit; make a run continuable |
 | DL-24 | the judge called arithmetic a causal claim | Test the judge; version the rubric; keep the old verdicts |
 | DL-32 | two runs stamped "uncommitted changes" for a file they never imported | Record the code version when a run starts |
-| DL-34 | a quotation with "gemini" in lower case: the hint of a rejected quote check was normalised text, and the reader is told to quote the hint | What a tool hands the model to copy must be in the form you want back |
+| DL-34 | a correct quotation rejected because the extracted text breaks "half-billion-user" at a line end; the hint of the rejection was normalised text, the reader quoted it, and "gemini" went into two reports | A check has false rejections too: measure them (32 of 52 here). What a tool hands the model to copy must be in the form you want back |
 
 ---
 
@@ -779,8 +783,9 @@ draft; the second tells you whether the first can be trusted.
   and were checked only against figures the filings print (Apple's
   total-return table, average repurchase prices), not against a second
   vendor (D42).
-- The quote check ignores letter case, and it rejects a correct quotation
-  when the extracted text breaks a compound word at a line end (DL-34).
+- The quote check ignores letter case (DL-34). Since D46 it reads a
+  compound word broken at a line end as one word; no report run has been
+  made under that rule.
 - The fact checker's judgement is a model's. It found real problems in the
   run above; nothing measures what it misses.
 - No durable execution: a killed process loses the run (D39).

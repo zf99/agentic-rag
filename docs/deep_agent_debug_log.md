@@ -499,8 +499,11 @@ trace). Newest phases at the bottom. The Chinese version is
   multiple, like "8.33x".
 - **Fix.** A mask for `100 x (`: the factor of a percentage formula is not a
   figure from the data. "100x" as a multiple is still checked.
-- **Status.** Fixed. The counts of all twenty stored runs are unchanged
-  (their final reports no longer held the sentence).
+- **Status.** Fixed. The counts of the Deep Agent's stored runs are
+  unchanged (their final reports no longer held the sentence). The row of
+  `abl-v1-oldloop` was then still read from its `run.json`; computed again
+  (D46) it counts 407 of 408 figures instead of 413 of 414, six formula
+  factors fewer.
 - **Evidence.** `tests/test_deep_checks.py::test_the_factor_of_a_formula_is_not_a_figure_to_check`.
 
 ### DL-32. Two runs were stamped "uncommitted changes" for a file they never imported
@@ -550,23 +553,30 @@ trace). Newest phases at the bottom. The Chinese version is
      lower case, plain hyphens.
   3. The check ignores letter case (the rule of the take-home's
      `check_quotes.py`), so the copy passed.
-- **Fix.** The hint is given in the filing's own letters
-  (`QuoteIndex._closest`). The two reports stay as they were written.
-- **Status.** The hint is fixed. Two things are open.
-  - The check still ignores letter case. Of the 1,101 quotations of the
-    stored reports that are in their filing, this one differs from it in
-    letter case, in these two reports.
-  - A compound word broken at a line end ("cloud-" and "based", "full-"
-    and "stack") makes a correct quotation fail. In the 17 runs that have
-    the quote tool, 52 of 3,378 `verify_quote` calls were rejected as not
-    verbatim, and 32 of the 52 were correct but for such a break. Each
-    cost one more call and often a shorter quotation. Joining the two
-    parts in the check would also raise two stored counts
-    (`abl-v1-oldloop-raised` from 64 to 65 of 70, `abl-v2-oldloop-raised`
-    from 63 to 64 of 73), so the rule was left alone after the evaluation.
-    It is the next change to make to the check, with all runs evaluated
-    again.
+- **Measured.** A compound word broken at a line end ("cloud-" and
+  "based", "full-" and "stack") made correct quotations fail in 14 of the
+  17 runs that have the quote tool. 52 of their 3,378 `verify_quote` calls
+  were rejected as not verbatim, and 32 of the 52 were correct but for such
+  a break. Each cost one more call and often a shorter quotation. One
+  "other page" verdict was wrong for the same reason (`final-v2-1c`, E180:
+  the passage is on the cited page 6, where "industry-" and "wide" are on
+  two lines).
+- **Fix.** Two changes.
+  1. The hint is given in the filing's own letters (`QuoteIndex._closest`).
+  2. The check reads a compound word broken at a line end as one word as
+     well (D46). The 32 quotations and the sentence above now verify. All
+     twenty runs were evaluated again under new file names: three rows
+     change, among them `abl-v1-oldloop-raised` from 64 to 65 of 70
+     quotations and `abl-v2-oldloop-raised` from 63 to 64 of 73.
+- **Status.** Fixed, with one thing open: the check still ignores letter
+  case. Of the 1,101 quotations of the stored reports that are in their
+  filing, this one differs from it in letter case, in these two reports,
+  which stay as they were written.
 - **Evidence.** `runs/final-v2-prices-b/evidence.jsonl`: E402 (rejected,
   with the hint) and E499 (the hint, accepted);
   `runs/final-v1-a/evidence.jsonl`: E056 and E183;
-  `tests/test_deep_tools.py::test_reworded_quote_is_rejected_with_the_closest_run`.
+  `tests/test_deep_tools.py::test_reworded_quote_is_rejected_with_the_closest_run`,
+  `::test_a_compound_word_broken_at_a_line_end_is_read_as_the_filing_prints_it`,
+  `::test_the_sentence_that_was_rejected_in_two_runs_is_verbatim_on_its_page`
+  and the three tests between them; `eval/deep_agent_runs_r2_q2.md` against
+  `eval/deep_agent_runs_r2.md`.

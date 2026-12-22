@@ -1,8 +1,9 @@
 """Evaluate report runs: deterministic checks first, the rubric judge last.
 
-For every run directory given it collects, into runs/<run_id>/evaluation_r2.json
-(the name carries the version of the rubric, so that the evaluation made under
-an earlier version, evaluation.json, is kept):
+For every run directory given it collects, into runs/<run_id>/evaluation_r2_q2.json
+(the name carries the version of the rubric and of the quote rule, so that the
+evaluations made under earlier versions, evaluation.json and evaluation_r2.json,
+are kept):
 
 1. the checks against the run's own evidence (app/deep/checks.py): figures
    found in the SQL result they cite, quotations verbatim on the cited page;
@@ -32,8 +33,10 @@ from app import budget  # noqa: E402
 from app.config import load_settings  # noqa: E402
 from app.deep import checks as report_checks  # noqa: E402
 from app.deep import evidence, facts, rubric, truth  # noqa: E402
-from app.deep.quotes import QuoteIndex  # noqa: E402
+from app.deep.quotes import QUOTE_RULE_VERSION, QuoteIndex  # noqa: E402
 from app.tools import pdf_tool  # noqa: E402
+
+import ablation_single_loop  # noqa: E402  (the checks of a report without evidence ids)
 
 COLUMNS = ("run", "data", "mode", "tokens", "calls", "minutes", "cost CNY", "figures in cited evidence",
            "quotations verbatim on page", "table cells right (independent)", "gold facts agree", "rubric", "complete")
@@ -49,13 +52,13 @@ def evaluate(run_dir: Path, judge: bool, rejudge: bool) -> dict:
     settings = load_settings(run["dataset"])
     report = (run_dir / "report.md").read_text(encoding="utf-8")
     # The checks are run again with today's code, so that all runs are measured alike (checks.json keeps what
-    # the checker of the day said; DL-14 changed two rules after the first trial).
+    # the checker of the day said; DL-14 changed two rules after the first trial, DL-34 the quote rule).
+    records = evidence.load(run_dir / evidence.EVIDENCE_FILE)
+    index = QuoteIndex(settings.index_dir / pdf_tool.CHUNKS_FILE)
     if run.get("mode") == "old-loop":       # no evidence ids: a figure counts when any tool result of the run holds it
-        checks = (run.get("checks") or {}).get("summary", {})
+        checks = ablation_single_loop.check(report, records, index, scope)["summary"]
     else:
-        checks = report_checks.check_report(report, evidence.load(run_dir / evidence.EVIDENCE_FILE),
-                                            QuoteIndex(settings.index_dir / pdf_tool.CHUNKS_FILE), settings.db_path,
-                                            scope)["summary"]
+        checks = report_checks.check_report(report, records, index, settings.db_path, scope)["summary"]
     cells = truth.check_run(run_dir)["summary"]
     gold = facts.check_run(run_dir)["summary"]
     verdict = load(rubric.verdict_file(run_dir))       # the current version of the rubric; earlier verdicts are kept
@@ -90,7 +93,8 @@ def evaluate(run_dir: Path, judge: bool, rejudge: bool) -> dict:
                    "missing_sections": checks.get("missing_sections"), "advice_phrases": checks.get("advice_phrases"),
                    "layout_problems": checks.get("layout_problems")},
         "truth": cells, "gold_facts": gold,
-        "rubric_version": rubric.RUBRIC_VERSION, "share_prices": bool(scope.market),
+        "rubric_version": rubric.RUBRIC_VERSION, "quote_rule_version": QUOTE_RULE_VERSION,
+        "share_prices": bool(scope.market),
         "rubric": {key: verdict.get(key) for key in ("passed", "of", "failed", "error")} if verdict else None,
     }
     evaluation_file(run_dir).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -98,8 +102,9 @@ def evaluate(run_dir: Path, judge: bool, rejudge: bool) -> dict:
 
 
 def evaluation_file(run_dir: Path) -> Path:
-    """One file per version of the rubric: a later version does not overwrite what an earlier one measured."""
-    return run_dir / ("evaluation.json" if rubric.RUBRIC_VERSION == 1 else f"evaluation_r{rubric.RUBRIC_VERSION}.json")
+    """One file per version of the rubric and of the quote rule: a later version does not overwrite what an earlier one measured."""
+    name = "evaluation" if rubric.RUBRIC_VERSION == 1 else f"evaluation_r{rubric.RUBRIC_VERSION}"
+    return run_dir / (name + ("" if QUOTE_RULE_VERSION == 1 else f"_q{QUOTE_RULE_VERSION}") + ".json")
 
 
 def row(result: dict) -> list[str]:
@@ -129,8 +134,9 @@ def table(results: list[dict]) -> str:
              for result in results if result.get("continued_from")]
     if any(result.get("peak_hours") for result in results):
         notes.append("(peak): started in DeepSeek's peak hours, when every token costs twice the normal price.")
-    notes.append(f"Rubric version {rubric.RUBRIC_VERSION} for every row (judge `{rubric.JUDGE_MODEL}`). The deterministic "
-                 "columns are computed again with today's code, so all rows are measured alike.")
+    notes.append(f"Rubric version {rubric.RUBRIC_VERSION} for every row (judge `{rubric.JUDGE_MODEL}`), quote rule version "
+                 f"{QUOTE_RULE_VERSION}. The deterministic columns are computed again with today's code, so all rows are "
+                 "measured alike.")
     return "\n".join(lines + ([""] + notes if notes else [])) + "\n"
 
 

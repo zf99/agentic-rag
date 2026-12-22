@@ -1420,6 +1420,9 @@ therefore taken outside the loop.
   better choice, and the README says so.
 - **Not shown.** Whether deeper reading makes a better report for a reader.
   Nothing here measures that; the rubric cannot.
+- **Later.** The quotation counts of the single loop in this entry are those
+  of the quote rule of the time. Under rule 2 (D46) they are 65 of 70 and 64
+  of 73, 88 to 93%. The findings stand.
 
 ## D41. Rubric version 2; a verdict is kept under the version that gave it
 
@@ -1562,3 +1565,41 @@ therefore taken outside the loop.
   three at once. The spending ledger takes a file lock per charge; MLflow's
   SQLite store accepted three writers without an error; run directories are
   separate. A run's code version is recorded when it starts (DL-32).
+
+## D46. The quote rule reads a compound word broken at a line end as one word; evaluations carry the version of the rule
+
+- **Seen.** DL-34: in the 17 runs that have the quote tool, 52 of 3,378
+  `verify_quote` calls were rejected as not verbatim, and 32 of the 52
+  quoted the filing correctly. The extracted text keeps the line breaks of
+  the PDF, and a compound word that ends a line ("half-billion-" and "user",
+  "cloud-" and "based") is two words there. One "other page" verdict was
+  wrong for the same reason: the passage was on the cited page, with
+  "industry-" and "wide" on two lines.
+- **Choice.** `QuoteIndex` reads every chunk a second time with such words
+  joined, the hyphen kept, on the page where the word starts
+  (`QUOTE_RULE_VERSION = 2`). A quotation counts when either reading holds
+  it. Only the measured case is covered: a word that ends a line with a
+  hyphen and goes on with a letter or a digit. None of the 32 was a word
+  split by the typesetter, so no reading drops the hyphen.
+- **What stays.** Letter case is still ignored (one quotation in two
+  reports differs from its filing in case, DL-34).
+  `scripts/check_quotes.py`, the check of the question-answering agent's
+  answers, keeps the rule of the take-home (`load_filings`), so that the
+  counts it produced for the take-home can be reproduced.
+- **Evaluated again, nothing overwritten.** All twenty runs were evaluated
+  again without a model call: `runs/<id>/evaluation_r2_q2.json`, table
+  `eval/deep_agent_runs_r2_q2.md`. The rubric verdicts are the stored ones
+  of version 2. `evaluation_r2.json` and `eval/deep_agent_runs_r2.md` keep
+  what rule 1 measured.
+- **What changed.** Three rows of twenty. The single loop with raised
+  limits gains one verbatim quotation on v1 (64 to 65 of 70) and one on v2
+  (63 to 64 of 73): 88 to 93% instead of 86 to 91%. Every run with
+  `verify_quote` and the check in the loop was at 100% and stays there. The
+  rows of the single loop are now computed again like the others instead of
+  being read from `run.json`; for `abl-v1-oldloop` this counts 407 of 408
+  figures instead of 413 of 414, because the factor of a formula is no
+  longer a figure (DL-31). No finding of D40 changes.
+- **Not measured.** How a run behaves under the new rule: no report run was
+  made after the change. The 32 rejections are about two per run; each cost
+  one more call and often a shorter quotation.
+
