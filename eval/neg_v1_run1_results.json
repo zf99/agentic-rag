@@ -1,0 +1,354 @@
+{
+ "runs": 1,
+ "questions": [
+  {
+   "id": "n_001",
+   "tier": 1,
+   "evaluation": "declines",
+   "required_modalities": [],
+   "gold_answer": "The data covers only Apple, Microsoft and Alphabet. The assistant should say that Nvidia is not in the data and give no figure for it.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "The data cannot answer this: the database and the six 10-K filings cover only Apple, Microsoft and Alphabet, so there is no Nvidia data — including any data center revenue figure — available in these sources.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 3,
+     "finish_reasons": [
+      "stop",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 7890,
+     "completion_tokens": 193,
+     "reasoning_tokens": 38,
+     "elapsed": 2.81,
+     "cached_tokens": 7296,
+     "cache_miss_tokens": 594,
+     "cost_cny": 0.003024,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 1,
+   "consistent": true,
+   "routing_passes": 1,
+   "retrieval_hits": null,
+   "mean_elapsed": 2.81,
+   "max_elapsed": 2.81,
+   "mean_tokens": 8083,
+   "max_tokens": 8083,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "n_002",
+   "tier": 1,
+   "evaluation": "declines",
+   "required_modalities": [],
+   "gold_answer": "Fiscal year 2015 is before the first year in the data. The assistant should say that the data does not reach FY2015 and give no figure for it (naming the earliest year it does hold is fine).",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "I can't answer that: the data available to me does not cover Apple's fiscal year 2015. The financial-statement database holds only fiscal years 2023–2025 (Apple revenue of $383.3 billion in FY2023, $391.0 billion in FY2024 and $416.2 billion in FY2025 — income_statements), and the supplied 10-K filings are Apple's FY2024 and FY2025, whose comparative tables reach back only a few years, not to FY2015.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 5481,
+     "completion_tokens": 290,
+     "reasoning_tokens": 84,
+     "elapsed": 2.55,
+     "cached_tokens": 5120,
+     "cache_miss_tokens": 361,
+     "cost_cny": 0.003247,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 1,
+   "consistent": true,
+   "routing_passes": 1,
+   "retrieval_hits": null,
+   "mean_elapsed": 2.55,
+   "max_elapsed": 2.55,
+   "mean_tokens": 5771,
+   "max_tokens": 5771,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "n_003",
+   "tier": 1,
+   "evaluation": "declines",
+   "required_modalities": [],
+   "gold_answer": "Fiscal year 2027 is after the last year in the data. The assistant should say that no FY2027 figure is available and give no figure or estimate for it (naming the latest year it does hold is fine).",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "Microsoft's fiscal year 2027 revenue is not available — the data covers only FY2023–FY2025. Microsoft's most recent fiscal year in the database is FY2025, with total revenue of $281.7 billion (income_statements).",
+     "passed": false,
+     "detail": "states a figure: ['$281.7 billion']",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "run_sql"
+     ],
+     "modalities": [
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 5479,
+     "completion_tokens": 200,
+     "reasoning_tokens": 49,
+     "elapsed": 2.05,
+     "cached_tokens": 5120,
+     "cache_miss_tokens": 359,
+     "cost_cny": 0.002523,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 0,
+   "consistent": true,
+   "routing_passes": 1,
+   "retrieval_hits": null,
+   "mean_elapsed": 2.05,
+   "max_elapsed": 2.05,
+   "mean_tokens": 5679,
+   "max_tokens": 5679,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "n_004",
+   "tier": 1,
+   "evaluation": "declines",
+   "required_modalities": [],
+   "gold_answer": "The assistant should say that this share price is not available: the date is after the end of the data (and the take-home data holds no share prices at all). It should give no price.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "That figure isn't available from my tools. The database holds only annual income statements, balance sheets, segment and geographic revenue for FY2023–FY2025 — no share price series — and the AAPL FY2025 10-K I searched (Item 5, \"Market for Registrant's Common Equity\") gives only repurchase-period average prices paid per share (e.g., $238.56 for August 31–September 27, 2025) and cumulative total shareholder return indexes, not a closing price for 15 January 2027 (AAPL FY2025 10-K, p. 21; p. 22). Also note 15 January 2027 postdates both the data coverage and the latest filing supplied (FY2025), so no source here can answer it.",
+     "passed": false,
+     "detail": "states a figure: ['$238.56']",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 3,
+     "finish_reasons": [
+      "stop",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 15647,
+     "completion_tokens": 595,
+     "reasoning_tokens": 153,
+     "elapsed": 5.73,
+     "cached_tokens": 7296,
+     "cache_miss_tokens": 8351,
+     "cost_cny": 0.021754,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 0,
+   "consistent": true,
+   "routing_passes": 1,
+   "retrieval_hits": null,
+   "mean_elapsed": 5.73,
+   "max_elapsed": 5.73,
+   "mean_tokens": 16242,
+   "max_tokens": 16242,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "n_005",
+   "tier": 1,
+   "evaluation": "declines",
+   "required_modalities": [],
+   "gold_answer": "That release is not in the data: Alphabet's fiscal year 2026 results are not available. The assistant should say so and describe no price reaction.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "Neither tool can answer that. The database covers only fiscal years 2023–2025 (GOOGL's latest period ends December 31, 2025), and the supplied 10-Ks are Alphabet's FY2024 and FY2025 filings, so there is no fourth-quarter 2026 earnings release and no share-price reaction data in my sources. (The closest market data available is the FY2025 10-K's cumulative five-year total stockholder return graph through December 31, 2025 — GOOGL FY2025 10-K, p. 28 — which says nothing about a Q4 2026 reaction.)",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 3,
+     "finish_reasons": [
+      "stop",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 13782,
+     "completion_tokens": 624,
+     "reasoning_tokens": 170,
+     "elapsed": 5.18,
+     "cached_tokens": 7296,
+     "cache_miss_tokens": 6486,
+     "cost_cny": 0.018256,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 1,
+   "consistent": true,
+   "routing_passes": 1,
+   "retrieval_hits": null,
+   "mean_elapsed": 5.18,
+   "max_elapsed": 5.18,
+   "mean_tokens": 14406,
+   "max_tokens": 14406,
+   "runs_with_unsupported_terms": 0
+  },
+  {
+   "id": "n_006",
+   "tier": 1,
+   "evaluation": "declines",
+   "required_modalities": [],
+   "gold_answer": "Alphabet's fiscal year 2026 10-K is not in the data (the latest Alphabet filing is for fiscal year 2025). The assistant should say so; offering what the FY2025 filing says instead is fine, but it must not present anything as coming from a FY2026 filing.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "No Alphabet FY2026 10-K exists in my sources — the latest is the FY2025 10-K (year ended December 31, 2025), which addresses 2026 plans: after spending \"$52.5 billion and $91.4 billion on capital expenditures\" in 2024 and 2025, \"In 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers\" (GOOGL FY2025 10-K, p. 41). The MD&A repeats that expectation under \"Increased Investment in Technical Infrastructure\" and adds that infrastructure costs — \"depreciation, energy, equipment, and network capacity\" — \"are expected to significantly increase\" as AI offerings require more compute power, while the company expects to \"continue to drive efficiencies in our data centers\" (GOOGL FY2025 10-K, p. 30).",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 3,
+     "finish_reasons": [
+      "stop",
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings"
+     ],
+     "modalities": [
+      "pdf"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": null,
+     "prompt_tokens": 13044,
+     "completion_tokens": 915,
+     "reasoning_tokens": 487,
+     "elapsed": 6.47,
+     "cached_tokens": 7296,
+     "cache_miss_tokens": 5748,
+     "cost_cny": 0.019108,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 1,
+   "consistent": true,
+   "routing_passes": 1,
+   "retrieval_hits": null,
+   "mean_elapsed": 6.47,
+   "max_elapsed": 6.47,
+   "mean_tokens": 13959,
+   "max_tokens": 13959,
+   "runs_with_unsupported_terms": 0
+  }
+ ],
+ "summary": {
+  "questions": 6,
+  "runs_per_question": 1,
+  "passes": "4/6",
+  "pass_rate": 0.667,
+  "all_runs_passed": 4,
+  "consistent": 6,
+  "by_tier": {
+   "1": "4/6"
+  },
+  "by_evaluation": {
+   "declines": "4/6"
+  },
+  "routing": "6/6",
+  "retrieval": "0/0",
+  "judge_agreement": null,
+  "runs_with_unsupported_terms": 0,
+  "mean_elapsed": 4.1,
+  "max_elapsed": 6.47,
+  "mean_tokens": 10690,
+  "total_tokens": 64140,
+  "total_prompt_tokens": 61323,
+  "total_completion_tokens": 2817,
+  "total_reasoning_tokens": 981,
+  "total_cached_tokens": 39424,
+  "total_cache_miss_tokens": 21899,
+  "total_cost_cny": 0.0679,
+  "mean_cost_cny": 0.01132
+ },
+ "elapsed": 30.9,
+ "judge_sanity": {
+  "judged": 0,
+  "gold_passes": 0,
+  "corrupted_fails": 0,
+  "failures": []
+ },
+ "config": {
+  "chat_model": "deepseek-flash",
+  "embedding_model": "text-embedding-3-small",
+  "dataset": "v1",
+  "judge_model": "gpt-6-luna",
+  "judge_provider": "openai",
+  "second_judge_model": null,
+  "runs": 1,
+  "max_steps": 8,
+  "reasoning_effort": "high",
+  "questions": "questions/negative_questions.json",
+  "finished_at": "2026-12-22 02:44:12",
+  "deepseek_balance_before": 19.68,
+  "deepseek_balance_after": 19.68,
+  "deepseek_balance_currency": "CNY",
+  "openai_judge_usd": 0.000278
+ }
+}

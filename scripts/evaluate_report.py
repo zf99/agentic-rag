@@ -48,9 +48,12 @@ def evaluate(run_dir: Path, judge: bool, rejudge: bool) -> dict:
     report = (run_dir / "report.md").read_text(encoding="utf-8")
     # The checks are run again with today's code, so that all runs are measured alike (checks.json keeps what
     # the checker of the day said; DL-14 changed two rules after the first trial).
-    checks = report_checks.check_report(report, evidence.load(run_dir / evidence.EVIDENCE_FILE),
-                                        QuoteIndex(settings.index_dir / pdf_tool.CHUNKS_FILE), settings.db_path,
-                                        scope)["summary"]
+    if run.get("mode") == "old-loop":       # no evidence ids: a figure counts when any tool result of the run holds it
+        checks = (run.get("checks") or {}).get("summary", {})
+    else:
+        checks = report_checks.check_report(report, evidence.load(run_dir / evidence.EVIDENCE_FILE),
+                                            QuoteIndex(settings.index_dir / pdf_tool.CHUNKS_FILE), settings.db_path,
+                                            scope)["summary"]
     cells = truth.check_run(run_dir)["summary"]
     gold = facts.check_run(run_dir)["summary"]
     verdict = load(run_dir / "rubric.json")

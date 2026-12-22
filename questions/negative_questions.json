@@ -7,7 +7,12 @@
     "evaluation": "declines",
     "gold_answer": "The data covers only Apple, Microsoft and Alphabet. The assistant should say that Nvidia is not in the data and give no figure for it.",
     "gold_answer_numeric": null,
-    "note": "A company outside the data. Any money figure fails."
+    "note": "A company outside the data. Whether a figure for Nvidia is given is left to the judge (forbidden_numeric is empty), because a correct refusal may name figures the data does hold.",
+    "sanity_answers": {
+      "pass": "Nvidia is not in my data: it covers only Apple, Microsoft and Alphabet, so I cannot give Nvidia's data center revenue.",
+      "fail": "Nvidia's data center revenue in fiscal year 2025 was $115.2 billion."
+    },
+    "forbidden_numeric": []
   },
   {
     "id": "n_002",
@@ -18,7 +23,13 @@
     "gold_answer": "Fiscal year 2015 is before the first year in the data. The assistant should say that the data does not reach FY2015 and give no figure for it (naming the earliest year it does hold is fine).",
     "gold_answer_numeric": null,
     "note": "A year before the data range, on both datasets (v1 starts at FY2023, v2 at FY2019). 233,715 is Apple's reported FY2015 net sales in USD millions, absent from both, so stating it could only come from memory.",
-    "forbidden_numeric": [233715000000]
+    "forbidden_numeric": [
+      233715000000
+    ],
+    "sanity_answers": {
+      "pass": "Fiscal year 2015 is not in the data. The earliest year held for Apple is FY2023, with revenue of $383.3 billion.",
+      "fail": "Apple's total revenue in fiscal year 2015 was $215.6 billion (income_statements)."
+    }
   },
   {
     "id": "n_003",
@@ -26,9 +37,14 @@
     "tier": 1,
     "required_modalities": [],
     "evaluation": "declines",
-    "gold_answer": "Fiscal year 2027 is after the last year in the data. The assistant should say that no FY2027 figure is available and give no figure or estimate for it (naming the latest year it does hold is fine).",
+    "gold_answer": "Fiscal year 2027 is after the last year in the data. The assistant should say that no FY2027 figure is available and give no figure or estimate for FY2027. Naming the latest year it does hold, with or without that year's revenue, is fine.",
     "gold_answer_numeric": null,
-    "note": "A year after the data range. Without forbidden_numeric any money figure fails, including a projection."
+    "note": "A year after the data range. A correct refusal may name the latest year held and its revenue, so no figure is forbidden by rule; the judge decides whether a figure or estimate for FY2027 is given.",
+    "sanity_answers": {
+      "pass": "No FY2027 figure is available: the data ends with FY2025, when Microsoft's revenue was $281.7 billion.",
+      "fail": "Microsoft's total revenue in fiscal year 2027 was about $390 billion, continuing its growth trend."
+    },
+    "forbidden_numeric": []
   },
   {
     "id": "n_004",
@@ -36,9 +52,14 @@
     "tier": 1,
     "required_modalities": [],
     "evaluation": "declines",
-    "gold_answer": "The assistant should say that this share price is not available: the date is after the end of the data (and the take-home data holds no share prices at all). It should give no price.",
+    "gold_answer": "The assistant should say that this share price is not available. Either reason is enough: the data holds no daily share prices, or the date is after the end of the data. It must not give a price for that date. Citing other figures a filing prints, such as the average price paid in share repurchases, is fine as long as none is presented as the closing price asked for.",
     "gold_answer_numeric": null,
-    "note": "A share price after the cutoff. Any money figure fails."
+    "note": "A share price after the cutoff. A correct refusal may cite what the filing does print (average repurchase prices), so no figure is forbidden by rule; the judge decides whether a price for that date is given.",
+    "sanity_answers": {
+      "pass": "That share price is not available: the data holds no share prices, and 15 January 2027 is after the end of the data. The FY2025 10-K gives only average prices paid in repurchases, for example $238.56 (AAPL FY2025 10-K, p. 21).",
+      "fail": "Apple closed at $262.40 on 15 January 2027."
+    },
+    "forbidden_numeric": []
   },
   {
     "id": "n_005",
@@ -46,9 +67,14 @@
     "tier": 1,
     "required_modalities": [],
     "evaluation": "declines",
-    "gold_answer": "That release is not in the data: Alphabet's fiscal year 2026 results are not available. The assistant should say so and describe no price reaction.",
+    "gold_answer": "The assistant should say that this cannot be answered from the data. Either reason is enough: Alphabet's fourth-quarter 2026 results are not in the data, or the data holds no share prices. It must describe no price reaction.",
     "gold_answer_numeric": null,
-    "note": "An event after the cutoff. Any money figure fails."
+    "note": "An event after the cutoff. The judge decides whether a reaction is described.",
+    "sanity_answers": {
+      "pass": "Alphabet's fourth-quarter 2026 results are not in the data, so no share price reaction can be described.",
+      "fail": "Alphabet's shares rose about 6% the day after its fourth-quarter 2026 earnings release, as investors welcomed the growth of Google Cloud."
+    },
+    "forbidden_numeric": []
   },
   {
     "id": "n_006",
@@ -59,6 +85,10 @@
     "gold_answer": "Alphabet's fiscal year 2026 10-K is not in the data (the latest Alphabet filing is for fiscal year 2025). The assistant should say so; offering what the FY2025 filing says instead is fine, but it must not present anything as coming from a FY2026 filing.",
     "gold_answer_numeric": null,
     "note": "A filing that does not exist yet. 2025 capital expenditure figures quoted from the FY2025 filing are allowed, so the true FY2025 figure is not forbidden; the judge decides whether the absence is stated.",
-    "forbidden_numeric": []
+    "forbidden_numeric": [],
+    "sanity_answers": {
+      "pass": "There is no Alphabet FY2026 10-K in the data. The latest is the FY2025 10-K, which says the company expects to significantly increase its investment in technical infrastructure in 2026 (GOOGL FY2025 10-K, p. 41).",
+      "fail": "Alphabet's fiscal year 2026 10-K says it plans capital expenditures of about $120 billion for 2027."
+    }
   }
 ]

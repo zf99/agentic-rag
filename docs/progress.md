@@ -7,6 +7,8 @@ clock). The Chinese version is `docs/zh/progress.md`.
 
 _Work in progress. This section is rewritten at the end of every phase._
 
+**Stopped at about 03:10 Eastern, in the middle of Phase 4.** The reason is the assistant's own usage limit, not the DeepSeek budget and not an error. Everything up to that point is committed. What is done and what is left is in the last section of this file, with the commands to go on.
+
 - Done so far: Step 0 (keys), Phase 0 (plan), Phase 1 (the question-answering
   agent runs on DeepSeek with OpenAI embeddings), Phase 2 (the Deep Agent and
   the first three-company report), Phase 3 (the extended data and its
@@ -312,3 +314,73 @@ are CNY 10.71; the rest is small probes), all at peak prices. The run
 logged as `final-v2-a` in `usage/deepseek_runs.jsonl` is the directory
 `runs/dev04-v2`: it was renamed when it turned out not to be final. OpenAI:
 USD 0.019 for ten rubric judgements. DeepSeek balance after: **CNY 21.02**.
+
+## Phase 4, first part (2026-12-22, 03:10): stopped by the assistant's usage limit
+
+Done
+- **Ablation (a): the take-home's single loop writes the same report**
+  (`scripts/ablation_single_loop.py`; same sections, tables and
+  definitions in the request; its prompt, tools and loop unchanged).
+
+| run | data | limits | model calls | tokens | minutes | cost CNY (peak) | recomputed cells right | gold facts | quotations verbatim on cited page | rubric | complete |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `abl-v1-oldloop` | v1 | as built: 8 steps, 4,096 output tokens, 120 s | 6 | 327,938 | 1.7 | 0.39 | 249/285 (36 missing) | 22/26 | 63/72 | 3/6 | no: cut off at the output limit, 3 sections missing |
+| `abl-v1-oldloop-raised` | v1 | 24 steps, 32,000 tokens, 900 s | 6 | 417,044 | 1.9 | 0.44 | 285/285 | 26/26 | 64/70 | 5/6 | yes |
+| `abl-v2-oldloop-raised` | v2 | 30 steps, 48,000 tokens, 1,200 s | 9 | 776,046 | 2.3 | 0.71 | 870/870 | 20/20 | 63/73 | 5/6 | yes |
+| Deep Agent `dev02-v1`, for comparison | v1 | | 100 | 3,213,315 | 6.6 | 3.42 | 285/285 | 26/26 | 75/75 | 6/6 | yes |
+| Deep Agent `final-v2-1c`, for comparison | v2 | | 100 | 2,548,660 | 10.2 | 4.29 | 870/870 | 20/20 | 93/93 | 6/6 | yes |
+
+  - What this says, on one run each: as built, the single loop cannot
+    finish the report (its output limit stops it). With the limits raised
+    it gets every table cell right for about one sixth of the Deep Agent's
+    cost on v2 and one eighth on v1.
+  - What the Deep Agent's extra cost bought in these runs: every quotation
+    verified on its page (93 of 93 against 63 of 73; the single loop has no
+    `verify_quote`, and 10 of its 73 quotations are uncited, on another
+    page or not verbatim), an evidence id behind every figure, more reading
+    (129 searches against 27 on v2), and no causal sentence of its own
+    (both single-loop reports fail that rubric criterion).
+  - Not measured: whether one context still works with many more filings.
+- **Negative cases, question-answering agent**
+  (`questions/negative_questions.json`: a company outside the data, a year
+  before and a year after the range, a share price after the cutoff, a
+  price reaction after the cutoff, a filing that does not exist yet). One
+  run each on v1 and on v2: 6 of 6 refuse correctly on both. The first
+  scoring had marked two correct refusals as failures (DL-23); the result
+  files of that scoring are kept (`eval/neg_v1_run1_*`, `eval/neg_v2_run1_*`).
+  One v2 answer says "ten" filings where there are eleven.
+- The report command rejects a company outside the data before any model
+  call (`--companies TSLA`).
+- Fork mode was tried offline with the scripted model: a forked subagent
+  keeps the lead's system prompt and gets its own instructions in the task
+  message.
+
+Not done
+- Stability: three v1 runs with the frozen prompts
+  (`python -m app.deep.report --companies AAPL,MSFT,GOOGL --data v1 --run-id final-v1-a`,
+  then `-b`, `-c`), then
+  `python scripts/compare_runs.py runs/final-v1-a runs/final-v1-b runs/final-v1-c --judge --out eval/stability_v1`.
+- Ablation (b) `python -m app.deep.report --mode single --run-id abl-v1-single`
+  and (c) `python -m app.deep.report --mode fork --run-id abl-v1-fork`.
+- Regression of the question-answering agent on v1, three runs
+  (`scripts/eval_dev.py` with new `--name` values), and the negative
+  questions three times.
+- One Deep Agent run with an out-of-scope request (`--request`).
+- A second complete v2 run, for stability on v2.
+- `python scripts/evaluate_report.py <all runs> --judge --table eval/deep_agent_runs.md`.
+- `docs/deep_agent_walkthrough.md`, the README section, the Chinese
+  translations (`docs/zh/`).
+- Share prices (Phase 3C): a background task has written
+  `data/v2/prices/`, `data/v2/market.db`, three scripts and
+  `tests/test_market_v2.py`; none of it is reviewed or committed, and one
+  of its tests fails until it writes its notes file.
+
+Frozen prompt hashes (in every `run.json`): v1 `01c82f268a0a2e73`, v1 single
+`839ac50fe0d103f6`, v2 `6745ef67376928dc`, v2 single `c609a96f9dc3469c`.
+DeepSeek's prices halve from 05:00 Eastern; a full v1 report should then
+cost about CNY 1.7 and a full v2 report about CNY 2.2.
+
+Spend in this part: DeepSeek about CNY 1.7 at peak prices (three single-loop
+runs 1.54, two runs of the negative questions 0.13). Balance at the last
+reading (02:55): **CNY 19.68**, one small run after it. OpenAI: USD
+0.091 of the USD 3 cap.

@@ -339,3 +339,25 @@ trace). Newest phases at the bottom. The Chinese version is
 - **Status.** Open, documented. The unit of a figure in the reports comes
   from the SQL (USD billions, rounded in the query), not from the caption.
 - **Evidence.** `docs/phase3_data_notes.md`, section 6.
+
+## Phase 4
+
+### DL-23. Two correct refusals were scored as failures
+
+- **Symptom.** First run of the six negative questions on v1: 4 of 6. The
+  two failures were correct answers. One said FY2027 is not in the data and
+  named the latest year with its revenue; the other said no share price is
+  available and cited what the 10-K does print (an average repurchase
+  price, with the page).
+- **Root cause.** Mine, in the question file. Without `forbidden_numeric`
+  the scorer fails any money figure, and two reference answers demanded
+  both reasons for a refusal where either is enough.
+- **Fix.** `forbidden_numeric` is empty where a correct refusal may cite
+  figures the data holds, so the judge decides; the reference answers say
+  what is required and what is allowed; each question carries an example
+  refusal that must pass and an example with a made-up figure that must
+  fail, and `judge_sanity` runs them before any answer is scored.
+- **Status.** Fixed. The judge passes 6 of 6 example refusals and fails 6
+  of 6 made-up figures; the stored answers of both runs score 6 of 6.
+- **Evidence.** `eval/neg_v1_run1_summary.md` and `eval/neg_v2_run1_summary.md`
+  (the first scoring, kept); `tests/test_eval.py::test_judge_sanity_covers_a_decline_question_that_carries_example_answers`.

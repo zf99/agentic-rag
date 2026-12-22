@@ -112,8 +112,7 @@ def main() -> int:
     if run_dir.exists():
         print(f"{run_dir} exists; choose another --run-id")
         return 2
-    balance = budget.deepseek_balance(settings.deepseek_api_key)
-    budget.require_balance(balance)
+    balance = budget.require_balance(settings.deepseek_api_key)      # raises when the account cannot pay
     peak = budget.is_peak()
     print(f"run {args.run_id}: single loop, max_steps {args.max_steps}, output limit {args.max_output_tokens}, "
           f"time budget {args.time_budget:.0f} s; {balance.line()}; peak hours now: {peak}")

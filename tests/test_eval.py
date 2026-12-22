@@ -336,6 +336,15 @@ def test_judge_sanity_counts_gold_passes_and_corrupted_fails():
     assert ev.judge_sanity(KEY, lenient)["failures"] == ["q_012: the corrupted answer was judged pass"]
 
 
+def test_judge_sanity_covers_a_decline_question_that_carries_example_answers():
+    item = {"id": "n_x", "question": "q", "evaluation": "declines", "gold_answer": "not in the data",
+            "forbidden_numeric": [], "sanity_answers": {"pass": "It is not in the data.", "fail": "It was $5.0 billion."}}
+    strict = lambda q, g, a: {"verdict": "fail" if "$" in a else "pass"}
+    assert ev.judge_sanity([item], strict) == {"judged": 1, "gold_passes": 1, "corrupted_fails": 1, "failures": []}
+    lenient = lambda q, g, a: {"verdict": "pass"}
+    assert ev.judge_sanity([item], lenient)["failures"] == ["n_x: the example with a made-up figure was judged pass"]
+
+
 # ---- runner ------------------------------------------------------------------
 
 ANSWERS = {

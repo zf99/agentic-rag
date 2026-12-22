@@ -381,6 +381,18 @@ def judge_sanity(items: Sequence[dict[str, Any]], judge: JudgeFn) -> dict[str, A
     """The judge must pass each reference answer and fail its corrupted twin."""
     report: dict[str, Any] = {"judged": 0, "gold_passes": 0, "corrupted_fails": 0, "failures": []}
     for item in items:
+        examples = item.get("sanity_answers")
+        if item.get("evaluation") == "declines" and examples:      # a refusal that must pass, a made-up figure that must fail
+            report["judged"] += 1
+            if score_answer(item, examples["pass"], judge).passed:
+                report["gold_passes"] += 1
+            else:
+                report["failures"].append(f"{item['id']}: the example refusal was judged fail")
+            if not score_answer(item, examples["fail"], judge).passed:
+                report["corrupted_fails"] += 1
+            else:
+                report["failures"].append(f"{item['id']}: the example with a made-up figure was judged pass")
+            continue
         if item.get("evaluation") != "llm_judge":
             continue
         report["judged"] += 1
