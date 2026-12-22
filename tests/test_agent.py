@@ -2,8 +2,9 @@
 
 No network: the model is a scripted ChatFn that replays ModelTurns and records
 what it was asked; search_filings is a canned executor; run_sql runs for real
-against data/financials.db (read-only, milliseconds). The Fireworks adapter is
-tested against a fake create() shaped like the OpenAI client's response.
+against data/financials.db (read-only, milliseconds). The model adapter is
+tested against a fake create() shaped like the OpenAI client's response, and
+against one that enforces DeepSeek's thinking-mode rule about reasoning_content.
 """
 from __future__ import annotations
 
@@ -22,8 +23,9 @@ try:                                  # openai >= 3 vendors httpx as httpx2
 except ImportError:                   # pragma: no cover
     import httpx
 
-from app import agent
+from app import agent, budget
 from app.agent import ModelTurn, ToolRequest
+from app.coverage import Coverage
 from app.tools import pdf_tool
 
 DB_PATH = Path(__file__).resolve().parents[1] / "data" / "financials.db"
@@ -109,6 +111,19 @@ def test_system_prompt_states_data_bounds_rules_and_format():
         assert must in agent.SYSTEM_PROMPT, must
 
 
+def test_system_prompt_states_the_bounds_of_another_dataset():
+    wider = Coverage(sql_years=(("AAPL", 2019, 2026), ("MSFT", 2019, 2026), ("GOOGL", 2019, 2025)),
+                     filings=(("AAPL", (2023, 2024, 2025, 2026)), ("MSFT", (2023, 2024, 2025, 2026)),
+                              ("GOOGL", (2023, 2024, 2025))))
+    prompt = agent.build_system_prompt(wider)
+    for must in ("fiscal years 2019-2026 (GOOGL 2019-2025)", "the eleven 10-K filings",
+                 "AAPL and MSFT: fiscal years 2023 to 2026; GOOGL: fiscal years 2023 to 2025",
+                 "narrative from before FY2023"):
+        assert must in prompt, must
+    assert "2023-2025" not in prompt and "{" not in prompt
+    assert agent.build_system_prompt() == agent.SYSTEM_PROMPT
+
+
 # ---- executors ---------------------------------------------------------------
 
 def test_sql_executor_runs_against_the_database():
@@ -147,7 +162,7 @@ def test_search_executor_defaults_the_optional_arguments(monkeypatch):
 
 def test_default_executors_cover_both_tools():
     from app.config import Settings
-    executors = agent.default_executors(Settings(fireworks_api_key="x", db_path=DB_PATH))
+    executors = agent.default_executors(Settings(deepseek_api_key="x", db_path=DB_PATH))
     assert set(executors) == set(agent.TOOL_NAMES)
     assert json.loads(executors["run_sql"]({"sql": "SELECT 1"}))["rows"] == [[1]]
 
@@ -212,16 +227,26 @@ def test_parallel_tool_calls_get_one_tool_message_each_in_order(executors, tools
     assert result.answer.startswith("YouTube ads revenue was")
 
 
-def test_reasoning_is_not_passed_back_unless_asked(executors, tools):
+def test_reasoning_is_passed_back_unless_switched_off(executors, tools):
     def script():
         return (turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})], reasoning="thinking"), turn("Done."))
 
+    assert agent.PASS_REASONING_BACK is True          # DeepSeek's thinking mode answers 400 without it
     chat = ScriptedChat(*script())
     run(chat, executors, tools)
-    assert "reasoning_content" not in chat.calls[1][0][2]
-    chat = ScriptedChat(*script())
-    run(chat, executors, tools, pass_reasoning=True)
     assert chat.calls[1][0][2]["reasoning_content"] == "thinking"
+    chat = ScriptedChat(*script())
+    run(chat, executors, tools, pass_reasoning=False)
+    assert "reasoning_content" not in chat.calls[1][0][2]
+
+
+def test_a_turn_without_reasoning_is_appended_without_the_field(executors, tools):
+    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})], reasoning=None), turn("Done."))
+    run(chat, executors, tools)
+    assert "reasoning_content" not in chat.calls[1][0][2]      # the adapter adds "" when the request needs it
+    chat = ScriptedChat(turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})], reasoning=""), turn("Done."))
+    run(chat, executors, tools)
+    assert chat.calls[1][0][2]["reasoning_content"] == ""      # an empty reasoning the model sent is kept
 
 
 # ---- the loop: guards --------------------------------------------------------
@@ -383,12 +408,13 @@ def test_empty_question_is_rejected_without_calling_the_model(executors, tools):
 def test_usage_sums_every_model_call(executors, tools):
     chat = ScriptedChat(
         turn(calls=[call("run_sql", {"sql": AAPL_REVENUE_SQL})],
-             usage={"prompt_tokens": 2000, "completion_tokens": 150, "reasoning_tokens": 40, "cached_tokens": 0}),
+             usage={"prompt_tokens": 2000, "completion_tokens": 150, "reasoning_tokens": 40, "cached_tokens": 0,
+                    "cache_miss_tokens": 2000, "cost_cny": 0.0026}),
         turn("Answer.", usage={"prompt_tokens": 2300, "completion_tokens": 90}),   # details absent count as zero
     )
     result = run(chat, executors, tools)
-    assert asdict(result.usage) == {"prompt_tokens": 4300, "completion_tokens": 240,
-                                    "reasoning_tokens": 40, "cached_tokens": 0, "calls": 2}
+    assert asdict(result.usage) == {"prompt_tokens": 4300, "completion_tokens": 240, "reasoning_tokens": 40,
+                                    "cached_tokens": 0, "cache_miss_tokens": 2000, "calls": 2, "cost_cny": 0.0026}
     assert result.steps[0]["usage"]["prompt_tokens"] == 2000
 
 
@@ -425,9 +451,9 @@ def test_result_to_dict_is_json_with_the_api_fields(executors, tools):
     assert payload["usage"]["calls"] == 2 and set(payload["evidence"]) == {"sql", "filings"}
 
 
-# ---- the Fireworks adapter ---------------------------------------------------
+# ---- the model adapter -------------------------------------------------------
 
-def openai_response(content="", tool_calls=(), reasoning=None, finish="stop", usage=True, details=True):
+def openai_response(content="", tool_calls=(), reasoning=None, finish="stop", usage=True, details=True, cache=None):
     message = SimpleNamespace(
         content=content,
         tool_calls=[SimpleNamespace(id=i, type="function", function=SimpleNamespace(name=n, arguments=a))
@@ -439,6 +465,8 @@ def openai_response(content="", tool_calls=(), reasoning=None, finish="stop", us
         completion_tokens_details=SimpleNamespace(reasoning_tokens=37) if details else None,
         prompt_tokens_details=SimpleNamespace(cached_tokens=1945) if details else None,
     ) if usage else None
+    if cache and usage_obj is not None:               # DeepSeek's own fields: (hit, miss)
+        usage_obj.prompt_cache_hit_tokens, usage_obj.prompt_cache_miss_tokens = cache
     return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason=finish)], usage=usage_obj)
 
 
@@ -450,35 +478,189 @@ def test_adapter_converts_the_response_and_passes_the_settings():
         return openai_response("Let me look.", [("call_1", "run_sql", '{"sql": "SELECT 1"}')],
                                reasoning="thinking", finish="tool_calls")
 
-    chat = agent.fireworks_chat_fn(create, model="m")
+    chat = agent.openai_compat_chat_fn(create, model="m", reasoning_effort=None)
     got = chat([{"role": "user", "content": "q"}], [{"type": "function"}], "auto")
     assert seen["model"] == "m" and seen["tool_choice"] == "auto" and seen["tools"] == [{"type": "function"}]
     assert seen["messages"] == [{"role": "user", "content": "q"}]
     assert seen["temperature"] == agent.TEMPERATURE and seen["max_tokens"] == agent.MAX_TOKENS
-    assert not seen.get("extra_body")
+    assert not seen.get("extra_body")                 # effort None: the provider's default, nothing sent
     assert got.content == "Let me look." and got.reasoning == "thinking" and got.finish_reason == "tool_calls"
     assert [(c.id, c.name, c.arguments) for c in got.tool_calls] == [("call_1", "run_sql", '{"sql": "SELECT 1"}')]
-    assert got.usage == {"prompt_tokens": 1946, "completion_tokens": 166, "reasoning_tokens": 37, "cached_tokens": 1945}
+    assert got.usage == {"prompt_tokens": 1946, "completion_tokens": 166, "reasoning_tokens": 37,
+                         "cached_tokens": 1945, "cache_miss_tokens": 1}
 
 
 def test_adapter_handles_missing_content_details_and_usage():
-    got = agent.fireworks_chat_fn(lambda **kw: openai_response(None, usage=False), model="m")([], [], "none")
+    got = agent.openai_compat_chat_fn(lambda **kw: openai_response(None, usage=False), model="m")([], [], "none")
     assert got.content == "" and got.tool_calls == [] and got.reasoning is None
-    assert got.usage == {"prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "cached_tokens": 0}
-    got = agent.fireworks_chat_fn(lambda **kw: openai_response("x", details=False), model="m")([], [], "none")
+    assert got.usage == {"prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "cached_tokens": 0,
+                         "cache_miss_tokens": 0}
+    got = agent.openai_compat_chat_fn(lambda **kw: openai_response("x", details=False), model="m")([], [], "none")
     assert got.usage["reasoning_tokens"] == 0 and got.usage["cached_tokens"] == 0
+    assert got.usage["cache_miss_tokens"] == 1946     # no cache information: every prompt token is a miss
 
 
-def test_adapter_sends_reasoning_effort_only_when_set():
+def test_adapter_reads_deepseeks_cache_hit_and_miss_fields_and_prices_the_call():
+    create = lambda **kw: openai_response("x", cache=(1500, 446))
+    got = agent.openai_compat_chat_fn(create, model="m", cost_fn=lambda usage: 0.25)([], [], "auto")
+    assert got.usage["cached_tokens"] == 1500 and got.usage["cache_miss_tokens"] == 446
+    assert got.usage["cached_tokens"] + got.usage["cache_miss_tokens"] == got.usage["prompt_tokens"]
+    assert got.usage["cost_cny"] == 0.25
+    priced = agent.openai_compat_chat_fn(create, model="deepseek-flash",
+                                         cost_fn=budget.deepseek_cost_fn("deepseek-flash"))([], [], "auto")
+    off_peak = (1500 * 0.02 + 446 * 1.0 + 166 * 4.0) / 1e6
+    assert priced.usage["cost_cny"] == pytest.approx(off_peak * (2 if budget.is_peak() else 1))
+
+
+@pytest.mark.parametrize("effort,body", [
+    (None, None),
+    ("none", {"thinking": {"type": "disabled"}}),
+    ("low", {"thinking": {"type": "enabled"}, "reasoning_effort": "low"}),
+    ("high", {"thinking": {"type": "enabled"}, "reasoning_effort": "high"}),
+    ("max", {"thinking": {"type": "enabled"}, "reasoning_effort": "max"}),
+])
+def test_adapter_maps_reasoning_effort_to_deepseeks_thinking_switch(effort, body):
     seen = {}
-    chat = agent.fireworks_chat_fn(lambda **kw: (seen.update(kw), openai_response("x"))[1],
-                                   model="m", reasoning_effort="none")
+    chat = agent.openai_compat_chat_fn(lambda **kw: (seen.update(kw), openai_response("x"))[1],
+                                       model="m", reasoning_effort=effort)
     chat([], [], "auto")
-    assert seen["extra_body"] == {"reasoning_effort": "none"}
+    assert seen.get("extra_body") == body
+    thinking = effort in ("low", "high", "max")
+    assert seen["max_tokens"] == agent.MAX_TOKENS + (agent.THINKING_EXTRA_TOKENS if thinking else 0)
+
+
+def test_default_reasoning_effort_is_one_of_the_documented_values():
+    assert agent.DEFAULT_REASONING_EFFORT in ("none", "low", "high", "max")
+
+
+TOOL_TURN = {"role": "assistant", "content": "", "tool_calls": [
+    {"id": "call_1", "type": "function", "function": {"name": "run_sql", "arguments": "{}"}}]}
+TOOL_REPLY = {"role": "tool", "tool_call_id": "call_1", "content": "{}"}
+
+
+def test_adapter_in_thinking_mode_sends_reasoning_content_with_every_tool_call_turn():
+    seen = {}
+    chat = agent.openai_compat_chat_fn(lambda **kw: (seen.update(kw), openai_response("x"))[1],
+                                       model="m", reasoning_effort="high")
+    with_reasoning = {**TOOL_TURN, "reasoning_content": "I need the revenue."}
+    messages = [{"role": "user", "content": "q"}, with_reasoning, TOOL_REPLY, TOOL_TURN, TOOL_REPLY,
+                {"role": "assistant", "content": "A note without tool calls."}]
+    before = copy.deepcopy(messages)
+    chat(messages, [], "auto")
+    sent = seen["messages"]
+    assert sent[1]["reasoning_content"] == "I need the revenue."      # real reasoning goes back as it is
+    assert sent[3]["reasoning_content"] == ""                         # a turn without it gets the empty field
+    assert "reasoning_content" not in sent[5] and "reasoning_content" not in sent[0]
+    assert messages == before                                         # the caller's history is not modified
+
+
+def test_adapter_with_thinking_off_leaves_the_messages_alone():
+    seen = {}
+    chat = agent.openai_compat_chat_fn(lambda **kw: (seen.update(kw), openai_response("x"))[1],
+                                       model="m", reasoning_effort="none")
+    messages = [{"role": "user", "content": "q"}, TOOL_TURN, TOOL_REPLY]
+    chat(messages, [], "auto")
+    assert seen["messages"] is messages
+
+
+def test_adapter_sends_a_forced_tool_choice_with_thinking_off():
+    # DeepSeek documents "required" and named tool choices as unsupported in thinking mode.
+    seen = {}
+    chat = agent.openai_compat_chat_fn(lambda **kw: (seen.update(kw), openai_response("x"))[1],
+                                       model="m", reasoning_effort="high")
+    chat([{"role": "user", "content": "q"}], [], "required")
+    assert seen["extra_body"] == {"thinking": {"type": "disabled"}} and seen["max_tokens"] == agent.MAX_TOKENS
+    chat([{"role": "user", "content": "q"}], [], "none")              # "none" is allowed in thinking mode
+    assert seen["extra_body"]["thinking"] == {"type": "enabled"}
+
+
+class DeepSeekLikeCreate:
+    """A create() that applies the rule observed on DeepSeek's API on 2026-12-22: a thinking-mode request
+    whose history has an assistant tool-call message without reasoning_content is rejected with HTTP 400."""
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+        self.requests: list[dict] = []
+
+    def __call__(self, **kwargs):
+        self.requests.append(copy.deepcopy(kwargs))
+        thinking = (kwargs.get("extra_body") or {}).get("thinking", {}).get("type") == "enabled"
+        if thinking:
+            for message in kwargs["messages"]:
+                if message.get("role") == "assistant" and message.get("tool_calls") and "reasoning_content" not in message:
+                    raise api_error(openai.BadRequestError, 400)
+        reply = self.replies.pop(0)
+        return reply(thinking) if callable(reply) else reply
+
+
+def test_two_step_tool_loop_in_thinking_mode_passes_reasoning_back(executors, tools):
+    sql = lambda ticker: json.dumps({"sql": AAPL_REVENUE_SQL.replace("AAPL", ticker)})
+    create = DeepSeekLikeCreate(
+        openai_response(tool_calls=[("call_a", "run_sql", sql("AAPL"))], reasoning="First Apple.", finish="tool_calls"),
+        openai_response(tool_calls=[("call_b", "run_sql", sql("MSFT"))], reasoning="Now Microsoft.", finish="tool_calls"),
+        openai_response("Apple $416.2 billion, Microsoft $281.7 billion.", reasoning="Both found."),
+    )
+    chat = agent.openai_compat_chat_fn(create, model="deepseek-flash", reasoning_effort="high")
+    result = run(chat, executors, tools)
+    assert result.ok and result.answer.startswith("Apple $416.2 billion") and result.usage.calls == 3
+    third = create.requests[2]["messages"]
+    assert [m.get("reasoning_content") for m in third if m["role"] == "assistant"] == ["First Apple.", "Now Microsoft."]
+    assert [s["reasoning"] for s in result.steps if s["type"] == "model"] == ["First Apple.", "Now Microsoft.", "Both found."]
+    # The same history without the field is what the provider rejects.
+    stripped = [{k: v for k, v in m.items() if k != "reasoning_content"} for m in third]
+    with pytest.raises(openai.BadRequestError):
+        create(model="deepseek-flash", messages=stripped, extra_body=agent.thinking_fields("high"))
+
+
+def test_loop_without_reasoning_pass_back_fails_in_thinking_mode(executors, tools):
+    create = DeepSeekLikeCreate(
+        openai_response(tool_calls=[("call_a", "run_sql", json.dumps({"sql": AAPL_REVENUE_SQL}))], reasoning=None,
+                        finish="tool_calls"),
+        openai_response("never reached"),
+    )
+    # A chat function that forwards the history as it is, which is what the old adapter did.
+    def chat(messages, tools_, tool_choice):
+        response = create(model="m", messages=messages, extra_body=agent.thinking_fields("high"))
+        message = response.choices[0].message
+        return ModelTurn(content=message.content or "", finish_reason=response.choices[0].finish_reason,
+                         tool_calls=[ToolRequest(c.id, c.function.name, c.function.arguments) for c in message.tool_calls or []])
+    result = run(chat, executors, tools, pass_reasoning=False)
+    assert result.stop_reason == "error" and not result.ok
+
+
+def test_required_retry_runs_without_thinking_and_the_next_thinking_call_still_passes(executors, tools):
+    create = DeepSeekLikeCreate(
+        openai_response("Apple's revenue was about $400 billion.", reasoning="I recall it."),      # from memory
+        lambda thinking: openai_response(tool_calls=[("call_r", "run_sql", json.dumps({"sql": AAPL_REVENUE_SQL}))],
+                                         reasoning="should not think" if thinking else None, finish="tool_calls"),
+        openai_response("Apple's revenue was $416.2 billion in FY2025.", reasoning="Found."),
+    )
+    chat = agent.openai_compat_chat_fn(create, model="deepseek-flash", reasoning_effort="high")
+    result = run(chat, executors, tools)
+    assert result.ok and "416.2" in result.answer
+    assert [r["tool_choice"] for r in create.requests] == ["auto", "required", "auto"]
+    assert [r["extra_body"]["thinking"]["type"] for r in create.requests] == ["enabled", "disabled", "enabled"]
+    (assistant,) = [m for m in create.requests[2]["messages"] if m["role"] == "assistant"]
+    assert assistant["reasoning_content"] == ""       # produced without thinking, padded for the thinking request
+
+
+def test_adapter_turns_http_402_into_insufficient_balance():
+    attempts = []
+
+    def create(**kw):
+        attempts.append(1)
+        raise api_error(openai.APIStatusError, 402)
+
+    chat = agent.openai_compat_chat_fn(create, model="m", retries=2, backoff=0)
+    with pytest.raises(budget.InsufficientBalance):
+        chat([], [], "auto")
+    assert len(attempts) == 1                         # not retried
+    result = agent.run_agent(QUESTION, chat_fn=chat, executors={}, tools=[])
+    assert result.stop_reason == "error" and "insufficient balance" in result.error
 
 
 def api_error(cls, status):
-    request = httpx.Request("POST", "https://api.fireworks.ai/inference/v1/chat/completions")
+    request = httpx.Request("POST", "https://api.deepseek.com/chat/completions")
     return cls("simulated", response=httpx.Response(status, request=request), body=None)
 
 
@@ -493,7 +675,7 @@ def test_adapter_retries_rate_limits_and_server_errors_then_succeeds():
             raise api_error(openai.InternalServerError, 500)
         return openai_response("ok")
 
-    chat = agent.fireworks_chat_fn(create, model="m", retries=2, backoff=0)
+    chat = agent.openai_compat_chat_fn(create, model="m", retries=2, backoff=0)
     assert chat([], [], "auto").content == "ok" and len(attempts) == 3
 
 
@@ -504,7 +686,7 @@ def test_adapter_gives_up_after_the_retries():
         attempts.append(1)
         raise api_error(openai.RateLimitError, 429)
 
-    chat = agent.fireworks_chat_fn(create, model="m", retries=2, backoff=0)
+    chat = agent.openai_compat_chat_fn(create, model="m", retries=2, backoff=0)
     with pytest.raises(openai.RateLimitError):
         chat([], [], "auto")
     assert len(attempts) == 3
@@ -517,7 +699,7 @@ def test_adapter_does_not_retry_client_errors():
         attempts.append(1)
         raise api_error(openai.BadRequestError, 400)
 
-    chat = agent.fireworks_chat_fn(create, model="m", retries=2, backoff=0)
+    chat = agent.openai_compat_chat_fn(create, model="m", retries=2, backoff=0)
     with pytest.raises(openai.BadRequestError):
         chat([], [], "auto")
     assert len(attempts) == 1
@@ -532,15 +714,15 @@ def test_adapter_retries_connection_errors():
             raise openai.APIConnectionError(request=httpx.Request("POST", "https://x"))
         return openai_response("ok")
 
-    chat = agent.fireworks_chat_fn(create, model="m", retries=1, backoff=0)
+    chat = agent.openai_compat_chat_fn(create, model="m", retries=1, backoff=0)
     assert chat([], [], "auto").content == "ok" and len(attempts) == 2
 
 
 # ---- integration (real model) -----------------------------------------------
 
 @pytest.mark.skipif(
-    not (os.environ.get("RUN_INTEGRATION") and os.environ.get("FIREWORKS_API_KEY")),
-    reason="set RUN_INTEGRATION=1 and FIREWORKS_API_KEY to call the chat model",
+    not (os.environ.get("RUN_INTEGRATION") and os.environ.get("DEEPSEEK_API_KEY")),
+    reason="set RUN_INTEGRATION=1 and DEEPSEEK_API_KEY to call the chat model",
 )
 def test_integration_q001_with_the_real_model():
     result = agent.answer_question(QUESTION)
@@ -559,7 +741,7 @@ def test_adapter_retries_timeouts_with_exponential_backoff(monkeypatch):
             raise openai.APITimeoutError(request=httpx.Request('POST', 'https://x'))
         return openai_response('ok')
 
-    chat = agent.fireworks_chat_fn(create, model='m', retries=2, backoff=0.25)
+    chat = agent.openai_compat_chat_fn(create, model='m', retries=2, backoff=0.25)
     assert chat([], [], 'auto').content == 'ok'
     assert waits == [0.25, 0.5] and len(attempts) == 3
 
@@ -603,14 +785,14 @@ def test_answer_question_wires_settings_client_and_real_sql(monkeypatch):
             seen['options'] = kwargs
             return self
 
-    monkeypatch.setattr(agent, 'LLM', lambda settings: SimpleNamespace(client=FakeClient()))
+    monkeypatch.setattr(agent, 'ChatLLM', lambda settings: SimpleNamespace(client=FakeClient()))
     result = agent.answer_question(
-        QUESTION, settings=Settings(fireworks_api_key='test-only', chat_model='fake-model', db_path=DB_PATH),
+        QUESTION, settings=Settings(deepseek_api_key='test-only', chat_model='fake-model', db_path=DB_PATH),
         on_step=steps.append, reasoning_effort="none",
     )
     assert result.ok and '416.2' in result.answer
     assert result.evidence['sql'][0]['rows'] == [[AAPL_REVENUE]]
     assert seen['model'] == 'fake-model' and seen['options']['max_retries'] == 0
     assert seen['options']['timeout'] == agent.REQUEST_TIMEOUT_SECONDS
-    assert seen['extra_body'] == {'reasoning_effort': 'none'}           # the override reaches the model call
+    assert seen['extra_body'] == {'thinking': {'type': 'disabled'}}     # the override reaches the model call
     assert result.usage.calls == 2 and steps == result.steps

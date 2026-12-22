@@ -7,10 +7,16 @@ clock). The Chinese version is `docs/zh/progress.md`.
 
 _Work in progress. This section is rewritten at the end of every phase._
 
-- Done so far: Step 0 (keys checked, FY2023 filings moved), Phase 0 (plan).
+- Done so far: Step 0 (keys), Phase 0 (plan), Phase 1 (the question-answering
+  agent runs on DeepSeek with OpenAI embeddings).
+- Phase 1 result: `deepseek-flash` with thinking on passes **25/30** dev runs
+  and **30/33** extra runs; the Fireworks answers score 26/30 and 30/33 under
+  the same (new, stricter) judge. Routing and retrieval are unchanged
+  (30/30, 33/33, 15/15). 3.8 s and about CNY 0.008 per question.
 - Fireworks is unavailable (HTTP 412, the same error as the November
-  suspension), so the judge moves to OpenAI. Nothing else depends on it.
-- DeepSeek balance: CNY 40.05 at the start.
+  suspension), so the judge is OpenAI's `gpt-6-luna`.
+- Spend so far: DeepSeek CNY 2.25 of 40.05 (balance **CNY 37.80**); OpenAI
+  USD 0.044 of the USD 3 cap.
 
 ---
 
@@ -53,3 +59,53 @@ What was done
 Files to open: `docs/deep_agent_plan.md`.
 
 Spend: about CNY 0.01 on probes. DeepSeek balance: CNY 40.05.
+
+## Phase 1: DeepSeek for chat, OpenAI for embeddings (2026-12-22, 00:50)
+
+What was done
+- `app/config.py`, `app/llm.py` (a chat client and an embedding client),
+  `app/budget.py` (OpenAI spend ledger with a hard USD 3 cap, DeepSeek cost
+  from usage, balance reader), `app/coverage.py` (the data range as a
+  parameter). The agent's adapter is now `openai_compat_chat_fn`: thinking
+  switch and effort for DeepSeek, `reasoning_content` passed back, cache-hit
+  and cache-miss tokens and cost per call.
+- The filings index was rebuilt with `text-embedding-3-small` by the build
+  command (639 chunks, 530,468 tokens, USD 0.0106). A search never builds;
+  batches are by tokens; query vectors are cached on disk. The old index is
+  kept as `data/index_fireworks_qwen3/`.
+- The judge moved to OpenAI `gpt-6-luna` because Fireworks returns 412. The
+  stored Fireworks answers were scored again with it, so the comparison uses
+  one judge.
+- Smoke test for both DeepSeek models (tool call, two-step loop with
+  thinking, the 400 rule, forced tool choice) and the embedding call: all OK.
+- The v1 system prompt and tool descriptions are byte-identical to the
+  tagged take-home.
+
+Key numbers (three runs per question, judge `gpt-6-luna`)
+
+| configuration | dev | extra | routing | retrieval | mean s | tokens per question | cost per question |
+|---|---|---|---|---|---|---|---|
+| Fireworks `qwen3p8-max` (baseline, old judge 29/30 and 30/33) | 26/30 | 30/33 | 30/30, 33/33 | 15/15, 15/15 | 6.0, 4.6 | 15,929 | USD 0.036 |
+| `deepseek-flash`, thinking off | 23/30 | 30/33 | 30/30, 33/33 | 15/15, 15/15 | 2.9, 2.3 | 14,495 | CNY 0.0064 |
+| **`deepseek-flash`, thinking high (default)** | **25/30** | **30/33** | 30/30, 33/33 | 15/15, 15/15 | 3.8, 3.0 | 15,473 | CNY 0.0083 |
+| `deepseek-v4-pro`, thinking off | 21/30 | not run | 30/30 | 15/15 | 6.4 | 11,954 | CNY 0.0210 |
+
+- The whole gap to the baseline is q_014 (the model shortens the list of what
+  Intelligent Cloud contains and drops GitHub): 2/3 with thinking, 0/3
+  without; ten more runs gave 6/10 and 4/10. q_025 and x_010 fail for every
+  model, as before.
+- `deepseek-v4-pro` was tried once because of q_014 and did worse at three
+  times the cost, so `deepseek-flash` stays.
+- Offline tests: **263 passed, 2 skipped**.
+- Cost model check: the eleven evaluation rounds sum to CNY 1.9594 in
+  `usage/deepseek_runs.jsonl`; the balance went from 39.76 to 37.80.
+
+Files to open
+- `eval/phase1_deepseek_vs_fireworks.md` (comparison and per-question table)
+- `docs/decisions.md`, D18 to D23
+- `docs/deep_agent_debug_log.md`, DL-01 to DL-09
+- `eval/model_smoke_test_deepseek.txt`
+
+Spend in this phase: DeepSeek CNY 2.25 (probes 0.29, evaluations 1.96);
+OpenAI USD 0.044 (index 0.0106, judge 0.0331, queries 0.00002).
+DeepSeek balance after: **CNY 37.80**. All runs were off-peak.

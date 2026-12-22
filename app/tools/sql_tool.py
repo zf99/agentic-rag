@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from app.config import DEFAULT_DB_PATH
+from app.coverage import V1, Coverage
 
 MAX_ROWS = 50
 TIMEOUT_SECONDS = 5.0
@@ -43,22 +44,29 @@ class SQLValidationError(ValueError):
     """Raised when a statement is not a single read-only SELECT."""
 
 
-def build_schema_doc(db_path: Path = DEFAULT_DB_PATH) -> str:
-    """Read the real DDL and append dataset semantics and example queries."""
+def build_schema_doc(db_path: Path = DEFAULT_DB_PATH, coverage: Coverage = V1) -> str:
+    """Read the real DDL (tables, then views) and append dataset semantics and example queries.
+
+    Notes that describe a table or view apply only when the database has it, so
+    the same function documents the take-home database and the extended one.
+    """
     with closing(sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)) as conn:
         definitions = conn.execute(
-            "SELECT sql FROM sqlite_master WHERE type = 'table' "
-            "AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            "SELECT name, sql FROM sqlite_master WHERE type IN ('table', 'view') "
+            "AND name NOT LIKE 'sqlite_%' ORDER BY type, name"
         ).fetchall()
-    ddl = "\n".join(re.sub(r"\s+", " ", row[0]).strip() + ";" for row in definitions)
-    return ddl + "\n\n" + DATA_NOTES + "\n\nExamples:\n" + EXAMPLE_QUERIES
+    names = {name for name, _ in definitions}
+    ddl = "\n".join(re.sub(r"\s+", " ", sql).strip() + ";" for _, sql in definitions)
+    notes = DATA_NOTES.format(sql_years=coverage.sql_years_phrase(), filing_years=coverage.filing_years_label())
+    extra = "".join(note for name, note in EXTRA_NOTES if name in names)
+    return ddl + "\n\n" + notes + extra + "\n\nExamples:\n" + EXAMPLE_QUERIES
 
 
 DATA_NOTES = """Dataset notes:
 - Financial rows are annual (period_type = 'FY'). Amounts are raw USD, not millions.
 - Compare fiscal_year across companies, not identical period_end dates: AAPL ends
   in September, MSFT in June, GOOGL in December. Select each company's latest FY.
-- DB covers FY2023-2025; the supplied 10-Ks are FY2024 and FY2025, whose tables
+- DB covers FY{sql_years}; the supplied 10-Ks are {filing_years}, whose tables
   also show earlier years as comparatives.
 - GOOGL has 'Hedging gains (losses)' in BOTH segment_revenue and
   geographic_revenue. It is a reconciliation item, not a business segment.
@@ -71,6 +79,9 @@ DATA_NOTES = """Dataset notes:
 - Compute LAG before filtering to the latest year. For segment changes, use the
   same years as consolidated revenue and check that contributions reconcile.
 """
+
+# (table or view name, note): appended to the dataset notes when the database has that object.
+EXTRA_NOTES: tuple[tuple[str, str], ...] = ()
 
 EXAMPLE_QUERIES = """-- US revenue percentage
 SELECT 100.0*g.revenue/NULLIF(i.revenue,0) AS us_pct

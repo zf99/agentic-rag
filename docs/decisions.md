@@ -795,3 +795,155 @@ three filers and two years; fusion weights untuned; no request rate limiting.
 - The README carries a text diagram of the system (question, agent loop, two
   tools, evidence, server, UI); it is the starting point if the report gets
   one system-level figure.
+
+# Decisions after the take-home: DeepSeek migration and the Deep Agent
+
+Entries from D18 on were made on the branch `deep-agent` (2026-12-22). The
+entries above describe the Fireworks submission (tag
+`fireworks-takehome-final`) and are left as written; where a later entry
+replaces one, it says so.
+
+## D18. Chat on DeepSeek, embeddings on OpenAI, two clients, the old index kept
+
+- **Chosen.** `app/llm.py` has two classes. `ChatLLM` is an OpenAI-compatible
+  client pointed at `https://api.deepseek.com` (`deepseek-flash` by default).
+  `Embedder` calls OpenAI's `text-embedding-3-small` (1,536 dimensions) and
+  nothing else. The filings index was rebuilt with it: 639 chunks, 530,468
+  tokens, three requests, USD 0.0106. The qwen index is kept as
+  `data/index_fireworks_qwen3/`. Chunking is untouched: the new `chunks.jsonl`
+  has the same SHA-256 as the old one.
+- **Changed with the embedding model.** The query instruction prefix is gone
+  (it was written for `qwen3-embedding-8b`; `text-embedding-3-small` takes the
+  bare query). Batching is by tokens, counted with `tiktoken` (`cl100k_base`):
+  at most 250,000 tokens and 2,048 inputs per request, under OpenAI's limits of
+  300,000 and 2,048. The fixed batch of 256 chunks was sized for Fireworks.
+  Chunks average 830 tokens under this tokenizer and the longest is 1,807, far
+  below the 8,192 limit per input.
+- **Rejected.** Re-chunking for the new tokenizer (D1's character ratio still
+  holds: 4.3 characters per token measured here); one client object with two
+  base URLs (the adapter and the spend rules differ per provider).
+- **Evidence.** Retrieval 15/15 on dev and 15/15 on extra in every DeepSeek
+  round, the same as with the qwen embeddings. `pymupdf` is pinned to 2.1,
+  the version of the original index, so extraction is reproducible.
+- **Replaces.** D5's "the first search rebuilds a stale index" (see D22) and
+  D7's embedding dimension (4,096 to 1,536; the other numbers stand).
+
+## D19. Thinking on DeepSeek: effort mapping, reasoning passed back, forced choices without thinking
+
+- **Chosen.** `openai_compat_chat_fn` maps `REASONING_EFFORT` to DeepSeek's
+  fields: `none` sends `thinking: {"type": "disabled"}`; `low`, `high`, `max`
+  send `thinking: {"type": "enabled"}` plus `reasoning_effort`. In thinking
+  mode every earlier assistant message goes back with its `reasoning_content`
+  (`PASS_REASONING_BACK = True`), and an assistant tool-call message that has
+  none gets an empty string. A forced tool choice (`required` or a named
+  tool) is sent with thinking disabled for that one call.
+- **Why.** DeepSeek answers HTTP 400 ("The `reasoning_content` in the
+  thinking mode must be passed back to the API") when a thinking-mode request
+  carries an assistant tool-call message without the field. Measured on
+  2026-12-22: the error fires for a message that was produced with thinking
+  off; a message produced with thinking on was accepted even with the field
+  dropped, which the documentation does not promise, so the adapter always
+  sends it. The documentation lists forced tool choice as unsupported in
+  thinking mode; the live API accepted it, and the adapter follows the
+  documentation.
+- **Rejected.** Keeping `PASS_REASONING_BACK = False` (D13; qwen did not need
+  it); stripping reasoning and sending thinking-off requests after the first
+  step (loses the reasoning the model already paid for).
+- **Cost.** Reasoning tokens are re-sent as input on every later step. On
+  `deepseek-flash` they are small: 5,356 reasoning tokens in 30 dev runs.
+  The token limit of a thinking call is `MAX_TOKENS + 8,192`, because
+  reasoning counts inside `max_tokens`.
+- **Evidence.** `tests/test_agent.py` has a fake endpoint that enforces the
+  400 rule; `scripts/smoke_test_models.py` shows the raw request failing with
+  400 and the adapter passing, on both models
+  (`eval/model_smoke_test_deepseek.txt`).
+- **Replaces.** D13's "reasoning not echoed".
+
+## D20. Judge: OpenAI `gpt-6-luna`, because Fireworks is unavailable; the baseline re-scored under it
+
+- **Chosen.** The judge is `gpt-6-luna` on OpenAI (USD 0.10 per million input
+  tokens, 0.50 output), charged to the same capped ledger as the embeddings.
+  The second judge is off by default.
+- **Why.** With DeepSeek answering, the old main judge (DeepSeek's model on
+  Fireworks) would grade its own family. The first choice was another
+  Fireworks model, but every Fireworks call returns HTTP 412
+  (`PRECONDITION_FAILED`, as in the November suspension), checked on
+  2026-12-21 and again on 2026-12-22.
+- **Limits of this judge.** It rejects `temperature=0` (only the default is
+  allowed) and `max_tokens` (it wants `max_completion_tokens`). It takes
+  `seed`, which is set to 7; verdicts are therefore less reproducible than
+  with a temperature-0 judge.
+- **It is stricter than the old one.** `scripts/rejudge.py` scored the stored
+  Fireworks answers again: dev 29/30 becomes 26/30 (q_025 from 2/3 to 0/3,
+  q_022 from 3/3 to 2/3), extra stays 30/33. Pass rates before and after the
+  migration are compared under this one judge.
+- **Evidence.** Judge self-check in every round: reference answers passed 6/6
+  (dev) and 3/3 (extra), corrupted answers failed 6/6 and 3/3. Judge spend
+  for all of Phase 1: USD 0.033 in 254 calls.
+- **Replaces.** D14's judge pair.
+
+## D21. `deepseek-flash` with thinking on is the default; `deepseek-v4-pro` is not worth it here
+
+- **Chosen.** `DEEPSEEK_MODEL=deepseek-flash`, `REASONING_EFFORT=high`.
+- **Evidence** (three runs per question, judge `gpt-6-luna`,
+  `eval/phase1_deepseek_vs_fireworks.md`):
+
+  | configuration | dev | extra | mean s | CNY per question |
+  |---|---|---|---|---|
+  | Fireworks `qwen3p8-max`, re-scored | 26/30 | 30/33 | 6.0 | about 0.25 (USD 0.036) |
+  | `deepseek-flash`, thinking off | 23/30 | 30/33 | 2.9 | 0.0064 |
+  | `deepseek-flash`, thinking high | 25/30 | 30/33 | 3.8 | 0.0083 |
+  | `deepseek-v4-pro`, thinking off | 21/30 | not run | 6.4 | 0.0210 |
+
+- **Why thinking on.** The only question that separates the rounds is q_014,
+  where the model must list what each Microsoft segment contains and tends to
+  shorten the filing's list (it drops GitHub). Ten extra runs of q_014: 4/10
+  without thinking, 6/10 with it. Thinking costs 0.9 s and CNY 0.002 per
+  question.
+- **Why not `deepseek-v4-pro`.** The rule was to try it only if the
+  evaluation showed `deepseek-flash` to be insufficient. It was tried on dev
+  once because of q_014: it failed q_014 three times out of three and q_006
+  twice, at three times the cost and twice the latency.
+- **Caveat.** A two-run gap on thirty runs is inside the noise of earlier
+  rounds (D13). The q_014 result on ten runs each is the more solid part,
+  and it is still a small sample.
+- **Known gap against the baseline.** q_014: 3/3 on qwen, 2/3 here. It is a
+  completeness loss of the smaller model, not a routing or retrieval fault
+  (the page with the full list is retrieved in every run).
+
+## D22. Spending is bounded in code; the index is never built during a search
+
+- **Chosen.**
+  - OpenAI: `budget.OpenAILedger` accumulates every embedding and judge call
+    in `usage/openai_ledger.json` and raises `OpenAIBudgetExceeded` at
+    USD 3.00, before the request. An unpriced model is refused.
+  - Index: `run_search` returns an error naming the build command when the
+    index does not match the PDFs or the model. Only
+    `python -m app.tools.pdf_tool --build` embeds documents, and it logs the
+    estimated tokens and cost first.
+  - Query embeddings are cached on disk by model and text
+    (`.cache/query_embeddings/`), so repeated evaluations pay once.
+  - DeepSeek: every chat call's usage is priced from the cache-hit,
+    cache-miss and output tokens (peak hours doubled) and each run is
+    appended to `usage/deepseek_runs.jsonl`. HTTP 402 or
+    `is_available=false` raises `InsufficientBalance` and stops the run.
+- **Evidence.** The cost computed from usage matches the account: the eleven
+  evaluation rounds of Phase 1 sum to CNY 1.9594 in the log, and the balance
+  went from 39.76 to 37.80. The balance endpoint lags by about two minutes
+  and returns one entry per currency in no fixed order, so the reader takes
+  the entry with the larger total.
+- **Rejected.** Rebuilding silently on first use (D5): convenient with a
+  bundled key, wrong when a mismatch can cost money without anyone asking.
+
+## D23. The data range is a parameter; v1 prompts are byte-identical
+
+- **Chosen.** `app/coverage.py` reads which fiscal years the database and the
+  filings directory hold. The system prompt, the tool descriptions and the
+  search validation are built from it. `DATASET=v1|v2` (or `--data`) selects
+  the database, the filings and the index together.
+- **Check.** For v1 the generated system prompt and both tool descriptions
+  are byte-identical to the tagged take-home, so the gold sets remain a
+  regression test of the same prompt.
+- **Why.** The prompt stated "FY2023 to FY2025" and "FY2024 and FY2025
+  filings" as literals, and `search_filings` rejected any other year; the
+  extended data needs both to change without touching v1.

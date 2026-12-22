@@ -149,7 +149,7 @@ def test_streaming_validation_errors_are_plain_422(client):
 # ---- health and UI -------------------------------------------------------------
 
 def test_health_reports_models_and_index_size(client, monkeypatch):
-    monkeypatch.setattr(server, "load_settings", lambda: Settings(fireworks_api_key="x"))
+    monkeypatch.setattr(server, "load_settings", lambda: Settings(deepseek_api_key="x"))
     monkeypatch.setattr(pdf_tool, "load_index", lambda *a, **k: pdf_tool.FilingsIndex([object()] * 3, None, None, {}))
     payload = client.get("/api/health").json()
     assert payload["status"] == "ok" and payload["index_chunks"] == 3
@@ -158,15 +158,15 @@ def test_health_reports_models_and_index_size(client, monkeypatch):
 
 def test_health_without_an_api_key_is_503(client, monkeypatch):
     def no_key():
-        raise RuntimeError("FIREWORKS_API_KEY is not set")
+        raise RuntimeError("DEEPSEEK_API_KEY is not set")
 
     monkeypatch.setattr(server, "load_settings", no_key)
     response = client.get("/api/health")
-    assert response.status_code == 503 and "FIREWORKS_API_KEY" in response.json()["error"]
+    assert response.status_code == 503 and "DEEPSEEK_API_KEY" in response.json()["error"]
 
 
 def test_health_reports_a_missing_index(client, monkeypatch):
-    monkeypatch.setattr(server, "load_settings", lambda: Settings(fireworks_api_key="x"))
+    monkeypatch.setattr(server, "load_settings", lambda: Settings(deepseek_api_key="x"))
     monkeypatch.setattr(pdf_tool, "load_index", lambda *a, **k: None)
     assert client.get("/api/health").json()["index_chunks"] is None
 

@@ -328,11 +328,9 @@ def test_index_files_dtype_and_normalisation(index, index_dir):
     assert len(lines) == len(index.chunks)
 
 
-def test_build_embeds_documents_bare_and_in_bounded_batches(index, embedder):
-    assert embedder.build_calls
-    assert all(len(call) <= pdf_tool.EMBED_BATCH_SIZE for call in embedder.build_calls)
-    assert sum(len(call) for call in embedder.build_calls) == len(index.chunks)
-    assert not any(text.startswith(pdf_tool.QUERY_INSTRUCTION) for call in embedder.build_calls for text in call)
+def test_build_hands_every_chunk_text_to_the_embedder_once_and_bare(index, embedder):
+    # Splitting into requests that fit the provider's limits is the embedder's job (tests/test_llm.py).
+    assert embedder.build_calls == [[chunk.text for chunk in index.chunks]]
 
 
 def test_load_index_roundtrip_and_meta_validation(tmp_path):
@@ -381,10 +379,14 @@ def test_section_filter_is_exact(index):
     assert all(h["section"] == "1A" for h in result.hits)
 
 
-def test_q017_youtube_ads_is_the_top_hit(index):
+def test_q017_youtube_ads_rows_are_among_the_default_hits(index):
+    # With the bag-of-words fake the order inside the top five is not meaningful
+    # (a three-word query is mostly hash noise); what the agent needs is that the
+    # revenue table on pages 36-37 is among the excerpts it receives. Ranking with
+    # the real embedding model is measured by the retrieval metric of the evaluation.
     result = pdf_tool.search(index, "YouTube ads revenues", fake_embed, company="GOOGL", fiscal_year=2025)
-    assert result.ok and result.hits
-    assert "YouTube ads" in result.hits[0]["text"]
+    assert result.ok and len(result.hits) == pdf_tool.DEFAULT_TOP_K
+    assert any("YouTube ads | 36,147 | 40,367" in h["text"] and h["pages"] == "36-37" for h in result.hits)
 
 
 def test_bm25_gives_no_rank_credit_for_zero_scores():
@@ -424,10 +426,23 @@ def test_empty_query_is_rejected(index):
     assert not pdf_tool.search(index, "   ", fake_embed).ok
 
 
-def test_query_is_embedded_once_with_the_instruction_prefix(index):
+def test_query_is_embedded_once_as_it_is(index):
     rec = RecordingEmbedder()
     pdf_tool.search(index, "supply chain", rec, company="AAPL", fiscal_year=2025)
-    assert rec.calls == [[pdf_tool.QUERY_INSTRUCTION + "supply chain"]]
+    assert rec.calls == [["supply chain"]]            # no instruction prefix: that was a qwen embedding convention
+    assert not hasattr(pdf_tool, "QUERY_INSTRUCTION")
+
+
+def test_a_filing_the_corpus_lacks_is_rejected_with_the_years_it_has():
+    chunks = [Chunk("AAPL", 2026, "AAPL_FY2026_10-K.pdf", "1", 4, 4, "apple"),
+              Chunk("GOOGL", 2025, GOOGL25, "1", 5, 5, "alphabet")]
+    index = pdf_tool.FilingsIndex(chunks, np.array([[1.0, 0.0], [0.0, 1.0]], dtype=np.float32),
+                                  pdf_tool.BM25Okapi([["apple"], ["alphabet"]]), {})
+    embed = lambda texts: [[1.0, 0.0]]
+    missing = pdf_tool.search(index, "anything", embed, company="GOOGL", fiscal_year=2026)
+    assert missing.error.startswith("rejected: there is no GOOGL 10-K for fiscal year 2026") and "(2025,)" in missing.error
+    assert pdf_tool.search(index, "anything", embed, fiscal_year=2026).ok        # the year exists for another company
+    assert pdf_tool.search(index, "anything", embed, fiscal_year=2024).error.startswith("rejected: fiscal_year must be one of (2025, 2026)")
 
 
 def test_rerank_hook_is_off_by_default_and_honoured_when_given(index):
@@ -474,16 +489,31 @@ def test_tool_spec_is_complete():
     assert params["properties"]["fiscal_year"]["enum"] == list(pdf_tool.FISCAL_YEARS)
     assert params["properties"]["section"]["enum"] == list(pdf_tool.SECTIONS)
     assert params["properties"]["top_k"]["maximum"] == pdf_tool.MAX_TOP_K
-    for must in ("run_sql", "fiscal_year", "millions", "1A", "page", "comparative", "[p. N]"):
+    for must in ("run_sql", "fiscal_year", "millions", "1A", "page", "comparative", "[p. N]",
+                 "the six 10-K filings (AAPL, MSFT, GOOGL; fiscal years 2024 and 2025)",
+                 "the FY2024 filing can supply FY2023 and FY2022 amounts; the FY2023 10-K itself is not available"):
         assert must in fn["description"], must
     assert "TODO" not in fn["description"]
+
+
+def test_tool_spec_states_the_bounds_of_another_corpus():
+    from app.coverage import Coverage
+    wider = Coverage(sql_years=(("AAPL", 2019, 2026), ("MSFT", 2019, 2026), ("GOOGL", 2019, 2025)),
+                     filings=(("AAPL", (2023, 2024, 2025, 2026)), ("MSFT", (2023, 2024, 2025, 2026)),
+                              ("GOOGL", (2023, 2024, 2025))))
+    fn = pdf_tool.search_tool_spec(wider)["function"]
+    assert fn["parameters"]["properties"]["fiscal_year"]["enum"] == [2023, 2024, 2025, 2026]
+    for must in ("the eleven 10-K filings", "GOOGL: fiscal years 2023 to 2025", "spanning several years",
+                 "the FY2023 filing can supply FY2022 and FY2021 amounts; the FY2022 10-K itself is not available"):
+        assert must in fn["description"], must
+    assert "the two years' filings" not in fn["description"]
 
 
 # ---- integration (real embeddings) -------------------------------------------
 
 @pytest.mark.skipif(
-    not (os.environ.get("RUN_INTEGRATION") and os.environ.get("FIREWORKS_API_KEY")),
-    reason="set RUN_INTEGRATION=1 and FIREWORKS_API_KEY to hit the embedding API",
+    not (os.environ.get("RUN_INTEGRATION") and os.environ.get("OPENAI_API_KEY")),
+    reason="set RUN_INTEGRATION=1 and OPENAI_API_KEY to hit the embedding API",
 )
 def test_integration_q017_with_real_embeddings():
     result = pdf_tool.run_search("YouTube ads revenues", company="GOOGL", fiscal_year=2025)
@@ -645,7 +675,9 @@ def test_search_reports_embedding_errors_and_skips_empty_candidates():
     assert not pdf_tool.search(index, 'revenue', bad_embed, top_k=True).ok
 
 
-def test_run_search_loads_builds_and_reuses_memory_cache(tmp_path, monkeypatch):
+@pytest.fixture
+def run_search_setup(tmp_path, monkeypatch):
+    """One stub PDF, no index yet, and a fake Embedder behind run_search."""
     from app import config, llm
     pdfs, idx = tmp_path / 'pdfs', tmp_path / 'index'
     pdfs.mkdir()
@@ -653,24 +685,60 @@ def test_run_search_loads_builds_and_reuses_memory_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(pdf_tool, 'extract_pages', lambda path: [
         pdf_tool.Page(4, False, [pdf_tool.Segment('1', 'Apple products and revenue')]),
     ])
-    monkeypatch.setattr(pdf_tool, '_INDEX', None)
-    monkeypatch.setattr(pdf_tool, '_INDEX_KEY', None)
-    monkeypatch.setattr(pdf_tool, '_LLM', None)
+    monkeypatch.setattr(pdf_tool, '_INDEXES', {})
+    monkeypatch.setattr(pdf_tool, '_EMBEDDER', None)
     monkeypatch.setattr(config, 'load_settings', lambda: config.Settings(
-        fireworks_api_key='test-only', embedding_model='fake-model',
+        deepseek_api_key='test-only', openai_api_key='test-only', embedding_model='fake-model',
     ))
-    calls = []
-    class FakeLLM:
+    calls = {'documents': [], 'queries': []}
+
+    class FakeEmbedder:
         def __init__(self, settings):
             pass
-        def embed(self, texts):
-            calls.append(list(texts))
+
+        def embed_documents(self, texts):
+            calls['documents'].append(list(texts))
             return fake_embed(texts)
-    monkeypatch.setattr(llm, 'LLM', FakeLLM)
+
+        def embed_queries(self, texts):
+            calls['queries'].append(list(texts))
+            return fake_embed(texts)
+
+    monkeypatch.setattr(llm, 'Embedder', FakeEmbedder)
+    return pdfs, idx, calls
+
+
+def test_run_search_never_builds_the_index_and_names_the_build_command(run_search_setup):
+    pdfs, idx, calls = run_search_setup
+    result = pdf_tool.run_search('Apple revenue', pdf_dir=pdfs, index_dir=idx)
+    assert not result.ok and result.hits == []
+    assert 'python -m app.tools.pdf_tool --build' in result.error and str(idx) in result.error
+    assert calls == {'documents': [], 'queries': []} and not idx.exists()      # nothing embedded, nothing written
+    payload = json.loads(pdf_tool.format_result(result))
+    assert 'pdf_tool --build' in payload['error']                              # the model and the user both see it
+
+
+def test_run_search_loads_a_built_index_and_reuses_the_memory_cache(run_search_setup, monkeypatch):
+    pdfs, idx, calls = run_search_setup
+    pdf_tool.build_index(pdfs, idx, fake_embed, model_name='fake-model')       # the explicit build step
+    loads = []
+    real_load = pdf_tool.load_index
+    monkeypatch.setattr(pdf_tool, 'load_index', lambda *a, **k: (loads.append(1), real_load(*a, **k))[1])
     for _ in range(2):
         result = pdf_tool.run_search('Apple revenue', pdf_dir=pdfs, index_dir=idx)
         assert result.ok and result.hits
-    assert len(calls) == 3  # One document batch and two query embeddings.
-    monkeypatch.setattr(pdf_tool, '_INDEX', None)
-    assert pdf_tool.run_search('Apple revenue', pdf_dir=pdfs, index_dir=idx).ok
-    assert len(calls) == 4  # Disk cache avoids re-embedding documents.
+    assert calls['queries'] == [['Apple revenue']] * 2 and calls['documents'] == [] and len(loads) == 1
+    monkeypatch.setattr(pdf_tool, '_INDEXES', {})
+    assert pdf_tool.run_search('Apple revenue', pdf_dir=pdfs, index_dir=idx).ok and len(loads) == 2
+    # A changed PDF makes the index stale: the search reports it instead of re-embedding.
+    with open(pdfs / AAPL25, 'ab') as handle:
+        handle.write(b'changed')
+    stale = pdf_tool.run_search('Apple revenue', pdf_dir=pdfs, index_dir=idx)
+    assert not stale.ok and 'pdf_tool --build' in stale.error and calls['documents'] == []
+
+
+def test_build_command_names_the_dataset():
+    from app.config import DATASETS
+    assert pdf_tool.build_command(DATASETS['v1'].pdf_dir, DATASETS['v1'].index_dir) == 'python -m app.tools.pdf_tool --build'
+    assert pdf_tool.build_command(DATASETS['v2'].pdf_dir, DATASETS['v2'].index_dir).endswith('--build --data v2')
+    assert '--pdf-dir /p --index-dir /i' in pdf_tool.build_command(Path('/p'), Path('/i'))
