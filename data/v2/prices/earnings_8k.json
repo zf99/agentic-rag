@@ -1,0 +1,3033 @@
+{
+  "dataset": "v2 market data: earnings-release dates",
+  "description": "Every 8-K with Item 2.02 (Results of Operations and Financial Condition) filed by Apple, Microsoft and Alphabet from 2019-01-01 to 2026-12-22, written by scripts/download_earnings_dates.py.",
+  "source": "SEC EDGAR submissions API",
+  "url_pattern": "https://data.sec.gov/submissions/CIK<10-digit CIK>.json and, for older filings, https://data.sec.gov/submissions/<page named under filings.files>",
+  "downloaded_at": "2026-12-22T07:41:56Z",
+  "filter": {
+    "form": "8-K",
+    "item": "2.02",
+    "filed_from": "2019-01-01",
+    "filed_to": "2026-12-22"
+  },
+  "entities": {
+    "AAPL": "Apple Inc.",
+    "MSFT": "MICROSOFT CORP",
+    "GOOGL": "Alphabet Inc."
+  },
+  "notes": {
+    "accepted_at_et": "EDGAR's acceptanceDateTime is UTC; accepted_at_et is the same moment in US Eastern time with its UTC offset. It is when EDGAR accepted the filing. When the press release itself became public is not in this file.",
+    "report_date": "the 8-K's date of the earliest event reported, as EDGAR lists it. Usually the release day, sometimes a few days earlier; the release day used here is the Eastern date of acceptance.",
+    "fiscal_period": "fiscal_year and fiscal_quarter name the last fiscal quarter that ended before the release day (fiscal years end: AAPL late September, MSFT June 30, GOOGL December 31; a fiscal year is named after the calendar year in which it ends). fiscal_period_end is the period end of the company's own 10-Q or 10-K for that quarter and confirms it; periodic_report names that filing, its filing date and when EDGAR accepted it.",
+    "is_regular_release": "true for the quarterly earnings release: per fiscal quarter, the Item 2.02 8-K accepted 14 to 60 days after the quarter's month end and closest before the 10-Q or 10-K for that quarter. Other Item 2.02 filings are kept with false, no fiscal_year or fiscal_quarter, and the reason in note.",
+    "days_after_quarter_month_end": "days from quarter_month_end_before_release, the last day of the closing month of the last fiscal quarter that ended before the release day, to the Eastern date of acceptance. Apple's quarters end on a Saturday up to six days before or one day after that month end.",
+    "reaction_day": "not stored here: scripts/build_market_v2.py derives it from accepted_at_et and the trading dates in data/v2/prices/SPY.csv."
+  },
+  "sources": [
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "url": "https://data.sec.gov/submissions/CIK0000320193.json",
+      "downloaded_at": "2026-12-22T07:41:54Z",
+      "response_bytes": 163517,
+      "response_sha256": "b7cc005b52e4d6955b75f8141117e103fd8dc0bb608ea396e86cf605f0daa5ea",
+      "filings": 1000,
+      "filing_from": "2015-10-27",
+      "filing_to": "2026-12-17"
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "url": "https://data.sec.gov/submissions/CIK0000789019.json",
+      "downloaded_at": "2026-12-22T07:41:54Z",
+      "response_bytes": 186996,
+      "response_sha256": "79ffac766dceefdf0106ec4152e1b7d401cb804c791cf99c05abe3f59dbf1ff4",
+      "filings": 1004,
+      "filing_from": "2020-12-02",
+      "filing_to": "2026-12-15"
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "url": "https://data.sec.gov/submissions/CIK0000789019-submissions-001.json",
+      "downloaded_at": "2026-12-22T07:41:55Z",
+      "response_bytes": 307457,
+      "response_sha256": "cf19bd1241f45ed6bc84799470f2226c1a8d04433f3a0b2f0aa89dcd84fa0ab7",
+      "filings": 2000,
+      "filing_from": "2008-10-01",
+      "filing_to": "2020-11-24"
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "url": "https://data.sec.gov/submissions/CIK0001652044.json",
+      "downloaded_at": "2026-12-22T07:41:56Z",
+      "response_bytes": 151917,
+      "response_sha256": "40dc7622d2545b7a645035f5867aa15d5cf6cd3db45b7961d7a6eb9bf45da9c0",
+      "filings": 1000,
+      "filing_from": "2023-11-03",
+      "filing_to": "2026-12-17"
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "url": "https://data.sec.gov/submissions/CIK0001652044-submissions-001.json",
+      "downloaded_at": "2026-12-22T07:41:56Z",
+      "response_bytes": 276200,
+      "response_sha256": "bf50564e193f2bf9bf3745189f1f8a6560345a0bcc1ada573a591eceb4d39eb6",
+      "filings": 1764,
+      "filing_from": "2015-10-02",
+      "filing_to": "2023-10-30"
+    }
+  ],
+  "other_forms_with_item_2_02": {},
+  "counts_by_filing_year": {
+    "AAPL": {
+      "2019": {
+        "item_2_02_8k": 5,
+        "regular_releases": 4
+      },
+      "2020": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2021": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2022": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2023": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2024": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2025": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2026": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      }
+    },
+    "MSFT": {
+      "2019": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2020": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2021": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2022": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2023": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2024": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2025": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2026": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      }
+    },
+    "GOOGL": {
+      "2019": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2020": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2021": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2022": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2023": {
+        "item_2_02_8k": 5,
+        "regular_releases": 4
+      },
+      "2024": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2025": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      },
+      "2026": {
+        "item_2_02_8k": 4,
+        "regular_releases": 4
+      }
+    }
+  },
+  "events": [
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-19-000002",
+      "filed_date": "2019-01-02",
+      "report_date": "2019-01-02",
+      "accepted_at_utc": "2019-01-02T21:30:03Z",
+      "accepted_at_et": "2019-01-02T16:30:03-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019319000002/0000320193-19-000002-index.htm",
+      "primary_document": "a8-kjanuary2019122019.htm",
+      "is_regular_release": false,
+      "fiscal_year": null,
+      "fiscal_quarter": null,
+      "fiscal_period_end": null,
+      "periodic_report": null,
+      "quarter_month_end_before_release": "2018-12-31",
+      "days_after_quarter_month_end": 2,
+      "note": "Not a quarterly release: accepted 2 days after the month end of the last fiscal quarter (2018-12-31); a release comes 14 to 60 days after."
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-19-000007",
+      "filed_date": "2019-01-29",
+      "report_date": "2019-01-29",
+      "accepted_at_utc": "2019-01-29T21:30:18Z",
+      "accepted_at_et": "2019-01-29T16:30:18-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019319000007/0000320193-19-000007-index.htm",
+      "primary_document": "a8-kq1201912292018.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2018-12-29",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-19-000010",
+        "filed_date": "2019-01-30",
+        "accepted_at_et": "2019-01-30T16:31:37-05:00"
+      },
+      "quarter_month_end_before_release": "2018-12-31",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-19-000063",
+      "filed_date": "2019-04-30",
+      "report_date": "2019-04-30",
+      "accepted_at_utc": "2019-04-30T20:30:16Z",
+      "accepted_at_et": "2019-04-30T16:30:16-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019319000063/0000320193-19-000063-index.htm",
+      "primary_document": "a8-kq220193302019.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2019-03-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-19-000066",
+        "filed_date": "2019-05-01",
+        "accepted_at_et": "2019-05-01T16:32:00-04:00"
+      },
+      "quarter_month_end_before_release": "2019-03-31",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-19-000073",
+      "filed_date": "2019-07-30",
+      "report_date": "2019-07-30",
+      "accepted_at_utc": "2019-07-30T20:30:36Z",
+      "accepted_at_et": "2019-07-30T16:30:36-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019319000073/0000320193-19-000073-index.htm",
+      "primary_document": "a8-kq320196292019.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2019-06-29",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-19-000076",
+        "filed_date": "2019-07-31",
+        "accepted_at_et": "2019-07-31T16:31:53-04:00"
+      },
+      "quarter_month_end_before_release": "2019-06-30",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-19-000117",
+      "filed_date": "2019-10-30",
+      "report_date": "2019-10-30",
+      "accepted_at_utc": "2019-10-30T20:30:40Z",
+      "accepted_at_et": "2019-10-30T16:30:40-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019319000117/0000320193-19-000117-index.htm",
+      "primary_document": "a8-kq420199282019.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2019-09-28",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000320193-19-000119",
+        "filed_date": "2019-10-31",
+        "accepted_at_et": "2019-10-30T18:12:36-04:00"
+      },
+      "quarter_month_end_before_release": "2019-09-30",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-20-000008",
+      "filed_date": "2020-01-28",
+      "report_date": "2020-01-28",
+      "accepted_at_utc": "2020-01-28T21:30:40Z",
+      "accepted_at_et": "2020-01-28T16:30:40-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019320000008/0000320193-20-000008-index.htm",
+      "primary_document": "a8-kq1202012282019.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2019-12-28",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-20-000010",
+        "filed_date": "2020-01-29",
+        "accepted_at_et": "2020-01-28T18:02:44-05:00"
+      },
+      "quarter_month_end_before_release": "2019-12-31",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-20-000050",
+      "filed_date": "2020-04-30",
+      "report_date": "2020-04-30",
+      "accepted_at_utc": "2020-04-30T20:30:41Z",
+      "accepted_at_et": "2020-04-30T16:30:41-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019320000050/0000320193-20-000050-index.htm",
+      "primary_document": "a8-kq220203282020.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2020-03-28",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-20-000052",
+        "filed_date": "2020-05-01",
+        "accepted_at_et": "2020-04-30T18:03:10-04:00"
+      },
+      "quarter_month_end_before_release": "2020-03-31",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-20-000060",
+      "filed_date": "2020-07-30",
+      "report_date": "2020-07-30",
+      "accepted_at_utc": "2020-07-30T22:55:04Z",
+      "accepted_at_et": "2020-07-30T18:55:04-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019320000060/0000320193-20-000060-index.htm",
+      "primary_document": "aapl-20200730.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2020-06-27",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-20-000062",
+        "filed_date": "2020-07-31",
+        "accepted_at_et": "2020-07-30T19:29:09-04:00"
+      },
+      "quarter_month_end_before_release": "2020-06-30",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-20-000094",
+      "filed_date": "2020-10-29",
+      "report_date": "2020-10-29",
+      "accepted_at_utc": "2020-10-29T20:30:32Z",
+      "accepted_at_et": "2020-10-29T16:30:32-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019320000094/0000320193-20-000094-index.htm",
+      "primary_document": "aapl-20201029.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2020-09-26",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000320193-20-000096",
+        "filed_date": "2020-10-30",
+        "accepted_at_et": "2020-10-29T18:06:25-04:00"
+      },
+      "quarter_month_end_before_release": "2020-09-30",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-21-000009",
+      "filed_date": "2021-01-27",
+      "report_date": "2021-01-27",
+      "accepted_at_utc": "2021-01-27T21:30:35Z",
+      "accepted_at_et": "2021-01-27T16:30:35-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000009/0000320193-21-000009-index.htm",
+      "primary_document": "aapl-20210127.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2020-12-26",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-21-000010",
+        "filed_date": "2021-01-28",
+        "accepted_at_et": "2021-01-27T18:03:06-05:00"
+      },
+      "quarter_month_end_before_release": "2020-12-31",
+      "days_after_quarter_month_end": 27,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-21-000055",
+      "filed_date": "2021-04-28",
+      "report_date": "2021-04-28",
+      "accepted_at_utc": "2021-04-28T20:30:33Z",
+      "accepted_at_et": "2021-04-28T16:30:33-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000055/0000320193-21-000055-index.htm",
+      "primary_document": "aapl-20210428.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2021-03-27",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-21-000056",
+        "filed_date": "2021-04-29",
+        "accepted_at_et": "2021-04-28T18:02:54-04:00"
+      },
+      "quarter_month_end_before_release": "2021-03-31",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-21-000063",
+      "filed_date": "2021-07-27",
+      "report_date": "2021-07-27",
+      "accepted_at_utc": "2021-07-27T20:35:44Z",
+      "accepted_at_et": "2021-07-27T16:35:44-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000063/0000320193-21-000063-index.htm",
+      "primary_document": "aapl-20210727.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2021-06-26",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-21-000065",
+        "filed_date": "2021-07-28",
+        "accepted_at_et": "2021-07-27T18:03:42-04:00"
+      },
+      "quarter_month_end_before_release": "2021-06-30",
+      "days_after_quarter_month_end": 27,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-21-000104",
+      "filed_date": "2021-10-28",
+      "report_date": "2021-10-28",
+      "accepted_at_utc": "2021-10-28T20:30:23Z",
+      "accepted_at_et": "2021-10-28T16:30:23-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000104/0000320193-21-000104-index.htm",
+      "primary_document": "aapl-20211028.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2021-09-25",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000320193-21-000105",
+        "filed_date": "2021-10-29",
+        "accepted_at_et": "2021-10-28T18:04:28-04:00"
+      },
+      "quarter_month_end_before_release": "2021-09-30",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-22-000006",
+      "filed_date": "2022-01-27",
+      "report_date": "2022-01-27",
+      "accepted_at_utc": "2022-01-27T21:30:36Z",
+      "accepted_at_et": "2022-01-27T16:30:36-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000006/0000320193-22-000006-index.htm",
+      "primary_document": "aapl-20220127.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2021-12-25",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-22-000007",
+        "filed_date": "2022-01-28",
+        "accepted_at_et": "2022-01-27T18:00:58-05:00"
+      },
+      "quarter_month_end_before_release": "2021-12-31",
+      "days_after_quarter_month_end": 27,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-22-000058",
+      "filed_date": "2022-04-28",
+      "report_date": "2022-04-28",
+      "accepted_at_utc": "2022-04-28T20:32:12Z",
+      "accepted_at_et": "2022-04-28T16:32:12-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000058/0000320193-22-000058-index.htm",
+      "primary_document": "aapl-20220428.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2022-03-26",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-22-000059",
+        "filed_date": "2022-04-29",
+        "accepted_at_et": "2022-04-28T18:03:58-04:00"
+      },
+      "quarter_month_end_before_release": "2022-03-31",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-22-000069",
+      "filed_date": "2022-07-28",
+      "report_date": "2022-07-28",
+      "accepted_at_utc": "2022-07-28T20:31:44Z",
+      "accepted_at_et": "2022-07-28T16:31:44-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000069/0000320193-22-000069-index.htm",
+      "primary_document": "aapl-20220728.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2022-06-25",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-22-000070",
+        "filed_date": "2022-07-29",
+        "accepted_at_et": "2022-07-28T18:06:56-04:00"
+      },
+      "quarter_month_end_before_release": "2022-06-30",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-22-000107",
+      "filed_date": "2022-10-27",
+      "report_date": "2022-10-27",
+      "accepted_at_utc": "2022-10-27T20:30:22Z",
+      "accepted_at_et": "2022-10-27T16:30:22-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000107/0000320193-22-000107-index.htm",
+      "primary_document": "aapl-20221027.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2022-09-24",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000320193-22-000108",
+        "filed_date": "2022-10-28",
+        "accepted_at_et": "2022-10-27T18:01:14-04:00"
+      },
+      "quarter_month_end_before_release": "2022-09-30",
+      "days_after_quarter_month_end": 27,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-23-000005",
+      "filed_date": "2023-02-02",
+      "report_date": "2023-02-02",
+      "accepted_at_utc": "2023-02-02T21:30:33Z",
+      "accepted_at_et": "2023-02-02T16:30:33-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000005/0000320193-23-000005-index.htm",
+      "primary_document": "aapl-20230202.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2022-12-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-23-000006",
+        "filed_date": "2023-02-03",
+        "accepted_at_et": "2023-02-02T18:01:30-05:00"
+      },
+      "quarter_month_end_before_release": "2022-12-31",
+      "days_after_quarter_month_end": 33,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-23-000063",
+      "filed_date": "2023-05-04",
+      "report_date": "2023-05-04",
+      "accepted_at_utc": "2023-05-04T20:30:43Z",
+      "accepted_at_et": "2023-05-04T16:30:43-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000063/0000320193-23-000063-index.htm",
+      "primary_document": "aapl-20230504.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2023-04-01",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-23-000064",
+        "filed_date": "2023-05-05",
+        "accepted_at_et": "2023-05-04T18:03:52-04:00"
+      },
+      "quarter_month_end_before_release": "2023-03-31",
+      "days_after_quarter_month_end": 34,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-23-000075",
+      "filed_date": "2023-08-03",
+      "report_date": "2023-08-03",
+      "accepted_at_utc": "2023-08-03T20:30:21Z",
+      "accepted_at_et": "2023-08-03T16:30:21-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000075/0000320193-23-000075-index.htm",
+      "primary_document": "aapl-20230803.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2023-07-01",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-23-000077",
+        "filed_date": "2023-08-04",
+        "accepted_at_et": "2023-08-03T18:04:43-04:00"
+      },
+      "quarter_month_end_before_release": "2023-06-30",
+      "days_after_quarter_month_end": 34,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-23-000104",
+      "filed_date": "2023-11-02",
+      "report_date": "2023-11-02",
+      "accepted_at_utc": "2023-11-02T20:30:32Z",
+      "accepted_at_et": "2023-11-02T16:30:32-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000104/0000320193-23-000104-index.htm",
+      "primary_document": "aapl-20231102.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2023-09-30",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000320193-23-000106",
+        "filed_date": "2023-11-03",
+        "accepted_at_et": "2023-11-02T18:08:27-04:00"
+      },
+      "quarter_month_end_before_release": "2023-09-30",
+      "days_after_quarter_month_end": 33,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-24-000005",
+      "filed_date": "2024-02-01",
+      "report_date": "2024-02-01",
+      "accepted_at_utc": "2024-02-01T21:30:30Z",
+      "accepted_at_et": "2024-02-01T16:30:30-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000005/0000320193-24-000005-index.htm",
+      "primary_document": "aapl-20240201.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2023-12-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-24-000006",
+        "filed_date": "2024-02-02",
+        "accepted_at_et": "2024-02-01T18:03:38-05:00"
+      },
+      "quarter_month_end_before_release": "2023-12-31",
+      "days_after_quarter_month_end": 32,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-24-000067",
+      "filed_date": "2024-05-02",
+      "report_date": "2024-05-02",
+      "accepted_at_utc": "2024-05-02T20:30:34Z",
+      "accepted_at_et": "2024-05-02T16:30:34-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000067/0000320193-24-000067-index.htm",
+      "primary_document": "aapl-20240502.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2024-03-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-24-000069",
+        "filed_date": "2024-05-03",
+        "accepted_at_et": "2024-05-02T18:04:25-04:00"
+      },
+      "quarter_month_end_before_release": "2024-03-31",
+      "days_after_quarter_month_end": 32,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-24-000080",
+      "filed_date": "2024-08-01",
+      "report_date": "2024-08-01",
+      "accepted_at_utc": "2024-08-01T20:30:26Z",
+      "accepted_at_et": "2024-08-01T16:30:26-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000080/0000320193-24-000080-index.htm",
+      "primary_document": "aapl-20240801.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2024-06-29",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-24-000081",
+        "filed_date": "2024-08-02",
+        "accepted_at_et": "2024-08-01T18:03:34-04:00"
+      },
+      "quarter_month_end_before_release": "2024-06-30",
+      "days_after_quarter_month_end": 32,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-24-000120",
+      "filed_date": "2024-10-31",
+      "report_date": "2024-10-31",
+      "accepted_at_utc": "2024-10-31T20:30:25Z",
+      "accepted_at_et": "2024-10-31T16:30:25-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000120/0000320193-24-000120-index.htm",
+      "primary_document": "aapl-20241031.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2024-09-28",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000320193-24-000123",
+        "filed_date": "2024-11-01",
+        "accepted_at_et": "2024-11-01T06:01:36-04:00"
+      },
+      "quarter_month_end_before_release": "2024-09-30",
+      "days_after_quarter_month_end": 31,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-25-000007",
+      "filed_date": "2025-01-30",
+      "report_date": "2025-01-30",
+      "accepted_at_utc": "2025-01-30T21:30:23Z",
+      "accepted_at_et": "2025-01-30T16:30:23-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000007/0000320193-25-000007-index.htm",
+      "primary_document": "aapl-20250130.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2024-12-28",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-25-000008",
+        "filed_date": "2025-01-31",
+        "accepted_at_et": "2025-01-31T06:01:27-05:00"
+      },
+      "quarter_month_end_before_release": "2024-12-31",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-25-000055",
+      "filed_date": "2025-05-01",
+      "report_date": "2025-05-01",
+      "accepted_at_utc": "2025-05-01T20:30:21Z",
+      "accepted_at_et": "2025-05-01T16:30:21-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000055/0000320193-25-000055-index.htm",
+      "primary_document": "aapl-20250501.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2025-03-29",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-25-000057",
+        "filed_date": "2025-05-02",
+        "accepted_at_et": "2025-05-02T06:00:46-04:00"
+      },
+      "quarter_month_end_before_release": "2025-03-31",
+      "days_after_quarter_month_end": 31,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-25-000071",
+      "filed_date": "2025-07-31",
+      "report_date": "2025-07-31",
+      "accepted_at_utc": "2025-07-31T20:30:25Z",
+      "accepted_at_et": "2025-07-31T16:30:25-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000071/0000320193-25-000071-index.htm",
+      "primary_document": "aapl-20250731.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2025-06-28",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-25-000073",
+        "filed_date": "2025-08-01",
+        "accepted_at_et": "2025-08-01T06:00:42-04:00"
+      },
+      "quarter_month_end_before_release": "2025-06-30",
+      "days_after_quarter_month_end": 31,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-25-000077",
+      "filed_date": "2025-10-30",
+      "report_date": "2025-10-30",
+      "accepted_at_utc": "2025-10-30T20:30:35Z",
+      "accepted_at_et": "2025-10-30T16:30:35-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000077/0000320193-25-000077-index.htm",
+      "primary_document": "aapl-20251030.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2025-09-27",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000320193-25-000079",
+        "filed_date": "2025-10-31",
+        "accepted_at_et": "2025-10-31T06:01:26-04:00"
+      },
+      "quarter_month_end_before_release": "2025-09-30",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-26-000005",
+      "filed_date": "2026-01-29",
+      "report_date": "2026-01-29",
+      "accepted_at_utc": "2026-01-29T21:30:33Z",
+      "accepted_at_et": "2026-01-29T16:30:33-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000005/0000320193-26-000005-index.htm",
+      "primary_document": "aapl-20260129.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2025-12-27",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-26-000006",
+        "filed_date": "2026-01-30",
+        "accepted_at_et": "2026-01-30T06:01:32-05:00"
+      },
+      "quarter_month_end_before_release": "2025-12-31",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-26-000011",
+      "filed_date": "2026-04-30",
+      "report_date": "2026-04-30",
+      "accepted_at_utc": "2026-04-30T20:30:41Z",
+      "accepted_at_et": "2026-04-30T16:30:41-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000011/0000320193-26-000011-index.htm",
+      "primary_document": "aapl-20260430.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2026-03-28",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-26-000013",
+        "filed_date": "2026-05-01",
+        "accepted_at_et": "2026-05-01T06:01:00-04:00"
+      },
+      "quarter_month_end_before_release": "2026-03-31",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-26-000018",
+      "filed_date": "2026-07-30",
+      "report_date": "2026-07-30",
+      "accepted_at_utc": "2026-07-30T20:30:28Z",
+      "accepted_at_et": "2026-07-30T16:30:28-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000018/0000320193-26-000018-index.htm",
+      "primary_document": "aapl-20260730.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2026-06-27",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000320193-26-000020",
+        "filed_date": "2026-07-31",
+        "accepted_at_et": "2026-07-31T06:01:02-04:00"
+      },
+      "quarter_month_end_before_release": "2026-06-30",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "8-K",
+      "accession": "0000320193-26-000024",
+      "filed_date": "2026-11-02",
+      "report_date": "2026-11-02",
+      "accepted_at_utc": "2026-11-02T21:30:23Z",
+      "accepted_at_et": "2026-11-02T16:30:23-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/0000320193-26-000024-index.htm",
+      "primary_document": "aapl-20261102.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2026-09-26",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000320193-26-000026",
+        "filed_date": "2026-11-03",
+        "accepted_at_et": "2026-11-03T08:05:15-05:00"
+      },
+      "quarter_month_end_before_release": "2026-09-30",
+      "days_after_quarter_month_end": 33,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-19-022553",
+      "filed_date": "2019-01-30",
+      "report_date": "2019-01-30",
+      "accepted_at_utc": "2019-01-30T21:03:36Z",
+      "accepted_at_et": "2019-01-30T16:03:36-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312519022553/0001193125-19-022553-index.htm",
+      "primary_document": "d699806d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2018-12-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-19-001392",
+        "filed_date": "2019-01-30",
+        "accepted_at_et": "2019-01-30T16:09:56-05:00"
+      },
+      "quarter_month_end_before_release": "2018-12-31",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-19-117108",
+      "filed_date": "2019-04-24",
+      "report_date": "2019-04-24",
+      "accepted_at_utc": "2019-04-24T20:04:03Z",
+      "accepted_at_et": "2019-04-24T16:04:03-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312519117108/0001193125-19-117108-index.htm",
+      "primary_document": "d661527d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2019-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-19-012709",
+        "filed_date": "2019-04-24",
+        "accepted_at_et": "2019-04-24T16:10:10-04:00"
+      },
+      "quarter_month_end_before_release": "2019-03-31",
+      "days_after_quarter_month_end": 24,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-19-196501",
+      "filed_date": "2019-07-18",
+      "report_date": "2019-07-18",
+      "accepted_at_utc": "2019-07-18T20:03:33Z",
+      "accepted_at_et": "2019-07-18T16:03:33-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312519196501/0001193125-19-196501-index.htm",
+      "primary_document": "d777737d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2019-06-30",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001564590-19-027952",
+        "filed_date": "2019-08-01",
+        "accepted_at_et": "2019-08-01T16:09:55-04:00"
+      },
+      "quarter_month_end_before_release": "2019-06-30",
+      "days_after_quarter_month_end": 18,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-19-272562",
+      "filed_date": "2019-10-23",
+      "report_date": "2019-10-23",
+      "accepted_at_utc": "2019-10-23T20:06:06Z",
+      "accepted_at_et": "2019-10-23T16:06:06-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312519272562/0001193125-19-272562-index.htm",
+      "primary_document": "d823675d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2019-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-19-037549",
+        "filed_date": "2019-10-23",
+        "accepted_at_et": "2019-10-23T16:09:48-04:00"
+      },
+      "quarter_month_end_before_release": "2019-09-30",
+      "days_after_quarter_month_end": 23,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-20-018383",
+      "filed_date": "2020-01-29",
+      "report_date": "2020-01-29",
+      "accepted_at_utc": "2020-01-29T21:03:50Z",
+      "accepted_at_et": "2020-01-29T16:03:50-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312520018383/0001193125-20-018383-index.htm",
+      "primary_document": "d875975d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2019-12-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-20-002450",
+        "filed_date": "2020-01-29",
+        "accepted_at_et": "2020-01-29T16:08:43-05:00"
+      },
+      "quarter_month_end_before_release": "2019-12-31",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-20-126089",
+      "filed_date": "2020-04-29",
+      "report_date": "2020-04-29",
+      "accepted_at_utc": "2020-04-29T20:03:54Z",
+      "accepted_at_et": "2020-04-29T16:03:54-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312520126089/0001193125-20-126089-index.htm",
+      "primary_document": "d844377d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2020-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-20-019706",
+        "filed_date": "2020-04-29",
+        "accepted_at_et": "2020-04-29T16:11:11-04:00"
+      },
+      "quarter_month_end_before_release": "2020-03-31",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-20-197109",
+      "filed_date": "2020-07-22",
+      "report_date": "2020-07-22",
+      "accepted_at_utc": "2020-07-22T20:03:04Z",
+      "accepted_at_et": "2020-07-22T16:03:04-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312520197109/0001193125-20-197109-index.htm",
+      "primary_document": "d941281d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2020-06-30",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001564590-20-034944",
+        "filed_date": "2020-07-30",
+        "accepted_at_et": "2020-07-30T20:44:46-04:00"
+      },
+      "quarter_month_end_before_release": "2020-06-30",
+      "days_after_quarter_month_end": 22,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-20-278410",
+      "filed_date": "2020-10-27",
+      "report_date": "2020-10-27",
+      "accepted_at_utc": "2020-10-27T20:12:57Z",
+      "accepted_at_et": "2020-10-27T16:12:57-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312520278410/0001193125-20-278410-index.htm",
+      "primary_document": "d10535d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2020-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-20-047996",
+        "filed_date": "2020-10-27",
+        "accepted_at_et": "2020-10-27T16:21:58-04:00"
+      },
+      "quarter_month_end_before_release": "2020-09-30",
+      "days_after_quarter_month_end": 27,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-21-017683",
+      "filed_date": "2021-01-26",
+      "report_date": "2021-01-26",
+      "accepted_at_utc": "2021-01-26T21:04:05Z",
+      "accepted_at_et": "2021-01-26T16:04:05-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312521017683/0001193125-21-017683-index.htm",
+      "primary_document": "d65802d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2020-12-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-21-002316",
+        "filed_date": "2021-01-26",
+        "accepted_at_et": "2021-01-26T16:09:34-05:00"
+      },
+      "quarter_month_end_before_release": "2020-12-31",
+      "days_after_quarter_month_end": 26,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-21-134213",
+      "filed_date": "2021-04-27",
+      "report_date": "2021-04-27",
+      "accepted_at_utc": "2021-04-27T20:04:57Z",
+      "accepted_at_et": "2021-04-27T16:04:57-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312521134213/0001193125-21-134213-index.htm",
+      "primary_document": "d179564d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2021-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-21-020891",
+        "filed_date": "2021-04-27",
+        "accepted_at_et": "2021-04-27T16:09:38-04:00"
+      },
+      "quarter_month_end_before_release": "2021-03-31",
+      "days_after_quarter_month_end": 27,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-21-225746",
+      "filed_date": "2021-07-27",
+      "report_date": "2021-07-27",
+      "accepted_at_utc": "2021-07-27T20:41:19Z",
+      "accepted_at_et": "2021-07-27T16:41:19-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312521225746/0001193125-21-225746-index.htm",
+      "primary_document": "d200100d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2021-06-30",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001564590-21-039151",
+        "filed_date": "2021-07-29",
+        "accepted_at_et": "2021-07-29T16:21:55-04:00"
+      },
+      "quarter_month_end_before_release": "2021-06-30",
+      "days_after_quarter_month_end": 27,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-21-307941",
+      "filed_date": "2021-10-26",
+      "report_date": "2021-10-26",
+      "accepted_at_utc": "2021-10-26T20:04:14Z",
+      "accepted_at_et": "2021-10-26T16:04:14-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312521307941/0001193125-21-307941-index.htm",
+      "primary_document": "d239488d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2021-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-21-051992",
+        "filed_date": "2021-10-26",
+        "accepted_at_et": "2021-10-26T16:11:30-04:00"
+      },
+      "quarter_month_end_before_release": "2021-09-30",
+      "days_after_quarter_month_end": 26,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-22-017041",
+      "filed_date": "2022-01-25",
+      "report_date": "2022-01-25",
+      "accepted_at_utc": "2022-01-25T21:03:05Z",
+      "accepted_at_et": "2022-01-25T16:03:05-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522017041/0001193125-22-017041-index.htm",
+      "primary_document": "d299919d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2021-12-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-22-002324",
+        "filed_date": "2022-01-25",
+        "accepted_at_et": "2022-01-25T16:09:04-05:00"
+      },
+      "quarter_month_end_before_release": "2021-12-31",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-22-120207",
+      "filed_date": "2022-04-26",
+      "report_date": "2022-04-26",
+      "accepted_at_utc": "2022-04-26T20:03:59Z",
+      "accepted_at_et": "2022-04-26T16:03:59-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522120207/0001193125-22-120207-index.htm",
+      "primary_document": "d328712d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2022-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-22-015675",
+        "filed_date": "2022-04-26",
+        "accepted_at_et": "2022-04-26T16:08:55-04:00"
+      },
+      "quarter_month_end_before_release": "2022-03-31",
+      "days_after_quarter_month_end": 26,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-22-202034",
+      "filed_date": "2022-07-26",
+      "report_date": "2022-07-26",
+      "accepted_at_utc": "2022-07-26T20:02:59Z",
+      "accepted_at_et": "2022-07-26T16:02:59-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522202034/0001193125-22-202034-index.htm",
+      "primary_document": "d372382d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2022-06-30",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001564590-22-026876",
+        "filed_date": "2022-07-28",
+        "accepted_at_et": "2022-07-28T16:06:19-04:00"
+      },
+      "quarter_month_end_before_release": "2022-06-30",
+      "days_after_quarter_month_end": 26,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-22-268356",
+      "filed_date": "2022-10-25",
+      "report_date": "2022-10-25",
+      "accepted_at_utc": "2022-10-25T20:02:59Z",
+      "accepted_at_et": "2022-10-25T16:02:59-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522268356/0001193125-22-268356-index.htm",
+      "primary_document": "d361432d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2022-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-22-035087",
+        "filed_date": "2022-10-25",
+        "accepted_at_et": "2022-10-25T16:08:55-04:00"
+      },
+      "quarter_month_end_before_release": "2022-09-30",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-23-014230",
+      "filed_date": "2023-01-24",
+      "report_date": "2023-01-24",
+      "accepted_at_utc": "2023-01-24T21:28:00Z",
+      "accepted_at_et": "2023-01-24T16:28:00-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312523014230/0001193125-23-014230-index.htm",
+      "primary_document": "d406070d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2022-12-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001564590-23-000733",
+        "filed_date": "2023-01-24",
+        "accepted_at_et": "2023-01-24T16:34:20-05:00"
+      },
+      "quarter_month_end_before_release": "2022-12-31",
+      "days_after_quarter_month_end": 24,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-23-115280",
+      "filed_date": "2023-04-25",
+      "report_date": "2023-04-25",
+      "accepted_at_utc": "2023-04-25T20:03:03Z",
+      "accepted_at_et": "2023-04-25T16:03:03-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312523115280/0001193125-23-115280-index.htm",
+      "primary_document": "d321368d8k.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2023-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000950170-23-014423",
+        "filed_date": "2023-04-25",
+        "accepted_at_et": "2023-04-25T16:07:43-04:00"
+      },
+      "quarter_month_end_before_release": "2023-03-31",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0000950170-23-034400",
+      "filed_date": "2023-07-25",
+      "report_date": "2023-07-25",
+      "accepted_at_utc": "2023-07-25T20:02:47Z",
+      "accepted_at_et": "2023-07-25T16:02:47-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023034400/0000950170-23-034400-index.htm",
+      "primary_document": "msft-20230725.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2023-06-30",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000950170-23-035122",
+        "filed_date": "2023-07-27",
+        "accepted_at_et": "2023-07-27T16:01:56-04:00"
+      },
+      "quarter_month_end_before_release": "2023-06-30",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0000950170-23-054848",
+      "filed_date": "2023-10-24",
+      "report_date": "2023-10-24",
+      "accepted_at_utc": "2023-10-24T20:03:29Z",
+      "accepted_at_et": "2023-10-24T16:03:29-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023054848/0000950170-23-054848-index.htm",
+      "primary_document": "msft-20231024.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2023-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000950170-23-054855",
+        "filed_date": "2023-10-24",
+        "accepted_at_et": "2023-10-24T16:07:40-04:00"
+      },
+      "quarter_month_end_before_release": "2023-09-30",
+      "days_after_quarter_month_end": 24,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0000950170-24-008809",
+      "filed_date": "2024-01-30",
+      "report_date": "2024-01-30",
+      "accepted_at_utc": "2024-01-30T21:03:17Z",
+      "accepted_at_et": "2024-01-30T16:03:17-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024008809/0000950170-24-008809-index.htm",
+      "primary_document": "msft-20240130.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2023-12-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000950170-24-008814",
+        "filed_date": "2024-01-30",
+        "accepted_at_et": "2024-01-30T16:05:46-05:00"
+      },
+      "quarter_month_end_before_release": "2023-12-31",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0000950170-24-048268",
+      "filed_date": "2024-04-25",
+      "report_date": "2024-04-25",
+      "accepted_at_utc": "2024-04-25T20:03:19Z",
+      "accepted_at_et": "2024-04-25T16:03:19-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048268/0000950170-24-048268-index.htm",
+      "primary_document": "msft-20240425.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2024-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000950170-24-048288",
+        "filed_date": "2024-04-25",
+        "accepted_at_et": "2024-04-25T16:06:24-04:00"
+      },
+      "quarter_month_end_before_release": "2024-03-31",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0000950170-24-087835",
+      "filed_date": "2024-07-30",
+      "report_date": "2024-07-30",
+      "accepted_at_utc": "2024-07-30T20:03:22Z",
+      "accepted_at_et": "2024-07-30T16:03:22-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087835/0000950170-24-087835-index.htm",
+      "primary_document": "msft-20240730.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2024-06-30",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000950170-24-087843",
+        "filed_date": "2024-07-30",
+        "accepted_at_et": "2024-07-30T16:06:22-04:00"
+      },
+      "quarter_month_end_before_release": "2024-06-30",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0000950170-24-118955",
+      "filed_date": "2024-10-30",
+      "report_date": "2024-10-30",
+      "accepted_at_utc": "2024-10-30T20:04:07Z",
+      "accepted_at_et": "2024-10-30T16:04:07-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024118955/0000950170-24-118955-index.htm",
+      "primary_document": "msft-20241030.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2024-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000950170-24-118967",
+        "filed_date": "2024-10-30",
+        "accepted_at_et": "2024-10-30T16:07:17-04:00"
+      },
+      "quarter_month_end_before_release": "2024-09-30",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0000950170-25-010484",
+      "filed_date": "2025-01-29",
+      "report_date": "2025-01-29",
+      "accepted_at_utc": "2025-01-29T21:08:56Z",
+      "accepted_at_et": "2025-01-29T16:08:56-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025010484/0000950170-25-010484-index.htm",
+      "primary_document": "msft-20250129.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2024-12-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000950170-25-010491",
+        "filed_date": "2025-01-29",
+        "accepted_at_et": "2025-01-29T16:11:54-05:00"
+      },
+      "quarter_month_end_before_release": "2024-12-31",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0000950170-25-061032",
+      "filed_date": "2025-04-30",
+      "report_date": "2025-04-30",
+      "accepted_at_utc": "2025-04-30T20:06:03Z",
+      "accepted_at_et": "2025-04-30T16:06:03-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025061032/0000950170-25-061032-index.htm",
+      "primary_document": "msft-20250430.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2025-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0000950170-25-061046",
+        "filed_date": "2025-04-30",
+        "accepted_at_et": "2025-04-30T16:08:52-04:00"
+      },
+      "quarter_month_end_before_release": "2025-03-31",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0000950170-25-100226",
+      "filed_date": "2025-07-30",
+      "report_date": "2025-07-30",
+      "accepted_at_utc": "2025-07-30T20:08:53Z",
+      "accepted_at_et": "2025-07-30T16:08:53-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100226/0000950170-25-100226-index.htm",
+      "primary_document": "msft-20250730.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2025-06-30",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0000950170-25-100235",
+        "filed_date": "2025-07-30",
+        "accepted_at_et": "2025-07-30T16:11:40-04:00"
+      },
+      "quarter_month_end_before_release": "2025-06-30",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-25-256310",
+      "filed_date": "2025-10-29",
+      "report_date": "2025-10-28",
+      "accepted_at_utc": "2025-10-29T20:07:42Z",
+      "accepted_at_et": "2025-10-29T16:07:42-04:00",
+      "items": [
+        "2.02",
+        "7.01",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312525256310/0001193125-25-256310-index.htm",
+      "primary_document": "msft-20251028.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2025-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001193125-25-256321",
+        "filed_date": "2025-10-29",
+        "accepted_at_et": "2025-10-29T16:10:48-04:00"
+      },
+      "quarter_month_end_before_release": "2025-09-30",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-26-027198",
+      "filed_date": "2026-01-28",
+      "report_date": "2026-01-28",
+      "accepted_at_utc": "2026-01-28T21:04:38Z",
+      "accepted_at_et": "2026-01-28T16:04:38-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526027198/0001193125-26-027198-index.htm",
+      "primary_document": "msft-20260128.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2025-12-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001193125-26-027207",
+        "filed_date": "2026-01-28",
+        "accepted_at_et": "2026-01-28T16:07:34-05:00"
+      },
+      "quarter_month_end_before_release": "2025-12-31",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-26-191457",
+      "filed_date": "2026-04-29",
+      "report_date": "2026-04-29",
+      "accepted_at_utc": "2026-04-29T20:03:31Z",
+      "accepted_at_et": "2026-04-29T16:03:31-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191457/0001193125-26-191457-index.htm",
+      "primary_document": "msft-20260429.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2026-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001193125-26-191507",
+        "filed_date": "2026-04-29",
+        "accepted_at_et": "2026-04-29T16:06:24-04:00"
+      },
+      "quarter_month_end_before_release": "2026-03-31",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-26-323632",
+      "filed_date": "2026-07-29",
+      "report_date": "2026-07-29",
+      "accepted_at_utc": "2026-07-29T20:04:53Z",
+      "accepted_at_et": "2026-07-29T16:04:53-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323632/0001193125-26-323632-index.htm",
+      "primary_document": "msft-20260729.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2026-06-30",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001193125-26-323660",
+        "filed_date": "2026-07-29",
+        "accepted_at_et": "2026-07-29T16:08:01-04:00"
+      },
+      "quarter_month_end_before_release": "2026-06-30",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "8-K",
+      "accession": "0001193125-26-436122",
+      "filed_date": "2026-10-28",
+      "report_date": "2026-10-28",
+      "accepted_at_utc": "2026-10-28T20:04:44Z",
+      "accepted_at_et": "2026-10-28T16:04:44-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/0001193125-26-436122-index.htm",
+      "primary_document": "msft-20261028.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2027,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2026-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001193125-26-436133",
+        "filed_date": "2026-10-28",
+        "accepted_at_et": "2026-10-28T16:07:39-04:00"
+      },
+      "quarter_month_end_before_release": "2026-09-30",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-19-000002",
+      "filed_date": "2019-02-04",
+      "report_date": "2019-02-04",
+      "accepted_at_utc": "2019-02-04T21:01:19Z",
+      "accepted_at_et": "2019-02-04T16:01:19-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204419000002/0001652044-19-000002-index.htm",
+      "primary_document": "goog8-kq42018.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2018,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2018-12-31",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001652044-19-000004",
+        "filed_date": "2019-02-05",
+        "accepted_at_et": "2019-02-04T21:06:38-05:00"
+      },
+      "quarter_month_end_before_release": "2018-12-31",
+      "days_after_quarter_month_end": 35,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-19-000011",
+      "filed_date": "2019-04-29",
+      "report_date": "2019-04-29",
+      "accepted_at_utc": "2019-04-29T20:01:22Z",
+      "accepted_at_et": "2019-04-29T16:01:22-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204419000011/0001652044-19-000011-index.htm",
+      "primary_document": "goog8-kq12019.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2019-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-19-000015",
+        "filed_date": "2019-04-30",
+        "accepted_at_et": "2019-04-29T19:32:43-04:00"
+      },
+      "quarter_month_end_before_release": "2019-03-31",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-19-000021",
+      "filed_date": "2019-07-25",
+      "report_date": "2019-07-25",
+      "accepted_at_utc": "2019-07-25T20:01:22Z",
+      "accepted_at_et": "2019-07-25T16:01:22-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204419000021/0001652044-19-000021-index.htm",
+      "primary_document": "goog8-kq22019.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2019-06-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-19-000023",
+        "filed_date": "2019-07-26",
+        "accepted_at_et": "2019-07-25T18:11:13-04:00"
+      },
+      "quarter_month_end_before_release": "2019-06-30",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-19-000030",
+      "filed_date": "2019-10-28",
+      "report_date": "2019-10-28",
+      "accepted_at_utc": "2019-10-28T20:03:38Z",
+      "accepted_at_et": "2019-10-28T16:03:38-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204419000030/0001652044-19-000030-index.htm",
+      "primary_document": "goog8-kq32019.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2019-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-19-000032",
+        "filed_date": "2019-10-29",
+        "accepted_at_et": "2019-10-28T19:02:44-04:00"
+      },
+      "quarter_month_end_before_release": "2019-09-30",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-20-000004",
+      "filed_date": "2020-02-03",
+      "report_date": "2020-02-03",
+      "accepted_at_utc": "2020-02-03T21:02:04Z",
+      "accepted_at_et": "2020-02-03T16:02:04-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204420000004/0001652044-20-000004-index.htm",
+      "primary_document": "goog8-kq42019.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2019,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2019-12-31",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001652044-20-000008",
+        "filed_date": "2020-02-04",
+        "accepted_at_et": "2020-02-03T21:03:59-05:00"
+      },
+      "quarter_month_end_before_release": "2019-12-31",
+      "days_after_quarter_month_end": 34,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-20-000018",
+      "filed_date": "2020-04-28",
+      "report_date": "2020-04-28",
+      "accepted_at_utc": "2020-04-28T20:01:47Z",
+      "accepted_at_et": "2020-04-28T16:01:47-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204420000018/0001652044-20-000018-index.htm",
+      "primary_document": "goog-20200428.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2020-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-20-000021",
+        "filed_date": "2020-04-29",
+        "accepted_at_et": "2020-04-28T18:52:33-04:00"
+      },
+      "quarter_month_end_before_release": "2020-03-31",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-20-000031",
+      "filed_date": "2020-07-30",
+      "report_date": "2020-07-30",
+      "accepted_at_utc": "2020-07-30T22:40:20Z",
+      "accepted_at_et": "2020-07-30T18:40:20-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204420000031/0001652044-20-000031-index.htm",
+      "primary_document": "goog-20200730.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2020-06-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-20-000032",
+        "filed_date": "2020-07-31",
+        "accepted_at_et": "2020-07-30T19:57:55-04:00"
+      },
+      "quarter_month_end_before_release": "2020-06-30",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-20-000046",
+      "filed_date": "2020-10-29",
+      "report_date": "2020-10-29",
+      "accepted_at_utc": "2020-10-29T20:01:25Z",
+      "accepted_at_et": "2020-10-29T16:01:25-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204420000046/0001652044-20-000046-index.htm",
+      "primary_document": "goog-20201029.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2020-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-20-000050",
+        "filed_date": "2020-10-30",
+        "accepted_at_et": "2020-10-29T19:30:04-04:00"
+      },
+      "quarter_month_end_before_release": "2020-09-30",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-21-000006",
+      "filed_date": "2021-02-02",
+      "report_date": "2021-02-02",
+      "accepted_at_utc": "2021-02-02T21:01:27Z",
+      "accepted_at_et": "2021-02-02T16:01:27-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204421000006/0001652044-21-000006-index.htm",
+      "primary_document": "goog-20210202.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2020,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2020-12-31",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001652044-21-000010",
+        "filed_date": "2021-02-03",
+        "accepted_at_et": "2021-02-02T20:12:25-05:00"
+      },
+      "quarter_month_end_before_release": "2020-12-31",
+      "days_after_quarter_month_end": 33,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-21-000018",
+      "filed_date": "2021-04-27",
+      "report_date": "2021-04-27",
+      "accepted_at_utc": "2021-04-27T20:01:33Z",
+      "accepted_at_et": "2021-04-27T16:01:33-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204421000018/0001652044-21-000018-index.htm",
+      "primary_document": "goog-20210427.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2021-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-21-000020",
+        "filed_date": "2021-04-28",
+        "accepted_at_et": "2021-04-27T19:17:57-04:00"
+      },
+      "quarter_month_end_before_release": "2021-03-31",
+      "days_after_quarter_month_end": 27,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-21-000041",
+      "filed_date": "2021-07-27",
+      "report_date": "2021-07-27",
+      "accepted_at_utc": "2021-07-27T20:36:42Z",
+      "accepted_at_et": "2021-07-27T16:36:42-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204421000041/0001652044-21-000041-index.htm",
+      "primary_document": "goog-20210727.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2021-06-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-21-000047",
+        "filed_date": "2021-07-28",
+        "accepted_at_et": "2021-07-27T20:16:30-04:00"
+      },
+      "quarter_month_end_before_release": "2021-06-30",
+      "days_after_quarter_month_end": 27,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-21-000054",
+      "filed_date": "2021-10-26",
+      "report_date": "2021-10-26",
+      "accepted_at_utc": "2021-10-26T20:01:30Z",
+      "accepted_at_et": "2021-10-26T16:01:30-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204421000054/0001652044-21-000054-index.htm",
+      "primary_document": "goog-20211026.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2021-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-21-000057",
+        "filed_date": "2021-10-27",
+        "accepted_at_et": "2021-10-26T19:47:06-04:00"
+      },
+      "quarter_month_end_before_release": "2021-09-30",
+      "days_after_quarter_month_end": 26,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-22-000015",
+      "filed_date": "2022-02-01",
+      "report_date": "2022-02-01",
+      "accepted_at_utc": "2022-02-01T21:01:29Z",
+      "accepted_at_et": "2022-02-01T16:01:29-05:00",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000015/0001652044-22-000015-index.htm",
+      "primary_document": "goog-20220201.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2021,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2021-12-31",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001652044-22-000019",
+        "filed_date": "2022-02-02",
+        "accepted_at_et": "2022-02-01T21:08:02-05:00"
+      },
+      "quarter_month_end_before_release": "2021-12-31",
+      "days_after_quarter_month_end": 32,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-22-000025",
+      "filed_date": "2022-04-26",
+      "report_date": "2022-04-26",
+      "accepted_at_utc": "2022-04-26T20:01:32Z",
+      "accepted_at_et": "2022-04-26T16:01:32-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000025/0001652044-22-000025-index.htm",
+      "primary_document": "goog-20220426.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2022-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-22-000029",
+        "filed_date": "2022-04-27",
+        "accepted_at_et": "2022-04-26T20:51:20-04:00"
+      },
+      "quarter_month_end_before_release": "2022-03-31",
+      "days_after_quarter_month_end": 26,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-22-000068",
+      "filed_date": "2022-07-26",
+      "report_date": "2022-07-26",
+      "accepted_at_utc": "2022-07-26T20:02:00Z",
+      "accepted_at_et": "2022-07-26T16:02:00-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000068/0001652044-22-000068-index.htm",
+      "primary_document": "goog-20220726.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2022-06-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-22-000071",
+        "filed_date": "2022-07-27",
+        "accepted_at_et": "2022-07-26T19:29:36-04:00"
+      },
+      "quarter_month_end_before_release": "2022-06-30",
+      "days_after_quarter_month_end": 26,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-22-000085",
+      "filed_date": "2022-10-25",
+      "report_date": "2022-10-25",
+      "accepted_at_utc": "2022-10-25T20:01:23Z",
+      "accepted_at_et": "2022-10-25T16:01:23-04:00",
+      "items": [
+        "2.02",
+        "5.03",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000085/0001652044-22-000085-index.htm",
+      "primary_document": "goog-20221025.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2022-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-22-000090",
+        "filed_date": "2022-10-26",
+        "accepted_at_et": "2022-10-25T21:32:59-04:00"
+      },
+      "quarter_month_end_before_release": "2022-09-30",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-23-000013",
+      "filed_date": "2023-02-02",
+      "report_date": "2023-02-02",
+      "accepted_at_utc": "2023-02-02T21:01:29Z",
+      "accepted_at_et": "2023-02-02T16:01:29-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000013/0001652044-23-000013-index.htm",
+      "primary_document": "goog-20230202.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2022,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2022-12-31",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001652044-23-000016",
+        "filed_date": "2023-02-03",
+        "accepted_at_et": "2023-02-02T21:23:45-05:00"
+      },
+      "quarter_month_end_before_release": "2022-12-31",
+      "days_after_quarter_month_end": 33,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-23-000034",
+      "filed_date": "2023-04-20",
+      "report_date": "2023-04-20",
+      "accepted_at_utc": "2023-04-20T20:24:04Z",
+      "accepted_at_et": "2023-04-20T16:24:04-04:00",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000034/0001652044-23-000034-index.htm",
+      "primary_document": "goog-20230420.htm",
+      "is_regular_release": false,
+      "fiscal_year": null,
+      "fiscal_quarter": null,
+      "fiscal_period_end": null,
+      "periodic_report": null,
+      "quarter_month_end_before_release": "2023-03-31",
+      "days_after_quarter_month_end": 20,
+      "note": "Not the quarterly release: fiscal 2023 Q1 has another Item 2.02 8-K, 0001652044-23-000041 accepted on 2023-04-25, closer to the 10-Q for the quarter; that one is taken as the release."
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-23-000041",
+      "filed_date": "2023-04-25",
+      "report_date": "2023-04-25",
+      "accepted_at_utc": "2023-04-25T20:01:48Z",
+      "accepted_at_et": "2023-04-25T16:01:48-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000041/0001652044-23-000041-index.htm",
+      "primary_document": "goog-20230425.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2023-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-23-000045",
+        "filed_date": "2023-04-26",
+        "accepted_at_et": "2023-04-25T20:15:00-04:00"
+      },
+      "quarter_month_end_before_release": "2023-03-31",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-23-000067",
+      "filed_date": "2023-07-25",
+      "report_date": "2023-07-20",
+      "accepted_at_utc": "2023-07-25T20:01:21Z",
+      "accepted_at_et": "2023-07-25T16:01:21-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000067/0001652044-23-000067-index.htm",
+      "primary_document": "goog-20230720.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2023-06-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-23-000070",
+        "filed_date": "2023-07-26",
+        "accepted_at_et": "2023-07-25T19:13:26-04:00"
+      },
+      "quarter_month_end_before_release": "2023-06-30",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-23-000088",
+      "filed_date": "2023-10-24",
+      "report_date": "2023-10-18",
+      "accepted_at_utc": "2023-10-24T20:01:23Z",
+      "accepted_at_et": "2023-10-24T16:01:23-04:00",
+      "items": [
+        "2.02",
+        "5.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000088/0001652044-23-000088-index.htm",
+      "primary_document": "goog-20231018.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2023-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-23-000094",
+        "filed_date": "2023-10-25",
+        "accepted_at_et": "2023-10-24T18:39:13-04:00"
+      },
+      "quarter_month_end_before_release": "2023-09-30",
+      "days_after_quarter_month_end": 24,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-24-000014",
+      "filed_date": "2024-01-30",
+      "report_date": "2024-01-30",
+      "accepted_at_utc": "2024-01-30T21:01:26Z",
+      "accepted_at_et": "2024-01-30T16:01:26-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000014/0001652044-24-000014-index.htm",
+      "primary_document": "goog-20240130.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2023,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2023-12-31",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001652044-24-000022",
+        "filed_date": "2024-01-31",
+        "accepted_at_et": "2024-01-30T21:43:43-05:00"
+      },
+      "quarter_month_end_before_release": "2023-12-31",
+      "days_after_quarter_month_end": 30,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-24-000047",
+      "filed_date": "2024-04-25",
+      "report_date": "2024-04-25",
+      "accepted_at_utc": "2024-04-25T20:01:35Z",
+      "accepted_at_et": "2024-04-25T16:01:35-04:00",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000047/0001652044-24-000047-index.htm",
+      "primary_document": "goog-20240425.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2024-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-24-000053",
+        "filed_date": "2024-04-26",
+        "accepted_at_et": "2024-04-25T20:22:11-04:00"
+      },
+      "quarter_month_end_before_release": "2024-03-31",
+      "days_after_quarter_month_end": 25,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-24-000076",
+      "filed_date": "2024-07-23",
+      "report_date": "2024-07-23",
+      "accepted_at_utc": "2024-07-23T20:01:54Z",
+      "accepted_at_et": "2024-07-23T16:01:54-04:00",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000076/0001652044-24-000076-index.htm",
+      "primary_document": "goog-20240723.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2024-06-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-24-000079",
+        "filed_date": "2024-07-24",
+        "accepted_at_et": "2024-07-23T19:12:07-04:00"
+      },
+      "quarter_month_end_before_release": "2024-06-30",
+      "days_after_quarter_month_end": 23,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-24-000115",
+      "filed_date": "2024-10-29",
+      "report_date": "2024-10-29",
+      "accepted_at_utc": "2024-10-29T20:01:46Z",
+      "accepted_at_et": "2024-10-29T16:01:46-04:00",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000115/0001652044-24-000115-index.htm",
+      "primary_document": "goog-20241029.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2024-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-24-000118",
+        "filed_date": "2024-10-30",
+        "accepted_at_et": "2024-10-29T19:33:10-04:00"
+      },
+      "quarter_month_end_before_release": "2024-09-30",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-25-000010",
+      "filed_date": "2025-02-04",
+      "report_date": "2025-02-04",
+      "accepted_at_utc": "2025-02-04T21:01:27Z",
+      "accepted_at_et": "2025-02-04T16:01:27-05:00",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000010/0001652044-25-000010-index.htm",
+      "primary_document": "goog-20250204.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2024,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2024-12-31",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001652044-25-000014",
+        "filed_date": "2025-02-05",
+        "accepted_at_et": "2025-02-04T20:41:40-05:00"
+      },
+      "quarter_month_end_before_release": "2024-12-31",
+      "days_after_quarter_month_end": 35,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-25-000040",
+      "filed_date": "2025-04-24",
+      "report_date": "2025-04-23",
+      "accepted_at_utc": "2025-04-24T20:01:26Z",
+      "accepted_at_et": "2025-04-24T16:01:26-04:00",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000040/0001652044-25-000040-index.htm",
+      "primary_document": "goog-20250423.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2025-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-25-000043",
+        "filed_date": "2025-04-25",
+        "accepted_at_et": "2025-04-24T21:05:29-04:00"
+      },
+      "quarter_month_end_before_release": "2025-03-31",
+      "days_after_quarter_month_end": 24,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-25-000056",
+      "filed_date": "2025-07-23",
+      "report_date": "2025-07-23",
+      "accepted_at_utc": "2025-07-23T20:01:33Z",
+      "accepted_at_et": "2025-07-23T16:01:33-04:00",
+      "items": [
+        "2.02",
+        "8.01",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000056/0001652044-25-000056-index.htm",
+      "primary_document": "goog-20250723.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2025-06-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-25-000062",
+        "filed_date": "2025-07-24",
+        "accepted_at_et": "2025-07-23T19:44:01-04:00"
+      },
+      "quarter_month_end_before_release": "2025-06-30",
+      "days_after_quarter_month_end": 23,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-25-000087",
+      "filed_date": "2025-10-29",
+      "report_date": "2025-10-29",
+      "accepted_at_utc": "2025-10-29T20:01:48Z",
+      "accepted_at_et": "2025-10-29T16:01:48-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000087/0001652044-25-000087-index.htm",
+      "primary_document": "goog-20251029.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2025-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-25-000091",
+        "filed_date": "2025-10-30",
+        "accepted_at_et": "2025-10-29T21:55:01-04:00"
+      },
+      "quarter_month_end_before_release": "2025-09-30",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-26-000012",
+      "filed_date": "2026-02-04",
+      "report_date": "2026-02-04",
+      "accepted_at_utc": "2026-02-04T21:01:37Z",
+      "accepted_at_et": "2026-02-04T16:01:37-05:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/0001652044-26-000012-index.htm",
+      "primary_document": "goog-20260204.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2025,
+      "fiscal_quarter": 4,
+      "fiscal_period_end": "2025-12-31",
+      "periodic_report": {
+        "form": "10-K",
+        "accession": "0001652044-26-000018",
+        "filed_date": "2026-02-05",
+        "accepted_at_et": "2026-02-04T21:56:03-05:00"
+      },
+      "quarter_month_end_before_release": "2025-12-31",
+      "days_after_quarter_month_end": 35,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-26-000043",
+      "filed_date": "2026-04-29",
+      "report_date": "2026-04-29",
+      "accepted_at_utc": "2026-04-29T20:01:35Z",
+      "accepted_at_et": "2026-04-29T16:01:35-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000043/0001652044-26-000043-index.htm",
+      "primary_document": "goog-20260429.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 1,
+      "fiscal_period_end": "2026-03-31",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-26-000048",
+        "filed_date": "2026-04-30",
+        "accepted_at_et": "2026-04-29T21:02:11-04:00"
+      },
+      "quarter_month_end_before_release": "2026-03-31",
+      "days_after_quarter_month_end": 29,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-26-000066",
+      "filed_date": "2026-07-22",
+      "report_date": "2026-07-22",
+      "accepted_at_utc": "2026-07-22T20:01:36Z",
+      "accepted_at_et": "2026-07-22T16:01:36-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000066/0001652044-26-000066-index.htm",
+      "primary_document": "goog-20260722.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "fiscal_period_end": "2026-06-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-26-000071",
+        "filed_date": "2026-07-23",
+        "accepted_at_et": "2026-07-22T21:15:54-04:00"
+      },
+      "quarter_month_end_before_release": "2026-06-30",
+      "days_after_quarter_month_end": 22,
+      "note": null
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "8-K",
+      "accession": "0001652044-26-000080",
+      "filed_date": "2026-10-28",
+      "report_date": "2026-10-28",
+      "accepted_at_utc": "2026-10-28T20:01:33Z",
+      "accepted_at_et": "2026-10-28T16:01:33-04:00",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "index_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/0001652044-26-000080-index.htm",
+      "primary_document": "goog-20261028.htm",
+      "is_regular_release": true,
+      "fiscal_year": 2026,
+      "fiscal_quarter": 3,
+      "fiscal_period_end": "2026-09-30",
+      "periodic_report": {
+        "form": "10-Q",
+        "accession": "0001652044-26-000084",
+        "filed_date": "2026-10-29",
+        "accepted_at_et": "2026-10-28T20:29:06-04:00"
+      },
+      "quarter_month_end_before_release": "2026-09-30",
+      "days_after_quarter_month_end": 28,
+      "note": null
+    }
+  ]
+}

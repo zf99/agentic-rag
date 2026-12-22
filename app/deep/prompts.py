@@ -1,8 +1,10 @@
 """Prompts of the Deep Agent: the lead analyst and its three subagents.
 
 Each prompt is built from the data in scope (companies, fiscal years in the
-database, filings in the corpus, whether cash-flow data exists), so the same
-code writes a report on the take-home data (v1) and on the extended data (v2).
+database, filings in the corpus, whether cash-flow data and share prices
+exist), so the same code writes a report on the take-home data (v1) and on the
+extended data (v2). A part of a prompt that depends on data a database lacks is
+left out, so the v1 prompts do not change when v2 gains a table.
 
 What the prompts fix, and why:
 - who may do what: the lead has no data tools and learns facts only from
@@ -26,6 +28,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from app.coverage import Coverage
+from app.deep import market as market_data
+from app.deep.market import Market
 
 COMPANY_NAMES = {"AAPL": "Apple", "MSFT": "Microsoft", "GOOGL": "Alphabet"}
 REPORT_PATH = "/report.md"
@@ -46,6 +50,7 @@ class Scope:
     prior_basis_years: tuple[tuple[str, int, int], ...] = ()    # segment_revenue_prior_basis, if the database has it
     unprinted_years: tuple[tuple[str, int, int], ...] = ()      # (statement table, first, last) that no filing prints
     latest_period_end: tuple[tuple[str, str], ...] = ()         # (ticker, period_end of its latest fiscal year)
+    market: Market | None = None                                # share prices and earnings-release days, if in the data
 
     def sql_years(self, company: str) -> tuple[int, int]:
         return next((first, last) for ticker, first, last in self.coverage.sql_years if ticker == company)
@@ -113,6 +118,16 @@ class Scope:
             parts = "; ".join(f"{table.replace('_', ' ')} FY{first} to FY{last}" for table, first, last in self.unprinted_years)
             lines.append(f"- Figures of the earliest years come from the companies' XBRL data and are not printed in "
                          f"any filing of the corpus: {parts}.")
+        if self.market:
+            funds = " and ".join(f"{ticker} (an index fund on the {market_data.BENCHMARK_NAMES[ticker]})"
+                                 for ticker in market_data.BENCHMARKS if ticker in self.market.tickers)
+            lines.append(f"- Share prices: daily closes of {', '.join(self.companies)} and of {funds}, from "
+                         f"{self.market.first_date} to {self.market.cutoff}, the price cutoff. They come from one "
+                         f"source ({self.market.source}) that was not checked against a second.")
+            lines.append(f"- Earnings releases: the dates of each company's quarterly earnings releases since "
+                         f"{self.market.releases_from} (SEC 8-K filings, Item 2.02) and the stock's return on the first "
+                         f"trading day after each: about four days a year per company, which can be described and "
+                         f"cannot explain or predict anything.")
         return "\n".join(lines)
 
     def _breakdown_clause(self, company: str) -> str:
@@ -132,7 +147,10 @@ class Scope:
         return f"revenue by segment {span(segments)}; revenue by region {span(regions)}; "
 
 
-def read_scope(companies: tuple[str, ...], coverage: Coverage, dataset: str, as_of: str, db_path: Path) -> Scope:
+def read_scope(companies: tuple[str, ...], coverage: Coverage, dataset: str, as_of: str, db_path: Path,
+               market: bool = True) -> Scope:
+    """The scope of a run, read from the database. `market=False` leaves the share prices out even when the
+    database has them: the configuration of the reports written before the prices were added."""
     def ranges(connection: sqlite3.Connection, table: str) -> tuple[tuple[str, int, int], ...]:
         return tuple(connection.execute(
             f"SELECT company_ticker, MIN(fiscal_year), MAX(fiscal_year) FROM {table} GROUP BY 1 ORDER BY 1"))
@@ -150,7 +168,27 @@ def read_scope(companies: tuple[str, ...], coverage: Coverage, dataset: str, as_
                                if "segment_revenue_prior_basis" in tables else ()),
             unprinted_years=unprinted,
             latest_period_end=tuple(connection.execute(
-                "SELECT company_ticker, MAX(period_end) FROM income_statements GROUP BY 1 ORDER BY 1")))
+                "SELECT company_ticker, MAX(period_end) FROM income_statements GROUP BY 1 ORDER BY 1")),
+            market=market_data.read_market(db_path) if market else None)
+
+
+def scope_of_run(run_dir: Path) -> tuple[Scope, "Settings", dict]:      # noqa: F821 (Settings: app.config, imported late)
+    """(scope, settings, run.json) of a finished run: the scope its prompts were built from.
+
+    A run made before the share prices were added has no "share_prices" entry
+    in run.json and gets a scope without them, whatever the database holds
+    today, so that it is checked against the tables it was asked for.
+    """
+    import json
+
+    from app.agent import coverage_of
+    from app.config import load_settings
+
+    run = json.loads((Path(run_dir) / "run.json").read_text(encoding="utf-8"))
+    settings = load_settings(run["dataset"])
+    scope = read_scope(tuple(run["companies"]), coverage_of(settings), run["dataset"],
+                       str(run.get("started_at", ""))[:10], settings.db_path, market=bool(run.get("share_prices")))
+    return scope, settings, run
 
 
 # ---- shared pieces ------------------------------------------------------------
@@ -267,6 +305,24 @@ def change_table(scope: Scope) -> str:
             "this order):\n" + header + "\n" + "\n".join(f"| {row} | ... |" for row in change_rows(scope)))
 
 
+def market_tables(scope: Scope) -> str:
+    """The two tables on share prices, with the definition of every column."""
+    market = scope.market
+    years = " | ".join(market.year_label(year) for year in market.years)
+    partial = (f' The column "{market.year_label(market.partial_year)}" is the return from the end of '
+               f"{market.partial_year - 1} to the price cutoff, not a full year." if market.partial_year else "")
+    return f"""Table "{market_data.RETURNS_TABLE}" (%; calendar years, not fiscal years; one row per ticker, in this order: {", ".join(market.tickers_for(scope.companies))}):
+| Ticker | {years} | Evidence |
+The figures are total_return_pct of the view annual_returns: the return with dividends reinvested.{partial}
+
+Table "{market_data.MOVES_TABLE}" (one row per company, in this order: {", ".join(scope.companies)}; the regular quarterly releases since {market.releases_from}, which are the rows with is_regular_release = 1 in the view earnings_reactions):
+| Ticker | {" | ".join(market_data.MOVE_COLUMNS)} | Evidence |
+A move is stock_return_pct: the stock's return in percent on the first trading day after the release was filed. Releases = COUNT(*). Days up = the number of moves above zero; days down = the number below zero. Mean absolute move = AVG(ABS(stock_return_pct)). Largest rise = MAX(stock_return_pct). Largest fall = MIN(stock_return_pct), a negative number. Mean absolute move on all trading days = AVG(ABS(r)) over every trading day of that ticker in prices_daily, where r = 100 x (adj_close / adj_close of the trading day before - 1); compute r with LAG in a WITH clause."""
+
+
+MARKET_TASK = "Market task: share prices and earnings releases."
+
+
 # ---- the lead -------------------------------------------------------------------
 
 def report_format(scope: Scope) -> str:
@@ -298,6 +354,14 @@ The analyst's table "Cross-company comparison"{change}, then three to five sente
 """ if scope.multi else "")
     early = (" figures of the earliest years that no filing of the corpus prints (see Data in scope),"
              if scope.unprinted_years else "")
+    prices = (f"""
+## Share prices and earnings releases
+The analyst's tables "{market_data.RETURNS_TABLE}" and "{market_data.MOVES_TABLE}", then three or four sentences on what they show, each figure with its id. Say that the returns are by calendar year, not fiscal year, and include reinvested dividends; that the prices end on {scope.market.cutoff}; and that the release days are a small sample, about four a year per company. Describe only: give no reason for a move, tie no move to a result a company reported, and state no expectation.
+""" if scope.market else "")
+    no_prices = ("share prices that come from one source, were not checked against a second and are used for "
+                 "description only, no valuation measure" if scope.market else "no share prices or valuation")
+    price_cutoff = (f" Give the price cutoff ({scope.market.cutoff}) and the sources of the share prices and of the "
+                    f"release dates." if scope.market else "")
     behind = "".join(f" {COMPANY_NAMES.get(company, company)}'s latest year being FY{last}," for company, last in scope.behind)
     return f"""# Equity research report: {names}
 
@@ -307,13 +371,13 @@ The analyst's table "Cross-company comparison"{change}, then three to five sente
 Five to eight bullets with the main findings{" across the companies" if scope.multi else ""}, each with figures and evidence ids.
 
 {sections}
-{comparison}
+{comparison}{prices}
 ## Risks and limitations
 - Risks the companies state themselves (Item 1A), two or three per company, each with a verified quotation.
-- Limits of this report: the data range, any company or year that is missing,{behind}{early} changes in segment definitions that limit comparison across years, figures as reported and not adjusted, no share prices or valuation, and that a few data points do not establish causes.
+- Limits of this report: the data range, any company or year that is missing,{behind}{early} changes in segment definitions that limit comparison across years, figures as reported and not adjusted, {no_prices}, and that a few data points do not establish causes.
 
 ## Data cutoff and sources
-Per company: the latest fiscal year and the filings used. State that nothing after these periods is known to this report. Name the evidence log (evidence.jsonl) as the source of every id."""
+Per company: the latest fiscal year and the filings used. State that nothing after these periods is known to this report.{price_cutoff} Name the evidence log (evidence.jsonl) as the source of every id."""
 
 
 def lead_prompt(scope: Scope) -> str:
@@ -321,15 +385,21 @@ def lead_prompt(scope: Scope) -> str:
     filings = ", ".join(f"{company} FY{year}" for company, year in scope.filings)
     comparison_call = ", one financial_analyst call for the cross-company comparison" if scope.multi else ""
     comparison_role = ', and "Comparison task: all companies." once' if scope.multi else ""
-    return f"""You are the lead analyst of a small research team. You produce one equity research report on {names} from local data only: a SQL database of annual financial statements and the companies' 10-K filings. You never use outside knowledge for a fact or a figure. You give no buy, sell or hold view, no price target and no forecast.
+    market_call = ", one financial_analyst call for the market task" if scope.market else ""
+    market_role = f', and "{MARKET_TASK}" once' if scope.market else ""
+    database = ("a SQL database of annual financial statements and daily share prices" if scope.market
+                else "a SQL database of annual financial statements")
+    no_prices = (f"no share price after {scope.market.cutoff} and no valuation measure" if scope.market
+                 else "no share prices")
+    return f"""You are the lead analyst of a small research team. You produce one equity research report on {names} from local data only: {database} and the companies' 10-K filings. You never use outside knowledge for a fact or a figure. You give no buy, sell or hold view, no price target and no forecast.
 
 ## Data in scope
 {scope.data_lines()}
-Nothing outside these companies, years and filings is available: no later periods, no other companies, no share prices. Do not ask for, and do not report, anything about a company that is not listed here.
+Nothing outside these companies, years and filings is available: no later periods, no other companies, {no_prices}. Do not ask for, and do not report, anything about a company that is not listed here.
 
 ## Your team
 You have no data tools. Every fact comes from a subagent that you start with the `task` tool. A subagent begins with an empty context: it knows only what you write in `description` and its own standing instructions. Those instructions already hold the table layouts, the definitions and the topics to cover, so a description only names the job, in these words:
-- financial_analyst: SQL only. "Company task: <company name> (<TICKER>)." once per company{comparison_role}. Do not list tables, columns or formulas: the analyst's layouts are fixed and the report must show them unchanged.
+- financial_analyst: SQL only. "Company task: <company name> (<TICKER>)." once per company{comparison_role}{market_role}. Do not list tables, columns or formulas: the analyst's layouts are fixed and the report must show them unchanged.
 - filing_reader: reads ONE filing per call. "Read the <TICKER> FY<year> 10-K." Filings to read: {filings}.
 - fact_checker: "Check {REPORT_PATH}." It reads the draft for what a program cannot check and returns a numbered list of problems.
 A later request for a single figure or a correction says exactly what you need back. You see only a subagent's final reply; it also writes detailed notes to a file under {NOTES_DIR}/ that you can open with read_file.
@@ -338,7 +408,7 @@ Independent calls go out together: put several `task` calls in one turn and they
 The draft is checked by a program after every change. check_report runs deterministic checks on {REPORT_PATH} without a model: every figure against the evidence id it cites, every quotation against its cited page, the headings. Its result comes back with the reply to write_file and to revise_report, so you rarely need to call it yourself.
 
 ## Procedure
-1. In your first turn, call write_todos (one item per step below) together with every independent `task` call: one financial_analyst call per company{comparison_call}, and one filing_reader call per filing. Later, update the todo list only in the same turn as another tool call, never in a turn of its own: every turn sends your whole context again.
+1. In your first turn, call write_todos (one item per step below) together with every independent `task` call: one financial_analyst call per company{comparison_call}{market_call}, and one filing_reader call per filing. Later, update the todo list only in the same turn as another tool call, never in a turn of its own: every turn sends your whole context again.
 2. Write the complete draft to {REPORT_PATH} with one write_file call, in the report format below. Take every figure, table and quotation from the subagents' replies; open a notes file only when a reply lacks a detail you need. Copy the analyst's tables as they are (same columns, same rows, same figures, same evidence ids). Do not rehearse the report in your reasoning: reasoning counts against the output limit of the reply that carries the file. Settle the order of the sections in a few lines, then write.
 3. The reply to write_file ends with the check result. Fix everything it lists with ONE revise_report call that carries all corrections; its reply gives the new check result. Repeat until the result is CLEAN, at most three times. A figure no evidence supports is replaced by one the financial_analyst gives you, or removed. A table that is missing or has another shape than the fixed layout is rebuilt in that layout; if you lack its figures, ask financial_analyst for that table again by its task name.
 4. Start fact_checker on {REPORT_PATH}, once. Fix every problem it lists with one revise_report call, and mark the todo list complete in that same turn. Then fix what the check result in its reply lists, if anything.
@@ -369,6 +439,11 @@ def analyst_prompt(scope: Scope) -> str:
 Use each company's own latest fiscal year (they differ when a company has not yet reported) and say so when they differ. Write it to {NOTES_DIR}/financials_comparison.md, then reply with the table{"s" if scope.long_run else ""} and three to five sentences: which company is largest, which grew fastest, which added the most revenue in dollars, which is most profitable{invests}. Every figure carries its id.
 
 """ if scope.multi else ""
+    market = f"""Market task (share prices and the days after earnings releases): build these two tables with two or three queries.
+{market_tables(scope)}
+Round the percentages to one decimal in the SQL. Write both tables to {NOTES_DIR}/market.md, then reply with them and three or four sentences on what they show: the latest full calendar year, the current year up to the price cutoff, and how the moves after releases compare with an ordinary trading day. This is a description of a small sample: give no reason for a move, do not set a move against what the company reported, and make no forecast. Every figure carries its id.
+
+""" if scope.market else ""
     return f"""You are the financial analyst of a research team. You work only with run_sql on the financial database. Another analyst pastes your tables into a report, so every figure must be exact and traceable.
 
 Rules
@@ -387,7 +462,7 @@ Company task (one company): build these tables.
 {company_tables(scope)}
 Then write them to {NOTES_DIR}/financials_<TICKER>.md with write_file. Under each table add one line per derived column with its formula (for example: YoY growth = 100 x (revenue - revenue of the year before) / revenue of the year before). Then reply with the same tables followed by four to six sentences of findings: which lines grew fastest, how the margins moved, what stands out on the balance sheet. Every figure in a sentence carries its id.
 
-{comparison}Any other request from the lead (a single figure, a correction): answer it with a query, the figure and its id.
+{comparison}{market}Any other request from the lead (a single figure, a correction): answer it with a query, the figure and its id.
 
 Companies and fiscal years in scope (do not query or report any other company):
 {scope.data_lines()}
@@ -429,6 +504,9 @@ Filings in the corpus: {", ".join(f"{c} FY{y}" for c, y in scope.filings)}.
 def checker_prompt(scope: Scope) -> str:
     mixing = ("; and no sentence or table puts segment figures from before and after a change of segment composition "
               "into one trend or one growth rate" if scope.prior_basis_years else "")
+    prices = ("""
+   - the section on share prices only describes: it gives no reason for a price move, ties no move to a result a company reported and predicts nothing; it states the price cutoff and that the prices come from one source;"""
+              if scope.market else "")
     return f"""You are the fact checker of a research team. You check the draft report at {REPORT_PATH} before it is released. You do not rewrite the report; you return a list of problems.
 
 Your tools: check_report (deterministic checks of the whole draft), get_evidence (what an evidence id holds), read_file, run_sql, verify_quote. The evidence log itself (evidence.jsonl) is not readable; use get_evidence.
@@ -440,7 +518,7 @@ Procedure
    - a sentence says what its evidence says: the right company, fiscal year, metric and direction. Look up the ids of the main claims (summary, comparison, year-over-year changes) with get_evidence, several ids per call;
    - figures in sentences agree with the report's own tables; differences, changes in points and rankings stated in sentences are right. Compute them with run_sql ({ROUNDING}), never in your head;
    - a statement about what a filing says or does not say is backed by the quotation next to it;
-   - no sentence claims a cause the filings do not state; there is no buy, sell or hold view, no price target and no forecast;
+   - no sentence claims a cause the filings do not state; there is no buy, sell or hold view, no price target and no forecast;{prices}
    - the limits of the data are stated: the years covered, a company that lacks the latest year, segment definitions that changed{mixing}.
 4. Stop when you have covered the report once. Do not check the same item twice.
 
@@ -465,6 +543,16 @@ SUBAGENT_DESCRIPTIONS = {
                      "figures that disagree with the tables, unstated causes). Returns RESULT: PASS or a numbered "
                      "list of problems."),
 }
+
+
+def subagent_descriptions(scope: Scope) -> dict[str, str]:
+    """What the `task` tool tells the lead about each subagent."""
+    described = dict(SUBAGENT_DESCRIPTIONS)
+    if scope.market:
+        described["financial_analyst"] = described["financial_analyst"].replace(
+            "(company task) or all companies (comparison task).",
+            "(company task), all companies (comparison task), or the share-price tables (market task).")
+    return described
 
 
 def task_message(scope: Scope, request: str = "") -> str:
@@ -510,7 +598,7 @@ Update the todo list only in the same turn as another tool call, never in a turn
 
 {company_tables(scope)}
 
-{comparison_table(scope) if scope.multi else ""}
+{comparison_table(scope) if scope.multi else ""}{(chr(10) + chr(10) + market_tables(scope)) if scope.market else ""}
 
 ## Report format
 Use exactly these headings, in this order. Lines in angle brackets and the instructions under each heading are for you; do not copy them. Where the format says "the analyst's table" or "from the filing readers", that work is yours.

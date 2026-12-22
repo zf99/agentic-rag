@@ -56,10 +56,10 @@ def evaluate(run_dir: Path, judge: bool, rejudge: bool) -> dict:
                                             scope)["summary"]
     cells = truth.check_run(run_dir)["summary"]
     gold = facts.check_run(run_dir)["summary"]
-    verdict = load(run_dir / "rubric.json")
+    verdict = load(rubric.verdict_file(run_dir))       # the current version of the rubric; earlier verdicts are kept
     if judge and (rejudge or not verdict):
         verdict = rubric.judge_report(report, scope, rubric.openai_create(), request=run.get("request") or "")
-        (run_dir / "rubric.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        rubric.verdict_file(run_dir).write_text(json.dumps(verdict, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     total = usage.get("total", {})
     source = run.get("continued_from") or {}              # a run that went on from another: the report cost both parts
     peak = run.get("peak_hours_at_start")

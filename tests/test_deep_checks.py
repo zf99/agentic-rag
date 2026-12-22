@@ -211,6 +211,21 @@ def test_a_one_company_report_needs_no_comparison_section(settings):
     assert "## Cross-company comparison" not in prompts.lead_prompt(one) and "## Cross-company comparison" in prompts.lead_prompt(three)
 
 
+def test_a_report_on_data_with_share_prices_needs_their_section(settings):
+    from app.config import load_settings
+    v2 = load_settings("v2")
+    if not v2.db_path.exists():
+        pytest.skip("the v2 database has not been built")
+    priced = prompts.read_scope(("AAPL",), coverage_of(v2), "v2", "2026-12-22", v2.db_path)
+    earlier = prompts.read_scope(("AAPL",), coverage_of(v2), "v2", "2026-12-22", v2.db_path, market=False)
+    name = checks.PRICES_SECTION
+    assert name in checks.check_structure("## Summary", priced)["missing_sections"]
+    assert name not in checks.check_structure(f"## Summary\n## {name}\n", priced)["missing_sections"]
+    assert name not in checks.check_structure("## Summary", earlier)["missing_sections"]       # reports from before the prices
+    one = prompts.read_scope(("AAPL",), coverage_of(settings), "v1", "2026-12-22", settings.db_path)
+    assert name not in checks.check_structure("## Summary", one)["missing_sections"]
+
+
 # ---- quotations ------------------------------------------------------------------
 
 def test_quote_statuses(index):

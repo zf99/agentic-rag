@@ -12,9 +12,9 @@ from app.deep import prompts, truth
 V2_DB = Path(__file__).resolve().parents[1] / "data" / "v2" / "financials.db"
 
 
-def scope_of(dataset: str, companies=("AAPL", "MSFT", "GOOGL")):
+def scope_of(dataset: str, companies=("AAPL", "MSFT", "GOOGL"), market=True):
     settings = load_settings(dataset)
-    return prompts.read_scope(companies, coverage_of(settings), dataset, "2026-12-22", settings.db_path), settings
+    return prompts.read_scope(companies, coverage_of(settings), dataset, "2026-12-22", settings.db_path, market=market), settings
 
 
 def render(cells, scope, change=None) -> str:
@@ -33,13 +33,16 @@ def render(cells, scope, change=None) -> str:
         text = change.get((cell.company, cell.table, cell.row, cell.column), text)
         tables.setdefault((cell.company, cell.table), {}).setdefault(cell.row, {})[cell.column] = text
     out = []
-    for company in list(scope.companies) + [""]:
-        out.append(f"## {scope.company_label(company)}" if company else "## Cross-company comparison")
+    priced = ["prices"] if any(table in truth.MARKET_TABLES for _, table in tables) else []
+    for company in list(scope.companies) + [""] + priced:
+        out.append(f"## {scope.company_label(company)}" if company not in ("", "prices") else
+                   "## Cross-company comparison" if not company else "## Share prices and earnings releases")
         for (owner, table), rows in tables.items():
-            if owner != company:
+            if (owner or ("prices" if table in truth.MARKET_TABLES else "")) != company:
                 continue
             columns = list(next(iter(rows.values())))
-            first = ("Metric" if not company else "Fiscal year" if next(iter(rows)).startswith("fy") else
+            first = ("Ticker" if company == "prices" else "Metric" if not company else
+                     "Fiscal year" if next(iter(rows)).startswith("fy") else
                      "Region" if "region" in table.lower() else "Segment")
             out += ["", f'Table "{table}"', "", "| " + " | ".join([first] + columns + ["Evidence"]) + " |",
                     "|" + "---|" * (len(columns) + 2)]
@@ -117,3 +120,44 @@ def test_v2_adds_cash_flow_history_and_the_two_microsoft_segment_tables():
     assert by["", "Cross-company comparison", "latest fiscal year", "googl"] == (2025,)
     result = truth.compare(render(cells, scope), scope, settings.db_path)
     assert result["summary"]["correct"] == result["summary"]["expected"] == len(cells)
+
+
+@pytest.mark.skipif(not V2_DB.exists(), reason="the v2 database has not been built")
+def test_v2_share_price_tables_are_recomputed_from_the_price_rows():
+    scope, settings = scope_of("v2")
+    cells = truth.expected_cells(scope, settings.db_path)
+    by = {(c.table, c.row, c.column): c.accepted[0] for c in cells if c.table in truth.MARKET_TABLES}
+    returns, moves = truth.MARKET_TABLES
+    assert len(by) == 5 * 8 + 3 * 7                                        # five tickers x eight years; three companies x seven columns
+    assert round(by[returns, "aapl", "2019"], 2) == 88.96 and round(by[returns, "spy", "2022"], 2) == -18.18
+    assert round(by[returns, "msft", "2026 to 2026-12-21"], 2) == -4.35      # the year the data end in, up to the cutoff
+    assert by[moves, "googl", "releases"] == 32 and by[moves, "googl", "days up"] + by[moves, "googl", "days down"] == 32
+    assert round(by[moves, "msft", "largest rise (%)"], 2) == 15.51 and round(by[moves, "googl", "largest fall (%)"], 2) == -12.64
+    assert by[moves, "aapl", "mean absolute move (%)"] > 2 * by[moves, "aapl", "mean absolute move on all trading days (%)"]
+
+    report = render(cells, scope)
+    assert truth.compare(report, scope, settings.db_path)["summary"]["missing"] == 0
+    assert truth.layout_problems(report, scope, settings.db_path) == []
+    before, heading, prices = report.partition("## Share prices and earnings releases")
+    named = before + heading + prices.replace("| aapl |", "| Apple (AAPL) |").replace("| spy |", "| SPY (S&P 500) |")   # as a writer names rows
+    assert truth.compare(named, scope, settings.db_path)["summary"]["correct"] == len(cells)
+    changed = before + heading + prices.replace(f"| {by[returns, 'aapl', '2019']:.1f} |", "| 98.0 |", 1)
+    wrong = truth.compare(changed, scope, settings.db_path)
+    assert wrong["summary"]["wrong"] == 1 and wrong["wrong"][0]["table"] == returns and wrong["wrong"][0]["column"] == "2019"
+
+
+@pytest.mark.skipif(not V2_DB.exists(), reason="the v2 database has not been built")
+def test_a_report_without_the_share_price_tables_is_told_their_shape_and_never_a_value():
+    scope, settings = scope_of("v2")
+    cells = [c for c in truth.expected_cells(scope, settings.db_path) if c.table not in truth.MARKET_TABLES]
+    problems = truth.layout_problems(render(cells, scope), scope, settings.db_path)
+    assert [p["table"] for p in problems] == list(truth.MARKET_TABLES)
+    assert problems[0]["expected"].startswith("| Ticker | 2019 | 2020 |") and "2026 to 2026-12-21 | Evidence |" in problems[0]["expected"]
+    assert "(rows: AAPL; MSFT; GOOGL; SPY; QQQ)" in problems[0]["expected"]
+    assert "| Ticker | Releases | Days up | Days down | Mean absolute move (%) |" in problems[1]["expected"]
+    assert not any(character.isdigit() for character in problems[1]["expected"])           # a shape, no figures
+
+    earlier, _ = scope_of("v2", market=False)                              # the reports written before the prices were added
+    assert earlier.market is None
+    assert truth.layout_problems(render(cells, earlier), earlier, settings.db_path) == []
+    assert len(truth.expected_cells(earlier, settings.db_path)) == len(cells) == 870

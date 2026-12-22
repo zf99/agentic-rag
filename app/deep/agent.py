@@ -132,10 +132,11 @@ def build_agent(settings: Settings, scope: prompts.Scope, run: RunState, evidenc
     subagent_prompts = {"financial_analyst": prompts.analyst_prompt(scope),
                         "filing_reader": prompts.reader_prompt(scope),
                         "fact_checker": prompts.checker_prompt(scope)}
+    descriptions = prompts.subagent_descriptions(scope)
     subagents = []
     for name, tool_names in SUBAGENT_TOOLS.items():
         spec: dict[str, Any] = {
-            "name": name, "description": prompts.SUBAGENT_DESCRIPTIONS[name], "model": chat,
+            "name": name, "description": descriptions[name], "model": chat,
             "system_prompt": subagent_prompts[name], "tools": [tools[t] for t in tool_names],
             "middleware": [files(name), SearchWindowMiddleware(), meter], "permissions": SUBAGENT_PERMISSIONS,
         }

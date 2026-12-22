@@ -25,7 +25,7 @@ except ImportError:                   # pragma: no cover
 
 from app import agent, budget
 from app.agent import ModelTurn, ToolRequest
-from app.coverage import Coverage
+from app.coverage import V1, Coverage
 from app.tools import pdf_tool
 
 DB_PATH = Path(__file__).resolve().parents[1] / "data" / "financials.db"
@@ -122,6 +122,16 @@ def test_system_prompt_states_the_bounds_of_another_dataset():
         assert must in prompt, must
     assert "2023-2025" not in prompt and "{" not in prompt
     assert agent.build_system_prompt() == agent.SYSTEM_PROMPT
+
+
+def test_system_prompt_names_the_price_range_only_for_a_dataset_that_has_prices():
+    from dataclasses import replace
+    priced = replace(V1, prices=("2018-12-31", "2026-12-21", ("AAPL", "MSFT", "GOOGL", "QQQ", "SPY")))
+    prompt = agent.build_system_prompt(priced)
+    assert "daily closing share prices of AAPL, MSFT, GOOGL, QQQ, SPY (SPY and QQQ are index funds) from 2018-12-31 to 2026-12-21" in prompt
+    assert "No price after 2026-12-21 exists in the data." in prompt
+    assert prompt.replace(priced.prices_sentence(), "") == agent.SYSTEM_PROMPT          # nothing else changes
+    assert "share price" not in agent.SYSTEM_PROMPT and V1.prices is None and V1.prices_sentence() == ""
 
 
 # ---- executors ---------------------------------------------------------------

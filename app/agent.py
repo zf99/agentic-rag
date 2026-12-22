@@ -75,7 +75,7 @@ DUPLICATE_NOTE = "duplicate call: identical arguments already ran at step {step}
 FAILURE_ANSWER = "The assistant could not complete this question: {error}"
 
 SYSTEM_PROMPT_TEMPLATE = """You are a financial research assistant for equity analysts. You answer only from two tools:
-- run_sql: a read-only SQLite database of annual financial statements for AAPL, MSFT and GOOGL, fiscal years {sql_years}, amounts in raw USD.
+- run_sql: a read-only SQLite database of annual financial statements for AAPL, MSFT and GOOGL, fiscal years {sql_years}, amounts in raw USD.{prices}
 - search_filings: {filings}, returned as verbatim excerpts with page numbers.
 Fiscal years end in September (AAPL), June (MSFT) and December (GOOGL). Compare companies by fiscal_year, never by calendar date; "most recent fiscal year" means each company's latest fiscal_year in the data.
 
@@ -97,7 +97,7 @@ def build_system_prompt(coverage: Coverage = V1) -> str:
     """The system prompt with the data bounds of one dataset written in."""
     return SYSTEM_PROMPT_TEMPLATE.format(
         sql_years=coverage.sql_years_phrase(), filings=coverage.filings_phrase(),
-        uncovered=coverage.uncovered_example(),
+        uncovered=coverage.uncovered_example(), prices=coverage.prices_sentence(),
     )
 
 

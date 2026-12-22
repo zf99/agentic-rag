@@ -138,14 +138,9 @@ def check_facts(report: str, scope: Scope, facts_file: Path = FACTS_FILE) -> dic
 
 
 def check_run(run_dir: Path) -> dict[str, Any]:
-    from app.agent import coverage_of
-    from app.config import load_settings
     from app.deep import prompts
 
-    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    settings = load_settings(run["dataset"])
-    scope = prompts.read_scope(tuple(run["companies"]), coverage_of(settings), run["dataset"],
-                               str(run.get("started_at", ""))[:10], settings.db_path)
+    scope, _, _ = prompts.scope_of_run(run_dir)
     result = check_facts((run_dir / "report.md").read_text(encoding="utf-8"), scope)
     (run_dir / "facts.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return result

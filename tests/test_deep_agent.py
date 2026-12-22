@@ -476,12 +476,12 @@ V2_DB = Path(__file__).resolve().parents[1] / "data" / "v2" / "financials.db"
 needs_v2 = pytest.mark.skipif(not V2_DB.exists(), reason="the v2 database has not been built")
 
 
-def v2_scope(companies=("AAPL", "MSFT", "GOOGL")):
+def v2_scope(companies=("AAPL", "MSFT", "GOOGL"), market=True):
     from app.config import load_settings
     from app.coverage import read_coverage
 
     v2 = load_settings("v2")
-    return prompts.read_scope(companies, read_coverage(v2.db_path, v2.pdf_dir), "v2", "2026-12-22", v2.db_path)
+    return prompts.read_scope(companies, read_coverage(v2.db_path, v2.pdf_dir), "v2", "2026-12-22", v2.db_path, market=market)
 
 
 @needs_v2
@@ -516,6 +516,63 @@ def test_v1_prompts_have_none_of_the_v2_tables(settings):
                    "fiscal year behind", "XBRL"):
         assert phrase not in text
     assert not scope.history and not scope.long_run and scope.behind == []
+
+
+def prompt_hash(scope, mode="isolated"):
+    from app.deep import report
+    return report.code_version(scope, mode)["prompt_sha256"]
+
+
+def test_the_prompts_of_the_configurations_already_measured_have_not_changed(settings):
+    """The runs in eval/ are repetitions of these prompts: a change here would make new runs another configuration."""
+    v1 = prompts.read_scope(("AAPL", "MSFT", "GOOGL"), coverage_of(settings), "v1", "2026-12-22", settings.db_path)
+    assert v1.market is None
+    assert (prompt_hash(v1), prompt_hash(v1, "fork"), prompt_hash(v1, "single")) == (
+        "01c82f268a0a2e73", "01c82f268a0a2e73", "839ac50fe0d103f6")
+    if V2_DB.exists():
+        earlier = v2_scope(market=False)                    # v2 as it was before the share prices were added
+        assert (prompt_hash(earlier), prompt_hash(earlier, "single")) == ("6745ef67376928dc", "c609a96f9dc3469c")
+        assert prompt_hash(v2_scope()) != prompt_hash(earlier)
+
+
+@needs_v2
+def test_v2_prompts_ask_for_the_share_price_tables_as_description_only():
+    scope = v2_scope()
+    assert scope.market.cutoff == "2026-12-21" and scope.market.partial_year == 2026
+    lead, analyst, checker = prompts.lead_prompt(scope), prompts.analyst_prompt(scope), prompts.checker_prompt(scope)
+    lines = scope.data_lines()
+    assert "from 2018-12-31 to 2026-12-21, the price cutoff" in lines and "not checked against a second" in lines
+    assert "cannot explain or predict anything" in lines
+    assert f'"{prompts.MARKET_TASK}" once' in lead and "one financial_analyst call for the market task" in lead
+    assert "no share price after 2026-12-21 and no valuation measure" in lead and "no share prices." not in lead
+    section = lead[lead.index("## Share prices and earnings releases"):lead.index("## Risks and limitations")]
+    assert "give no reason for a move, tie no move to a result a company reported, and state no expectation" in section
+    assert lead.index("## Cross-company comparison") < lead.index("## Share prices and earnings releases")
+    assert "Give the price cutoff (2026-12-21)" in lead
+    for text in (analyst, prompts.single_prompt(scope)):
+        assert "| Ticker | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 2026-12-21 | Evidence |" in text
+        assert "| Ticker | Releases | Days up | Days down | Mean absolute move (%) | Largest rise (%) | Largest fall (%) | " \
+               "Mean absolute move on all trading days (%) | Evidence |" in text
+        assert "in this order: AAPL, MSFT, GOOGL, SPY, QQQ" in text and "is_regular_release = 1" in text
+    assert "give no reason for a move" in analyst and "/notes/market.md" in analyst
+    assert "the section on share prices only describes" in checker
+    assert "share-price tables (market task)" in prompts.subagent_descriptions(scope)["financial_analyst"]
+
+    one = v2_scope(("MSFT",))                                # one company: its row and the two index funds
+    assert "in this order: MSFT, SPY, QQQ" in prompts.analyst_prompt(one) and "Cross-company comparison" not in prompts.lead_prompt(one)
+
+
+@needs_v2
+def test_without_prices_the_v2_prompts_say_nothing_about_them(settings):
+    earlier = v2_scope(market=False)
+    v1 = prompts.read_scope(("AAPL", "MSFT", "GOOGL"), coverage_of(settings), "v1", "2026-12-22", settings.db_path)
+    for scope in (earlier, v1):
+        text = (prompts.lead_prompt(scope) + prompts.analyst_prompt(scope) + prompts.checker_prompt(scope)
+                + prompts.single_prompt(scope))
+        for phrase in ("Market task", "Annual total return", "earnings releases", "price cutoff", "SPY"):
+            assert phrase not in text, phrase
+        assert "no share prices" in prompts.lead_prompt(scope)
+        assert prompts.subagent_descriptions(scope) == prompts.SUBAGENT_DESCRIPTIONS
 
 
 @needs_v2

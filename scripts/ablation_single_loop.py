@@ -107,7 +107,8 @@ def main() -> int:
     coverage = agent.coverage_of(settings)
     companies = tuple(c.strip().upper() for c in args.companies.split(",") if c.strip())
     started_at = datetime.now()
-    scope = prompts.read_scope(companies, coverage, args.data, f"{started_at:%Y-%m-%d}", settings.db_path)
+    # Without share prices: the request below asks for the tables of the reports this ablation is compared with.
+    scope = prompts.read_scope(companies, coverage, args.data, f"{started_at:%Y-%m-%d}", settings.db_path, market=False)
     run_dir = ROOT / "runs" / args.run_id
     if run_dir.exists():
         print(f"{run_dir} exists; choose another --run-id")

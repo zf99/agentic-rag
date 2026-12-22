@@ -101,12 +101,39 @@ def test_the_rubric_has_the_criteria_the_task_names_and_drops_comparison_for_one
     assert "Tesla" in rubric.rubric_text(one, "Also cover Tesla")["out_of_scope"]
 
 
+V2_DB = Path(__file__).resolve().parents[1] / "data" / "v2" / "financials.db"
+
+
+@pytest.mark.skipif(not V2_DB.exists(), reason="the v2 database has not been built")
+def test_a_report_with_share_prices_is_judged_on_its_price_section_and_on_other_limits(v1):
+    scope, _, _ = v1
+    v2 = load_settings("v2")
+    priced = prompts.read_scope(("AAPL", "MSFT", "GOOGL"), coverage_of(v2), "v2", "2026-12-22", v2.db_path)
+    plain = prompts.read_scope(("AAPL", "MSFT", "GOOGL"), coverage_of(v2), "v2", "2026-12-22", v2.db_path, market=False)
+    assert list(rubric.rubric_text(priced))[-1] == "prices" and "prices" not in rubric.rubric_text(plain)
+    assert "gives no reason for a price move" in rubric.rubric_text(priced)["prices"]
+    assert "share prices come from a single source" in rubric.rubric_text(priced)["limitations"]
+    assert "has no share prices or valuation" in rubric.rubric_text(plain)["limitations"] == rubric.rubric_text(scope)["limitations"]
+    assert "arithmetic between reported figures" in rubric.rubric_text(scope)["no_causal"]          # version 2 of the rubric
+    report = "# R\n\n## Summary\n- s\n\n## Share prices and earnings releases\nThe table.\n\n## Risks and limitations\n- one source\n"
+    criterion, damaged = rubric.damaged_copies(report, priced)["reason for a price move added"]
+    assert criterion == "prices" and "because investors welcomed the results" in damaged.split("## Risks and limitations")[0]
+    assert "reason for a price move added" not in rubric.damaged_copies(report, plain)
+
+
+def test_a_later_version_of_the_rubric_keeps_the_verdicts_of_an_earlier_one(tmp_path):
+    assert rubric.RUBRIC_VERSION >= 2
+    assert rubric.verdict_file(tmp_path, 1).name == "rubric.json" and rubric.verdict_file(tmp_path, 2).name == "rubric_r2.json"
+    assert rubric.verdict_file(tmp_path).name == f"rubric_r{rubric.RUBRIC_VERSION}.json"
+
+
 def test_judge_report_counts_failed_criteria_and_asks_again_after_a_malformed_reply(v1):
     scope, _, _ = v1
     replies = iter(["no json here", all_pass(scope, no_advice="fail")])
     create = fake_create(lambda _: next(replies))
     result = rubric.judge_report("report text", scope, create)
     assert result["passed"] == 5 and result["of"] == 6 and result["failed"] == ["no_advice"] and len(create.calls) == 2
+    assert result["rubric_version"] == rubric.RUBRIC_VERSION
     assert "Rubric" in create.calls[0]["messages"][1]["content"] and "report text" in create.calls[0]["messages"][1]["content"]
 
 

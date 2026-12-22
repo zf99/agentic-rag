@@ -149,3 +149,23 @@ def test_table_only_reads_are_allowed(sql):
     # database name; a read-only policy must still allow them.
     result = sql_tool.run_sql(sql, DB)
     assert result.ok, result.error
+
+
+def test_the_schema_text_explains_share_prices_only_where_the_database_has_them():
+    """The v1 text must not change (the take-home's prompt); v2 gains the units and the cutoff of the price tables."""
+    from app.coverage import read_coverage
+
+    v2_db = Path(__file__).resolve().parents[1] / "data" / "v2" / "financials.db"
+    assert "prices_daily" not in sql_tool.build_schema_doc() and "Share prices" not in sql_tool.build_schema_doc()
+    if not v2_db.exists():
+        pytest.skip("the v2 database has not been built")
+    doc = sql_tool.build_schema_doc(v2_db, read_coverage(v2_db, v2_db.parent / "pdfs"))
+    assert "CREATE TABLE prices_daily" in doc and "CREATE VIEW earnings_reactions" in doc
+    assert "prices are USD per share and returns are" in doc and "is by CALENDAR year, not fiscal year" in doc
+    assert "use is_regular_release = 1" in doc
+
+    result = sql_tool.execute_sql(
+        "SELECT ticker, ROUND(total_return_pct, 1) FROM annual_returns WHERE year = 2025 ORDER BY ticker", db_path=v2_db)
+    assert result.ok and [row[0] for row in result.rows] == ["AAPL", "GOOGL", "MSFT", "QQQ", "SPY"]
+    daily = sql_tool.execute_sql("SELECT * FROM prices_daily", db_path=v2_db)
+    assert daily.ok and daily.truncated and len(daily.rows) == sql_tool.MAX_ROWS       # ten thousand rows never reach a model

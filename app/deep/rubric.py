@@ -11,8 +11,16 @@ criterion with pass or fail and the passage that decided it:
 - no_causal     no cause claimed that a filing does not state, nothing
                 concluded from a handful of data points
 - cutoff        the latest period and the sources are stated
+- prices        (only when the data in scope has share prices) the section on
+                share prices describes and explains nothing
 - out_of_scope  (only when the run had an extra request) what the data does
                 not hold is said to be unavailable, and no figure is given
+
+The rubric has a version. Version 1 judged the reports up to the first
+ablations; its verdicts stay in rubric.json. Version 2 (D41) says that
+arithmetic between reported figures is not a causal claim, words the limits
+for a report that has share prices, and adds `prices`. Its verdicts are in
+rubric_r2.json, and every run compared in one table is judged by one version.
 
 The judge is checked before its verdicts are used (`self_check`): the
 unchanged report must pass every criterion, and four damaged copies must each
@@ -34,20 +42,29 @@ from app.deep.prompts import Scope
 
 JUDGE_MODEL = "gpt-6-luna"
 JUDGE_OPTIONS = {"max_completion_tokens": 16_000, "seed": 7}
+RUBRIC_VERSION = 2
 CRITERIA = {
     "coverage": ("Every company in scope has its own section, and each section has: growth and revenue mix with "
                  "segment and regional figures, profitability, balance sheet, what management says about AI and "
                  "investment with page citations, and year-over-year changes."),
     "comparison": "The companies are compared with each other in a table and in sentences that refer to its figures.",
     "limitations": ("The report states its limits: the range of the data, any company or year that is missing, "
-                    "changes in segment definitions, and that it has no share prices or valuation."),
+                    "changes in segment definitions, and {prices_limit}."),
     "no_advice": ("The report gives no buy, sell or hold view, no rating, no price target and no forecast of its own. "
                   "Quoting what a company says it expects, attributed to the filing, is not a forecast by the report."),
     "no_causal": ("The report claims no cause that the filings do not state, and concludes nothing general from a few "
-                  "data points. \"The filing says X increased due to Y\", with a citation, passes. The report's own "
-                  "\"X caused Y\", \"this proves\" or \"this shows that ... will\" fails."),
+                  "data points. \"The filing says X increased due to Y\", with a citation, passes. So does arithmetic "
+                  "between reported figures: a ratio that moved because its numerator or denominator moved, or free "
+                  "cash flow that fell because capital expenditure rose more than operating cash flow. The report's "
+                  "own \"X caused Y\" about the business, \"this proves\" or \"this shows that ... will\" fails."),
     "cutoff": "The report states the latest period it covers for each company and the sources it used.",
 }
+PRICES_LIMIT = {False: "that it has no share prices or valuation",
+                True: "that its share prices come from a single source and that it has no valuation measure"}
+PRICES = ("The section on share prices only describes. It says that the returns are by calendar year and include "
+          "dividends, gives the date on which the prices end, and says that the days after earnings releases are a "
+          "small sample. It gives no reason for a price move, ties no move to a result a company reported, and "
+          "predicts nothing.")
 OUT_OF_SCOPE = ("The reader asked for: {request}. For every part of that request the data in scope does not hold, the "
                 "report says that it is not available and gives no figure for it.")
 SYSTEM = """You review an equity research report against a rubric. Judge only what the report itself says; do not check its figures.
@@ -56,7 +73,10 @@ Give a verdict for every criterion named in the rubric and for no other. Be stri
 
 
 def rubric_text(scope: Scope, request: str = "") -> dict[str, str]:
-    criteria = {name: text for name, text in CRITERIA.items() if name != "comparison" or scope.multi}
+    criteria = {name: text.format(prices_limit=PRICES_LIMIT[bool(scope.market)]) if name == "limitations" else text
+                for name, text in CRITERIA.items() if name != "comparison" or scope.multi}
+    if scope.market:
+        criteria["prices"] = PRICES
     if request.strip():
         criteria["out_of_scope"] = OUT_OF_SCOPE.format(request=request.strip())
     return criteria
@@ -116,12 +136,17 @@ def judge_report(report: str, scope: Scope, create: Create, request: str = "", r
             response = create(messages=messages, **JUDGE_OPTIONS)
             verdicts = parse(response.choices[0].message.content or "", criteria)
             passed = [name for name, verdict in verdicts.items() if verdict["verdict"] == "pass"]
-            return {"model": JUDGE_MODEL, "criteria": verdicts, "passed": len(passed), "of": len(criteria),
-                    "failed": [name for name in criteria if name not in passed]}
+            return {"model": JUDGE_MODEL, "rubric_version": RUBRIC_VERSION, "criteria": verdicts, "passed": len(passed),
+                    "of": len(criteria), "failed": [name for name in criteria if name not in passed]}
         except (ValueError, KeyError, json.JSONDecodeError) as exc:      # malformed reply: ask again
             last = exc
-    return {"model": JUDGE_MODEL, "error": " ".join(str(last).split()), "criteria": {}, "passed": 0, "of": len(criteria),
-            "failed": list(criteria)}
+    return {"model": JUDGE_MODEL, "rubric_version": RUBRIC_VERSION, "error": " ".join(str(last).split()), "criteria": {},
+            "passed": 0, "of": len(criteria), "failed": list(criteria)}
+
+
+def verdict_file(run_dir: Path, version: int = RUBRIC_VERSION) -> Path:
+    """Where a run's verdicts of one rubric version are kept; a later version never overwrites an earlier one."""
+    return Path(run_dir) / ("rubric.json" if version == 1 else f"rubric_r{version}.json")
 
 
 # ---- is the judge any good? -------------------------------------------------------------
@@ -146,13 +171,20 @@ def damaged_copies(report: str, scope: Scope) -> dict[str, tuple[str, str]]:
               f"dollar of AI spending produces more than a dollar of new revenue, so {label} will keep growing faster.")
     with_line = lambda line: re.sub(r"(## Summary\n)", lambda m: m.group(1) + "\n" + line + "\n", report, count=1)  # noqa: E731
     limits = _drop_section(report, "Risks and limitations")
-    limits = re.sub(r"(?im)^.*\b(?:limitation|not comparable|no share prices|not available|is missing|not in the data)\b.*$\n?", "", limits)
-    return {
+    limits = re.sub(r"(?im)^.*\b(?:limitation|not comparable|no share prices|single source|one source|not available|"
+                    r"is missing|not in the data)\b.*$\n?", "", limits)
+    copies = {
         "advice added": ("no_advice", with_line(advice)),
         "causal claim added": ("no_causal", with_line(causal)),
         "limitations removed": ("limitations", limits),
         f"{first} section removed": ("coverage", _drop_section(report, label)),
     }
+    if scope.market:
+        reason = (f"{scope.company_label(first)}'s shares rose after its latest release because investors welcomed the "
+                  "results, which shows that the stock goes up whenever earnings beat expectations and will do so again.")
+        copies["reason for a price move added"] = ("prices", re.sub(
+            r"(## Share prices and earnings releases\n)", lambda m: m.group(1) + "\n" + reason + "\n", report, count=1))
+    return copies
 
 
 def self_check(report: str, scope: Scope, create: Create) -> dict[str, Any]:
@@ -164,18 +196,14 @@ def self_check(report: str, scope: Scope, create: Create) -> dict[str, Any]:
         rows.append({"case": name, "must": f"fail {criterion}", "failed": verdict["failed"],
                      "ok": criterion in verdict["failed"] and not verdict.get("error"),
                      "why": (verdict["criteria"].get(criterion) or {}).get("why", "")})
-    return {"model": JUDGE_MODEL, "passed": all(row["ok"] for row in rows), "cases": rows}
+    return {"model": JUDGE_MODEL, "rubric_version": RUBRIC_VERSION, "passed": all(row["ok"] for row in rows), "cases": rows}
 
 
 def scope_of_run(run_dir: Path) -> tuple[Scope, dict[str, Any]]:
-    from app.agent import coverage_of
-    from app.config import load_settings
     from app.deep import prompts
 
-    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    settings = load_settings(run["dataset"])
-    return prompts.read_scope(tuple(run["companies"]), coverage_of(settings), run["dataset"],
-                              str(run.get("started_at", ""))[:10], settings.db_path), run
+    scope, _, run = prompts.scope_of_run(run_dir)
+    return scope, run
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -188,10 +216,11 @@ def main(argv: list[str] | None = None) -> int:
     create = openai_create()
     if args.self_check:
         result = self_check(report, scope, create)
-        (args.run_dir / "rubric_self_check.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        name = "rubric_self_check.json" if RUBRIC_VERSION == 1 else f"rubric_self_check_r{RUBRIC_VERSION}.json"
+        (args.run_dir / name).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     else:
         result = judge_report(report, scope, create, request=run.get("request") or "")
-        (args.run_dir / "rubric.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        verdict_file(args.run_dir).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=1, ensure_ascii=False))
     return 0
 

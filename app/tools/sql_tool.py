@@ -96,6 +96,17 @@ EXTRA_NOTES: tuple[tuple[str, str], ...] = (
      "  composition (MSFT rows start at FY2023); segment_revenue_prior_basis has the\n"
      "  earlier one (FY2021-FY2024). Same segment names, different contents: never join,\n"
      "  UNION or compare the two in one trend or one growth rate.\n"),
+    ("prices_daily",
+     "- Share prices (prices_daily, annual_returns, earnings_events, earnings_reactions,\n"
+     "  market_meta) are not raw USD amounts: prices are USD per share and returns are\n"
+     "  percent. close is the price level (split-adjusted); adj_close also has dividends\n"
+     "  reinvested, so use it for returns and never quote it as a price. annual_returns\n"
+     "  is by CALENDAR year, not fiscal year; is_partial = 1 marks the year the data end\n"
+     "  in. The data end at the price cutoff (market_meta key 'price_cutoff_date'): no\n"
+     "  later price exists. earnings_reactions: use is_regular_release = 1 for the\n"
+     "  quarterly releases; about four days a year per company, which describe what\n"
+     "  happened and do not explain or predict it. Daily tables are long: aggregate, or\n"
+     "  filter by ticker and date.\n"),
     ("data_sources",
      "- data_sources.note says what a column means for each company. GOOGL\n"
      "  total_operating_expenses is total costs and expenses INCLUDING cost of revenue\n"

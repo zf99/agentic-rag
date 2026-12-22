@@ -74,6 +74,7 @@ DISCLAIMER = re.compile(r"\bno (?:rating|price target|forecast|buy)|not investme
 COMPANY_SECTIONS = ("Growth and mix", "Profitability", "Balance sheet", "Management on AI and investment",
                     "Year-over-year changes")
 TOP_SECTIONS = ("Summary", "Cross-company comparison", "Risks and limitations", "Data cutoff and sources")
+PRICES_SECTION = "Share prices and earnings releases"          # only when the data in scope has share prices
 
 
 # ---- parsing ---------------------------------------------------------------------
@@ -297,6 +298,8 @@ def rerun_sql(cited: list[str], records: dict[str, dict[str, Any]], db_path: Pat
 def check_structure(report: str, scope: Scope) -> dict[str, Any]:
     headings = [line.strip().lstrip("#").strip().lower() for line in report.splitlines() if line.lstrip().startswith("#")]
     wanted_top = [name for name in TOP_SECTIONS if name != "Cross-company comparison" or len(scope.companies) > 1]
+    if scope.market:
+        wanted_top.insert(wanted_top.index("Risks and limitations"), PRICES_SECTION)
     missing = [name for name in wanted_top if not any(h.startswith(name.lower()) for h in headings)]
     lines = report.splitlines()
     for company in scope.companies:
@@ -441,18 +444,14 @@ def check_run(run_dir: Path, settings: Settings, scope: Scope) -> dict[str, Any]
 
 
 def main(argv: list[str] | None = None) -> int:
-    from app.agent import coverage_of
-    from app.config import load_settings
-    from app.deep.prompts import read_scope
+    from app.deep.prompts import scope_of_run
 
     paths = argv if argv is not None else sys.argv[1:]
     if not paths:
         print(__doc__)
         return 1
     for path in paths:
-        run = json.loads((Path(path) / "run.json").read_text())
-        settings = load_settings(run["dataset"])
-        scope = read_scope(tuple(run["companies"]), coverage_of(settings), run["dataset"], run["started_at"][:10], settings.db_path)
+        scope, settings, _ = scope_of_run(Path(path))
         result = check_run(Path(path), settings, scope)
         print(path, json.dumps(result["summary"], ensure_ascii=False))
     return 0

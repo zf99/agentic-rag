@@ -33,6 +33,7 @@ SCRIPTS = PROJECT_ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.append(str(SCRIPTS))          # the data scripts import each other as top-level modules
 
+import build_market_v2  # noqa: E402
 import build_sqlite_v2  # noqa: E402
 import curated_v2 as curated  # noqa: E402
 import filing_pages  # noqa: E402
@@ -86,6 +87,8 @@ ROW_COUNTS = {
     "data_sources": 76,                     # 3 companies x 23 statement fields + 7 revenue tables
     "value_provenance": 529,                # 23 fiscal years x 23 statement fields
 }
+# Share prices and earnings-release dates (scripts/build_market_v2.py, tested in tests/test_market_v2.py).
+MARKET_OBJECTS = ("prices_daily", "earnings_events", "market_meta", "earnings_reactions", "annual_returns")
 STATEMENT_TABLES = ("income_statements", "balance_sheets", "cash_flows")
 REVENUE_TABLES = {
     "segment_revenue": "segment_name",
@@ -444,7 +447,23 @@ def test_schema_keeps_the_v1_columns_and_adds_the_new_tables(v1, v2):
     assert ["company_ticker", "period_end", "period_type"] in unique
     kinds = dict(v2.execute("SELECT name, type FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetchall())
     assert kinds["free_cash_flow"] == "view"
-    assert sorted(kinds) == sorted([*ROW_COUNTS, "verified_values"])
+    assert sorted(kinds) == sorted([*ROW_COUNTS, "verified_values", *MARKET_OBJECTS])
+
+
+def test_the_market_objects_in_the_v2_database_are_those_of_the_standalone_build(v2, manifest):
+    """One database for the agents' SQL tool: the price and earnings objects are added to it by the rebuild."""
+    standalone = sqlite3.connect((V2 / "market.db").resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        for name in MARKET_OBJECTS:
+            order = "ORDER BY 1, 2"
+            assert v2.execute(f"SELECT sql FROM sqlite_master WHERE name = '{name}'").fetchone()[0] == \
+                standalone.execute(f"SELECT sql FROM sqlite_master WHERE name = '{name}'").fetchone()[0], name
+            mine = [tuple(row) for row in v2.execute(f"SELECT * FROM {name} {order}")]
+            assert mine and mine == [tuple(row) for row in standalone.execute(f"SELECT * FROM {name} {order}")], name
+    finally:
+        standalone.close()
+    assert sorted(manifest["database"]["market_objects"]["objects"]) == sorted(MARKET_OBJECTS)
+    assert all(name in manifest["database"]["row_counts"] for name in MARKET_OBJECTS)
 
 
 def test_row_counts(v2):
@@ -920,6 +939,7 @@ def test_database_rebuilds_from_the_tracked_extracts_without_network(v2, tmp_pat
     """
     rebuilt_path = tmp_path / "financials.db"
     stats = build_sqlite_v2.create_db(extract_dir=V2 / "xbrl_extract", pdf_dir=V2_PDFS, db_path=rebuilt_path)
+    build_market_v2.build(rebuilt_path, V2 / "prices", into_existing=True)      # the second step of the rebuild
     capsys.readouterr()
     assert stats["row_counts"]["verified_values"] == 916 and stats["documented_differences"] == 3
     assert stats["value_checks"] == {"verified": 359, "xbrl-only": 153, "not-applicable": 17}

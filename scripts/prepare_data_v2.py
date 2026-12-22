@@ -16,7 +16,10 @@ Steps, each safe to repeat:
    cited in the database belong to the committed files.
 4. Download companyfacts and write the compact extracts in data/v2/xbrl_extract.
 5. Build data/v2/financials.db (build_sqlite_v2.py), which checks its numbers
-   against the PDF pages.
+   against the PDF pages. When the price snapshot is there (data/v2/prices,
+   written by download_prices.py and download_earnings_dates.py), add the
+   share-price and earnings-release objects to the same database
+   (build_market_v2.py): the agents' SQL tool reads one database.
 6. Run the project's PDF extractor over the corpus and write
    data/v2/extraction_check.json (cached per PDF hash).
 7. Write data/v2/manifest.json: source URL, download time, hash and page count
@@ -37,6 +40,7 @@ from pathlib import Path
 
 import pymupdf
 
+import build_market_v2
 import filings_v2
 import xbrl_extract
 from build_sqlite_v2 import create_db
@@ -329,6 +333,15 @@ def manifest_xbrl_entries(data_dir: Path) -> list[dict]:
     return entries
 
 
+def add_market_data(data_dir: Path) -> dict | None:
+    """Share prices and earnings-release dates into financials.db, from the snapshot in data_dir/prices (if any)."""
+    prices_dir = data_dir / "prices"
+    if not (prices_dir / "manifest.json").is_file():
+        print(f"No price snapshot in {prices_dir}: the database is built without share prices.")
+        return None
+    return build_market_v2.build(data_dir / "financials.db", prices_dir, into_existing=True)
+
+
 def database_facts(db_path: Path) -> dict:
     conn = sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)
     try:
@@ -339,8 +352,13 @@ def database_facts(db_path: Path) -> dict:
             "SELECT company_ticker, MIN(fiscal_year), MAX(fiscal_year) FROM income_statements GROUP BY 1 ORDER BY 1")}
     finally:
         conn.close()
-    return {"file": relative(db_path), "built_by": "scripts/build_sqlite_v2.py", "fiscal_years": years,
-            "row_counts": counts}
+    market = sorted(set(counts) & set(build_market_v2.OWN_OBJECTS))
+    facts = {"file": relative(db_path), "built_by": "scripts/build_sqlite_v2.py", "fiscal_years": years,
+             "row_counts": counts}
+    if market:
+        facts["market_objects"] = {"built_by": "scripts/build_market_v2.py --into-existing", "objects": market,
+                                   "snapshot": relative(db_path.parent / "prices" / "manifest.json")}
+    return facts
 
 
 def write_manifest(data_dir: Path) -> dict:
@@ -400,6 +418,7 @@ def prepare_data_v2(*, data_dir: Path, v1_dir: Path, skip_download: bool = False
 
     print("Building the v2 database...")
     create_db(extract_dir=data_dir / "xbrl_extract", pdf_dir=pdf_dir, db_path=data_dir / "financials.db")
+    add_market_data(data_dir)
     if not skip_extraction_check:
         run_extraction_check(pdf_dir, data_dir / "extraction_check.json", recheck_extraction)
     manifest = write_manifest(data_dir)

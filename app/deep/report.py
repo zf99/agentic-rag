@@ -79,6 +79,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="start the lead from the state in which another run of the same scope ended: its "
                              "subagents' replies, notes and evidence log are reused and only what was left to do "
                              "is paid for. For a run that stopped before its report was written.")
+    parser.add_argument("--no-prices", action="store_true",
+                        help="leave share prices and earnings-release days out of the report even when the dataset "
+                             "has them (the configuration of the v2 reports written before the prices were added)")
     parser.add_argument("--no-mlflow", action="store_true", help="do not trace this run")
     parser.add_argument("--no-checks", action="store_true", help="skip the deterministic report checks")
     return parser.parse_args(argv)
@@ -125,6 +128,7 @@ def source_run(source: Path, args: argparse.Namespace) -> dict[str, Any]:
     described = json.loads((source / "run.json").read_text(encoding="utf-8"))
     args.companies, args.data, args.mode = ",".join(described["companies"]), described["dataset"], described["mode"]
     args.request = described.get("request") or ""
+    args.no_prices = not described.get("share_prices")
     return described
 
 
@@ -214,7 +218,8 @@ def main(argv: list[str] | None = None) -> int:
              run_id, ",".join(companies), args.data, args.mode, settings.chat_model, args.reasoning_effort,
              balance_before.line(), peak_at_start)
 
-    scope = prompts.read_scope(companies, coverage, args.data, f"{started_at:%Y-%m-%d}", settings.db_path)
+    scope = prompts.read_scope(companies, coverage, args.data, f"{started_at:%Y-%m-%d}", settings.db_path,
+                               market=not args.no_prices)
     limits = RunLimits(max_tokens=args.max_tokens, max_seconds=args.max_minutes * 60, max_task_calls=args.max_task_calls)
     run = RunState(RunUsage(settings.chat_model), limits)
     evidence = EvidenceLog(run_dir / EVIDENCE_FILE)
@@ -298,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         "run_id": run_id, "started_at": started_at.isoformat(timespec="seconds"), "elapsed_seconds": round(elapsed, 1),
         "dataset": args.data, "companies": companies, "mode": args.mode, "model": settings.chat_model,
         "request": args.request or None, **code_version(scope, args.mode),
+        "share_prices": None if not scope.market else {"cutoff": scope.market.cutoff, "source": scope.market.source},
         "continued_from": None if not continued else {
             key: continued.get(key) for key in ("run_id", "prompt_sha256", "total_tokens", "cost_cny", "model_calls",
                                                 "elapsed_seconds", "peak_hours_at_start", "by_agent")},

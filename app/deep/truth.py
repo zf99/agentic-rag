@@ -26,7 +26,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from app.deep.prompts import Scope
+from app.deep import market as market_data
+from app.deep.prompts import COMPANY_NAMES, Scope
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December")
@@ -236,10 +237,29 @@ def comparison_cells(scope: Scope, data: Data) -> list[Cell]:
     return cells
 
 
+MARKET_TABLES = (market_data.RETURNS_TABLE, market_data.MOVES_TABLE)
+
+
+def market_cells(scope: Scope, db_path: Path) -> list[Cell]:
+    """The two share-price tables, computed from the price rows and the release times (app/deep/market.py)."""
+    market, cells = scope.market, []
+    returns = market_data.annual_returns(db_path)
+    for ticker in market.tickers_for(scope.companies):
+        for year in market.years:
+            label = market.year_label(year)
+            cells.append(Cell(market_data.RETURNS_TABLE, "", norm(ticker), norm(label), (returns.get((ticker, year)),),
+                              "number", ticker, label))
+    for ticker, row in market_data.release_moves(db_path, scope.companies).items():
+        for column, value in row.items():
+            cells.append(Cell(market_data.MOVES_TABLE, "", norm(ticker), norm(column), (value,), "number", ticker, column))
+    return cells
+
+
 def expected_cells(scope: Scope, db_path: Path) -> list[Cell]:
     data = load(db_path)
     cells = [cell for company in scope.companies for cell in company_cells(scope, data, company)]
-    return cells + (comparison_cells(scope, data) if scope.multi else [])
+    cells += comparison_cells(scope, data) if scope.multi else []
+    return cells + (market_cells(scope, db_path) if scope.market else [])
 
 
 # ---- the report's tables ----------------------------------------------------------------
@@ -268,6 +288,10 @@ def classify(table: dict[str, Any], caption: str, scope: Scope) -> tuple[str, st
     header = [norm(cell) for cell in table["header"]]
     first, rest = (header[0] if header else ""), " | ".join(header[1:])
     company = next((ticker for ticker in scope.companies if f"({ticker})" in table["section"]), "")
+    if scope.market and first in ("ticker", "company") and not company:
+        if "releases" in rest:
+            return market_data.MOVES_TABLE, ""
+        return (market_data.RETURNS_TABLE, "") if re.search(r"\b20\d\d\b", rest) else None
     if first == "metric":
         rows = " | ".join(norm(row[0]) for row in table["rows"] if row)
         if "multiple (x)" in rows or "change since" in norm(caption):
@@ -310,9 +334,22 @@ def report_tables(report: str, scope: Scope) -> dict[tuple[str, str], list[dict[
                 continue
             first = norm(header[0])
             key = (_year_key(row[0]) if first == "fiscal year" else None) or norm(row[0])
+            if kind[0] in MARKET_TABLES:
+                key = _ticker_key(row[0], scope) or key
             by_row[key] = {norm(name): cell for name, cell in zip(header[1:], row[1:])}
         found.setdefault(kind, []).append(by_row)
     return found
+
+
+def _ticker_key(text: str, scope: Scope) -> str | None:
+    """The row of a share-price table: "AAPL", "Apple (AAPL)" and "Apple" are all the row of AAPL."""
+    plain = re.sub(r"\*+|`", "", str(text))
+    tickers = scope.market.tickers if scope.market else ()
+    found = next((ticker for ticker in tickers if re.search(rf"\b{re.escape(ticker)}\b", plain)), None)
+    if found is None:
+        names = {**COMPANY_NAMES, **market_data.BENCHMARK_NAMES}
+        found = next((ticker for ticker in tickers if names.get(ticker, "\0").lower() in plain.lower()), None)
+    return norm(found) if found else None
 
 
 def _lookup(rows: dict[str, dict[str, str]], cell: Cell) -> str | None:
@@ -406,6 +443,8 @@ def layout_problems(report: str, scope: Scope, db_path: Path) -> list[dict[str, 
             first = FIRST_COLUMN.get(table, "Fiscal year")
             shape = f"| {first} | " + " | ".join(columns) + " | Evidence |" + (
                 "" if first == "Fiscal year" else "  (rows: " + "; ".join(rows) + ")")
+        elif table in MARKET_TABLES:
+            shape = "| Ticker | " + " | ".join(columns) + " | Evidence |  (rows: " + "; ".join(rows) + ")"
         else:
             shape = "| Metric | " + " | ".join(scope.companies) + " | Evidence |  (one row per metric: " + "; ".join(rows) + ")"
         if len(absent) == len(cells):
@@ -450,14 +489,9 @@ def fixed_cells(report: str, scope: Scope, db_path: Path) -> dict[str, str | Non
 
 
 def check_run(run_dir: Path) -> dict[str, Any]:
-    from app.agent import coverage_of
-    from app.config import load_settings
     from app.deep import prompts
 
-    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    settings = load_settings(run["dataset"])
-    scope = prompts.read_scope(tuple(run["companies"]), coverage_of(settings), run["dataset"],
-                               str(run.get("started_at", ""))[:10], settings.db_path)
+    scope, settings, _ = prompts.scope_of_run(run_dir)
     result = compare((run_dir / "report.md").read_text(encoding="utf-8"), scope, settings.db_path)
     (run_dir / "truth.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return result

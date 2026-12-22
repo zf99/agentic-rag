@@ -35,6 +35,7 @@ def _years_phrase(years: tuple[int, ...], prefix: str = "") -> str:
 class Coverage:
     sql_years: tuple[tuple[str, int, int], ...]      # (ticker, first, last fiscal year in income_statements)
     filings: tuple[tuple[str, tuple[int, ...]], ...]  # (ticker, fiscal years with a 10-K in the corpus)
+    prices: tuple[str, str, tuple[str, ...]] | None = None   # (first day, last day, tickers) of prices_daily, if any
 
     # ---- facts ---------------------------------------------------------------
     @property
@@ -101,6 +102,15 @@ class Coverage:
     def years_are_two(self) -> bool:
         return all(len(years) == 2 for _, years in self.filings)
 
+    def prices_sentence(self) -> str:
+        """What the database holds on share prices; empty when it holds none (the take-home data)."""
+        if not self.prices:
+            return ""
+        first, last, tickers = self.prices
+        return (f" It also holds daily closing share prices of {', '.join(tickers)} (SPY and QQQ are index funds) "
+                f"from {first} to {last} and the dates of the three companies' quarterly earnings releases: prices "
+                f"in USD per share, returns in percent, by calendar date. No price after {last} exists in the data.")
+
 
 # The take-home's data. Kept as a constant so prompts and tests for v1 need no disk access.
 V1 = Coverage(
@@ -126,6 +136,12 @@ def read_coverage(db_path: Path, pdf_dir: Path) -> Coverage:
             "SELECT company_ticker, MIN(fiscal_year), MAX(fiscal_year) FROM income_statements "
             "WHERE period_type = 'FY' GROUP BY company_ticker"
         ).fetchall()
+        prices = None
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'prices_daily'").fetchone():
+            first_day, last_day = conn.execute("SELECT MIN(date), MAX(date) FROM prices_daily").fetchone()
+            listed = [ticker for (ticker,) in conn.execute("SELECT DISTINCT ticker FROM prices_daily")]
+            ordered = [t for t in COMPANIES if t in listed] + sorted(t for t in listed if t not in COMPANIES)
+            prices = (first_day, last_day, tuple(ordered))
     by_ticker = {ticker: (int(first), int(last)) for ticker, first, last in rows}
     filings = filings_in(pdf_dir)
     if not by_ticker or not filings:
@@ -133,4 +149,5 @@ def read_coverage(db_path: Path, pdf_dir: Path) -> Coverage:
     return Coverage(
         sql_years=tuple((ticker, *by_ticker[ticker]) for ticker in COMPANIES if ticker in by_ticker),
         filings=filings,
+        prices=prices,
     )
