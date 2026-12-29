@@ -1,0 +1,49 @@
+# MSFT FY2024 10-K — Research Notes
+
+## Strategy
+
+- Microsoft frames its mission as broad, responsible access to digital technology and AI for every person and organization. "Microsoft is a technology company committed to making digital technology and artificial intelligence (“AI”) available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more." (MSFT FY2024 10-K, p. 3) [E111]
+- Management presents AI as the defining technology shift of the period and the core of its forward strategy. "We have entered a new age of AI that will fundamentally transform productivity for every individual, organization, and industry on earth, while helping us address some of our most pressing challenges." (MSFT FY2024 10-K, p. 4) [E109]
+- Strategy is backed by continued spending on cloud and AI computing capacity to meet demand. "We continue to invest in high performance and sustainable computing to meet the growing demand for fast access to Microsoft services provided by our network of cloud computing and AI infrastructure and datacenters." (MSFT FY2024 10-K, p. 5) [E113]
+
+## AI
+
+- AI is embedded across the whole company and both consumer and commercial products. "We are investing in artificial intelligence (“AI”) across the entire company and infusing generative AI capabilities into our consumer and commercial offerings." (MSFT FY2024 10-K, p. 22) [E280]
+- Copilot is the flagship AI offering described as already changing how customers work. "Microsoft's AI offerings, including Copilot and our Copilot stack, are already orchestrating a new era of AI transformation, driving better business outcomes across every role and industry." (MSFT FY2024 10-K, p. 4) [E404]
+- Azure AI is positioned as the enterprise AI platform. "Our AI platform, Azure AI, is helping organizations transform, bringing intelligence and insights to the hands of their employees and customers to solve their most pressing challenges." (MSFT FY2024 10-K, p. 5) [E406]
+- The company's long-term OpenAI partnership underpins its model access. "We have a long-term partnership with OpenAI, a leading AI research and deployment company. We deploy OpenAI’s models across our consumer and enterprise products." (MSFT FY2024 10-K, p. 5) [E116]
+- Microsoft says it is putting capital into specialized AI supercomputing for OpenAI's research. "We have also increased our investments in the development and deployment of specialized supercomputing systems to accelerate OpenAI’s research." (MSFT FY2024 10-K, p. 5) [E401]
+- It also builds its own silicon and buys supercomputing capacity for AI workloads. "We offer supercomputing power for AI at scale to run large workloads, complemented by our rapidly expanding portfolio of AI cloud services and hardware, which includes custom-built silicon and strong partnerships with chip manufacturers." (MSFT FY2024 10-K, p. 5) [E408]
+- Custom AI hardware is named explicitly. "We have introduced purpose-built cloud infrastructure for AI workloads including a custom AI accelerator, Azure Maia, and a custom in-house central processing unit, Azure Cobalt." (MSFT FY2024 10-K, p. 5) [E115]
+
+## Capital expenditure and investment
+
+- Microsoft expects capex to keep rising to support cloud growth and AI. "We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training." (MSFT FY2024 10-K, p. 50) [E114]
+- FY2024 investing cash outflow rose sharply, driven by acquisitions and property/equipment additions. "Cash used in investing increased $74.3 billion to $97.0 billion for fiscal year 2024, primarily due to a $67.5 billion increase in cash used for acquisitions of companies, net of cash acquired, and purchases of intangible and other assets and a $16.4 billion increase in additions to property and equipment." (MSFT FY2024 10-K, p. 49) [E110]
+- Spending on facilities and datacenters is expected to continue. "Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff." (MSFT FY2024 10-K, p. 50) [E400]
+- Construction commitments at year-end were substantial. "As of June 30, 2024, we have committed $35.4 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters." (MSFT FY2024 10-K, p. 75) [E403]
+- Purchase commitments are mostly datacenter-related. "Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above." (MSFT FY2024 10-K, p. 50) [E108]
+- Leases not yet commenced are heavily datacenter-oriented. "As of June 30, 2024, we had additional operating and finance leases, primarily for datacenters, that had not yet commenced of $8.6 billion and $108.4 billion, respectively." (MSFT FY2024 10-K, p. 85) [E432]
+- Depreciation expense rose with the asset base. "During fiscal years 2024, 2023, and 2022, depreciation expense was $15.2 billion, $11.0 billion, and $12.6 billion, respectively." (MSFT FY2024 10-K, p. 75) [E407]
+
+## Risks
+
+- Competition across all markets is a leading risk factor. "We face intense competition across all markets for our products and services, which may adversely affect our results of operations." (MSFT FY2024 10-K, p. 21) [E282]
+- Cloud and AI ambitions carry execution risk and higher costs that pressure margins. "Our focus on cloud-based and AI services presents execution and competitive risks. We are incurring significant costs to build and maintain infrastructure to support cloud computing and AI services. These costs will reduce the operating margins." (MSFT FY2024 10-K, p. 22) [E275]
+- AI development and use create reputational, competitive and liability exposure. "Issues in the development and use of AI may result in reputational or competitive harm or liability." (MSFT FY2024 10-K, p. 27) [E278]
+- Flawed algorithms or datasets are called out specifically. "AI algorithms or training methodologies may be flawed. Datasets may be overbroad, insufficient, or contain biased information." (MSFT FY2024 10-K, p. 27) [E276]
+- Regulation of AI is expected to raise costs or constrain the business. "Legislative and regulatory action is emerging in the areas of AI and content moderation, which could increase costs or restrict opportunity." (MSFT FY2024 10-K, p. 31) [E281]
+- Datacenter capacity depends on land, power, networking and GPU supply. "Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components." (MSFT FY2024 10-K, p. 28) [E277]
+- Rising cloud and AI infrastructure investment is expected to increase operating costs. "The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins." (MSFT FY2024 10-K, p. 40) [E112]
+
+## Segments
+
+- The company reports three segments. "We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing." (MSFT FY2024 10-K, p. 9) [E399]
+- Productivity and Business Processes covers productivity, communication and information services. "Our Productivity and Business Processes segment consists of products and services in our portfolio of productivity, communication, and information services, spanning a variety of devices and platforms." (MSFT FY2024 10-K, p. 9) [E405]
+- Intelligent Cloud covers public, private and hybrid server products and cloud services. "Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that can power modern business and developers." (MSFT FY2024 10-K, p. 11) [E409]
+- More Personal Computing is defined around customer-centric technology experiences. "Our More Personal Computing segment consists of products and services that put customers at the center of the experience with our technology." (MSFT FY2024 10-K, p. 12) [E431]
+- Total revenue growth came from all three segments, led by Azure, Office 365 Commercial and Gaming. "Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming." (MSFT FY2024 10-K, p. 43) [E279]
+- Intelligent Cloud growth was driven by Azure consumption services. "Server products and cloud services revenue increased $17.8 billion or 22% driven by Azure and other cloud services. Azure and other cloud services revenue grew 30% driven by growth in our consumption-based services." (MSFT FY2024 10-K, p. 44) [E117]
+- Productivity segment growth came from Office 365 Commercial seats and revenue per user. "Office 365 Commercial revenue grew 16% with seat growth of 7%, driven by small and medium business and frontline worker offerings, as well as growth in revenue per user." (MSFT FY2024 10-K, p. 44) [E118]
+- Gaming led More Personal Computing, boosted by the Activision Blizzard acquisition. "Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and services. Xbox content and services revenue increased 50% driven by 44 points of net impact from the Activision Blizzard acquisition." (MSFT FY2024 10-K, p. 45) [E274]
+- Windows also contributed to More Personal Computing growth. "Windows revenue increased $1.7 billion or 8% driven by growth in Windows Commercial and Windows OEM." (MSFT FY2024 10-K, p. 45) [E402]

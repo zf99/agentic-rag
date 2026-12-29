@@ -1,0 +1,190 @@
+{
+ "run_id": "final-v2-1c",
+ "elapsed_seconds": 298.6,
+ "model": "deepseek-flash",
+ "total": {
+  "model_calls": 14,
+  "prompt_tokens": 681978,
+  "cache_hit_tokens": 612480,
+  "cache_miss_tokens": 69498,
+  "completion_tokens": 68941,
+  "reasoning_tokens": 45511,
+  "cost_cny": 0.715023,
+  "model_seconds": 294.46,
+  "tool_calls": {
+   "write_file": 2,
+   "revise_report": 2,
+   "write_todos": 2,
+   "task": 1,
+   "check_report": 2,
+   "read_file": 1,
+   "get_evidence": 4,
+   "run_sql": 2
+  },
+  "total_tokens": 750919
+ },
+ "by_agent": {
+  "fact_checker": {
+   "model_calls": 8,
+   "prompt_tokens": 330193,
+   "cache_hit_tokens": 292224,
+   "cache_miss_tokens": 37969,
+   "completion_tokens": 33948,
+   "reasoning_tokens": 30563,
+   "cost_cny": 0.359211,
+   "model_seconds": 167.25,
+   "tool_calls": {
+    "check_report": 1,
+    "read_file": 1,
+    "get_evidence": 4,
+    "run_sql": 2,
+    "write_file": 1
+   },
+   "total_tokens": 364141
+  },
+  "lead": {
+   "model_calls": 6,
+   "prompt_tokens": 351785,
+   "cache_hit_tokens": 320256,
+   "cache_miss_tokens": 31529,
+   "completion_tokens": 34993,
+   "reasoning_tokens": 14948,
+   "cost_cny": 0.355812,
+   "model_seconds": 127.21,
+   "tool_calls": {
+    "write_file": 1,
+    "revise_report": 2,
+    "write_todos": 2,
+    "task": 1,
+    "check_report": 1
+   },
+   "total_tokens": 386778
+  }
+ },
+ "tasks": [
+  {
+   "task": "call_01_jD1JEdHvgBT9KDTfQHwv6093",
+   "agent": "fact_checker",
+   "description": "Check /report.md.",
+   "started_at": "2026-12-22T07:23:57+00:00",
+   "seconds": 168.17,
+   "status": "ok",
+   "returned_chars": 1809,
+   "model_calls": 8,
+   "prompt_tokens": 330193,
+   "cache_hit_tokens": 292224,
+   "cache_miss_tokens": 37969,
+   "completion_tokens": 33948,
+   "reasoning_tokens": 30563,
+   "cost_cny": 0.359211,
+   "model_seconds": 167.25,
+   "tool_calls": {
+    "check_report": 1,
+    "read_file": 1,
+    "get_evidence": 4,
+    "run_sql": 2,
+    "write_file": 1
+   },
+   "total_tokens": 364141
+  }
+ ],
+ "model_calls_in_peak_hours": 14,
+ "limits": {
+  "max_tokens": 6000000,
+  "max_seconds": 2700.0,
+  "max_task_calls": 40,
+  "model_calls": {
+   "lead": 50,
+   "filing_reader": 12,
+   "financial_analyst": 18,
+   "fact_checker": 22
+  },
+  "recursion_limit": 1000
+ },
+ "state": {
+  "elapsed_seconds": 303.8,
+  "task_calls": 1,
+  "forced_wrap_ups": [],
+  "refused_tasks": [],
+  "failed_tasks": [],
+  "incomplete": false,
+  "sent_back": [],
+  "check_report_calls": [
+   {
+    "agent": "lead",
+    "task": null,
+    "trigger": "write_file",
+    "result": "14 PROBLEMS",
+    "problems": 14,
+    "checked": {
+     "figures": 1044,
+     "figures_supported": 1032,
+     "quotations": 94,
+     "quotations_verbatim_on_page": 92,
+     "evidence_ids_cited": 115
+    },
+    "at_seconds": 108.4
+   },
+   {
+    "agent": "lead",
+    "task": null,
+    "trigger": "revise_report",
+    "result": "1 PROBLEMS",
+    "problems": 1,
+    "checked": {
+     "figures": 1032,
+     "figures_supported": 1032,
+     "quotations": 92,
+     "quotations_verbatim_on_page": 91,
+     "evidence_ids_cited": 115
+    },
+    "at_seconds": 121.8
+   },
+   {
+    "agent": "lead",
+    "task": null,
+    "trigger": "revise_report",
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 1032,
+     "figures_supported": 1032,
+     "quotations": 93,
+     "quotations_verbatim_on_page": 93,
+     "evidence_ids_cited": 115
+    },
+    "at_seconds": 126.9
+   },
+   {
+    "agent": "fact_checker",
+    "task": "call_01_jD1JEdHvgBT9KDTfQHwv6093",
+    "trigger": "check_report",
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 1032,
+     "figures_supported": 1032,
+     "quotations": 93,
+     "quotations_verbatim_on_page": 93,
+     "evidence_ids_cited": 115
+    },
+    "at_seconds": 130.8
+   },
+   {
+    "agent": "lead",
+    "task": null,
+    "trigger": "check_report",
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 1032,
+     "figures_supported": 1032,
+     "quotations": 93,
+     "quotations_verbatim_on_page": 93,
+     "evidence_ids_cited": 115
+    },
+    "at_seconds": 300.5
+   }
+  ]
+ }
+}

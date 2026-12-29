@@ -1,0 +1,773 @@
+{
+ "agent": "filing_reader",
+ "task": "call_08_gZuBOHl3wpt0wTShRunV1793",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 26,
+   "text": "Read the AAPL FY2025 10-K."
+  },
+  {
+   "role": "ai",
+   "chars": 87,
+   "text": "I'll start with the first round of searches covering strategy, AI, capex, and segments.",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Apple strategy business overview products services iPhone Mac iPad Wearables",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Apple Intelligence artificial intelligence machine learning investment",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures data centers facilities product tooling manufacturing",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "reportable segments Americas Europe Greater China Japan Rest of Asia Pacific",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "8"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 485,
+   "text": "[E012] {\"query\": \"Apple strategy business overview products services iPhone Mac iPad Wearables\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [\"p. 4-5 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 7 (Item 1)\", \"p. 5-6 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 479,
+   "text": "[E011] {\"query\": \"Apple Intelligence artificial intelligence machine learning investment\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [\"p. 6-7 (Item 1)\", \"p. 4-5 (Item 1)\", \"p. 7 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 5-6 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 495,
+   "text": "[E008] {\"query\": \"capital expenditures data centers facilities product tooling manufacturing\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 26-27 (Item 7)\", \"p. 22-24 (Item 7)\", \"p. 25-27 (Item 7)\", \"p. 24-25 (Item 7)\", \"p. 27-28 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 497,
+   "text": "[E001] {\"query\": \"reportable segments Americas Europe Greater China Japan Rest of Asia Pacific\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"8\"}, \"hits\": [\"p. 47-48 (Item 8)\", \"p. 46-47 (Item 8)\", \"p. 34-35 (Item 8)\", \"p. 36-37 (Item 8)\", \"p. 48-49 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 137,
+   "text": "Round 1 gave me the core strategy, segment and capex passages. Now I'll verify those while searching risk factors, AI, and planned capex.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 4,
+      "quote": "The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 24,
+      "quote": "Americas net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone and Services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 24,
+      "quote": "Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 25,
+      "quote": "Services net sales increased during 2025 compared to 2024 primarily due to higher net sales from advertising, the App Store and cloud services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 27,
+      "quote": "the Company had manufacturing purchase obligations of $56.2 billion, with $55.4 billion payable within 12 months."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 27,
+      "quote": "The Company’s other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 27,
+      "quote": "The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 34,
+      "quote": "Payments for acquisition of property, plant and equipment"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 26,
+      "quote": "The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 48,
+      "quote": "Operating income for each segment consists of net sales to third parties, related cost of sales, and operating expenses directly attributable to the segment."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence and machine learning technologies competitors developing AI products",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Digital Markets Act regulation App Store competition regulatory scrutiny antitrust",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures expected to be approximately property plant and equipment",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Apple Intelligence Siri generative AI features users",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "1"
+     }
+    }
+   ],
+   "reasoning_chars": 5550
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E101] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E100] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E102] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5, 47], \"message\": \"verbatim on page 5 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E103] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E098] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E099] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E104] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E108] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E106] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 27, \"pages_found\": [27, 43], \"message\": \"verbatim on page 27 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E105] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 34, \"pages_found\": [34], \"message\": \"verbatim on page 34 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E107] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 26, \"pages_found\": [26], \"message\": \"verbatim on page 26 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E109] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 48, \"pages_found\": [48], \"message\": \"verbatim on page 48 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 518,
+   "text": "[E120] {\"query\": \"artificial intelligence and machine learning technologies competitors developing AI products\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [\"p. 11-12 (Item 1A)\", \"p. 9-10 (Item 1A)\", \"p. 14-15 (Item 1A)\", \"p. 14-15 (Item 1A)\", \"p. 15-16 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 505,
+   "text": "[E119] {\"query\": \"Digital Markets Act regulation App Store competition regulatory scrutiny antitrust\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [\"p. 16 (Item 1A)\", \"p. 16-17 (Item 1A)\", \"p. 15-16 (Item 1A)\", \"p. 14-15 (Item 1A)\", \"p. 9-10 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 499,
+   "text": "[E121] {\"query\": \"capital expenditures expected to be approximately property plant and equipment\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 26-27 (Item 7)\", \"p. 27-28 (Item 7)\", \"p. 25-27 (Item 7)\", \"p. 22-24 (Item 7)\", \"p. 24-25 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 461,
+   "text": "[E123] {\"query\": \"Apple Intelligence Siri generative AI features users\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"1\"}, \"hits\": [\"p. 4-5 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 7 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 5-6 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 148,
+   "text": "Round 2 excerpts are in front of me. Verifying those while running a final search round on capex in the notes, AI commentary, and supply-chain risk.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 12,
+      "quote": "and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 15,
+      "quote": "or as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 10,
+      "quote": "The Company has a minority market share in the global smartphone, personal computer, tablet and wearables markets"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 16,
+      "quote": "Although the Company’s compliance plan is intended to address the DMA’s obligations, it has been challenged by the Commission and may be challenged further by private litigants."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 17,
+      "quote": "If implemented, these remedies could materially adversely affect the Company’s ability to earn revenue from such licensing arrangements."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 5,
+      "quote": "Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 24,
+      "quote": "Europe net sales increased during 2025 compared to 2024 primarily due to higher net sales of Services, iPhone and Mac."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 24,
+      "quote": "Japan net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone, Services and iPad."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 6,
+      "quote": "The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 6,
+      "quote": "certain components are currently obtained from single or limited sources"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 27,
+      "quote": "the Company had other purchase obligations of $14.8 billion, with $7.0 billion payable within 12 months."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 26,
+      "quote": "The Company believes its balances of cash, cash equivalents and marketable securities, which totaled $132.4 billion as of September 27, 2025, along with cash generated by ongoing operations and continued access to debt markets, will be sufficient to satisfy its cash requirements and capital return program over the next 12 months and beyond."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "property plant and equipment capital expenditures depreciation purchases of property plant and equipment",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "8"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence investment Apple Intelligence features Services growth",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "supply chain outsourcing partners single or limited sources component suppliers dependence",
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "section": "1A"
+     }
+    }
+   ],
+   "reasoning_chars": 4602
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E238] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 12, \"pages_found\": [12], \"message\": \"verbatim on page 12 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E234] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 15, \"pages_found\": [15], \"message\": \"verbatim on page 15 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E236] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 10, \"pages_found\": [5, 10], \"message\": \"verbatim on page 10 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E242] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 16, \"pages_found\": [16], \"message\": \"verbatim on page 16 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E240] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 17, \"pages_found\": [17], \"message\": \"verbatim on page 17 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E235] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 5, \"pages_found\": [5, 47], \"message\": \"verbatim on page 5 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E243] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E239] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E244] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E245] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 6, \"pages_found\": [6, 47], \"message\": \"verbatim on page 6 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E241] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E237] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 26, \"pages_found\": [26], \"message\": \"verbatim on page 26 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 525,
+   "text": "[E256] {\"query\": \"property plant and equipment capital expenditures depreciation purchases of property plant and equipment\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"8\"}, \"hits\": [\"p. 40-41 (Item 8)\", \"p. 43-44 (Item 8)\", \"p. 42-43 (Item 8)\", \"p. 35-36 (Item 8)\", \"p. 45-47 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 499,
+   "text": "[E257] {\"query\": \"artificial intelligence investment Apple Intelligence features Services growth\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"7\"}, \"hits\": [\"p. 22-24 (Item 7)\", \"p. 24-25 (Item 7)\", \"p. 25-27 (Item 7)\", \"p. 26-27 (Item 7)\", \"p. 27-28 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 505,
+   "text": "[E258] {\"query\": \"supply chain outsourcing partners single or limited sources component suppliers dependence\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2025, \"section\": \"1A\"}, \"hits\": [\"p. 10-11 (Item 1A)\", \"p. 10 (Item 1A)\", \"p. 8-9 (Item 1A)\", \"p. 8 (Item 1A)\", \"p. 11 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 59,
+   "text": "Round 3 excerpts are visible. Final verification batch now.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 40,
+      "quote": "Depreciation expense on property, plant and equipment was $8.0 billion, $8.2 billion and $8.5 billion during 2025, 2024 and 2023, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 34,
+      "quote": "Payments for acquisition of property, plant and equipment | (12,715) | (9,447) | (10,959)"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 40,
+      "quote": "The following table shows the Company’s gross property, plant and equipment by major asset class and accumulated depreciation"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 43,
+      "quote": "Lease costs associated with variable payments on the Company’s leases were $16.1 billion, $13.8 billion and $13.9 billion for 2025, 2024 and 2023, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 44,
+      "quote": "As of September 27, 2025, the Company had $523 million of fixed payment obligations under additional leases, primarily for corporate facilities and retail space, that had not yet commenced."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 10,
+      "quote": "Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 10,
+      "quote": "A significant majority of the Company’s manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 11,
+      "quote": "The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 8,
+      "quote": "Beginning in the second quarter of 2025, new tariffs were announced on imports to the U.S."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 27,
+      "quote": "In May 2025, the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend from $0.25 to $0.26 per share beginning in May 2025."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 27,
+      "quote": "During 2025, the Company repurchased $89.3 billion of its common stock and paid dividends and dividend equivalents of $15.4 billion."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2025,
+      "page": 24,
+      "quote": "Rest of Asia Pacific net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone, Services and Mac."
+     }
+    }
+   ],
+   "reasoning_chars": 3857
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E343] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 40, \"pages_found\": [40], \"message\": \"verbatim on page 40 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E352] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 34, \"pages_found\": [34], \"message\": \"verbatim on page 34 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E351] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 40, \"pages_found\": [40], \"message\": \"verbatim on page 40 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E354] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 43, \"pages_found\": [43], \"message\": \"verbatim on page 43 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E349] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E346] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 10, \"pages_found\": [10], \"message\": \"verbatim on page 10 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E345] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 10, \"pages_found\": [8, 10], \"message\": \"verbatim on page 10 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E347] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 11, \"pages_found\": [11], \"message\": \"verbatim on page 11 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E353] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 8, \"pages_found\": [8], \"message\": \"verbatim on page 8 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E348] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E350] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E344] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2025, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2025 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_AAPL_FY2025.md",
+      "content": "# AAPL FY2025 10-K — Research Notes\n\n## 1. Strategy\n\n- Apple describes itself as a designer and marketer of hardware across five device categories plus related services. \"The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services.\" (AAPL FY2025 10-K, p. 4) [E101]\n- Management frames the strategy as broadening the addressable market across its existing categories and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2025 10-K, p. 5) [E100]\n- Organic reinvestment is via R&D aimed at enhancing existing offerings and extending the portfolio. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development\" (AAPL FY2025 10-K, p. 6) [E244]\n- R&D spending grew, driven by headcount and infrastructure. \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\" (AAPL FY2025 10-K, p. 26) [E107]\n\n## 2. Artificial intelligence\n\n- AI appears in the filing mainly as a risk and regulatory topic rather than as a described product line or investment program; no AI product/revenue narrative was found in Item 1 or Item 7, and the filing gives no AI-specific investment amount (not found in this filing).\n- Risk factor discussion ties AI to training-data and copyright exposure. \"and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training\" (AAPL FY2025 10-K, p. 12) [E238]\n- AI features are also framed as creating new user-safety exposure. \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2025 10-K, p. 11) [E347]\n- Expanding AI use is expected to bring additional legal and ethical compliance obligations. \"or as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies.\" (AAPL FY2025 10-K, p. 15) [E234]\n\n## 3. Capital expenditure and investment\n\n- Cash capital spending is comparatively modest versus the capital return program; the filing states purchases of property, plant and equipment for the year. \"Payments for acquisition of property, plant and equipment | (12,715) | (9,447) | (10,959)\" (AAPL FY2025 10-K, p. 34) [E352]\n- Depreciation on PP&E is of a similar order to annual capex. \"Depreciation expense on property, plant and equipment was $8.0 billion, $8.2 billion and $8.5 billion during 2025, 2024 and 2023, respectively.\" (AAPL FY2025 10-K, p. 40) [E343]\n- The largest stated commitments are manufacturing-related rather than owned facilities. \"the Company had manufacturing purchase obligations of $56.2 billion, with $55.4 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E104]\n- A second obligation bucket covers capital assets. \"The Company's other purchase obligations primarily consist of noncancelable obligations to acquire capital assets, including assets related to product manufacturing\" (AAPL FY2025 10-K, p. 27) [E108] and \"the Company had other purchase obligations of $14.8 billion, with $7.0 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E241]\n- Facilities and data center space are largely leased rather than owned. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2025 10-K, p. 27) [E106]\n- Lease costs and future fixed lease commitments are disclosed. \"Lease costs associated with variable payments on the Company's leases were $16.1 billion, $13.8 billion and $13.9 billion for 2025, 2024 and 2023, respectively.\" (AAPL FY2025 10-K, p. 43) [E354]; \"As of September 27, 2025, the Company had $523 million of fixed payment obligations under additional leases, primarily for corporate facilities and retail space, that had not yet commenced.\" (AAPL FY2025 10-K, p. 44) [E349]\n- Liquidity position and expected funding of requirements. \"The Company believes its balances of cash, cash equivalents and marketable securities, which totaled $132.4 billion as of September 27, 2025, along with cash generated by ongoing operations and continued access to debt markets, will be sufficient to satisfy its cash requirements and capital return program over the next 12 months and beyond.\" (AAPL FY2025 10-K, p. 26) [E237]\n- Capital return dominates capital allocation: \"In May 2025, the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend from $0.25 to $0.26 per share beginning in May 2025.\" (AAPL FY2025 10-K, p. 27) [E348]; \"During 2025, the Company repurchased $89.3 billion of its common stock and paid dividends and dividend equivalents of $15.4 billion.\" (AAPL FY2025 10-K, p. 27) [E350]\n- No stated forward-looking capex budget was found in Item 7 liquidity or the notes (not found in this filing).\n\n## 4. Risks\n\n- Competition: \"The Company has a minority market share in the global smartphone, personal computer, tablet and wearables markets\" (AAPL FY2025 10-K, p. 10) [E236]\n- Supply concentration on both components and assembly partners. \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\" (AAPL FY2025 10-K, p. 10) [E346]; \"A significant majority of the Company's manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam\" (AAPL FY2025 10-K, p. 10) [E345]\n- Tariffs: \"Beginning in the second quarter of 2025, new tariffs were announced on imports to the U.S.\" (AAPL FY2025 10-K, p. 8) [E353]\n- Regulation (EU DMA compliance remains contested): \"Although the Company's compliance plan is intended to address the DMA's obligations, it has been challenged by the Commission and may be challenged further by private litigants.\" (AAPL FY2025 10-K, p. 16) [E242]\n- Remedies in the Google search litigation could hit licensing revenue: \"If implemented, these remedies could materially adversely affect the Company's ability to earn revenue from such licensing arrangements.\" (AAPL FY2025 10-K, p. 17) [E240]\n- AI/copyright and product-safety risks as above [E238], [E347], [E234].\n\n## 5. Segments\n\n- Five reportable segments, defined geographically. \"The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2025 10-K, p. 5) [E102]\n- Segment composition examples: \"Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan.\" (AAPL FY2025 10-K, p. 5) [E235]\n- Segment profit is measured on directly attributable costs: \"Operating income for each segment consists of net sales to third parties, related cost of sales, and operating expenses directly attributable to the segment.\" (AAPL FY2025 10-K, p. 48) [E109]\n- Americas growth: \"Americas net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone and Services.\" (AAPL FY2025 10-K, p. 24) [E103]\n- Europe growth: \"Europe net sales increased during 2025 compared to 2024 primarily due to higher net sales of Services, iPhone and Mac.\" (AAPL FY2025 10-K, p. 24) [E243]\n- Greater China decline: \"Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\" (AAPL FY2025 10-K, p. 24) [E098]\n- Japan growth: \"Japan net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone, Services and iPad.\" (AAPL FY2025 10-K, p. 24) [E239]\n- Rest of Asia Pacific growth: \"Rest of Asia Pacific net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone, Services and Mac.\" (AAPL FY2025 10-K, p. 24) [E344]\n- Services revenue driver across segments: \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E099]\n"
+     }
+    }
+   ],
+   "reasoning_chars": 132
+  },
+  {
+   "role": "tool",
+   "chars": 41,
+   "text": "Updated file /notes/filing_AAPL_FY2025.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 3671,
+   "text": "Notes written to /notes/filing_AAPL_FY2025.md. Key findings:\n\n**Strategy**\n- Apple frames its strategy as broadening its addressable market across devices and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2025 10-K, p. 5) [E100]\n- Reinvestment is organic, through R&D, which grew on headcount and infrastructure. \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\" (AAPL FY2025 10-K, p. 26) [E107]\n\n**AI**\n- AI is disclosed almost entirely as risk/regulatory exposure, not as a product or investment program; no AI-specific spend figure appears. \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2025 10-K, p. 11) [E347]\n- Training-data copyright exposure is flagged: \"and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training\" (AAPL FY2025 10-K, p. 12) [E238]\n\n**Capital expenditure and investment**\n- Capex is modest relative to buybacks; the filing states the annual figure. \"Payments for acquisition of property, plant and equipment | (12,715) | (9,447) | (10,959)\" (AAPL FY2025 10-K, p. 34) [E352]\n- The biggest stated commitments are manufacturing purchase obligations. \"the Company had manufacturing purchase obligations of $56.2 billion, with $55.4 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E104]\n- Facilities and data center space are leased: \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2025 10-K, p. 27) [E106]\n- Capital return dominates allocation. \"In May 2025, the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend from $0.25 to $0.26 per share beginning in May 2025.\" (AAPL FY2025 10-K, p. 27) [E348]\n- No forward capex budget was found in Item 7 liquidity or the notes.\n\n**Risks**\n- Competition and share position: \"The Company has a minority market share in the global smartphone, personal computer, tablet and wearables markets\" (AAPL FY2025 10-K, p. 10) [E236]\n- Supply concentration: \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\" (AAPL FY2025 10-K, p. 10) [E346]\n- Tariffs: \"Beginning in the second quarter of 2025, new tariffs were announced on imports to the U.S.\" (AAPL FY2025 10-K, p. 8) [E353]\n- Regulatory: \"Although the Company's compliance plan is intended to address the DMA's obligations, it has been challenged by the Commission and may be challenged further by private litigants.\" (AAPL FY2025 10-K, p. 16) [E242]\n\n**Segments**\n- Five geographic segments: \"The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2025 10-K, p. 5) [E102]\n- Americas grew on iPhone and Services: \"Americas net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone and Services.\" (AAPL FY2025 10-K, p. 24) [E103]\n- Greater China declined: \"Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\" (AAPL FY2025 10-K, p. 24) [E098]"
+  }
+ ]
+}

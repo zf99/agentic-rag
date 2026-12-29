@@ -1,0 +1,536 @@
+[
+ {
+  "step": 1,
+  "type": "model",
+  "content": "",
+  "tool_calls": [
+   "run_sql",
+   "run_sql",
+   "run_sql",
+   "run_sql",
+   "run_sql",
+   "run_sql"
+  ],
+  "tool_choice": "auto",
+  "finish_reason": "tool_calls",
+  "reasoning": "Let me plan the queries. I need to gather data for all three companies across FY2023-2025: income statements, balance sheets, segments, geographic revenue. Then search filings for narrative for each company FY2025 and FY2024.\n\nLet me start with SQL queries.\n\nI'll do multiple independent SQL queries in one block.\n\nQuery 1: Income statements all companies all years, with growth computed.\nQuery 2: Ba",
+  "usage": {
+   "prompt_tokens": 4230,
+   "completion_tokens": 4728,
+   "reasoning_tokens": 2529,
+   "cached_tokens": 2432,
+   "cache_miss_tokens": 1798,
+   "cost_cny": 0.04151728
+  },
+  "seconds": 17.370619665831327
+ },
+ {
+  "step": 1,
+  "type": "tool",
+  "name": "run_sql",
+  "purpose": "Revenue, growth, operating income, net income, EPS for all companies FY2023-FY2025",
+  "arguments": {
+   "sql": "SELECT company_ticker, fiscal_year, period_end,\n ROUND(revenue/1e9,1) AS rev_bn,\n ROUND(100.0*(revenue - LAG(revenue) OVER (PARTITION BY company_ticker ORDER BY fiscal_year))/NULLIF(LAG(revenue) OVER (PARTITION BY company_ticker ORDER BY fiscal_year),0),1) AS rev_growth_pct,\n ROUND(operating_income/1e9,1) AS opinc_bn,\n ROUND(net_income/1e9,1) AS ni_bn,\n ROUND(100.0*(net_income - LAG(net_income) OVER (PARTITION BY company_ticker ORDER BY fiscal_year))/NULLIF(LAG(net_income) OVER (PARTITION BY company_ticker ORDER BY fiscal_year),0),1) AS ni_growth_pct,\n ROUND(eps_diluted,2) AS eps_diluted\nFROM income_statements WHERE period_type='FY' ORDER BY company_ticker, fiscal_year;",
+   "purpose": "Revenue, growth, operating income, net income, EPS for all companies FY2023-FY2025"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.0033924588933587074
+ },
+ {
+  "step": 1,
+  "type": "tool",
+  "name": "run_sql",
+  "purpose": "Profitability margins and R&D intensity, flagging any NULL gross profit",
+  "arguments": {
+   "sql": "SELECT company_ticker, fiscal_year,\n ROUND(100.0*COALESCE(gross_profit, revenue - cost_of_revenue)/revenue,1) AS gross_margin_pct,\n ROUND(100.0*operating_income/revenue,1) AS op_margin_pct,\n ROUND(100.0*net_income/revenue,1) AS net_margin_pct,\n ROUND(100.0*research_and_development/revenue,1) AS rd_pct,\n CASE WHEN gross_profit IS NULL THEN 'gross_profit NULL' ELSE 'gross_profit reported' END AS gp_flag\nFROM income_statements WHERE period_type='FY' ORDER BY company_ticker, fiscal_year;",
+   "purpose": "Profitability margins and R&D intensity, flagging any NULL gross profit"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.0005352082662284374
+ },
+ {
+  "step": 1,
+  "type": "tool",
+  "name": "run_sql",
+  "purpose": "Balance sheet levels and ratios for all companies FY2023-FY2025",
+  "arguments": {
+   "sql": "SELECT company_ticker, fiscal_year, period_end,\n ROUND(cash_and_equivalents/1e9,1) AS cash_bn,\n ROUND(total_assets/1e9,1) AS assets_bn,\n ROUND(total_liabilities/1e9,1) AS liab_bn,\n ROUND(stockholders_equity/1e9,1) AS equity_bn,\n ROUND(total_debt/1e9,1) AS debt_bn,\n ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS current_ratio,\n ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS debt_to_equity\nFROM balance_sheets WHERE period_type='FY' ORDER BY company_ticker, fiscal_year;",
+   "purpose": "Balance sheet levels and ratios for all companies FY2023-FY2025"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.0004998748190701008
+ },
+ {
+  "step": 1,
+  "type": "tool",
+  "name": "run_sql",
+  "purpose": "Segment revenue latest vs prior year with growth and share of total revenue",
+  "arguments": {
+   "sql": "WITH src AS (\n SELECT s.company_ticker, s.fiscal_year, s.segment_name, s.revenue, i.revenue AS total_rev\n FROM segment_revenue s\n JOIN income_statements i ON i.company_ticker=s.company_ticker AND i.fiscal_year=s.fiscal_year AND i.period_type=s.period_type\n WHERE s.period_type='FY'\n),\nyears AS (\n SELECT company_ticker, fiscal_year, ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn\n FROM (SELECT DISTINCT company_ticker, fiscal_year FROM src)\n),\nlab AS (SELECT company_ticker, fiscal_year, CASE rn WHEN 1 THEN 'latest' WHEN 2 THEN 'previous' END AS tag FROM years WHERE rn<=2)\nSELECT src.company_ticker, src.segment_name,\n ROUND(SUM(CASE WHEN lab.tag='previous' THEN src.revenue END)/1e9,1) AS prev_bn,\n ROUND(SUM(CASE WHEN lab.tag='latest' THEN src.revenue END)/1e9,1) AS latest_bn,\n ROUND(100.0*(SUM(CASE WHEN lab.tag='latest' THEN src.revenue END)-SUM(CASE WHEN lab.tag='previous' THEN src.revenue END))/NULLIF(SUM(CASE WHEN lab.tag='previous' THEN src.revenue END),0),1) AS growth_pct,\n ROUND(100.0*SUM(CASE WHEN lab.tag='latest' THEN src.revenue END)/MAX(CASE WHEN lab.tag='latest' THEN src.total_rev END),1) AS share_latest_pct,\n MAX(CASE WHEN lab.tag='latest' THEN src.fiscal_year END) AS latest_fy\nFROM src JOIN lab ON lab.company_ticker=src.company_ticker AND lab.fiscal_year=src.fiscal_year\nGROUP BY src.company_ticker, src.segment_name\nORDER BY src.company_ticker, latest_bn DESC;",
+   "purpose": "Segment revenue latest vs prior year with growth and share of total revenue"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.0012068329378962517
+ },
+ {
+  "step": 1,
+  "type": "tool",
+  "name": "run_sql",
+  "purpose": "Geographic revenue latest vs prior year with growth and share of total revenue",
+  "arguments": {
+   "sql": "WITH src AS (\n SELECT g.company_ticker, g.fiscal_year, g.region, g.revenue, i.revenue AS total_rev\n FROM geographic_revenue g\n JOIN income_statements i ON i.company_ticker=g.company_ticker AND i.fiscal_year=g.fiscal_year AND i.period_type=g.period_type\n WHERE g.period_type='FY'\n),\nyears AS (\n SELECT company_ticker, fiscal_year, ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn\n FROM (SELECT DISTINCT company_ticker, fiscal_year FROM src)\n),\nlab AS (SELECT company_ticker, fiscal_year, CASE rn WHEN 1 THEN 'latest' WHEN 2 THEN 'previous' END AS tag FROM years WHERE rn<=2)\nSELECT src.company_ticker, src.region,\n ROUND(SUM(CASE WHEN lab.tag='previous' THEN src.revenue END)/1e9,1) AS prev_bn,\n ROUND(SUM(CASE WHEN lab.tag='latest' THEN src.revenue END)/1e9,1) AS latest_bn,\n ROUND(100.0*(SUM(CASE WHEN lab.tag='latest' THEN src.revenue END)-SUM(CASE WHEN lab.tag='previous' THEN src.revenue END))/NULLIF(SUM(CASE WHEN lab.tag='previous' THEN src.revenue END),0),1) AS growth_pct,\n ROUND(100.0*SUM(CASE WHEN lab.tag='latest' THEN src.revenue END)/MAX(CASE WHEN lab.tag='latest' THEN src.total_rev END),1) AS share_latest_pct,\n MAX(CASE WHEN lab.tag='latest' THEN src.fiscal_year END) AS latest_fy\nFROM src JOIN lab ON lab.company_ticker=src.company_ticker AND lab.fiscal_year=src.fiscal_year\nGROUP BY src.company_ticker, src.region\nORDER BY src.company_ticker, latest_bn DESC;",
+   "purpose": "Geographic revenue latest vs prior year with growth and share of total revenue"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.0009961249306797981
+ },
+ {
+  "step": 1,
+  "type": "tool",
+  "name": "run_sql",
+  "purpose": "Cross-company comparison of latest fiscal year metrics",
+  "arguments": {
+   "sql": "WITH cur AS (\n SELECT i.company_ticker, i.fiscal_year, i.period_end, i.revenue, i.net_income, i.operating_income,\n   COALESCE(i.gross_profit, i.revenue - i.cost_of_revenue) AS gp,\n   i.research_and_development AS rd,\n   LAG(i.revenue) OVER (PARTITION BY i.company_ticker ORDER BY i.fiscal_year) AS prev_rev,\n   ROW_NUMBER() OVER (PARTITION BY i.company_ticker ORDER BY i.fiscal_year DESC) AS rn\n FROM income_statements i WHERE i.period_type='FY'\n)\nSELECT cur.company_ticker, cur.fiscal_year, cur.period_end,\n ROUND(cur.revenue/1e9,1) AS rev_bn,\n ROUND(100.0*(cur.revenue-cur.prev_rev)/cur.prev_rev,1) AS growth_pct,\n ROUND((cur.revenue-cur.prev_rev)/1e9,1) AS increase_bn,\n ROUND(cur.net_income/1e9,1) AS ni_bn,\n ROUND(100.0*cur.gp/cur.revenue,1) AS gross_margin_pct,\n ROUND(100.0*cur.operating_income/cur.revenue,1) AS op_margin_pct,\n ROUND(100.0*cur.net_income/cur.revenue,1) AS net_margin_pct,\n ROUND(100.0*cur.rd/cur.revenue,1) AS rd_pct,\n ROUND(1.0*b.total_current_assets/NULLIF(b.total_current_liabilities,0),2) AS current_ratio,\n ROUND(1.0*b.total_debt/NULLIF(b.stockholders_equity,0),2) AS debt_to_equity\nFROM cur JOIN balance_sheets b ON b.company_ticker=cur.company_ticker AND b.fiscal_year=cur.fiscal_year AND b.period_type=cur.period_type\nWHERE cur.rn=1 ORDER BY cur.company_ticker;",
+   "purpose": "Cross-company comparison of latest fiscal year metrics"
+  },
+  "ok": false,
+  "duplicate": false,
+  "seconds": 0.0007544173859059811
+ },
+ {
+  "step": 2,
+  "type": "model",
+  "content": "",
+  "tool_calls": [
+   "run_sql"
+  ],
+  "tool_choice": "auto",
+  "finish_reason": "tool_calls",
+  "reasoning": "Fix cross-company query: add period_type to cur.",
+  "usage": {
+   "prompt_tokens": 13360,
+   "completion_tokens": 529,
+   "reasoning_tokens": 12,
+   "cached_tokens": 8832,
+   "cache_miss_tokens": 4528,
+   "cost_cny": 0.01364128
+  },
+  "seconds": 2.3480800837278366
+ },
+ {
+  "step": 2,
+  "type": "tool",
+  "name": "run_sql",
+  "purpose": "Cross-company comparison of latest fiscal year metrics",
+  "arguments": {
+   "sql": "WITH cur AS (\n SELECT i.company_ticker, i.fiscal_year, i.period_end, i.period_type, i.revenue, i.net_income, i.operating_income,\n   COALESCE(i.gross_profit, i.revenue - i.cost_of_revenue) AS gp,\n   i.research_and_development AS rd,\n   LAG(i.revenue) OVER (PARTITION BY i.company_ticker ORDER BY i.fiscal_year) AS prev_rev,\n   ROW_NUMBER() OVER (PARTITION BY i.company_ticker ORDER BY i.fiscal_year DESC) AS rn\n FROM income_statements i WHERE i.period_type='FY'\n)\nSELECT cur.company_ticker, cur.fiscal_year, cur.period_end,\n ROUND(cur.revenue/1e9,1) AS rev_bn,\n ROUND(100.0*(cur.revenue-cur.prev_rev)/cur.prev_rev,1) AS growth_pct,\n ROUND((cur.revenue-cur.prev_rev)/1e9,1) AS increase_bn,\n ROUND(cur.net_income/1e9,1) AS ni_bn,\n ROUND(100.0*cur.gp/cur.revenue,1) AS gross_margin_pct,\n ROUND(100.0*cur.operating_income/cur.revenue,1) AS op_margin_pct,\n ROUND(100.0*cur.net_income/cur.revenue,1) AS net_margin_pct,\n ROUND(100.0*cur.rd/cur.revenue,1) AS rd_pct,\n ROUND(1.0*b.total_current_assets/NULLIF(b.total_current_liabilities,0),2) AS current_ratio,\n ROUND(1.0*b.total_debt/NULLIF(b.stockholders_equity,0),2) AS debt_to_equity\nFROM cur JOIN balance_sheets b ON b.company_ticker=cur.company_ticker AND b.fiscal_year=cur.fiscal_year AND b.period_type=cur.period_type\nWHERE cur.rn=1 ORDER BY cur.company_ticker;",
+   "purpose": "Cross-company comparison of latest fiscal year metrics"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.004108082968741655
+ },
+ {
+  "step": 3,
+  "type": "model",
+  "content": "",
+  "tool_calls": [
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings"
+  ],
+  "tool_choice": "auto",
+  "finish_reason": "tool_calls",
+  "reasoning": "Now the filings. I need per company:\n\nAAPL FY2025:\n- AI/investment strategy (Item 7 MD&A + Item 1)\n- Revenue drivers by segment (Item 7)\n- Risks (Item 1A)\nAAPL FY2024:\n- AI/investment, segment drivers, risks (for comparison of what latest filing says differently). Risks might not need both years; I'll search FY2025 for risks. Actually \"what the latest filing says differently from the earlier one (",
+  "usage": {
+   "prompt_tokens": 14687,
+   "completion_tokens": 1681,
+   "reasoning_tokens": 585,
+   "cached_tokens": 13824,
+   "cache_miss_tokens": 863,
+   "cost_cny": 0.015726959999999998
+  },
+  "seconds": 7.332471624948084
+ },
+ {
+  "step": 3,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "AAPL FY2025 management commentary on AI and investment",
+  "arguments": {
+   "query": "Apple Intelligence artificial intelligence strategy research and development investment",
+   "company": "AAPL",
+   "fiscal_year": 2025,
+   "section": "7",
+   "top_k": 5,
+   "purpose": "AAPL FY2025 management commentary on AI and investment"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 1.0551577499136329
+ },
+ {
+  "step": 3,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "AAPL FY2025 drivers of segment revenue change",
+  "arguments": {
+   "query": "net sales increased iPhone Services Mac iPad Greater China segment performance",
+   "company": "AAPL",
+   "fiscal_year": 2025,
+   "section": "7",
+   "top_k": 6,
+   "purpose": "AAPL FY2025 drivers of segment revenue change"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.4831552500836551
+ },
+ {
+  "step": 3,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "AAPL FY2025 company-stated risks",
+  "arguments": {
+   "query": "risk factors dependence on iPhone outsourcing partners artificial intelligence competitive",
+   "company": "AAPL",
+   "fiscal_year": 2025,
+   "section": "1A",
+   "top_k": 4,
+   "purpose": "AAPL FY2025 company-stated risks"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.45013866713270545
+ },
+ {
+  "step": 3,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "AAPL FY2024 drivers of segment revenue change for year-over-year comparison",
+  "arguments": {
+   "query": "net sales increased iPhone Services iPad Mac fiscal 2024 segment performance",
+   "company": "AAPL",
+   "fiscal_year": 2024,
+   "section": "7",
+   "top_k": 6,
+   "purpose": "AAPL FY2024 drivers of segment revenue change for year-over-year comparison"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.2407634579576552
+ },
+ {
+  "step": 3,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "AAPL FY2024 management commentary on AI and investment",
+  "arguments": {
+   "query": "artificial intelligence Apple Intelligence research and development expense capital expenditures",
+   "company": "AAPL",
+   "fiscal_year": 2024,
+   "section": "7",
+   "top_k": 4,
+   "purpose": "AAPL FY2024 management commentary on AI and investment"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.243282291572541
+ },
+ {
+  "step": 3,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "MSFT FY2025 drivers of segment revenue change",
+  "arguments": {
+   "query": "Intelligent Cloud revenue growth Azure and other cloud services Microsoft Cloud AI",
+   "company": "MSFT",
+   "fiscal_year": 2025,
+   "section": "7",
+   "top_k": 6,
+   "purpose": "MSFT FY2025 drivers of segment revenue change"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.33076349971815944
+ },
+ {
+  "step": 3,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "MSFT FY2025 commentary on AI investment and capital expenditure",
+  "arguments": {
+   "query": "capital expenditures property and equipment AI infrastructure investments cloud",
+   "company": "MSFT",
+   "fiscal_year": 2025,
+   "section": "7",
+   "top_k": 5,
+   "purpose": "MSFT FY2025 commentary on AI investment and capital expenditure"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.3110083327628672
+ },
+ {
+  "step": 3,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "MSFT FY2025 company-stated risks",
+  "arguments": {
+   "query": "risk factors competition artificial intelligence data center capacity cybersecurity",
+   "company": "MSFT",
+   "fiscal_year": 2025,
+   "section": "1A",
+   "top_k": 4,
+   "purpose": "MSFT FY2025 company-stated risks"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.22039466723799706
+ },
+ {
+  "step": 4,
+  "type": "model",
+  "content": "",
+  "tool_calls": [
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings",
+   "search_filings"
+  ],
+  "tool_choice": "auto",
+  "finish_reason": "tool_calls",
+  "reasoning": "Good. Now I need MSFT FY2024 (segment drivers + AI/capex) and GOOGL FY2025 (AI/capex, segment drivers, risks), GOOGL FY2024 (segment drivers, AI). Also AAPL FY2025 Item 1 for Apple Intelligence / strategy? For AAPL \"Management on AI and investment\" bullets need 4-6. I have AAPL FY2025: R&D expense growth driven by headcount and infrastructure costs (p.26); tariffs; capital return; other purchase o",
+  "usage": {
+   "prompt_tokens": 58798,
+   "completion_tokens": 1584,
+   "reasoning_tokens": 451,
+   "cached_tokens": 16256,
+   "cache_miss_tokens": 42542,
+   "cost_cny": 0.09840624
+  },
+  "seconds": 6.927629915997386
+ },
+ {
+  "step": 4,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "MSFT FY2024 segment revenue drivers for year-over-year comparison",
+  "arguments": {
+   "query": "Fiscal Year 2024 Compared with Fiscal Year 2023 revenue increased Intelligent Cloud Azure Productivity and Business Processes More Personal Computing segment",
+   "company": "MSFT",
+   "fiscal_year": 2024,
+   "section": "7",
+   "top_k": 5,
+   "purpose": "MSFT FY2024 segment revenue drivers for year-over-year comparison"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.6483851252123713
+ },
+ {
+  "step": 4,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "MSFT FY2024 commentary on AI investment and capital expenditure",
+  "arguments": {
+   "query": "capital expenditures property and equipment AI infrastructure datacenters investments cloud growth",
+   "company": "MSFT",
+   "fiscal_year": 2024,
+   "section": "7",
+   "top_k": 5,
+   "purpose": "MSFT FY2024 commentary on AI investment and capital expenditure"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.24154633283615112
+ },
+ {
+  "step": 4,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "GOOGL FY2025 drivers of segment revenue change",
+  "arguments": {
+   "query": "Google Services Google Cloud revenue growth Google Search and other advertising YouTube ads subscriptions platforms and devices",
+   "company": "GOOGL",
+   "fiscal_year": 2025,
+   "section": "7",
+   "top_k": 6,
+   "purpose": "GOOGL FY2025 drivers of segment revenue change"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.2772234589792788
+ },
+ {
+  "step": 4,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "GOOGL FY2025 management commentary on AI and investment",
+  "arguments": {
+   "query": "AI Gemini artificial intelligence investment capital expenditures research and development strategy",
+   "company": "GOOGL",
+   "fiscal_year": 2025,
+   "section": "7",
+   "top_k": 5,
+   "purpose": "GOOGL FY2025 management commentary on AI and investment"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.44090491719543934
+ },
+ {
+  "step": 4,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "GOOGL FY2025 company-stated risks",
+  "arguments": {
+   "query": "risk factors competition artificial intelligence regulation advertising antitrust",
+   "company": "GOOGL",
+   "fiscal_year": 2025,
+   "section": "1A",
+   "top_k": 4,
+   "purpose": "GOOGL FY2025 company-stated risks"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.27258341666311026
+ },
+ {
+  "step": 4,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "GOOGL FY2024 segment revenue drivers for year-over-year comparison",
+  "arguments": {
+   "query": "Google Services Google Cloud revenue increase advertising search YouTube Cloud segment results",
+   "company": "GOOGL",
+   "fiscal_year": 2024,
+   "section": "7",
+   "top_k": 5,
+   "purpose": "GOOGL FY2024 segment revenue drivers for year-over-year comparison"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.25091329170390964
+ },
+ {
+  "step": 4,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "GOOGL FY2024 management commentary on AI and investment",
+  "arguments": {
+   "query": "AI Gemini models investment capital expenditures infrastructure research and development",
+   "company": "GOOGL",
+   "fiscal_year": 2024,
+   "section": "7",
+   "top_k": 5,
+   "purpose": "GOOGL FY2024 management commentary on AI and investment"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.3108397084288299
+ },
+ {
+  "step": 4,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "AAPL FY2025 business description and AI mentions in Item 1",
+  "arguments": {
+   "query": "Apple Intelligence artificial intelligence machine learning products services strategy segment",
+   "company": "AAPL",
+   "fiscal_year": 2025,
+   "section": "1",
+   "top_k": 5,
+   "purpose": "AAPL FY2025 business description and AI mentions in Item 1"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.6307164998725057
+ },
+ {
+  "step": 5,
+  "type": "model",
+  "content": "",
+  "tool_calls": [
+   "search_filings",
+   "search_filings"
+  ],
+  "tool_choice": "auto",
+  "finish_reason": "tool_calls",
+  "reasoning": "I have most. A few gaps:\n\n1. AAPL \"Management on AI and investment\" — I need 4-6 bullets. From AAPL FY2025: product announcements including iOS 26 etc. (p.23); R&D expense growth driven by headcount and infrastructure costs (p.26); tariffs (p.23-24); capital return ($100bn buyback, p.27); purchase obligations (p.27). For AI specifically: AAPL FY2025 Item 1 doesn't mention AI in results; the FY2024",
+  "usage": {
+   "prompt_tokens": 101929,
+   "completion_tokens": 1893,
+   "reasoning_tokens": 1617,
+   "cached_tokens": 60288,
+   "cache_miss_tokens": 41641,
+   "cost_cny": 0.10083752
+  },
+  "seconds": 11.344475792255253
+ },
+ {
+  "step": 5,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "Check where AAPL FY2025 filing mentions Apple Intelligence and AI offerings",
+  "arguments": {
+   "query": "Apple Intelligence generative models features iPhone",
+   "company": "AAPL",
+   "fiscal_year": 2025,
+   "top_k": 4,
+   "purpose": "Check where AAPL FY2025 filing mentions Apple Intelligence and AI offerings"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.25085241720080376
+ },
+ {
+  "step": 5,
+  "type": "tool",
+  "name": "search_filings",
+  "purpose": "MSFT FY2025 Item 1 description of business, segments and AI positioning",
+  "arguments": {
+   "query": "Microsoft Cloud AI business description segments Productivity and Business Processes Intelligent Cloud More Personal Computing what we offer",
+   "company": "MSFT",
+   "fiscal_year": 2025,
+   "section": "1",
+   "top_k": 4,
+   "purpose": "MSFT FY2025 Item 1 description of business, segments and AI positioning"
+  },
+  "ok": true,
+  "duplicate": false,
+  "seconds": 0.22541091637685895
+ },
+ {
+  "step": 6,
+  "type": "model",
+  "content": "# Equity research report: Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL)\n\n> Prepared on 2026-12-22 from local data only (dataset v1). This report uses the annual financial statements in the database for fiscal years 2023–2025 of all three companies and the FY2024 and FY2025 Forms 10-K of each company (no FY2023 10-K is available). This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- All three companies grew revenue in FY2025: GOOGL $402.8 billion (+15.1%), AAPL $416.2 billion (+6.4%) and MSFT $281.7 billion (+14.9%) (income_statements, FY2025).\n- Net income: GOOGL $132.2 billion (+32.0%), AAPL $112.0 billion (+19.5%), MSFT $101.8 billion (+15.5%) (income_statements, FY2025).\n- MSFT had the highest operating margin (45.6%) and net margin (36.1%); GOOGL's gross margin, computed as (revenue − cost_of_revenue)/revenue, was 59.7%; AAPL's operating margin was 32.0% (income_statements, FY2025).\n- AAPL's largest line is iPhone at 50.4% of FY2025 revenue; GOOGL's Google Services was 85.1% and Google Cloud 14.6%; MSFT's largest segment was Productivity and Business Processes at 42.9% (segment_revenue, FY2025).\n- Across regions in FY2025, MSFT's United States was 51.3% of revenue, GOOGL's United States 48.2%, and AAPL's Americas (which cannot establish United States revenue) 42.9% (geographic_revenue, FY2025).\n- AAPL carried the highest leverage in the latest year: debt to equity 1.23 and current ratio 0.89, versus 1.35 and 0.13 for MSFT and 2.01 and 0.12 for GOOGL (balance_sheets, FY2025).\n- All three filings tie their largest cost pressures to technology and infrastructure: AAPL cites tariffs and tariff costs on products gross margin (AAPL FY2025 10-K, p. 23–25); MSFT cites \"the impact of scaling our AI infrastructure\" (MSFT FY2025 10-K, p. 37); GOOGL reports capital expenditures of $91.4 billion in 2025 (GOOGL FY2025 10-K, p. 35).\n\n## Apple (AAPL)\n\n### Growth and mix\n\nRevenue rose from $383.3 billion in FY2023 to $391.0 billion in FY2024 and $416.2 billion in FY2025, with net income falling 3.4% in FY2024 before rising 19.5% in FY2025 (income_statements). In FY2025 the geographic segments were led by Americas ($178.4 billion, 42.9% of revenue) and Europe ($111.0 billion), while Greater China declined 3.8%; by category, iPhone was 50.4% and Services 26.2% of revenue (geographic_revenue; segment_revenue; income_statements). AAPL reports segments on a geographic basis: \"The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific\" (AAPL FY2025 10-K, p. 5).\n\n**Revenue and growth**\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 383.3 | n/a | 114.3 | 97.0 | n/a | 6.13 | income_statements |\n| FY2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | income_statements |\n| FY2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | income_statements |\n\nGrowth = 100 × (this year − prior year) / prior year, e.g. FY2025 revenue growth = 100 × (416.2 − 391.0) / 391.0 = 6.4%; FY2023 growth is n/a because FY2022 is not in the database.\n\n**Revenue by segment**\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 201.2 | 209.6 | 4.2 | 50.4 | segment_revenue; income_statements |\n| Services | 96.2 | 109.2 | 13.5 | 26.2 | segment_revenue; income_statements |\n| Wearables, Home and Accessories | 37.0 | 35.7 | -3.6 | 8.6 | segment_revenue; income_statements |\n| Mac | 30.0 | 33.7 | 12.4 | 8.1 | segment_revenue; income_statements |\n| iPad | 26.7 | 28.0 | 5.0 | 6.7 | segment_revenue; income_statements |\n\nDatabase segment names are the product categories (iPhone, Mac, iPad, Wearables, Home and Accessories, Services); the filing's reportable segments are geographic and appear in the region table. Share = segment revenue / FY2025 revenue of $416.2 billion.\n\n**Revenue by region**\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 167.0 | 178.4 | 6.8 | 42.9 | geographic_revenue; income_statements |\n| Europe | 101.3 | 111.0 | 9.6 | 26.7 | geographic_revenue; income_statements |\n| Greater China | 67.0 | 64.4 | -3.8 | 15.5 | geographic_revenue; income_statements |\n| Rest of Asia Pacific | 30.7 | 33.7 | 9.9 | 8.1 | geographic_revenue; income_statements |\n| Japan | 25.1 | 28.7 | 14.6 | 6.9 | geographic_revenue; income_statements |\n\n\"Americas includes both North and South America\" (AAPL FY2025 10-K, p. 5), so the Americas figure cannot establish United States revenue.\n\n### Profitability\n\nGross margin rose from 44.1% in FY2023 to 46.9% in FY2025, and the net margin from 25.3% to 26.9%, while R&D stayed at 7.8%–8.3% of revenue (income_statements). The filing attributes higher Services gross margin to \"higher Services net sales and a different mix of services\" and lower Products gross margin percentage to \"a different mix of products and tariff costs\" (AAPL FY2025 10-K, p. 25).\n\n**Profitability**\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2023 | 44.1 | 29.8 | 25.3 | 7.8 | income_statements |\n| FY2024 | 46.2 | 31.5 | 24.0 | 8.0 | income_statements |\n| FY2025 | 46.9 | 32.0 | 26.9 | 8.3 | income_statements |\n\nGross margin = gross_profit / revenue (reported gross_profit); operating margin = operating_income / revenue; net margin = net_income / revenue; R&D % = research_and_development / revenue.\n\n### Balance sheet\n\nCash and equivalents rose to $35.9 billion in FY2025 while total debt fell to $90.7 billion and equity rose to $73.7 billion, cutting debt to equity from 1.70 to 1.23 (balance_sheets). The current ratio remained below 1.00 at 0.89 in FY2025 (balance_sheets).\n\n**Balance sheet**\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2023 | 30.0 | 352.6 | 290.4 | 62.1 | 105.1 | 0.99 | 1.69 | balance_sheets |\n| FY2024 | 29.9 | 365.0 | 308.0 | 57.0 | 96.7 | 0.87 | 1.70 | balance_sheets |\n| FY2025 | 35.9 | 359.2 | 285.5 | 73.7 | 90.7 | 0.89 | 1.23 | balance_sheets |\n\nCurrent ratio = total_current_assets / total_current_liabilities; debt to equity = total_debt / stockholders_equity.\n\n### Management on AI and investment\n\n- Apple frames its business around hardware, software and services without a segment-level AI disclosure; the FY2025 announcement list covers operating systems, iPhone 17, watches and AirPods and does not name Apple Intelligence, which the prior year's filing introduced as \"Apple Intelligence™, a personal intelligence system that uses generative models\" (AAPL FY2024 10-K, p. 24). FY2025 listing: \"Significant announcements during fiscal year 2025 included the following\" (AAPL FY2025 10-K, p. 23).\n- Investment in R&D is described as driven by people and infrastructure: \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs\" (AAPL FY2025 10-K, p. 26).\n- AI is discussed in the filing mainly as a legal and IP exposure: \"This risk may be exacerbated by the use of new and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training as well as the potential reproduction of copyrighted materials in their outputs\" (AAPL FY2025 10-K, p. 12).\n- Supply-chain and capital commitments are large: \"As of September 27, 2025, the Company had manufacturing purchase obligations of $56.2 billion, with $55.4 billion payable within 12 months,\" and other purchase obligations of $14.8 billion, primarily \"noncancelable obligations to acquire capital assets\" (AAPL FY2025 10-K, p. 27).\n- Tariffs are treated as a cost and margin variable: \"Tariffs and other measures that are applied to the Company's products or their components can have a material adverse impact on the Company's business, results of operations and financial condition, including impacting the Company's supply chain, the availability of rare earths and other raw materials and components, pricing and gross margin\" (AAPL FY2025 10-K, p. 23).\n- Capital returned to shareholders remained large: \"In May 2025, the Company announced a new share repurchase program of up to $100 billion and raised its quarterly dividend from $0.25 to $0.26 per share\"; \"During 2025, the Company repurchased $89.3 billion of its common stock and paid dividends and dividend equivalents of $15.4 billion\" (AAPL FY2025 10-K, p. 27).\n\n### Year-over-year changes\n\n- Main moves FY2024→FY2025: revenue +$25.1 billion (2.0% → 6.4%), operating income $123.2 → $133.1 billion, net income $93.7 → $112.0 billion (−3.4% → +19.5%), diluted EPS $6.08 → $7.46 (income_statements).\n- The FY2025 filing attributes the Americas increase \"primarily due to higher net sales of iPhone and Services\" and Europe's to \"higher net sales of Services, iPhone and Mac\"; Greater China fell \"primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac\" (AAPL FY2025 10-K, p. 24).\n- By category, \"iPhone net sales increased during 2025 compared to 2024 due to higher net sales of Pro models,\" Services grew \"primarily due to higher net sales from advertising, the App Store and cloud services,\" Mac on \"higher net sales of laptops and desktops,\" and iPad on \"higher net sales of iPad Air, iPad mini and iPad, partially offset by lower net sales of iPad Pro\" (AAPL FY2025 10-K, p. 25).\n- What the two filings say differently: the FY2024 filing explained Greater China's decline \"due primarily to lower net sales of iPhone and iPad\" (AAPL FY2024 10-K, p. 25), whereas the FY2025 filing cites iPhone weakness \"partially offset by higher net sales of Mac\" (AAPL FY2025 10-K, p. 24); the FY2024 filing attributed R&D growth \"primarily by increases in headcount-related expenses\" (AAPL FY2024 10-K, p. 26) while FY2025 adds \"infrastructure-related costs\" (AAPL FY2025 10-K, p. 26); and the FY2025 filing adds a \"Tariffs and Other Measures\" section stating that \"Beginning in the second quarter of 2025, new U.S. Tariffs were announced\" (AAPL FY2025 10-K, p. 23), a section not present in the FY2024 excerpts retrieved.\n- Tax moved the net income line: the FY2024 effective tax rate was 24.1% with \"a one-time income tax charge of $10.2 billion, net, related to the State Aid Decision\" (AAPL FY2024 10-K, p. 27), while FY2025's rate of 15.6% reflected \"a $10.7 billion year-over-year decrease in the provision for income taxes related to the State Aid Decision\" (AAPL FY2025 10-K, p. 26).\n\n## Microsoft (MSFT)\n\n### Growth and mix\n\nRevenue grew 15.7% in FY2024 and 14.9% in FY2025 to $281.7 billion, with Intelligent Cloud the fastest-growing segment at +21.5% and 37.7% of FY2025 revenue (income_statements; segment_revenue). The filing describes the company as one \"committed to making digital technology and artificial intelligence (\"AI\") available broadly\" (MSFT FY2025 10-K, p. 3), and reports three segments: \"Productivity and Business Processes, Intelligent Cloud, and More Personal Computing\" (MSFT FY2025 10-K, p. 5).\n\n**Revenue and growth**\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 211.9 | n/a | 88.5 | 72.4 | n/a | 9.68 | income_statements |\n| FY2024 | 245.1 | 15.7 | 109.4 | 88.1 | 21.8 | 11.80 | income_statements |\n| FY2025 | 281.7 | 14.9 | 128.5 | 101.8 | 15.5 | 13.64 | income_statements |\n\nGrowth = 100 × (this year − prior year) / prior year, e.g. FY2025 = 100 × (281.7 − 245.1) / 245.1 = 14.9%; FY2023 is n/a.\n\n**Revenue by segment**\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Productivity and Business Processes | 106.8 | 120.8 | 13.1 | 42.9 | segment_revenue; income_statements |\n| Intelligent Cloud | 87.5 | 106.3 | 21.5 | 37.7 | segment_revenue; income_statements |\n| More Personal Computing | 50.8 | 54.6 | 7.5 | 19.4 | segment_revenue; income_statements |\n\nSegment composition changed in FY2025 and prior-period information was recast (MSFT FY2025 10-K, p. 35); the FY2024 amounts in this table are the recast basis.\n\n**Revenue by region**\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| United States | 124.7 | 144.5 | 15.9 | 51.3 | geographic_revenue; income_statements |\n| Other countries | 120.4 | 137.2 | 13.9 | 48.7 | geographic_revenue; income_statements |\n\n### Profitability\n\nGross margin was 68.8% in FY2025, down slightly from 69.8% in FY2024, while operating margin rose from 44.6% to 45.6% and net margin was 36.1% (income_statements). R&D was 11.5% of revenue in FY2025, down from 12.8% in FY2023 (income_statements).\n\n**Profitability**\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2023 | 68.9 | 41.8 | 34.1 | 12.8 | income_statements |\n| FY2024 | 69.8 | 44.6 | 36.0 | 12.0 | income_statements |\n| FY2025 | 68.8 | 45.6 | 36.1 | 11.5 | income_statements |\n\nGross margin uses reported gross_profit; margins and R&D % are computed as in the definitions above.\n\n### Balance sheet\n\nTotal assets rose from $412.0 billion in FY2023 to $619.0 billion in FY2025, funded partly by higher liabilities ($275.5 billion) and equity ($343.5 billion) (balance_sheets). Cash and equivalents were $30.2 billion and total debt $43.2 billion in FY2025, giving debt to equity of 0.13 and a current ratio of 1.35 (balance_sheets).\n\n**Balance sheet**\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2023 | 34.7 | 412.0 | 205.8 | 206.2 | 47.2 | 1.77 | 0.23 | balance_sheets |\n| FY2024 | 18.3 | 512.2 | 243.7 | 268.5 | 44.9 | 1.27 | 0.17 | balance_sheets |\n| FY2025 | 30.2 | 619.0 | 275.5 | 343.5 | 43.2 | 1.35 | 0.13 | balance_sheets |\n\n### Management on AI and investment\n\n- AI is positioned across the company's stack: \"Microsoft's AI offerings span every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity for every country, community, and individual\" (MSFT FY2025 10-K, p. 3).\n- The OpenAI relationship is described as a strategic investment with IP access: \"Microsoft and OpenAI maintain a long-term strategic partnership originally established in 2019. Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements. We hold rights to OpenAI's intellectual property, including models and infrastructure, for integration into our products\" (MSFT FY2025 10-K, p. 34).\n- Azure's AI services are described as a competitive advantage: \"Azure AI offerings provide a competitive advantage as companies seek ways to optimize and scale their business with AI,\" including \"Azure AI Foundry is a unified platform for developers to design, customize, and manage AI applications and agents\" (MSFT FY2025 10-K, p. 7).\n- Capital spending is directed to cloud and AI: \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training\" (MSFT FY2025 10-K, p. 44).\n- Management flags margin pressure from that investment: \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins\" (MSFT FY2025 10-K, p. 34).\n- Scale of the cloud business: \"Microsoft Cloud revenue increased 23% to $168.9 billion,\" and \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure\" (MSFT FY2025 10-K, p. 33, p. 37).\n\n### Year-over-year changes\n\n- Main moves FY2024→FY2025: revenue +$36.6 billion (15.7% → 14.9%), operating income $109.4 → $128.5 billion, net income $88.1 → $101.8 billion (+21.8% → +15.5%), diluted EPS $11.80 → $13.64 (income_statements).\n- Segment drivers: \"Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue increased driven by Gaming and Search and news advertising\" (MSFT FY2025 10-K, p. 37); Intelligent Cloud revenue \"increased $18.8 billion or 21%\" with \"Azure and other cloud services revenue grew 34%,\" and Productivity and Business Processes \"increased $14.0 billion or 13%\" (MSFT FY2025 10-K, p. 38).\n- Cost of that growth: \"Cost of revenue increased $13.7 billion or 19% driven by growth in Microsoft Cloud,\" and Intelligent Cloud cost of revenue \"increased $10.6 billion or 36% driven by growth in Azure\" (MSFT FY2025 10-K, p. 37–38).\n- What the two filings say differently: the FY2024 filing reported FY2024 revenue by its then-current segments as Productivity and Business Processes $77.7 billion, Intelligent Cloud $105.4 billion and More Personal Computing $62.0 billion (MSFT FY2024 10-K, p. 43), whereas the FY2025 filing recasts FY2024 to $106.8 billion, $87.5 billion and $50.8 billion because \"In August 2024, we announced changes to the composition of our segments... Prior period segment information has been recast\" (MSFT FY2025 10-K, p. 35). The FY2024 filing described Azure growth of \"30% driven by growth in our consumption-based services\" and Gaming revenue growth of \"39% driven by growth in Xbox content and services\" with \"44 points of net impact from the Activision Blizzard acquisition\" (MSFT FY2024 10-K, p. 44–45); the FY2025 filing reports Azure growth of \"34% driven by demand for our portfolio of services\" and Xbox content and services growth of \"16% driven by the impact of the Activision Blizzard acquisition and Xbox Game Pass,\" with Xbox hardware revenue down 25% (MSFT FY2025 10-K, p. 38–39).\n- Cloud margin comparison across the two filings: \"Microsoft Cloud gross margin percentage decreased slightly to 71%\" in FY2024 (MSFT FY2024 10-K, p. 43) versus 69% in FY2025 (MSFT FY2025 10-K, p. 37).\n\n## Alphabet (GOOGL)\n\n### Growth and mix\n\nRevenue grew 13.9% in FY2024 and 15.1% in FY2025 to $402.8 billion, and net income grew 35.7% then 32.0% to $132.2 billion (income_statements). Google Services supplied $342.7 billion (85.1% of FY2025 revenue) while Google Cloud grew 35.8% to $58.7 billion (14.6%), and the United States was the largest region at 48.2% of revenue (segment_revenue; geographic_revenue; income_statements). The filing describes the structure: \"We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets\" (GOOGL FY2025 10-K, p. 30).\n\n**Revenue and growth**\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 307.4 | n/a | 84.3 | 73.8 | n/a | 5.80 | income_statements |\n| FY2024 | 350.0 | 13.9 | 112.4 | 100.1 | 35.7 | 8.04 | income_statements |\n| FY2025 | 402.8 | 15.1 | 129.0 | 132.2 | 32.0 | 10.81 | income_statements |\n\nGrowth = 100 × (this year − prior year) / prior year, e.g. FY2025 = 100 × (402.8 − 350.0) / 350.0 = 15.1%; FY2023 is n/a.\n\n**Revenue by segment**\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Google Services | 304.9 | 342.7 | 12.4 | 85.1 | segment_revenue; income_statements |\n| Google Cloud | 43.2 | 58.7 | 35.8 | 14.6 | segment_revenue; income_statements |\n| Other Bets | 1.6 | 1.5 | -6.7 | 0.4 | segment_revenue; income_statements |\n| Hedging gains (losses) | 0.2 | -0.1 | -160.2 | -0.0 | segment_revenue; income_statements |\n\n'Hedging gains (losses)' is a reconciliation item in the database, not a business segment; it is included so the rows reconcile to consolidated revenue. Within Google Services the filing reports Google advertising of $294.7 billion and \"Google subscriptions, platforms, and devices\" of $48.0 billion in 2025 (GOOGL FY2025 10-K, p. 36).\n\n**Revenue by region**\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| United States | 170.4 | 194.2 | 14.0 | 48.2 | geographic_revenue; income_statements |\n| EMEA | 102.1 | 117.2 | 14.7 | 29.1 | geographic_revenue; income_statements |\n| APAC | 56.8 | 67.7 | 19.1 | 16.8 | geographic_revenue; income_statements |\n| Other Americas | 20.4 | 23.9 | 17.1 | 5.9 | geographic_revenue; income_statements |\n| Hedging gains (losses) | 0.2 | -0.1 | -160.2 | -0.0 | geographic_revenue; income_statements |\n\nRegions \"represent Europe, the Middle East, and Africa (EMEA); Asia-Pacific (APAC); and Canada and Latin America (\"Other Americas\")\" (GOOGL FY2025 10-K, p. 37). The hedging row is a reconciliation item, not a region.\n\n### Profitability\n\nGross margin, computed as (revenue − cost_of_revenue)/revenue because gross_profit is NULL for GOOGL in the database, rose from 56.6% in FY2023 to 59.7% in FY2025; the net margin rose from 24.0% to 32.8% and R&D was 15.2% of revenue in FY2025 (income_statements). The filing reports cost of revenues as \"42%\" of revenues in 2024 and \"40%\" in 2025 (GOOGL FY2025 10-K, p. 37).\n\n**Profitability**\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2023 | 56.6 | 27.4 | 24.0 | 14.8 | income_statements |\n| FY2024 | 58.2 | 32.1 | 28.6 | 14.1 | income_statements |\n| FY2025 | 59.7 | 32.0 | 32.8 | 15.2 | income_statements |\n\nGross margin for all GOOGL years is (revenue − cost_of_revenue) / revenue because reported gross_profit is NULL in the database; operating and net margins and R&D % use the same formulas as above.\n\n### Balance sheet\n\nTotal assets rose from $402.4 billion in FY2023 to $595.3 billion in FY2025, equity from $283.4 billion to $415.3 billion, and total debt from $13.0 billion to $49.1 billion, lifting debt to equity from 0.05 to 0.12 (balance_sheets). The current ratio was 2.01 in FY2025 with $30.7 billion of cash and equivalents (balance_sheets).\n\n**Balance sheet**\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2023 | 24.0 | 402.4 | 119.0 | 283.4 | 13.0 | 2.10 | 0.05 | balance_sheets |\n| FY2024 | 23.5 | 450.3 | 125.2 | 325.1 | 12.0 | 1.84 | 0.04 | balance_sheets |\n| FY2025 | 30.7 | 595.3 | 180.0 | 415.3 | 49.1 | 2.01 | 0.12 | balance_sheets |\n\n### Management on AI and investment\n\n- AI is expected to change monetization: \"As we continue to incorporate AI into our products and services, such as with AI Overviews and AI Mode in Search, and with enterprise AI solutions on our Google Cloud Platform, we may monetize differently than our historical consumer and enterprise offerings which could affect revenue growth rates and margin trends\" (GOOGL FY2025 10-K, p. 30).\n- Infrastructure spending is the stated investment priority: \"We invested heavily in capital expenditures in 2025 and in 2026, we expect to significantly increase, relative to 2025, our investment in our technical infrastructure, including servers and network equipment, and data centers\" (GOOGL FY2025 10-K, p. 30).\n- Reported capital spending: \"Capital expenditures, which primarily reflected investments in technical infrastructure, were $91.4 billion for the year ended December 31, 2025\" (GOOGL FY2025 10-K, p. 35).\n- Frontier-model research is centralized: \"we have centralized certain AI-related research and development focused on advanced research in AI and developing the frontier models that serve our businesses, which is reported in Alphabet-level activities,\" and those activities \"primarily reflect expenses related to our shared AI research and development\" (GOOGL FY2025 10-K, p. 30, p. 38).\n- AI is embedded in commercial offerings: Google Cloud Platform provides \"AI offerings including our enterprise AI infrastructure, Vertex AI platform, and Gemini Enterprise,\" and Google One \"offers access to our most capable Gemini models\" (GOOGL FY2025 10-K, p. 32).\n- Acquisitions and financing support the build-out: \"In 2025, we entered into definitive agreements to acquire Wiz, a leading cloud security platform, for $32.0 billion, and Intersect, a provider of data center and energy infrastructure solutions, for $4.8 billion in cash plus the assumption of debt,\" and \"we issued senior unsecured notes for net proceeds of $37.3 billion\" (GOOGL FY2025 10-K, p. 35).\n\n### Year-over-year changes\n\n- Main moves FY2024→FY2025: revenue +$52.8 billion (13.9% → 15.1%), operating income $112.4 → $129.0 billion, net income $100.1 → $132.2 billion (+35.7% → +32.0%), diluted EPS $8.04 → $10.81 (income_statements).\n- Segment drivers: \"Revenues were $402.8 billion, an increase of 15% year over year, primarily driven by an increase in Google Services revenues of $37.8 billion, or 12%, and an increase in Google Cloud revenues of $15.5 billion, or 36%\" (GOOGL FY2025 10-K, p. 35). Google Cloud growth was \"primarily driven by growth in Google Cloud Platform largely from infrastructure and platform services,\" and Google subscriptions, platforms, and devices \"increased $7.7 billion\" primarily on subscriptions for YouTube services and Google One (GOOGL FY2025 10-K, p. 37). Google Network revenues \"decreased $567 million\" (GOOGL FY2025 10-K, p. 36).\n- Non-operating items and costs moved net income: \"OI&E of $29.8 billion for the year ended December 31, 2025 included net gains on equity securities of $24.1 billion\" (GOOGL FY2025 10-K, p. 35), and general and administrative expenses rose \"primarily driven by an increase in expenses related to legal and other matters of $6.2 billion, largely the result of the $3.5 billion EC fine accrued in the third quarter of 2025 and a $1.4 billion legal accrual made in the second quarter of 2025\" (GOOGL FY2025 10-K, p. 38). Other Bets operating loss was $7.5 billion, including \"a $2.1 billion employee compensation charge recognized in the fourth quarter for Waymo\" (GOOGL FY2025 10-K, p. 35).\n- What the two filings say differently: the FY2024 filing reported Google Cloud growth of \"31%\" on an increase of $10.1 billion \"primarily driven by growth in Google Cloud Platform largely from infrastructure services\" (GOOGL FY2024 10-K, p. 38, p. 40) versus 36% and $15.5 billion in the FY2025 filing (GOOGL FY2025 10-K, p. 35); capital expenditures were \"$52.5 billion for the year ended December 31, 2024\" (GOOGL FY2024 10-K, p. 38) versus $91.4 billion in 2025 (GOOGL FY2025 10-K, p. 35); and the description of Other Bets changed from revenues \"generated primarily from the sale of healthcare-related services, and internet services\" (GOOGL FY2024 10-K, p. 36) to \"generated primarily from the sale of autonomous transportation services and internet services\" (GOOGL FY2025 10-K, p. 33).\n- YouTube ads direction reversed",
+  "tool_calls": [],
+  "tool_choice": "auto",
+  "finish_reason": "length",
+  "reasoning": "I have enough. Note: AAPL FY2025 filing does not mention \"Apple Intelligence\" in the retrieved excerpts; the FY2024 filing does (Apple Intelligence announced Q3 2024, p.24). I'll report that: the FY2025 filing's product announcements list does not include Apple Intelligence, and AI appears in risk factors. Careful phrasing: \"the FY2025 filing's significant-announcement list (p. 23) does not name A",
+  "usage": {
+   "prompt_tokens": 112231,
+   "completion_tokens": 12288,
+   "reasoning_tokens": 4270,
+   "cached_tokens": 103808,
+   "cache_miss_tokens": 8423,
+   "cost_cny": 0.11930232
+  },
+  "seconds": 51.07828641682863
+ }
+]

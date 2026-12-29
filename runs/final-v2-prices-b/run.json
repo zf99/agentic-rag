@@ -1,0 +1,152 @@
+{
+ "run_id": "final-v2-prices-b",
+ "started_at": "2026-12-22T11:07:59",
+ "elapsed_seconds": 236.5,
+ "dataset": "v2",
+ "companies": [
+  "AAPL",
+  "MSFT",
+  "GOOGL"
+ ],
+ "mode": "isolated",
+ "model": "deepseek-flash",
+ "request": null,
+ "git_commit": "1a4eb0d",
+ "git_dirty_app": true,
+ "prompt_sha256": "2a704157a04667a4",
+ "share_prices": {
+  "cutoff": "2026-12-21",
+  "source": "Yahoo Finance chart API (v8)"
+ },
+ "continued_from": null,
+ "reasoning_effort": "high",
+ "incomplete": false,
+ "incomplete_reason": null,
+ "failure": null,
+ "model_calls": 103,
+ "peak_hours_at_start": false,
+ "by_agent": {
+  "fact_checker": {
+   "model_calls": 8,
+   "total_tokens": 364070,
+   "cost_cny": 0.158851
+  },
+  "filing_reader": {
+   "model_calls": 67,
+   "total_tokens": 1484933,
+   "cost_cny": 1.418007
+  },
+  "financial_analyst": {
+   "model_calls": 21,
+   "total_tokens": 368378,
+   "cost_cny": 0.28656
+  },
+  "lead": {
+   "model_calls": 7,
+   "total_tokens": 362429,
+   "cost_cny": 0.165864
+  }
+ },
+ "check_report_calls": [
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "write_file",
+   "result": "4 PROBLEMS",
+   "problems": 4,
+   "checked": {
+    "figures": 1133,
+    "figures_supported": 1129,
+    "quotations": 64,
+    "quotations_verbatim_on_page": 64,
+    "evidence_ids_cited": 86
+   },
+   "at_seconds": 135.9
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "revise_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 1132,
+    "figures_supported": 1132,
+    "quotations": 64,
+    "quotations_verbatim_on_page": 64,
+    "evidence_ids_cited": 86
+   },
+   "at_seconds": 139.7
+  },
+  {
+   "agent": "fact_checker",
+   "task": "call_00_LqL622yfC4WUwduoi1kZ6289",
+   "trigger": "check_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 1132,
+    "figures_supported": 1132,
+    "quotations": 64,
+    "quotations_verbatim_on_page": 64,
+    "evidence_ids_cited": 86
+   },
+   "at_seconds": 143.3
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "revise_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 1132,
+    "figures_supported": 1132,
+    "quotations": 64,
+    "quotations_verbatim_on_page": 64,
+    "evidence_ids_cited": 86
+   },
+   "at_seconds": 240.7
+  }
+ ],
+ "forced_wrap_ups": [],
+ "sent_back": [],
+ "balance_before_cny": 12.56,
+ "balance_after_cny": 8.94,
+ "cost_cny": 2.029281,
+ "total_tokens": 2579810,
+ "evidence_records": 545,
+ "checks": {
+  "summary": {
+   "figures": 1132,
+   "figures_direct": 1132,
+   "figures_derived": 0,
+   "figures_unsupported": 0,
+   "figures_uncited": 0,
+   "figures_unknown_id": 0,
+   "figures_supported_pct": 100.0,
+   "quotes": 64,
+   "quotes_verbatim_on_page": 64,
+   "quotes_other_page": 0,
+   "quotes_not_verbatim": 0,
+   "quotes_uncited": 0,
+   "quotes_with_verified_evidence": 64,
+   "evidence_ids_cited": 86,
+   "evidence_ids_unknown": 0,
+   "evidence_records": 545,
+   "sql_rerun_mismatches": 0,
+   "missing_sections": 0,
+   "advice_phrases": 0,
+   "layout_problems": 0,
+   "incomplete_banner": false
+  }
+ },
+ "mlflow": {
+  "tracking_uri": "sqlite:///mlflow.db",
+  "experiment": "deep_agent_reports",
+  "run_name": "final-v2-prices-b",
+  "mlflow_run_id": "bb713ac5dfe048888a55e0a9391df080",
+  "trace_id": "tr-bf5e1a32b4c65857a2f3166243bb4963",
+  "open_with": "mlflow ui --backend-store-uri sqlite:///mlflow.db  (then Experiments > deep_agent_reports > Traces)"
+ }
+}

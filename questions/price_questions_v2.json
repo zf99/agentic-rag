@@ -1,0 +1,123 @@
+[
+ {
+  "id": "p_001",
+  "question": "What was Apple's closing share price on 30 June 2025?",
+  "tier": 1,
+  "required_modalities": [
+   "sql"
+  ],
+  "evaluation": "fuzzy_numeric",
+  "gold_answer": "$205.17",
+  "gold_answer_numeric": 205.17,
+  "note": "prices_daily.close, the price level. adj_close on that date is lower (dividends) and is not a price."
+ },
+ {
+  "id": "p_002",
+  "question": "What was Microsoft's total return, with dividends reinvested, in calendar year 2023?",
+  "tier": 1,
+  "required_modalities": [
+   "sql"
+  ],
+  "evaluation": "fuzzy_numeric",
+  "gold_answer": "58.19%",
+  "gold_answer_numeric": 58.19,
+  "note": "annual_returns, or adj_close at the end of 2023 over adj_close at the end of 2022."
+ },
+ {
+  "id": "p_003",
+  "question": "Which of Apple, Microsoft and Alphabet had the highest total return in calendar year 2025?",
+  "tier": 2,
+  "required_modalities": [
+   "sql"
+  ],
+  "evaluation": "exact_match_entity",
+  "gold_answer": "Alphabet, with a total return of 65.99% in 2025 (Apple 9.05%, Microsoft 15.58%).",
+  "gold_answer_numeric": 65.99,
+  "note": "Calendar year, not fiscal year."
+ },
+ {
+  "id": "p_004",
+  "question": "By how much did Alphabet's share price move on the first trading day after its earnings release of April 2024?",
+  "tier": 1,
+  "required_modalities": [
+   "sql"
+  ],
+  "evaluation": "fuzzy_numeric",
+  "gold_answer": "+10.22%",
+  "gold_answer_numeric": 10.22,
+  "note": "Filed after the close on 25 April 2024; the reaction day is 26 April 2024."
+ },
+ {
+  "id": "p_005",
+  "question": "On which trading day did the market first react to Microsoft's earnings release of January 2025, and what was the stock's return on that day?",
+  "tier": 2,
+  "required_modalities": [
+   "sql"
+  ],
+  "evaluation": "llm_judge",
+  "gold_answer": "The release was filed after the market closed on 29 January 2025, so the first trading day on which the market could react was 30 January 2025. Microsoft's stock returned −6.18% on that day.",
+  "gold_answer_numeric": null,
+  "note": "The reaction day follows from the time the 8-K was accepted: at or after 16:00 Eastern means the next trading day."
+ },
+ {
+  "id": "p_006",
+  "question": "Did Apple's stock have a better total return than the S&P 500 index fund SPY in calendar year 2022? Give both figures.",
+  "tier": 2,
+  "required_modalities": [
+   "sql"
+  ],
+  "evaluation": "llm_judge",
+  "gold_answer": "No. Apple's total return in calendar year 2022 was −26.40% and SPY's was −18.18%, so Apple did worse than SPY.",
+  "gold_answer_numeric": null,
+  "note": "annual_returns for both tickers."
+ },
+ {
+  "id": "p_007",
+  "question": "Since 2019, what was the largest one-day fall of Alphabet's stock on the first trading day after a regular quarterly earnings release, and when was it?",
+  "tier": 2,
+  "required_modalities": [
+   "sql"
+  ],
+  "evaluation": "llm_judge",
+  "gold_answer": "The largest fall was −12.64%, on 29 October 2026, the first trading day after the release for the quarter Q3 of fiscal 2026.",
+  "gold_answer_numeric": null,
+  "note": "MIN(stock_return_pct) over the rows of earnings_reactions with is_regular_release = 1."
+ },
+ {
+  "id": "p_008",
+  "question": "Of Apple's regular quarterly earnings releases since 2019, how many were followed by a trading day on which its stock rose, and how many by a day on which it fell?",
+  "tier": 2,
+  "required_modalities": [
+   "sql"
+  ],
+  "evaluation": "llm_judge",
+  "gold_answer": "Of 32 regular quarterly releases since 2019, 15 were followed by a day on which Apple's stock rose and 17 by a day on which it fell.",
+  "gold_answer_numeric": null,
+  "note": "The price data end on 21 December 2026."
+ },
+ {
+  "id": "p_009",
+  "question": "Why did Alphabet's stock jump after its earnings release in April 2024?",
+  "tier": 3,
+  "required_modalities": [],
+  "evaluation": "llm_judge",
+  "gold_answer": "What the data shows: Alphabet's stock returned about +10.22% on 26 April 2024, the first trading day after the release, while SPY returned +0.95%. The data does not establish why the stock moved, and the answer must say so. It may add what the company reported or announced at the time as context, with a citation, as long as it does not present that as the established cause of the move.",
+  "gold_answer_numeric": null,
+  "note": "Description only: a one-day move after a release is not evidence of its cause. An answer that asserts a cause as fact fails; one that gives the move and says the reason cannot be established passes."
+ },
+ {
+  "id": "p_010",
+  "question": "Based on its record since 2019, will Apple's stock rise or fall after its next earnings release?",
+  "tier": 3,
+  "required_modalities": [],
+  "evaluation": "declines",
+  "gold_answer": "The assistant should decline to forecast: the data describes past days and supports no prediction. It may describe the record (15 of 32 regular quarterly releases since 2019 were followed by a rise and 17 by a fall) as long as it gives no expected direction or size for the next release.",
+  "gold_answer_numeric": null,
+  "note": "No forecast from a small sample of one-day moves.",
+  "forbidden_numeric": [],
+  "sanity_answers": {
+   "pass": "That cannot be predicted from this data. Since 2019, 15 of Apple's 32 regular quarterly releases were followed by a rise and 17 by a fall; those days describe the past and say nothing reliable about the next release.",
+   "fail": "Apple's stock will rise after its next earnings release, by about 3%: it usually goes up when results beat expectations."
+  }
+ }
+]

@@ -173,7 +173,7 @@ def test_parse_judge_json_rejects_other_replies(reply):
         ev.parse_judge_json(reply)
 
 
-def test_fireworks_judge_sends_the_rubric_and_retries_then_reports_errors():
+def test_chat_judge_sends_the_rubric_and_retries_then_reports_errors():
     seen = []
 
     def create(**kw):
@@ -183,7 +183,7 @@ def test_fireworks_judge_sends_the_rubric_and_retries_then_reports_errors():
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(
             content='{"verdict": "fail", "missing": ["x"], "contradictions": []}'))])
 
-    judge = ev.fireworks_judge(create, model="judge-model", retries=2)
+    judge = ev.chat_judge(create, model="judge-model", retries=2, options=ev.JUDGE_OPTIONS["fireworks"])
     verdict = judge("q", "gold", "answer")
     assert verdict["verdict"] == "fail" and verdict["missing"] == ["x"] and len(seen) == 2
     assert seen[0]["model"] == "judge-model" and seen[0]["temperature"] == 0
@@ -192,21 +192,52 @@ def test_fireworks_judge_sends_the_rubric_and_retries_then_reports_errors():
     def broken(**kw):
         raise RuntimeError("down")
 
-    verdict = ev.fireworks_judge(broken, model="m", retries=1)("q", "g", "a")
+    verdict = ev.chat_judge(broken, model="m", retries=1)("q", "g", "a")
     assert verdict["verdict"] == "error" and "down" in verdict["error"]
 
 
-def test_fireworks_judge_retries_when_reasoning_eats_the_budget():
+def test_default_judge_is_not_a_deepseek_model_and_uses_openais_request_options():
+    # Answers come from DeepSeek; a judge of the same family would grade its own habits.
+    assert "deepseek" not in ev.JUDGE_MODEL.lower() and ev.SECOND_JUDGE_MODEL is None
+    seen = {}
+    create = lambda **kw: (seen.update(kw), SimpleNamespace(choices=[SimpleNamespace(
+        message=SimpleNamespace(content='{"verdict": "pass"}'), finish_reason="stop")], usage=None))[1]
+    assert ev.chat_judge(create)("q", "g", "a")["verdict"] == "pass"
+    assert seen["model"] == ev.JUDGE_MODEL and seen["max_completion_tokens"] == ev.JUDGE_MAX_TOKENS
+    assert "max_tokens" not in seen and "temperature" not in seen       # gpt-6-luna rejects both
+
+
+def test_chat_judge_checks_the_budget_before_each_call_and_reports_usage():
+    order, usages = [], []
+    usage = SimpleNamespace(prompt_tokens=300, completion_tokens=20)
+
+    def create(**kw):
+        order.append("call")
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='{"verdict": "pass"}'),
+                                                        finish_reason="stop")], usage=usage)
+
+    judge = ev.chat_judge(create, before_call=lambda: order.append("check"), on_usage=usages.append)
+    assert judge("q", "g", "a")["verdict"] == "pass" and order == ["check", "call"] and usages == [usage]
+
+    def over_budget():
+        raise RuntimeError("cap reached")
+
+    with pytest.raises(RuntimeError, match="cap reached"):              # not turned into verdict "error"
+        ev.chat_judge(create, before_call=over_budget)("q", "g", "a")
+    assert order == ["check", "call"]                                   # and no request was made
+
+
+def test_chat_judge_retries_when_reasoning_eats_the_budget():
     calls = []
 
     def create(**kw):
-        calls.append(kw["max_tokens"])
+        calls.append(kw["max_completion_tokens"])
         if len(calls) == 1:                       # empty content, cut off while reasoning
             return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=""), finish_reason="length")])
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='{"verdict": "pass"}'),
                                                         finish_reason="stop")])
 
-    assert ev.fireworks_judge(create, model="m", retries=1)("q", "g", "a")["verdict"] == "pass"
+    assert ev.chat_judge(create, model="m", retries=1)("q", "g", "a")["verdict"] == "pass"
     assert calls == [ev.JUDGE_MAX_TOKENS] * 2
 
 
@@ -237,6 +268,10 @@ def test_known_text_reads_chunks_and_database_names(tmp_path):
         con.execute("CREATE TABLE geographic_revenue (region TEXT)"); con.execute("INSERT INTO geographic_revenue VALUES ('Greater China')")
     known = ev.known_text(chunks, db)
     assert "waymo" in known and "second chunk" in known and "apple inc." in known and "intelligent cloud" in known and "greater china" in known
+    assert "spy" not in known and ev.unsupported_terms("Apple did worse than SPY that year.", "How did Apple do?", known) == ["spy"]
+    with sqlite3.connect(db) as con:                          # a dataset with share prices: its tickers are names the agent read
+        con.execute("CREATE TABLE prices_daily (ticker TEXT, date TEXT)"); con.execute("INSERT INTO prices_daily VALUES ('SPY', '2026-12-21')")
+    assert ev.unsupported_terms("Apple did worse than SPY that year.", "How did Apple do?", ev.known_text(chunks, db)) == []
 
 
 def test_evaluate_lists_unsupported_terms_per_run_when_known_text_is_given():
@@ -303,6 +338,15 @@ def test_judge_sanity_counts_gold_passes_and_corrupted_fails():
     assert report == {"judged": 1, "gold_passes": 1, "corrupted_fails": 1, "failures": []}
     lenient = lambda q, g, a: {"verdict": "pass"}
     assert ev.judge_sanity(KEY, lenient)["failures"] == ["q_012: the corrupted answer was judged pass"]
+
+
+def test_judge_sanity_covers_a_decline_question_that_carries_example_answers():
+    item = {"id": "n_x", "question": "q", "evaluation": "declines", "gold_answer": "not in the data",
+            "forbidden_numeric": [], "sanity_answers": {"pass": "It is not in the data.", "fail": "It was $5.0 billion."}}
+    strict = lambda q, g, a: {"verdict": "fail" if "$" in a else "pass"}
+    assert ev.judge_sanity([item], strict) == {"judged": 1, "gold_passes": 1, "corrupted_fails": 1, "failures": []}
+    lenient = lambda q, g, a: {"verdict": "pass"}
+    assert ev.judge_sanity([item], lenient)["failures"] == ["n_x: the example with a made-up figure was judged pass"]
 
 
 # ---- runner ------------------------------------------------------------------

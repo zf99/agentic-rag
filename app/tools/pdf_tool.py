@@ -1,4 +1,4 @@
-"""Hybrid search over the six 10-K PDFs in data/pdfs.
+"""Hybrid search over the 10-K PDFs of a dataset (data/pdfs for the take-home's six).
 
 The agent (app/agent.py) calls search_filings for narrative evidence: risk
 factors, segment and geography definitions, management's explanation of why a
@@ -8,8 +8,11 @@ retrieval. The only model it touches is the embedding model, through an
 injected callable, so everything here is unit-testable with a fake embedder.
 
 Spec: tests/test_pdf_tool.py. Manual checks:
-    python -m app.tools.pdf_tool --build                      # build or verify data/index
+    python -m app.tools.pdf_tool --build                      # build or verify data/index (add --data v2 for data/v2)
     python -m app.tools.pdf_tool "YouTube ads revenues" --company GOOGL --fiscal-year 2025
+
+The index is built only by that command. A search never builds or rebuilds it:
+embedding the corpus costs money, and a search must not spend it unannounced.
 
 Design, measured on the real PDFs (numbers in the report):
 - A section starts at a line matching "Item <n>" whose first span is bold.
@@ -51,13 +54,14 @@ import numpy as np
 import pymupdf
 from rank_bm25 import BM25Okapi
 
-from app.config import DEFAULT_INDEX_DIR, DEFAULT_PDF_DIR
+from app.config import DATASETS, DEFAULT_INDEX_DIR, DEFAULT_PDF_DIR
+from app.coverage import V1, Coverage
 
 log = logging.getLogger(__name__)
 
 # ---- corpus facts -----------------------------------------------------------
 COMPANIES = ("AAPL", "MSFT", "GOOGL")
-FISCAL_YEARS = (2024, 2025)
+FISCAL_YEARS = (2024, 2025)              # the take-home's corpus; an index reports its own years
 SECTIONS = ("1", "1A", "7", "7A", "8")  # filterable 10-K items
 OTHER_SECTION = "other"                  # everything before Item 1 or outside SECTIONS
 FILENAME = re.compile(r"^(?P<company>AAPL|MSFT|GOOGL)_FY(?P<year>20\d\d)_10-K\.pdf$")
@@ -66,7 +70,7 @@ FILENAME = re.compile(r"^(?P<company>AAPL|MSFT|GOOGL)_FY(?P<year>20\d\d)_10-K\.p
 ITEM_LINE = re.compile(r"^\s*Item\s*\xa0?\s*(?P<code>\d+[A-C]?)\.?", re.I)
 TOC_MIN_ITEM_LINES = 5
 BOILERPLATE_PAGE_FRACTION = 0.3
-CHARS_PER_TOKEN = 5.7                    # measured on 10-K text with the Qwen3 tokenizer
+CHARS_PER_TOKEN = 5.7                    # measured on 10-K text with the Qwen3 tokenizer; kept so chunks stay the same
 CHUNK_TOKENS = 800
 CHUNK_OVERLAP_TOKENS = 100
 MAX_CHUNK_CHARS = int(1000 * CHARS_PER_TOKEN)  # caps the chunk target; the hard split happens at min(target, cap)
@@ -75,14 +79,9 @@ MAX_CHUNK_CHARS = int(1000 * CHARS_PER_TOKEN)  # caps the chunk target; the hard
 META_FILE = "meta.json"
 CHUNKS_FILE = "chunks.jsonl"
 EMBEDDINGS_FILE = "embeddings.npy"
-EMBED_BATCH_SIZE = 256                   # Fireworks accepts 256 x 800-token inputs per request
-EMBEDDING_DTYPE = np.float16             # 639 chunks x 4096 dims = 5.2 MB on disk
+EMBEDDING_DTYPE = np.float16             # 639 chunks x 1536 dims = 2.0 MB on disk
 
 # ---- retrieval --------------------------------------------------------------
-QUERY_INSTRUCTION = (
-    "Instruct: Given a web search query, retrieve relevant passages that answer the query\n"
-    "Query: "
-)                                        # query side only; documents are embedded bare
 CANDIDATES_PER_RETRIEVER = 20
 RRF_K = 60
 VECTOR_WEIGHT = 2.0
@@ -552,9 +551,11 @@ def build_index(
 ) -> FilingsIndex:
     """Extract, chunk, embed and persist; or return load_index() when it is valid and not force.
 
-    Embeds chunk texts bare (no QUERY_INSTRUCTION), at most EMBED_BATCH_SIZE per
-    call, unit-normalises, stores EMBEDDING_DTYPE. Writes META_FILE with
-    model_name, chunk parameters, embedding_dim and, per PDF, size and sha256.
+    Hands all chunk texts to embed_fn in one call; splitting them into requests
+    that fit the provider's limits is the embedder's job (app.llm.Embedder
+    batches by tokens and logs the estimated cost first). Unit-normalises,
+    stores EMBEDDING_DTYPE. Writes META_FILE with model_name, chunk parameters,
+    embedding_dim and, per PDF, size and sha256.
     """
     pdf_dir, index_dir = Path(pdf_dir), Path(index_dir)
     if not force:
@@ -578,11 +579,7 @@ def build_index(
     else:
         log.info("building index at %s: %d chunks from %d PDFs, embedding with %s",
                  index_dir, len(chunks), len(signature["files"]), model_name)
-        batches = []
-        for start in range(0, len(chunks), EMBED_BATCH_SIZE):
-            texts = [chunk.text for chunk in chunks[start:start + EMBED_BATCH_SIZE]]
-            batches.append(_normalise_vectors(embed_fn(texts), len(texts)))
-        vectors = np.concatenate(batches, axis=0)
+        vectors = _normalise_vectors(embed_fn([chunk.text for chunk in chunks]), len(chunks))
     if signature != _index_signature(pdf_dir, model_name):
         raise ValueError("PDF files changed during index construction; retry the build")
     meta = {**signature, "embedding_dim": vectors.shape[1], "chunk_count": len(chunks)}
@@ -694,13 +691,27 @@ def load_index(index_dir: Path, pdf_dir: Path, *, model_name: str) -> FilingsInd
         return _reject(logging.WARNING, "%s could not be read: %s", index_dir, exc)
 
 
-def _validate_search(query, company, fiscal_year, section, top_k) -> None:
+def _validate_search(query, company, fiscal_year, section, top_k,
+                     filings: set[tuple[str, int]] | None = None) -> None:
+    """Raise ValueError for arguments the tool does not accept.
+
+    filings is the set of (company, fiscal_year) the index holds; None checks
+    only the types, for a caller that has not loaded the index yet.
+    """
     if not isinstance(query, str) or not query.strip():
         raise ValueError("query must be a non-empty string")
     if company is not None and company not in COMPANIES:
         raise ValueError(f"company must be one of {COMPANIES}")
-    if fiscal_year is not None and (type(fiscal_year) is not int or fiscal_year not in FISCAL_YEARS):
-        raise ValueError(f"fiscal_year must be one of {FISCAL_YEARS}")
+    if fiscal_year is not None and type(fiscal_year) is not int:
+        raise ValueError("fiscal_year must be an integer")
+    if filings is not None and fiscal_year is not None:
+        years = tuple(sorted({year for _, year in filings}))
+        if fiscal_year not in years:
+            raise ValueError(f"fiscal_year must be one of {years}")
+        if company is not None and (company, fiscal_year) not in filings:
+            held = tuple(sorted(year for ticker, year in filings if ticker == company))
+            raise ValueError(f"there is no {company} 10-K for fiscal year {fiscal_year} in the corpus; "
+                             f"{company} filings held: {held}")
     if section is not None and section not in SECTIONS:
         raise ValueError(f"section must be one of {SECTIONS}")
     if type(top_k) is not int or not 1 <= top_k <= MAX_TOP_K:
@@ -720,11 +731,12 @@ def search(
 ) -> SearchResult:
     """Filter, retrieve, fuse. Never raises for bad input: error starts with 'rejected: '.
 
-    1. Validate: non-empty query, company in COMPANIES, fiscal_year in
-       FISCAL_YEARS, section in SECTIONS, 1 <= top_k <= MAX_TOP_K.
+    1. Validate: non-empty query, company in COMPANIES, fiscal_year among the
+       index's years (and that company's filing for it present), section in
+       SECTIONS, 1 <= top_k <= MAX_TOP_K.
     2. Candidates = chunks matching every given filter (filters before scoring,
        otherwise the other fiscal year's near-identical text takes the slots).
-    3. Embed QUERY_INSTRUCTION + query once; cosine = embeddings @ q.
+    3. Embed the query once, as it is; cosine = embeddings @ q.
        BM25 scores from index.bm25 restricted to candidates; a BM25 score of
        zero (no query term in the chunk) earns no rank credit.
     4. Take CANDIDATES_PER_RETRIEVER from each list; fused score =
@@ -741,7 +753,8 @@ def search(
         if value is not None
     })
     try:
-        _validate_search(query, company, fiscal_year, section, top_k)
+        _validate_search(query, company, fiscal_year, section, top_k,
+                         {(c.company, c.fiscal_year) for c in index.chunks})
     except ValueError as exc:
         result.error = f"rejected: {exc}"
         return result
@@ -752,7 +765,7 @@ def search(
                       and (section is None or c.section == section)]
         if not candidates:
             return result
-        q = _normalise_vectors(embed_fn([QUERY_INSTRUCTION + query]), 1)[0]
+        q = _normalise_vectors(embed_fn([query]), 1)[0]
         if q.shape[0] != index.embeddings.shape[1]:
             raise ValueError("Query embedding dimension differs from the index")
         cosine = index.embeddings[candidates] @ q
@@ -793,26 +806,31 @@ def format_result(result: SearchResult) -> str:
     }, ensure_ascii=False)
 
 
-def search_tool_spec() -> dict[str, Any]:
-    """OpenAI-style function definition; the prompt that decides when PDF search is used."""
+def search_tool_spec(coverage: Coverage = V1) -> dict[str, Any]:
+    """OpenAI-style function definition; the prompt that decides when PDF search is used.
+
+    coverage supplies the corpus bounds stated in the description and the
+    fiscal_year enum; the default is the take-home's six filings.
+    """
+    two = coverage.years_are_two()
     return {
         "type": "function",
         "function": {
             "name": "search_filings",
             "description": (
-                "Search the six 10-K filings (AAPL, MSFT, GOOGL; fiscal years 2024 and 2025) "
+                f"Search {coverage.filings_phrase()} "
                 "and return verbatim excerpts in which every page start is marked as [p. N]. "
                 "Use it for narrative content: "
                 "risk factors, strategy, segment and geography definitions, management's "
                 "explanation of why a number changed, and figures that are not in the SQL "
                 "database such as YouTube ads revenue. Use run_sql for any number that is in "
                 "the database and for all arithmetic.\n"
-                "Always set company and fiscal_year when the question names them: the two "
-                "years' filings are nearly identical in wording and only the filter separates "
-                "them. For a question spanning two years, call once per year. A filing's "
-                "financial tables also show earlier years as comparative columns, so the FY2024 "
-                "filing can supply FY2023 and FY2022 amounts; the FY2023 10-K itself is not "
-                "available.\n"
+                "Always set company and fiscal_year when the question names them: "
+                + ("the two years' filings" if two else "a company's filings for different years")
+                + " are nearly identical in wording and only the filter separates "
+                f"them. For a question spanning {'two' if two else 'several'} years, call once per year. A filing's "
+                "financial tables also show earlier years as comparative columns, "
+                f"{coverage.comparatives_sentence()}\n"
                 "Sections: 1 = Business (what the company sells, segment definitions); "
                 "1A = Risk Factors; 7 = MD&A (why revenue or margins changed, by segment and "
                 "region); 7A = market risk; 8 = financial statements and notes (segment and "
@@ -832,7 +850,7 @@ def search_tool_spec() -> dict[str, Any]:
                         "description": "What to look for, phrased in the filing's wording.",
                     },
                     "company": {"type": "string", "enum": list(COMPANIES)},
-                    "fiscal_year": {"type": "integer", "enum": list(FISCAL_YEARS)},
+                    "fiscal_year": {"type": "integer", "enum": list(coverage.filing_years)},
                     "section": {"type": "string", "enum": list(SECTIONS)},
                     "top_k": {
                         "type": "integer",
@@ -852,22 +870,31 @@ def search_tool_spec() -> dict[str, Any]:
     }
 
 
-_INDEX: FilingsIndex | None = None
-_INDEX_KEY: tuple[str, str, str] | None = None
+_INDEXES: dict[tuple[str, str, str], FilingsIndex] = {}   # (pdf_dir, index_dir, model) -> loaded index
 _INDEX_LOCK = threading.Lock()
-_LLM: tuple[Any, Any] | None = None      # (Settings, LLM): one client per settings, not per call
+_EMBEDDER: tuple[Any, Any] | None = None  # (Settings, Embedder): one client per settings, not per call
+
+BUILD_COMMAND = "python -m app.tools.pdf_tool --build"
 
 
 def _embedder() -> tuple[Any, Any]:
-    """Settings and the LLM client that embeds queries and documents; cached while settings are unchanged."""
-    global _LLM
+    """Settings and the Embedder for queries and documents; cached while settings are unchanged."""
+    global _EMBEDDER
     from app.config import load_settings
-    from app.llm import LLM
+    from app.llm import Embedder
 
     settings = load_settings()
-    if _LLM is None or _LLM[0] != settings:
-        _LLM = (settings, LLM(settings))
-    return _LLM
+    if _EMBEDDER is None or _EMBEDDER[0] != settings:
+        _EMBEDDER = (settings, Embedder(settings))
+    return _EMBEDDER
+
+
+def build_command(pdf_dir: Path, index_dir: Path) -> str:
+    """The command that builds the index for these directories."""
+    for name, data in DATASETS.items():
+        if Path(pdf_dir).resolve() == data.pdf_dir.resolve() and Path(index_dir).resolve() == data.index_dir.resolve():
+            return BUILD_COMMAND + ("" if name == "v1" else f" --data {name}")
+    return f"{BUILD_COMMAND} --pdf-dir {pdf_dir} --index-dir {index_dir}"
 
 
 def run_search(
@@ -882,10 +909,13 @@ def run_search(
 ) -> SearchResult:
     """Entry point used by the agent: real embeddings, lazily loaded module-level index.
 
-    Builds Settings + LLM from app.config/app.llm, uses settings.embedding_model
-    as model_name, load_index() first and build_index() only when needed.
+    Uses settings.embedding_model as model_name and load_index() only. When
+    the index on disk is missing or does not match the PDFs and the model, the
+    result is an error naming the build command: building embeds the whole
+    corpus, and that spend belongs to an explicit command, not to a search.
+    Query vectors come from the embedder's local cache when the same text was
+    searched before.
     """
-    global _INDEX, _INDEX_KEY
     filters = {key: value for key, value in
                (("company", company), ("fiscal_year", fiscal_year), ("section", section))
                if value is not None}
@@ -895,18 +925,21 @@ def run_search(
         return SearchResult(query=query, filters=filters, error=f"rejected: {exc}")
     try:
         with _INDEX_LOCK:
-            settings, llm = _embedder()
+            settings, embedder = _embedder()
             model = settings.embedding_model
             key = (str(Path(pdf_dir).resolve()), str(Path(index_dir).resolve()), model)
             signature = _index_signature(Path(pdf_dir), model)
-            if (_INDEX is None or _INDEX_KEY != key
-                    or any(_INDEX.meta.get(k) != v for k, v in signature.items())):
-                loaded = load_index(index_dir, pdf_dir, model_name=model)
-                if loaded is None:
-                    loaded = build_index(pdf_dir, index_dir, llm.embed, model_name=model)
-                _INDEX, _INDEX_KEY = loaded, key
-            index = _INDEX
-        return search(index, query, llm.embed, company=company, fiscal_year=fiscal_year,
+            index = _INDEXES.get(key)
+            if index is None or any(index.meta.get(k) != v for k, v in signature.items()):
+                _INDEXES.pop(key, None)
+                index = load_index(index_dir, pdf_dir, model_name=model)
+                if index is None:
+                    return SearchResult(query=query, filters=filters, error=(
+                        f"search failed: the filings index in {index_dir} is missing or does not match "
+                        f"the PDFs in {pdf_dir} and the embedding model {model}. Build it once with: "
+                        f"{build_command(pdf_dir, index_dir)}"))
+                _INDEXES[key] = index
+        return search(index, query, embedder.embed_queries, company=company, fiscal_year=fiscal_year,
                       section=section, top_k=top_k)
     except Exception as exc:
         return SearchResult(query=query, filters=filters, error=f"search failed: {exc}")
@@ -918,26 +951,34 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Search the 10-K filings index, or build it with --build")
     parser.add_argument("query", nargs="*")
     parser.add_argument("--company", choices=COMPANIES)
-    parser.add_argument("--fiscal-year", type=int, choices=FISCAL_YEARS)
+    parser.add_argument("--fiscal-year", type=int)
     parser.add_argument("--section", choices=SECTIONS)
     parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
+    parser.add_argument("--data", choices=sorted(DATASETS), help="dataset whose filings to use (default: v1, or DATASET)")
+    parser.add_argument("--pdf-dir", type=Path, help="filings directory, instead of --data")
+    parser.add_argument("--index-dir", type=Path, help="index directory, instead of --data")
     parser.add_argument("--build", action="store_true",
-                        help="build the index in INDEX_DIR (reused when current) and exit")
+                        help="build the index (reused when current) and exit; this is the only step that embeds the corpus")
     parser.add_argument("--force", action="store_true", help="with --build: rebuild even when current")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    from app.config import dataset as _dataset
+
+    data = _dataset(args.data)
+    pdf_dir, index_dir = args.pdf_dir or data.pdf_dir, args.index_dir or data.index_dir
     if args.build:
-        settings, llm = _embedder()
-        built = build_index(DEFAULT_PDF_DIR, DEFAULT_INDEX_DIR, llm.embed,
+        settings, embedder = _embedder()
+        built = build_index(pdf_dir, index_dir, embedder.embed_documents,
                             model_name=settings.embedding_model, force=args.force)
         print(json.dumps({
-            "index_dir": str(DEFAULT_INDEX_DIR), "chunks": len(built.chunks),
+            "index_dir": str(index_dir), "chunks": len(built.chunks),
             "embedding_dim": int(built.embeddings.shape[1]), "model_name": built.meta["model_name"],
+            "openai_spent_usd": round(embedder.ledger.spent_usd(), 6),
         }))
     elif args.query:
         print(format_result(run_search(
             " ".join(args.query), company=args.company, fiscal_year=args.fiscal_year,
-            section=args.section, top_k=args.top_k,
+            section=args.section, top_k=args.top_k, pdf_dir=pdf_dir, index_dir=index_dir,
         )))
     else:
         parser.error("give a query, or --build")

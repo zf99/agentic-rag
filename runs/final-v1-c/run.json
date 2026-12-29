@@ -1,0 +1,163 @@
+{
+ "run_id": "final-v1-c",
+ "started_at": "2026-12-22T10:42:28",
+ "elapsed_seconds": 195.4,
+ "dataset": "v1",
+ "companies": [
+  "AAPL",
+  "MSFT",
+  "GOOGL"
+ ],
+ "mode": "isolated",
+ "model": "deepseek-flash",
+ "request": null,
+ "git_commit": "6ec0a18",
+ "git_dirty_app": false,
+ "prompt_sha256": "01c82f268a0a2e73",
+ "continued_from": null,
+ "reasoning_effort": "high",
+ "incomplete": false,
+ "incomplete_reason": null,
+ "failure": null,
+ "model_calls": 72,
+ "peak_hours_at_start": false,
+ "by_agent": {
+  "fact_checker": {
+   "model_calls": 11,
+   "total_tokens": 316539,
+   "cost_cny": 0.09678
+  },
+  "filing_reader": {
+   "model_calls": 39,
+   "total_tokens": 881440,
+   "cost_cny": 0.813679
+  },
+  "financial_analyst": {
+   "model_calls": 15,
+   "total_tokens": 126252,
+   "cost_cny": 0.098903
+  },
+  "lead": {
+   "model_calls": 7,
+   "total_tokens": 253754,
+   "cost_cny": 0.122902
+  }
+ },
+ "check_report_calls": [
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "write_file",
+   "result": "9 PROBLEMS",
+   "problems": 9,
+   "checked": {
+    "figures": 435,
+    "figures_supported": 427,
+    "quotations": 65,
+    "quotations_verbatim_on_page": 64,
+    "evidence_ids_cited": 74
+   },
+   "at_seconds": 122.8
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "revise_report",
+   "result": "1 PROBLEMS",
+   "problems": 1,
+   "checked": {
+    "figures": 428,
+    "figures_supported": 427,
+    "quotations": 64,
+    "quotations_verbatim_on_page": 64,
+    "evidence_ids_cited": 74
+   },
+   "at_seconds": 129.4
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "revise_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 427,
+    "figures_supported": 427,
+    "quotations": 64,
+    "quotations_verbatim_on_page": 64,
+    "evidence_ids_cited": 74
+   },
+   "at_seconds": 131.4
+  },
+  {
+   "agent": "fact_checker",
+   "task": "call_01_7VhsZ4OauZbs4SuGT5LU5214",
+   "trigger": "check_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 427,
+    "figures_supported": 427,
+    "quotations": 64,
+    "quotations_verbatim_on_page": 64,
+    "evidence_ids_cited": 74
+   },
+   "at_seconds": 133.9
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "revise_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 427,
+    "figures_supported": 427,
+    "quotations": 68,
+    "quotations_verbatim_on_page": 68,
+    "evidence_ids_cited": 76
+   },
+   "at_seconds": 197.9
+  }
+ ],
+ "forced_wrap_ups": [],
+ "sent_back": [],
+ "balance_before_cny": 19.07,
+ "balance_after_cny": 16.87,
+ "cost_cny": 1.132264,
+ "total_tokens": 1577985,
+ "evidence_records": 311,
+ "checks": {
+  "summary": {
+   "figures": 427,
+   "figures_direct": 427,
+   "figures_derived": 0,
+   "figures_unsupported": 0,
+   "figures_uncited": 0,
+   "figures_unknown_id": 0,
+   "figures_supported_pct": 100.0,
+   "quotes": 68,
+   "quotes_verbatim_on_page": 68,
+   "quotes_other_page": 0,
+   "quotes_not_verbatim": 0,
+   "quotes_uncited": 0,
+   "quotes_with_verified_evidence": 68,
+   "evidence_ids_cited": 76,
+   "evidence_ids_unknown": 0,
+   "evidence_records": 311,
+   "sql_rerun_mismatches": 0,
+   "missing_sections": 0,
+   "advice_phrases": 0,
+   "layout_problems": 0,
+   "incomplete_banner": false
+  }
+ },
+ "mlflow": {
+  "tracking_uri": "sqlite:///mlflow.db",
+  "experiment": "deep_agent_reports",
+  "run_name": "final-v1-c",
+  "mlflow_run_id": "a18bc5066660462a9d151b8868a90675",
+  "trace_id": "tr-0ce5aa3342d8a892f366c5dfe9a90eba",
+  "open_with": "mlflow ui --backend-store-uri sqlite:///mlflow.db  (then Experiments > deep_agent_reports > Traces)"
+ }
+}

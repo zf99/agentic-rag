@@ -1,0 +1,695 @@
+{
+ "agent": "filing_reader",
+ "task": "call_06_GNkWHeiuFhLpz6wQ9O4M9753",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 26,
+   "text": "Read the AAPL FY2023 10-K."
+  },
+  {
+   "role": "ai",
+   "chars": 63,
+   "text": "I'll start by locating the key passages across the five topics.",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "company strategy and business overview iPhone Mac iPad Wearables Home and Accessories Services",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "1",
+      "purpose": "Strategy and segment definitions in Item 1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "investing in machine learning and artificial intelligence products and services",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "1",
+      "purpose": "AI products and investment language"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures we expect to spend facilities data centers manufacturing",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "7",
+      "purpose": "Capital expenditure amounts and expectations"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "intense competition pricing pressure gross margin supply chain constraints",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "1A",
+      "purpose": "Main risk factors on competition and supply"
+     }
+    }
+   ],
+   "reasoning_chars": 967
+  },
+  {
+   "role": "tool",
+   "chars": 486,
+   "text": "[E035] {\"query\": \"company strategy and business overview iPhone Mac iPad Wearables Home and Accessories Services\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"1\"}, \"hits\": [\"p. 3-5 (Item 1)\", \"p. 6-7 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 6-7 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 471,
+   "text": "[E038] {\"query\": \"investing in machine learning and artificial intelligence products and services\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"1\"}, \"hits\": [\"p. 6-7 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 3-5 (Item 1)\", \"p. 6-7 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 495,
+   "text": "[E037] {\"query\": \"capital expenditures we expect to spend facilities data centers manufacturing\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 26-27 (Item 7)\", \"p. 25-26 (Item 7)\", \"p. 22-24 (Item 7)\", \"p. 23-25 (Item 7)\", \"p. 27 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 493,
+   "text": "[E036] {\"query\": \"intense competition pricing pressure gross margin supply chain constraints\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"1A\"}, \"hits\": [\"p. 10-11 (Item 1A)\", \"p. 10 (Item 1A)\", \"p. 9 (Item 1A)\", \"p. 9-10 (Item 1A)\", \"p. 17-18 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 81,
+   "text": "Now I'll verify the key passages from round 1 and run the next round of searches.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 5,
+      "quote": "The Company manages its business primarily on a geographic basis. The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 5,
+      "quote": "The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 26,
+      "quote": "The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 27,
+      "quote": "As of September 30, 2023, the Company had manufacturing purchase obligations of $53.1 billion, with $52.9 billion payable within 12 months."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 10,
+      "quote": "Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 9,
+      "quote": "The Company's products and services are offered in highly competitive global markets characterized by aggressive price competition and resulting downward pressure on gross margins"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 24,
+      "quote": "Services net sales increased 9% or $7.1 billion during 2023 compared to 2022 due to higher net sales across all lines of business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 24,
+      "quote": "Americas net sales decreased 4% or $7.1 billion during 2023 compared to 2022 due to lower net sales of iPhone and Mac, partially offset by higher net sales of Services."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence machine learning technologies",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "purpose": "Whether and how the filing discusses AI and machine learning"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "payments for acquisition of property, plant and equipment capital expenditures",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "8",
+      "purpose": "Capital expenditure amounts in the cash flow statement and notes"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "government regulation Digital Markets Act App Store competition laws",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "1A",
+      "purpose": "Regulation and legal risk factors"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "other purchase obligations noncancelable obligations to acquire capital assets commitments",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "8",
+      "purpose": "Capital asset purchase commitments in the notes"
+     }
+    }
+   ],
+   "reasoning_chars": 4977
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E124] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 5, \"pages_found\": [5, 48], \"message\": \"verbatim on page 5 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E122] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E125] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 26, \"pages_found\": [26, 43], \"message\": \"verbatim on page 26 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E123] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E121] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 10, \"pages_found\": [10], \"message\": \"verbatim on page 10 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E126] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 248,
+   "text": "[E128] {\"verified\": false, \"status\": \"other_page\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"pages_found\": [25], \"message\": \"the passage is verbatim in the AAPL FY2023 10-K on page(s) 25, not on page 24; cite that page\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E127] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 456,
+   "text": "[E130] {\"query\": \"artificial intelligence machine learning technologies\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023}, \"hits\": [\"p. 6-7 (Item 1)\", \"p. 9-10 (Item 1A)\", \"p. 15-16 (Item 1A)\", \"p. 14-15 (Item 1A)\", \"p. 14 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 499,
+   "text": "[E129] {\"query\": \"payments for acquisition of property, plant and equipment capital expenditures\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"8\"}, \"hits\": [\"p. 33-34 (Item 8)\", \"p. 34-35 (Item 8)\", \"p. 39-40 (Item 8)\", \"p. 43-45 (Item 8)\", \"p. 42-44 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 491,
+   "text": "[E150] {\"query\": \"government regulation Digital Markets Act App Store competition laws\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"1A\"}, \"hits\": [\"p. 16-17 (Item 1A)\", \"p. 12-13 (Item 1A)\", \"p. 9-10 (Item 1A)\", \"p. 16 (Item 1A)\", \"p. 14-15 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 511,
+   "text": "[E149] {\"query\": \"other purchase obligations noncancelable obligations to acquire capital assets commitments\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"8\"}, \"hits\": [\"p. 34-35 (Item 8)\", \"p. 46-47 (Item 8)\", \"p. 43-45 (Item 8)\", \"p. 42-44 (Item 8)\", \"p. 47-48 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 90,
+   "text": "Verifying round-2 passages (including a page fix) and running the final round of searches.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 6,
+      "quote": "The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (\"R&D\"), licensing of intellectual property and acquisition of third-party businesses and technology."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 16,
+      "quote": "The Company is subject to complex and changing laws and regulations worldwide, which exposes the Company to potential liabilities, increased costs and other adverse effects on the Company's business."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 16,
+      "quote": "including as a result of legislative initiatives impacting the App Store, such as the EU Digital Markets Act, which the Company is required to comply with by March 2024, or similar laws in other jurisdictions."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 33,
+      "quote": "Payments for acquisition of property, plant and equipment | (10,959) | (10,708) | (11,085)"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 40,
+      "quote": "Depreciation expense on property, plant and equipment was $8.5 billion, $8.7 billion and $9.5 billion during 2023, 2022 and 2021, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 47,
+      "quote": "The Company's unconditional purchase obligations primarily consist of supplier arrangements, licensed intellectual property and content, and distribution rights."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 48,
+      "quote": "Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 47,
+      "quote": "Substantially all of the Company's hardware products are manufactured by outsourcing partners that are located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 25,
+      "quote": "Services net sales increased 9% or $7.1 billion during 2023 compared to 2022 due to higher net sales across all lines of business."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Mac net sales decreased iPad net sales Wearables Home and Accessories net sales decreased during 2023 compared to 2022",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "7",
+      "purpose": "Drivers of product-line net sales changes"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Greater China Japan Rest of Asia Pacific net sales decreased during 2023 compared to 2022",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "7",
+      "purpose": "Drivers of segment net sales changes for the other segments"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Siri machine learning intelligent assistant software features neural engine",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "purpose": "Check for product-level AI or machine learning descriptions"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "expect to continue to make capital expenditures infrastructure product development",
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "section": "7",
+      "purpose": "Expected future capital spending language"
+     }
+    }
+   ],
+   "reasoning_chars": 8460
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E298] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E291] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 16, \"pages_found\": [16], \"message\": \"verbatim on page 16 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E294] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 16, \"pages_found\": [16], \"message\": \"verbatim on page 16 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E295] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 33, \"pages_found\": [33], \"message\": \"verbatim on page 33 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E299] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 40, \"pages_found\": [40], \"message\": \"verbatim on page 40 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E297] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 47, \"pages_found\": [47], \"message\": \"verbatim on page 47 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E296] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 48, \"pages_found\": [5, 48], \"message\": \"verbatim on page 48 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E293] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 47, \"pages_found\": [47], \"message\": \"verbatim on page 47 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E292] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 536,
+   "text": "[E316] {\"query\": \"Mac net sales decreased iPad net sales Wearables Home and Accessories net sales decreased during 2023 compared to 2022\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 23-25 (Item 7)\", \"p. 22-24 (Item 7)\", \"p. 25-26 (Item 7)\", \"p. 26-27 (Item 7)\", \"p. 27 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 507,
+   "text": "[E319] {\"query\": \"Greater China Japan Rest of Asia Pacific net sales decreased during 2023 compared to 2022\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 23-25 (Item 7)\", \"p. 22-24 (Item 7)\", \"p. 25-26 (Item 7)\", \"p. 26-27 (Item 7)\", \"p. 27 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 477,
+   "text": "[E323] {\"query\": \"Siri machine learning intelligent assistant software features neural engine\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023}, \"hits\": [\"p. 34-35 (Item 8)\", \"p. 11-12 (Item 1A)\", \"p. 3-5 (Item 1)\", \"p. 35-36 (Item 8)\", \"p. 5-6 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 500,
+   "text": "[E322] {\"query\": \"expect to continue to make capital expenditures infrastructure product development\", \"filters\": {\"company\": \"AAPL\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 26-27 (Item 7)\", \"p. 25-26 (Item 7)\", \"p. 22-24 (Item 7)\", \"p. 23-25 (Item 7)\", \"p. 27 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 61,
+   "text": "Final verification of the segment-driver and Item 1 passages.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 4,
+      "quote": "The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 5,
+      "quote": "Although the reportable segments provide similar hardware and software products and similar services, each one is managed separately to better align with the location of the Company's customers and distribution partners and the unique market dynamics of each geographic region."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 5,
+      "quote": "Although most components essential to the Company's business are generally available from multiple sources, certain components are currently obtained from single or limited sources."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 24,
+      "quote": "Europe net sales decreased 1% or $824 million during 2023 compared to 2022. The weakness in foreign currencies relative to the U.S. dollar accounted for more than the entire year-over-year decrease in Europe net sales"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 24,
+      "quote": "Greater China net sales decreased 2% or $1.6 billion during 2023 compared to 2022. The weakness in the renminbi relative to the U.S. dollar accounted for more than the entire year-over-year decrease"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 24,
+      "quote": "Japan net sales decreased 7% or $1.7 billion during 2023 compared to 2022. The weakness in the yen relative to the U.S. dollar accounted for more than the entire year-over-year decrease in Japan net sales"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 24,
+      "quote": "Rest of Asia Pacific net sales increased 1% or $240 million during 2023 compared to 2022. The weakness in foreign currencies relative to the U.S. dollar had a significantly unfavorable year-over-year impact on Rest of Asia Pacific net sales."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 24,
+      "quote": "iPhone net sales decreased 2% or $4.9 billion during 2023 compared to 2022 due to lower net sales of non-Pro iPhone models, partially offset by higher net sales of Pro iPhone models."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 24,
+      "quote": "Mac net sales decreased 27% or $10.8 billion during 2023 compared to 2022 due primarily to lower net sales of laptops."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 25,
+      "quote": "Wearables, Home and Accessories net sales decreased 3% or $1.4 billion during 2023 compared to 2022 due primarily to lower net sales of Wearables and Accessories."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 25,
+      "quote": "iPad net sales decreased 3% or $1.0 billion during 2023 compared to 2022 due primarily to lower net sales of iPad mini and iPad Air, partially offset by the combined net sales of iPad 9th and 10th generation."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "AAPL",
+      "fiscal_year": 2023,
+      "page": 26,
+      "quote": "The year-over-year growth in R&D expense in 2023 was driven primarily by increases in headcount-related expenses."
+     }
+    }
+   ],
+   "reasoning_chars": 7674
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E429] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 4, \"pages_found\": [4], \"message\": \"verbatim on page 4 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E423] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 5, \"pages_found\": [5, 48], \"message\": \"verbatim on page 5 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 196,
+   "text": "[E418] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 5, \"pages_found\": [5, 47], \"message\": \"verbatim on page 5 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E420] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E425] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E427] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E428] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E426] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E424] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 24, \"pages_found\": [24], \"message\": \"verbatim on page 24 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E421] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E419] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 25, \"pages_found\": [25], \"message\": \"verbatim on page 25 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E422] {\"verified\": true, \"status\": \"verified\", \"company\": \"AAPL\", \"fiscal_year\": 2023, \"page\": 26, \"pages_found\": [26], \"message\": \"verbatim on page 26 of the AAPL FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_AAPL_FY2023.md",
+      "content": "# AAPL FY2023 10-K — Research Notes\n\n## 1. Strategy\n\n- Apple presents itself as a hardware, software and services company spanning five product categories plus a Services business. \"The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services.\" (AAPL FY2023 10-K, p. 4) [E429]\n- The stated strategic focus is broadening its served markets across all hardware categories and services. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2023 10-K, p. 5) [E122]\n- Growth is pursued organically through R&D and complemented by licensing and acquisitions of businesses and technology. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (\"R&D\"), licensing of intellectual property and acquisition of third-party businesses and technology.\" (AAPL FY2023 10-K, p. 6) [E298]\n- The Company describes its operating model as geographically organised, with segments managed separately because of regional market dynamics. \"Although the reportable segments provide similar hardware and software products and similar services, each one is managed separately to better align with the location of the Company's customers and distribution partners and the unique market dynamics of each geographic region.\" (AAPL FY2023 10-K, p. 5) [E423]\n\n## 2. AI\n\n- The filing does not describe artificial intelligence products or services, an AI market opportunity, or AI-specific investment: after two searches of the FY2023 10-K (E130, E323) no AI product or AI investment disclosure was located. not found in this filing\n- The nearest investment disclosure is Research and development expense, whose growth was attributed to personnel rather than to any named technology program. \"The year-over-year growth in R&D expense in 2023 was driven primarily by increases in headcount-related expenses.\" (AAPL FY2023 10-K, p. 26) [E422]\n\n## 3. Capital Expenditure and Investment\n\n- Capital spending is presented as cash paid for property, plant and equipment in the investing section of the cash flow statement, shown for three years. \"Payments for acquisition of property, plant and equipment | (10,959) | (10,708) | (11,085)\" (AAPL FY2023 10-K, p. 33) [E295]\n- Depreciation on property, plant and equipment — the existing asset base these outlays build — is disclosed in the PP&E note. \"Depreciation expense on property, plant and equipment was $8.5 billion, $8.7 billion and $9.5 billion during 2023, 2022 and 2021, respectively.\" (AAPL FY2023 10-K, p. 40) [E299]\n- Part of the Company's facility footprint is leased rather than owned, including data centre space. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2023 10-K, p. 26) [E125]\n- The largest disclosed hard commitment is manufacturing purchase obligations, overwhelmingly due within a year. \"As of September 30, 2023, the Company had manufacturing purchase obligations of $53.1 billion, with $52.9 billion payable within 12 months.\" (AAPL FY2023 10-K, p. 27) [E123]\n- Other unconditional purchase obligations cover supplier arrangements, licensed IP and content, and distribution rights. \"The Company's unconditional purchase obligations primarily consist of supplier arrangements, licensed intellectual property and content, and distribution rights.\" (AAPL FY2023 10-K, p. 47) [E297]\n- No forward capital expenditure target or expected spending level was located: the capital resources search in MD&A (E322) returned only existing liquidity, purchase-obligation and debt disclosures, with no stated capex plan for fiscal 2024. not found in this filing\n\n## 4. Risks\n\n- Competition is framed as aggressive price competition that presses on gross margins. \"The Company's products and services are offered in highly competitive global markets characterized by aggressive price competition and resulting downward pressure on gross margins\" (AAPL FY2023 10-K, p. 9) [E126]\n- Supply concentration is a principal risk because key components come from single or limited sources. \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\" (AAPL FY2023 10-K, p. 10) [E121]\n- Item 1 also flags that while most components are multi-sourced, some are not. \"Although most components essential to the Company's business are generally available from multiple sources, certain components are currently obtained from single or limited sources.\" (AAPL FY2023 10-K, p. 5) [E418]\n- Hardware manufacturing is outsourced and geographically concentrated, a supply and logistics exposure noted in the notes. \"Substantially all of the Company's hardware products are manufactured by outsourcing partners that are located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam.\" (AAPL FY2023 10-K, p. 47) [E293]\n- Regulation is a broad risk factor covering changing laws worldwide, with liability and cost consequences. \"The Company is subject to complex and changing laws and regulations worldwide, which exposes the Company to potential liabilities, increased costs and other adverse effects on the Company's business.\" (AAPL FY2023 10-K, p. 16) [E291]\n- The risk factor specifically names App Store legislation as a near-term compliance deadline. \"including as a result of legislative initiatives impacting the App Store, such as the EU Digital Markets Act, which the Company is required to comply with by March 2024, or similar laws in other jurisdictions.\" (AAPL FY2023 10-K, p. 16) [E294]\n- No risk factor dedicated to AI was found: the AI/machine-learning search returned the competition, supply and regulatory risk pages rather than an AI-specific risk heading (E130). not found in this filing\n\n## 5. Segments\n\n- The reportable segments are geographic rather than product-based. \"The Company manages its business primarily on a geographic basis. The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2023 10-K, p. 5) [E124]\n- The notes spell out which countries each geographic segment covers. \"Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan.\" (AAPL FY2023 10-K, p. 48) [E296]\n- Americas revenue fell on hardware, partly offset by Services, per MD&A. \"Americas net sales decreased 4% or $7.1 billion during 2023 compared to 2022 due to lower net sales of iPhone and Mac, partially offset by higher net sales of Services.\" (AAPL FY2023 10-K, p. 24) [E127]\n- Europe declined slightly, and management said currency weakness more than explained the drop. \"Europe net sales decreased 1% or $824 million during 2023 compared to 2022. The weakness in foreign currencies relative to the U.S. dollar accounted for more than the entire year-over-year decrease in Europe net sales\" (AAPL FY2023 10-K, p. 24) [E420]\n- Greater China also fell, again with the renminbi cited as more than the whole decline. \"Greater China net sales decreased 2% or $1.6 billion during 2023 compared to 2022. The weakness in the renminbi relative to the U.S. dollar accounted for more than the entire year-over-year decrease\" (AAPL FY2023 10-K, p. 24) [E425]\n- Japan declined the most among the geographic segments, with yen weakness the stated driver. \"Japan net sales decreased 7% or $1.7 billion during 2023 compared to 2022. The weakness in the yen relative to the U.S. dollar accounted for more than the entire year-over-year decrease in Japan net sales\" (AAPL FY2023 10-K, p. 24) [E427]\n- Rest of Asia Pacific grew slightly despite an unfavorable currency effect. \"Rest of Asia Pacific net sales increased 1% or $240 million during 2023 compared to 2022. The weakness in foreign currencies relative to the U.S. dollar had a significantly unfavorable year-over-year impact on Rest of Asia Pacific net sales.\" (AAPL FY2023 10-K, p. 24) [E428]\n- Services was the growth driver across regions, with increases in every line. \"Services net sales increased 9% or $7.1 billion during 2023 compared to 2022 due to higher net sales across all lines of business.\" (AAPL FY2023 10-K, p. 25) [E292]\n- Within the product lines sold through those segments, iPhone slipped on mix. \"iPhone net sales decreased 2% or $4.9 billion during 2023 compared to 2022 due to lower net sales of non-Pro iPhone models, partially offset by higher net sales of Pro iPhone models.\" (AAPL FY2023 10-K, p. 24) [E426]\n- Mac had the steepest product decline, attributed to laptops. \"Mac net sales decreased 27% or $10.8 billion during 2023 compared to 2022 due primarily to lower net sales of laptops.\" (AAPL FY2023 10-K, p. 24) [E424]\n- iPad fell modestly on lower mini and Air sales, partly offset by the 9th and 10th generation models. \"iPad net sales decreased 3% or $1.0 billion during 2023 compared to 2022 due primarily to lower net sales of iPad mini and iPad Air, partially offset by the combined net sales of iPad 9th and 10th generation.\" (AAPL FY2023 10-K, p. 25) [E419]\n- Wearables, Home and Accessories also declined on Wearables and Accessories. \"Wearables, Home and Accessories net sales decreased 3% or $1.4 billion during 2023 compared to 2022 due primarily to lower net sales of Wearables and Accessories.\" (AAPL FY2023 10-K, p. 25) [E421]\n"
+     }
+    }
+   ],
+   "reasoning_chars": 4758
+  },
+  {
+   "role": "tool",
+   "chars": 41,
+   "text": "Updated file /notes/filing_AAPL_FY2023.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 3889,
+   "text": "Notes written to /notes/filing_AAPL_FY2023.md. Key findings:\n\n**Strategy**\n- Apple positions itself across five hardware categories plus Services. \"The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services.\" (AAPL FY2023 10-K, p. 4) [E429]\n- Stated focus is widening its served markets. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2023 10-K, p. 5) [E122]\n\n**AI**\n- No AI products, opportunity or AI investment are described in this filing (two searches, E130/E323); not found in this filing. The nearest investment disclosure is R&D, attributed to personnel. \"The year-over-year growth in R&D expense in 2023 was driven primarily by increases in headcount-related expenses.\" (AAPL FY2023 10-K, p. 26) [E422]\n\n**Capital expenditure and investment**\n- Capex appears as cash paid for PP&E across three years. \"Payments for acquisition of property, plant and equipment | (10,959) | (10,708) | (11,085)\" (AAPL FY2023 10-K, p. 33) [E295]\n- Some facilities, including data centre space, are leased. \"The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space.\" (AAPL FY2023 10-K, p. 26) [E125]\n- The largest hard commitment disclosed is manufacturing purchase obligations. \"As of September 30, 2023, the Company had manufacturing purchase obligations of $53.1 billion, with $52.9 billion payable within 12 months.\" (AAPL FY2023 10-K, p. 27) [E123]\n- No forward capex target or expected spending level was found; MD&A liquidity covers only existing obligations (E322). not found in this filing\n\n**Risks**\n- Competition is described as margin-pressuring. \"The Company's products and services are offered in highly competitive global markets characterized by aggressive price competition and resulting downward pressure on gross margins\" (AAPL FY2023 10-K, p. 9) [E126]\n- Supply concentration is a named risk. \"Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks.\" (AAPL FY2023 10-K, p. 10) [E121]\n- Regulation is broad, with a dated App Store deadline. \"including as a result of legislative initiatives impacting the App Store, such as the EU Digital Markets Act, which the Company is required to comply with by March 2024, or similar laws in other jurisdictions.\" (AAPL FY2023 10-K, p. 16) [E294]\n- No AI-specific risk factor heading was located; AI/machine-learning search surfaced the competition, supply and regulatory risk pages (E130). not found in this filing\n\n**Segments**\n- Reporting is geographic, not product-based. \"The Company manages its business primarily on a geographic basis. The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2023 10-K, p. 5) [E124]\n- Americas fell on hardware, offset partly by Services. \"Americas net sales decreased 4% or $7.1 billion during 2023 compared to 2022 due to lower net sales of iPhone and Mac, partially offset by higher net sales of Services.\" (AAPL FY2023 10-K, p. 24) [E127]\n- Europe, Greater China and Japan declines were each attributed to currency weakness exceeding the entire drop (pp. 24) [E420] [E425] [E427]; Rest of Asia Pacific rose 1% despite currency headwinds (p. 24) [E428].\n- Services was the growth engine. \"Services net sales increased 9% or $7.1 billion during 2023 compared to 2022 due to higher net sales across all lines of business.\" (AAPL FY2023 10-K, p. 25) [E292]\n- Mac fell most by product line. \"Mac net sales decreased 27% or $10.8 billion during 2023 compared to 2022 due primarily to lower net sales of laptops.\" (AAPL FY2023 10-K, p. 24) [E424]",
+   "reasoning_chars": 39
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "agent": "fact_checker",
+ "task": "call_01_nJpYJtH5I3UaULiSW6H87850",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 17,
+   "text": "Check /report.md."
+  },
+  {
+   "role": "ai",
+   "chars": 60,
+   "text": "I'll start by running the deterministic checks on the draft.",
+   "tool_calls": [
+    {
+     "name": "check_report",
+     "args": {}
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "{\"result\": \"CLEAN\", \"checked\": {\"figures\": 480, \"figures_supported\": 480, \"quotations\": 61, \"quotations_verbatim_on_page\": 61, \"evidence_ids_cited\": 76}, \"problems\": [], \"problems_not_shown\": 0}",
+   "tool": "check_report"
+  },
+  {
+   "role": "ai",
+   "chars": 64,
+   "text": "Deterministic checks are clean. Now let me read the full report.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "args": {
+      "file_path": "/report.md"
+     }
+    }
+   ],
+   "reasoning_chars": 109
+  },
+  {
+   "role": "tool",
+   "chars": 34237,
+   "text": "@@ lines 1-253 of 253 @@\n# Equity research report: Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL)\n\n> Prepared on 2026-12-22 from local data only (dataset v1). Financial statement data cover FY2023 to FY2025 for all three companies, and the 10-K filings used are AAPL FY2024 and FY2025, MSFT FY2024 and FY2025, and GOOGL FY2024 and FY2025. This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- Apple reported revenue of $416.2 billion [E042] in FY2025, the largest of the three, and grew 6.4% [E042], while net income rose 19.5% [E042] to $112.0 billion [E042]; Services grew 13.5% [E040] and was its fastest-growing large line at a 26.2% share of revenue [E040].\n- Microsoft reported revenue of $281.7 billion [E037] in FY2025, up 14.9% [E037], with Intelligent Cloud the fastest-growing segment at 21.5% [E039]; operating margin reached 45.6% [E035] and net margin 36.1% [E035], the highest of the three on both measures [E008].\n- Alphabet reported revenue of $402.8 billion [E028] in FY2025, up 15.1% [E028], the fastest growth rate of the three [E008], and added the most revenue in dollars, $52.8 billion [E008]; Google Cloud grew 35.8% [E029] and net income rose 32.0% [E028] to $132.2 billion [E028].\n- Alphabet is the most profitable on net income, at $132.2 billion [E008], and has the strongest liquidity, with a current ratio of 2.01 [E008], while Apple's current ratio is below one at 0.89 [E008] and its debt to equity is 1.23 [E008], the highest of the three.\n- All three filings report rising investment: Apple's payments for acquisition of property, plant and equipment were $12,715 million in FY2025 against $9,447 million in FY2024 (AAPL FY2025 10-K, p. 34) [E261]; Alphabet spent $91.4 billion on capital expenditures in 2025 against $52.5 billion in 2024 (GOOGL FY2025 10-K, p. 41) [E061]; Microsoft reported a $20.1 billion increase in additions to property and equipment in fiscal year 2025 (MSFT FY2025 10-K, p. 42) [E112].\n\n## Apple (AAPL)\n\n### Growth and mix\n\nRevenue growth accelerated from 2.0% [E042] in FY2024 to 6.4% [E042] in FY2025, taking revenue to $416.2 billion [E042]. Services, at a 13.5% [E040] growth rate and 26.2% [E040] of FY2025 revenue, and Mac at 12.4% [E040] grew fastest, while iPhone remained the largest line at a 50.4% share [E040] and Wearables, Home and Accessories declined 3.6% [E040]. By region, Japan grew 14.6% [E043] and Rest of Asia Pacific 9.9% [E043], while Greater China fell 3.8% [E043]; the company reports an \"Americas\" region, which cannot establish United States revenue.\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 383.3 | n/a | 114.3 | 97.0 | n/a | 6.13 | [E042] |\n| FY2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E042] |\n| FY2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E042] |\n\n| Segment | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 201.2 | 209.6 | 4.2 | 50.4 | [E040] |\n| Services | 96.2 | 109.2 | 13.5 | 26.2 | [E040] |\n| Wearables, Home and Accessories | 37.0 | 35.7 | -3.6 | 8.6 | [E040] |\n| Mac | 30.0 | 33.7 | 12.4 | 8.1 | [E040] |\n| iPad | 26.7 | 28.0 | 5.0 | 6.7 | [E040] |\n\n| Region | FY2024 (USD bn) | FY2025 (USD bn) | Growth (%) | Share of FY2025 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 167.0 | 178.4 | 6.8 | 42.9 | [E043] |\n| Europe | 101.3 | 111.0 | 9.6 | 26.7 | [E043] |\n| Greater China | 67.0 | 64.4 | -3.8 | 15.5 | [E043] |\n| Rest of Asia Pacific | 30.7 | 33.7 | 9.9 | 8.1 | [E043] |\n| Japan | 25.1 | 28.7 | 14.6 | 6.9 | [E043] |\n\n### Profitability\n\nMargins improved in each of the three years, with gross margin reaching 46.9% [E041], operating margin 32.0% [E041] and net margin 26.9% [E041] in FY2025, while R&D as a share of revenue edged up to 8.3% [E041].\n\n| Fiscal year | Gross margin (%) | Opera",
+   "tool": "read_file"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "ls",
+     "args": {
+      "path": "/"
+     }
+    },
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E008",
+       "E031",
+       "E035",
+       "E041",
+       "E042",
+       "E028"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 10720
+  },
+  {
+   "role": "tool",
+   "chars": 25,
+   "text": "['/notes/', '/report.md']",
+   "tool": "ls"
+  },
+  {
+   "role": "tool",
+   "chars": 6640,
+   "text": "[{\"id\": \"E008\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH inc AS (\\n  SELECT company_ticker, fiscal_year, period_end, revenue, cost_of_revenue, gross_profit,\\n         research_and_development, operating_income, net_income,\\n         LAG(revenue) OVER (PARTITION BY company_ticker ORDER BY fiscal_year) AS prev_revenue,\\n         ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn\\n  FROM income_statements\\n  WHERE period_type='FY'\\n),\\nbs AS (\\n  SELECT company_ticker, fiscal_year, period_end,\\n         total_assets, total_liabilities, stockholders_equity, cash_and_equivalents, total_debt,\\n         total_current_assets, total_current_liabilities,\\n         ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn\\n  FROM balance_sheets\\n  WHERE period_type='FY'\\n)\\nSELECT i.company_ticker, i.fiscal_year, i.period_end,\\n  ROUND(i.revenue/1e9,1) AS revenue_bn,\\n  ROUND(100.0*(i.revenue-i.prev_revenue)/NULLIF(i.prev_revenue,0),1) AS rev_growth_pct,\\n  ROUND((i.revenue-i.prev_revenue)/1e9,1) AS rev_increase_bn,\\n  ROUND(i.net_income/1e9,1) AS net_income_bn,\\n  ROUND(100.0*COALESCE(i.gross_profit, i.revenue-i.cost_of_revenue)/NULLIF(i.revenue,0),1) AS gross_margin_pct,\\n  ROUND(100.0*i.operating_income/NULLIF(i.revenue,0),1) AS op_margin_pct,\\n  ROUND(100.0*i.net_income/NULLIF(i.revenue,0),1) AS net_margin_pct,\\n  ROUND(100.0*i.research_and_development/NULLIF(i.revenue,0),1) AS rd_pct,\\n  ROUND(1.0*b.total_current_assets/NULLIF(b.total_current_liabilities,0),2) AS current_ratio,\\n  ROUND(1.0*b.total_debt/NULLIF(b.stockholders_equity,0),2) AS debt_to_equity\\nFROM inc i\\nJOIN bs b ON b.company_ticker=i.company_ticker AND b.fiscal_year=i.fiscal_year AND b.rn=1\\nWHERE i.rn=1\\nORDER BY i.company_ticker;\", \"columns\": [\"company_ticker\", \"fiscal_year\", \"period_end\", \"revenue_bn\", \"rev_growth_pct\", \"rev_increase_bn\", \"net_income_bn\", \"gross_margin_pct\", \"op_margin_pct\", \"net_margin_pct\", \"rd_pct\", \"current_ratio\", \"debt_to_equity\"], \"rows\": [[\"AAPL\", 2025, \"2025-09-27\", 416.2, 6.4, 25.1, 112.0, 46.9, 32.0, 26.9, 8.3, 0.89, 1.23], [\"GOOGL\", 2025, \"2025-12-31\", 402.8, 15.1, 52.8, 132.2, 59.7, 32.0, 32.8, 15.2, 2.01, 0.12], [\"MSFT\", 2025, \"2025-06-30\", 281.7, 14.9, 36.6, 101.8, 68.8, 45.6, 36.1, 11.5, 1.35, 0.13]], \"error\": null}, {\"id\": \"E031\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT fiscal_year,\\n ROUND(100.0*(revenue - COALESCE(gross_profit, revenue - cost_of_revenue))/NULLIF(revenue,0),1) AS gross_margin_pct,\\n ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS operating_margin_pct,\\n ROUND(100.0*net_income/NULLIF(revenue,0),1) AS net_margin_pct,\\n ROUND(100.0*research_and_development/NULLIF(revenue,0),1) AS rnd_pct,\\n gross_profit\\nFROM income_statements\\nWHERE company_ticker='GOOGL' AND period_type='FY'\\nORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"gross_margin_pct\", \"operating_margin_pct\", \"net_margin_pct\", \"rnd_pct\", \"gross_profit\"], \"rows\": [[2023, 43.4, 27.4, 24.0, 14.8, null], [2024, 41.8, 32.1, 28.6, 14.1, null], [2025, 40.3, 32.0, 32.8, 15.2, null]], \"error\": null}, {\"id\": \"E035\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT fiscal_year,\\n  ROUND(100.0*COALESCE(gross_profit, revenue-cost_of_revenue)/NULLIF(revenue,0),1) AS gross_margin_pct,\\n  ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS operating_margin_pct,\\n  ROUND(100.0*net_income/NULLIF(revenue,0),1) AS net_margin_pct,\\n  ROUND(100.0*research_and_development/NULLIF(revenue,0),1) AS rd_pct\\nFROM income_statements WHERE company_ticker='MSFT' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"gross_margin_pct\", \"operating_margin_pct\", \"net_margin_pct\", \"rd_pct\"], \"rows\": [[2023, 68.9, 41.8, 34.1, 12.8], [2024, 69.8, 44.6, 36.0, 12.0], [2025, 68.8, 45.6, 36.1, 11.5]], \"error\": null}, {\"id\": \"E041\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT fiscal_year,\\nROUND(100.0*COALESCE(gross_profit, revenue-cost_of_revenue)/NULLIF(rev",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, ROUND(100.0*(revenue - cost_of_revenue)/NULLIF(revenue,0),1) AS gross_margin_pct_correct, ROUND(100.0*cost_of_revenue/NULLIF(revenue,0),1) AS cost_of_rev_pct FROM income_statements WHERE company_ticker='GOOGL' AND period_type='FY' ORDER BY fiscal_year",
+      "purpose": "Correct GOOGL gross margin = (revenue - cost of revenue)/revenue"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH b AS (SELECT company_ticker, fiscal_year, ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS de, ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS cr, ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn FROM balance_sheets WHERE period_type='FY') SELECT company_ticker, fiscal_year, de AS debt_to_equity, cr AS current_ratio, RANK() OVER (ORDER BY de ASC) AS de_rank_ascending FROM b WHERE rn=1 ORDER BY de",
+      "purpose": "Rank latest-year debt-to-equity and current ratio across the three companies"
+     }
+    }
+   ],
+   "reasoning_chars": 4453
+  },
+  {
+   "role": "tool",
+   "chars": 553,
+   "text": "[E269] {\"sql\": \"SELECT fiscal_year, ROUND(100.0*(revenue - cost_of_revenue)/NULLIF(revenue,0),1) AS gross_margin_pct_correct, ROUND(100.0*cost_of_revenue/NULLIF(revenue,0),1) AS cost_of_rev_pct FROM income_statements WHERE company_ticker='GOOGL' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"gross_margin_pct_correct\", \"cost_of_rev_pct\"], \"rows\": [[2023, 56.6, 43.4], [2024, 58.2, 41.8], [2025, 59.7, 40.3]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 811,
+   "text": "[E270] {\"sql\": \"WITH b AS (SELECT company_ticker, fiscal_year, ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS de, ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS cr, ROW_NUMBER() OVER (PARTITION BY company_ticker ORDER BY fiscal_year DESC) AS rn FROM balance_sheets WHERE period_type='FY') SELECT company_ticker, fiscal_year, de AS debt_to_equity, cr AS current_ratio, RANK() OVER (ORDER BY de ASC) AS de_rank_ascending FROM b WHERE rn=1 ORDER BY de\", \"columns\": [\"company_ticker\", \"fiscal_year\", \"debt_to_equity\", \"current_ratio\", \"de_rank_ascending\"], \"rows\": [[\"GOOGL\", 2025, 0.12, 2.01, 1], [\"MSFT\", 2025, 0.13, 1.35, 2], [\"AAPL\", 2025, 1.23, 0.89, 3]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_evidence",
+     "args": {
+      "ids": [
+       "E040",
+       "E043",
+       "E044",
+       "E036",
+       "E032",
+       "E037",
+       "E038",
+       "E039",
+       "E029",
+       "E030"
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 327
+  },
+  {
+   "role": "tool",
+   "chars": 10544,
+   "text": "[{\"id\": \"E040\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH s AS (\\nSELECT fiscal_year, segment_name, revenue FROM segment_revenue\\nWHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year IN (2024,2025)\\n),\\ntot AS (SELECT fiscal_year, revenue AS total FROM income_statements\\nWHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year=2025)\\nSELECT s.segment_name,\\nROUND(MAX(CASE WHEN s.fiscal_year=2024 THEN s.revenue END)/1e9,1) AS fy2024_bn,\\nROUND(MAX(CASE WHEN s.fiscal_year=2025 THEN s.revenue END)/1e9,1) AS fy2025_bn,\\nROUND(100.0*(MAX(CASE WHEN s.fiscal_year=2025 THEN s.revenue END)-MAX(CASE WHEN s.fiscal_year=2024 THEN s.revenue END))/NULLIF(MAX(CASE WHEN s.fiscal_year=2024 THEN s.revenue END),0),1) AS growth_pct,\\nROUND(100.0*MAX(CASE WHEN s.fiscal_year=2025 THEN s.revenue END)/(SELECT total FROM tot),1) AS share_fy2025_pct\\nFROM s GROUP BY s.segment_name ORDER BY fy2025_bn DESC;\", \"columns\": [\"segment_name\", \"fy2024_bn\", \"fy2025_bn\", \"growth_pct\", \"share_fy2025_pct\"], \"rows\": [[\"iPhone\", 201.2, 209.6, 4.2, 50.4], [\"Services\", 96.2, 109.2, 13.5, 26.2], [\"Wearables, Home and Accessories\", 37.0, 35.7, -3.6, 8.6], [\"Mac\", 30.0, 33.7, 12.4, 8.1], [\"iPad\", 26.7, 28.0, 5.0, 6.7]], \"error\": null}, {\"id\": \"E043\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"WITH g AS (\\nSELECT fiscal_year, region, revenue FROM geographic_revenue\\nWHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year IN (2024,2025)\\n),\\ntot AS (SELECT fiscal_year, revenue AS total FROM income_statements\\nWHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year=2025)\\nSELECT g.region,\\nROUND(MAX(CASE WHEN g.fiscal_year=2024 THEN g.revenue END)/1e9,1) AS fy2024_bn,\\nROUND(MAX(CASE WHEN g.fiscal_year=2025 THEN g.revenue END)/1e9,1) AS fy2025_bn,\\nROUND(100.0*(MAX(CASE WHEN g.fiscal_year=2025 THEN g.revenue END)-MAX(CASE WHEN g.fiscal_year=2024 THEN g.revenue END))/NULLIF(MAX(CASE WHEN g.fiscal_year=2024 THEN g.revenue END),0),1) AS growth_pct,\\nROUND(100.0*MAX(CASE WHEN g.fiscal_year=2025 THEN g.revenue END)/(SELECT total FROM tot),1) AS share_fy2025_pct\\nFROM g GROUP BY g.region ORDER BY fy2025_bn DESC;\", \"columns\": [\"region\", \"fy2024_bn\", \"fy2025_bn\", \"growth_pct\", \"share_fy2025_pct\"], \"rows\": [[\"Americas\", 167.0, 178.4, 6.8, 42.9], [\"Europe\", 101.3, 111.0, 9.6, 26.7], [\"Greater China\", 67.0, 64.4, -3.8, 15.5], [\"Rest of Asia Pacific\", 30.7, 33.7, 9.9, 8.1], [\"Japan\", 25.1, 28.7, 14.6, 6.9]], \"error\": null}, {\"id\": \"E044\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT fiscal_year,\\nROUND(cash_and_equivalents/1e9,1) AS cash_bn,\\nROUND(total_assets/1e9,1) AS total_assets_bn,\\nROUND(total_liabilities/1e9,1) AS total_liab_bn,\\nROUND(stockholders_equity/1e9,1) AS equity_bn,\\nROUND(total_debt/1e9,1) AS total_debt_bn,\\nROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS current_ratio,\\nROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS debt_to_equity\\nFROM balance_sheets\\nWHERE company_ticker='AAPL' AND period_type='FY'\\nORDER BY fiscal_year;\", \"columns\": [\"fiscal_year\", \"cash_bn\", \"total_assets_bn\", \"total_liab_bn\", \"equity_bn\", \"total_debt_bn\", \"current_ratio\", \"debt_to_equity\"], \"rows\": [[2023, 30.0, 352.6, 290.4, 62.1, 105.1, 0.99, 1.69], [2024, 29.9, 365.0, 308.0, 57.0, 96.7, 0.87, 1.7], [2025, 35.9, 359.2, 285.5, 73.7, 90.7, 0.89, 1.23]], \"error\": null}, {\"id\": \"E036\", \"tool\": \"run_sql\", \"by\": \"financial_analyst\", \"sql\": \"SELECT fiscal_year,\\n  ROUND(cash_and_equivalents/1e9,1) AS cash_bn,\\n  ROUND(total_assets/1e9,1) AS assets_bn,\\n  ROUND(total_liabilities/1e9,1) AS liab_bn,\\n  ROUND(stockholders_equity/1e9,1) AS equity_bn,\\n  ROUND(total_debt/1e9,1) AS debt_bn,\\n  ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS current_ratio,\\n  ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS debt_to_equity\\nFROM balance_sheets WHERE company_ticker='MSFT' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"cash_bn\", \"assets_bn",
+   "tool": "get_evidence"
+  },
+  {
+   "role": "ai",
+   "chars": 77,
+   "text": "Now let me verify a couple of remaining narrative/arithmetic claims with SQL.",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, ROUND(100.0*gross_profit/NULLIF(revenue,0),1) AS gross_margin_pct, ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS op_margin_pct, ROUND(100.0*net_income/NULLIF(revenue,0),1) AS net_margin_pct FROM income_statements WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year",
+      "purpose": "Check whether all three AAPL margins improved in each of FY2023-FY2025"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, ROUND(total_debt/1e9,1) AS total_debt_bn, ROUND(LAG(total_debt/1e9) OVER (ORDER BY fiscal_year),1) AS prev_debt_bn, ROUND((total_debt - LAG(total_debt) OVER (ORDER BY fiscal_year))/1e9,1) AS chg_bn FROM balance_sheets WHERE company_ticker='GOOGL' AND period_type='FY' ORDER BY fiscal_year",
+      "purpose": "Check direction of GOOGL total debt FY2023 to FY2025"
+     }
+    }
+   ],
+   "reasoning_chars": 29091
+  },
+  {
+   "role": "tool",
+   "chars": 617,
+   "text": "[E272] {\"sql\": \"SELECT fiscal_year, ROUND(100.0*gross_profit/NULLIF(revenue,0),1) AS gross_margin_pct, ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS op_margin_pct, ROUND(100.0*net_income/NULLIF(revenue,0),1) AS net_margin_pct FROM income_statements WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"gross_margin_pct\", \"op_margin_pct\", \"net_margin_pct\"], \"rows\": [[2023, 44.1, 29.8, 25.3], [2024, 46.2, 31.5, 24.0], [2025, 46.9, 32.0, 26.9]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 604,
+   "text": "[E271] {\"sql\": \"SELECT fiscal_year, ROUND(total_debt/1e9,1) AS total_debt_bn, ROUND(LAG(total_debt/1e9) OVER (ORDER BY fiscal_year),1) AS prev_debt_bn, ROUND((total_debt - LAG(total_debt) OVER (ORDER BY fiscal_year))/1e9,1) AS chg_bn FROM balance_sheets WHERE company_ticker='GOOGL' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"total_debt_bn\", \"prev_debt_bn\", \"chg_bn\"], \"rows\": [[2023, 13.0, null, null], [2024, 12.0, 13.0, -1.0], [2025, 49.1, 12.0, 37.1]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/fact_check.md",
+      "content": "# Fact check — /report.md\n\ncheck_report: CLEAN (480 figures supported, 61 quotations verbatim, 76 evidence ids). No deterministic problems.\nSemantic review done below; 4 PROBLEMS found.\n\n- Deterministic checks (figures, quotations, SQL reruns, headings, wording) — check_report returned CLEAN. OK\n- AAPL financial table (revenue, growth, op income, net income, NI growth, EPS) vs E042 — all rows match. OK (E042)\n- AAPL segment table vs E040 and region table vs E043 — values, growth rates and shares all match. OK (E040, E043)\n- AAPL balance-sheet table vs E044 — all rows match (current ratio, debt/equity included). OK (E044)\n- MSFT financial table vs E037, segment table vs E039, region table vs E038, profitability vs E035, balance sheet vs E036 — all match. OK (E037, E039, E038, E035, E036)\n- GOOGL financial table vs E028, segment table vs E029, region table vs E030, balance sheet vs E032 — all match. OK (E028, E029, E030, E032)\n- Cross-company table vs E008 (revenue, growth, increase, net income, margins, R&D, current ratio, debt/equity) — all match E008. OK (E008)\n- Summary bullets vs E042/E040/E037/E039/E035/E008/E028/E029 — company, fiscal year, metric and direction correct; \"Apple largest by revenue\", \"MSFT highest margins\", \"GOOGL fastest growth / most net income / highest current ratio\", \"AAPL D/E 1.23 highest\" all hold. OK (E008)\n- Quotation-to-claim pairing (Apple AI/R&D/capex/commitments, MSFT AI/datacenters/cloud margin/investing cash flows, GOOGL AI/R&D/Gemini/TPU/capex/commitments/YouTube) — each sentence is supported by the quotation next to it; attributed drivers only, no analyst forecast/rating/price target. OK (E107, E266, E261, E112, E072, E077, E094, E061, E062, E247)\n- Data limits (FY2023-FY2025, no FY2023 10-K, differing fiscal year ends, Apple \"Americas\" not US, GOOGL gross-profit line absent, hedging reconciliation item, MSFT two geographic lines) — stated. OK (E008)\n- PROBLEM 1: Alphabet gross margin. \"Gross margin ... slipped from 43.4% [E031] in FY2023 to 40.3% [E031] in FY2025\" and the Gross margin column of the Alphabet profitability table (43.4 / 41.8 / 40.3) are cost of revenue as % of revenue, not gross margin. Correct gross margin = (revenue - cost of revenue)/revenue = 56.6% (FY2023), 58.2% (FY2024), 59.7% (FY2025), i.e. it EXPANDED each year ('rose'), and it matches the 59.7% in the cross-company table. Cause: E031's SQL subtracts cost of revenue twice when gross_profit is NULL. Fix evidence: E269. PROBLEM (E031, E269)\n- PROBLEM 2: Cross-company text \"Microsoft the lowest debt to equity at 0.13 [E008] alongside Alphabet's 0.12 [E008]\" — Alphabet (0.12) is the lowest; Microsoft (0.13) is second. Ranking by E270: GOOGL 0.12, MSFT 0.13, AAPL 1.23. PROBLEM (E270, E008)\n- PROBLEM 3: Apple \"Margins improved in each of the three years\" — gross (44.1->46.2->46.9) and operating (29.8->31.5->32.0) rose every year, but net margin fell from 25.3% in FY2023 to 24.0% in FY2024 before rising to 26.9% in FY2025 (consistent with the report's own \"net income fell 3.4% in FY2024\"). PROBLEM (E272, E041)\n- PROBLEM 4: GOOGL \"total debt rose from $13.0 billion [E032] in FY2023 to $12.0 billion [E032] in FY2024 and then $49.1 billion [E032] in FY2025\" — debt FELL by $1.0 bn in FY2024 (13.0 -> 12.0) and only then rose. PROBLEM (E271, E032)\n"
+     }
+    }
+   ],
+   "reasoning_chars": 41
+  },
+  {
+   "role": "tool",
+   "chars": 33,
+   "text": "Updated file /notes/fact_check.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 2563,
+   "text": "RESULT: 4 PROBLEMS\n\n1. **Alphabet gross margin is wrong (Alphabet → Profitability, table and sentence).**\n   - Report text: \"Gross margin, computed as revenue less cost of revenue over revenue because Alphabet does not report a gross profit line, slipped from 43.4% [E031] in FY2023 to 40.3% [E031] in FY2025\"; and the table column Gross margin (%): FY2023 43.4 | FY2024 41.8 | FY2025 40.3.\n   - What is wrong: those three values are **cost of revenue as a share of revenue** (43.4 / 41.8 / 40.3), not gross margin. E031's SQL subtracts cost of revenue twice (`revenue - COALESCE(gross_profit, revenue - cost_of_revenue)` with gross_profit NULL). The correct gross margin **rose** each year: **56.6% (FY2023), 58.2% (FY2024), 59.7% (FY2025)** — which is also what the report's own cross-company table shows (59.7). Fix: date the sentence \"rose from 56.6% in FY2023 to 59.7% in FY2025\", replace the three table cells, and cite the corrected query **E269** instead of E031.\n\n2. **Wrong company named for lowest debt to equity (Cross-company comparison, closing paragraph).**\n   - Report text: \"Alphabet has the highest current ratio at 2.01 [E008] and Microsoft the lowest debt to equity at 0.13 [E008] alongside Alphabet's 0.12 [E008]\".\n   - What is wrong: Alphabet's 0.12 is the lowest; Microsoft's 0.13 is second. Ranking (E270): GOOGL 0.12 < MSFT 0.13 < AAPL 1.23. Fix: \"Alphabet the lowest debt to equity at 0.12 [E008], ahead of Microsoft's 0.13 [E008]\".\n\n3. **False claim that all Apple margins improved every year (Apple → Profitability).**\n   - Report text: \"Margins improved in each of the three years, with gross margin reaching 46.9% [E041], operating margin 32.0% [E041] and net margin 26.9% [E041] in FY2025\".\n   - What is wrong: net margin **fell** from 25.3% in FY2023 to 24.0% in FY2024 before rising to 26.9% in FY2025 (E272 / E041), consistent with the report's own \"net income fell 3.4% in FY2024\". Fix: \"Gross and operating margins improved in each of the three years … while net margin dipped to 24.0% in FY2024 and then rose to 26.9% in FY2025\".\n\n4. **Wrong direction for Alphabet total debt (Alphabet → Year-over-year changes, balance-sheet bullet).**\n   - Report text: \"total debt rose from $13.0 billion [E032] in FY2023 to $12.0 billion [E032] in FY2024 and then $49.1 billion [E032] in FY2025\".\n   - What is wrong: debt **fell** $1.0 bn in FY2024 (13.0 → 12.0) before rising $37.1 bn to 49.1 in FY2025 (E271 / E032). Fix: \"total debt fell from $13.0 billion in FY2023 to $12.0 billion in FY2024 and then rose to $49.1 billion in FY2025\"."
+  }
+ ]
+}

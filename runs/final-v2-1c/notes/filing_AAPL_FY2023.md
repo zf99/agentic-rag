@@ -1,0 +1,41 @@
+# AAPL FY2023 10-K — Research Notes
+
+## 1. Strategy
+- Apple describes its focus as expanding market opportunities across its hardware categories and Services, competing by continually bringing innovative products, services and technologies to market. "The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services." (AAPL FY2023 10-K, p. 5) [E051]
+- Competition is framed around innovation and timely introduction of new offerings rather than price. "The Company's ability to compete successfully depends heavily on ensuring the continuing and timely introduction of innovative new products, services and technologies to the marketplace." (AAPL FY2023 10-K, p. 5) [E359]
+- Management ties competitive success to rapid technological change and a continuous flow of new products and technologies. "Because the industries in which the Company competes are characterized by rapid technological advances, the Company's ability to compete successfully depends heavily upon its ability to ensure a continual and timely flow of competitive products, services and technologies to the marketplace." (AAPL FY2023 10-K, p. 6) [E367]
+- Ongoing investment is routed through R&D to enhance existing products and broaden the offering. "The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development" (AAPL FY2023 10-K, p. 6) [E368]
+
+## 2. AI
+- The filing does not describe AI products, an AI opportunity, or AI-specific investment; artificial intelligence and machine learning appear only as a named area of regulatory and legal exposure in the risk factors. "product liability; intellectual property ownership and infringement; digital platforms; machine learning and artificial intelligence;" (AAPL FY2023 10-K, p. 16) [E211]
+- Technology investment is described generically as R&D-driven development of new technologies, with no AI-specific spending or roadmap disclosed; the filing states the year-over-year increase in R&D expense was driven mainly by headcount. "The year-over-year growth in R&D expense in 2023 was driven primarily by increases in headcount-related expenses." (AAPL FY2023 10-K, p. 26) [E214]
+- No AI product, AI opportunity, or AI investment discussion was found in Item 1, Item 7, or Item 8 of this filing.
+
+## 3. Capital Expenditure and Investment
+- Physical investment shows up in the cash flow statement as payments for property, plant and equipment; the filing states the FY2023 amount as 10,959 (millions). "Payments for acquisition of property, plant and equipment (10,959)" (AAPL FY2023 10-K, p. 33) [E357]
+- Depreciation on property, plant and equipment has been running around $8.5 to $9.5 billion per year. "Depreciation expense on property, plant and equipment was $8.5 billion, $8.7 billion and $9.5 billion during 2023, 2022 and 2021, respectively." (AAPL FY2023 10-K, p. 40) [E364]
+- Data center space is accessed through leases rather than owned facilities. "The Company has lease arrangements for certain equipment and facilities, including corporate, data center, manufacturing and retail space." (AAPL FY2023 10-K, p. 26) [E049]
+- Leases of corporate, data center and retail facilities are accounted for as a single lease component. "The Company combines and accounts for lease and nonlease components as a single lease component for leases of corporate, data center and retail facilities." (AAPL FY2023 10-K, p. 34) [E365]
+- Manufacturing purchase obligations dominate committed spending: the filing states $53.1 billion, nearly all payable within 12 months. "the Company had manufacturing purchase obligations of $53.1 billion, with $52.9 billion payable within 12 months." (AAPL FY2023 10-K, p. 27) [E217]
+- Other purchase obligations total $21.9 billion. "the Company had other purchase obligations of $21.9 billion, with $5.6 billion payable within 12 months." (AAPL FY2023 10-K, p. 27) [E052]
+- Liquidity backing the investment program: the filing states $148.3 billion of cash, cash equivalents and unrestricted marketable securities. "The Company believes its balances of cash, cash equivalents and unrestricted marketable securities, which totaled $148.3 billion as of September 30, 2023" (AAPL FY2023 10-K, p. 26) [E363]
+- No forward capital expenditure budget or guidance figure was found in Item 7 of this filing.
+
+## 4. Risks
+- Competition risk: Apple competes in markets marked by aggressive price competition that pressures gross margins. "The Company's products and services are offered in highly competitive global markets characterized by aggressive price competition and resulting downward pressure on gross margins" (AAPL FY2023 10-K, p. 9) [E216]
+- Supply risk: dependence on single or limited sources for certain components creates supply and pricing exposure. "Because the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks." (AAPL FY2023 10-K, p. 10) [E218]
+- Supply concentration: manufacturing is almost entirely outsourced, mainly in China mainland and a few other Asian countries. "Substantially all of the Company's manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam" (AAPL FY2023 10-K, p. 10) [E360]
+- Regulatory risk: the technology sector faces intense scrutiny that is translating into more regulation and enforcement. "The technology industry, including, in some instances, the Company, is subject to intense media, political and regulatory scrutiny, which exposes the Company to increasing regulation, government investigations, legal actions and penalties." (AAPL FY2023 10-K, p. 16) [E213]
+- Cost of compliance is described as burdensome. "Compliance with these laws and regulations is onerous and expensive." (AAPL FY2023 10-K, p. 16) [E358]
+- App Store regulatory exposure: Apple is under investigation in Europe and elsewhere over App Store terms. "the Company is the subject of investigations in Europe and other jurisdictions relating to App Store terms and conditions." (AAPL FY2023 10-K, p. 17) [E215]
+- Commission-rate risk: a cut or narrowing of Apple's App Store commission would materially hurt results. "If the rate of the commission that the Company retains on such sales is reduced, or if it is otherwise narrowed in scope or eliminated, the Company's business, results of operations and financial condition could be materially adversely affected." (AAPL FY2023 10-K, p. 12) [E210]
+- Geographic risk: most sales are international. "The Company has international operations with sales outside the U.S. representing a majority of the Company's total net sales." (AAPL FY2023 10-K, p. 8) [E362]
+
+## 5. Segments
+- Apple reports five geographic segments. "The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific." (AAPL FY2023 10-K, p. 5) [E050]
+- Company-wide, FY2023 revenue fell, with currency the dominant driver. "The Company's total net sales decreased 3% or $11.0 billion during 2023 compared to 2022." (AAPL FY2023 10-K, p. 23) [E366]
+- Foreign exchange explains more than the whole decline. "The weakness in foreign currencies relative to the U.S. dollar accounted for more than the entire year-over-year decrease in total net sales" (AAPL FY2023 10-K, p. 23) [E048]
+- Americas: iPhone and Mac weakness, partly offset by Services. "Americas net sales decreased 4% or $7.1 billion during 2023 compared to 2022 due to lower net sales of iPhone and Mac, partially offset by higher net sales of Services." (AAPL FY2023 10-K, p. 24) [E047]
+- Europe: a small decline. "Europe net sales decreased 1% or $824 million during 2023 compared to 2022." (AAPL FY2023 10-K, p. 24) [E212]
+- Services was the growth engine, up across all lines of business. "Services net sales increased 9% or $7.1 billion during 2023 compared to 2022 due to higher net sales across all lines of business." (AAPL FY2023 10-K, p. 25) [E219]
+- Driver detail for Greater China, Japan and Rest of Asia Pacific was not captured in the verified quotations.

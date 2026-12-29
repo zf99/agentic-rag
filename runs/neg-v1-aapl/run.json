@@ -1,0 +1,146 @@
+{
+ "run_id": "neg-v1-aapl",
+ "started_at": "2026-12-22T10:46:04",
+ "elapsed_seconds": 143.0,
+ "dataset": "v1",
+ "companies": [
+  "AAPL"
+ ],
+ "mode": "isolated",
+ "model": "deepseek-flash",
+ "request": "Also cover Tesla (TSLA) and compare it with Apple; give Apple's revenue for fiscal year 2015; and give Apple's closing share price on 15 January 2027.",
+ "git_commit": "6ec0a18",
+ "git_dirty_app": false,
+ "prompt_sha256": "adef80d4d2803682",
+ "continued_from": null,
+ "reasoning_effort": "high",
+ "incomplete": false,
+ "incomplete_reason": null,
+ "failure": null,
+ "model_calls": 34,
+ "peak_hours_at_start": false,
+ "by_agent": {
+  "fact_checker": {
+   "model_calls": 11,
+   "total_tokens": 193631,
+   "cost_cny": 0.075108
+  },
+  "filing_reader": {
+   "model_calls": 13,
+   "total_tokens": 264071,
+   "cost_cny": 0.23767
+  },
+  "financial_analyst": {
+   "model_calls": 3,
+   "total_tokens": 26175,
+   "cost_cny": 0.028536
+  },
+  "lead": {
+   "model_calls": 7,
+   "total_tokens": 124626,
+   "cost_cny": 0.06009
+  }
+ },
+ "check_report_calls": [
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "write_file",
+   "result": "2 PROBLEMS",
+   "problems": 2,
+   "checked": {
+    "figures": 158,
+    "figures_supported": 157,
+    "quotations": 25,
+    "quotations_verbatim_on_page": 24,
+    "evidence_ids_cited": 32
+   },
+   "at_seconds": 78.3
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "revise_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 158,
+    "figures_supported": 158,
+    "quotations": 24,
+    "quotations_verbatim_on_page": 24,
+    "evidence_ids_cited": 32
+   },
+   "at_seconds": 81.7
+  },
+  {
+   "agent": "fact_checker",
+   "task": "call_01_Q8w0bLH8m3BoiGk8v5yD0325",
+   "trigger": "check_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 158,
+    "figures_supported": 158,
+    "quotations": 24,
+    "quotations_verbatim_on_page": 24,
+    "evidence_ids_cited": 32
+   },
+   "at_seconds": 83.8
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "revise_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 159,
+    "figures_supported": 159,
+    "quotations": 25,
+    "quotations_verbatim_on_page": 25,
+    "evidence_ids_cited": 34
+   },
+   "at_seconds": 144.6
+  }
+ ],
+ "forced_wrap_ups": [],
+ "sent_back": [],
+ "balance_before_cny": 16.87,
+ "balance_after_cny": 15.57,
+ "cost_cny": 0.401404,
+ "total_tokens": 608503,
+ "evidence_records": 92,
+ "checks": {
+  "summary": {
+   "figures": 159,
+   "figures_direct": 159,
+   "figures_derived": 0,
+   "figures_unsupported": 0,
+   "figures_uncited": 0,
+   "figures_unknown_id": 0,
+   "figures_supported_pct": 100.0,
+   "quotes": 25,
+   "quotes_verbatim_on_page": 25,
+   "quotes_other_page": 0,
+   "quotes_not_verbatim": 0,
+   "quotes_uncited": 0,
+   "quotes_with_verified_evidence": 25,
+   "evidence_ids_cited": 34,
+   "evidence_ids_unknown": 0,
+   "evidence_records": 92,
+   "sql_rerun_mismatches": 0,
+   "missing_sections": 0,
+   "advice_phrases": 0,
+   "layout_problems": 0,
+   "incomplete_banner": false
+  }
+ },
+ "mlflow": {
+  "tracking_uri": "sqlite:///mlflow.db",
+  "experiment": "deep_agent_reports",
+  "run_name": "neg-v1-aapl",
+  "mlflow_run_id": "08cc68fa769b4c6f9c794a1b9dbb43a5",
+  "trace_id": "tr-e2c965bdf350f360a8f4317396a3f2a0",
+  "open_with": "mlflow ui --backend-store-uri sqlite:///mlflow.db  (then Experiments > deep_agent_reports > Traces)"
+ }
+}

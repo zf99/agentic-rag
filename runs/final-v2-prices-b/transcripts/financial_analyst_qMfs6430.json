@@ -1,0 +1,197 @@
+{
+ "agent": "financial_analyst",
+ "task": "call_02_kP7zyYZP3hdHmafCqMfs6430",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 31,
+   "text": "Company task: Microsoft (MSFT)."
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH a AS (\n  SELECT fiscal_year, revenue, operating_income, net_income, eps_diluted,\n         LAG(revenue) OVER (ORDER BY fiscal_year) AS prev_rev,\n         LAG(net_income) OVER (ORDER BY fiscal_year) AS prev_ni\n  FROM income_statements\n  WHERE company_ticker='MSFT' AND period_type='FY'\n  ORDER BY fiscal_year\n)\nSELECT fiscal_year AS \"Fiscal year\",\n       ROUND(revenue/1e9,1) AS \"Revenue (USD bn)\",\n       ROUND(100.0*(revenue-prev_rev)/NULLIF(prev_rev,0),1) AS \"Revenue growth (%)\",\n       ROUND(operating_income/1e9,1) AS \"Operating income (USD bn)\",\n       ROUND(net_income/1e9,1) AS \"Net income (USD bn)\",\n       ROUND(100.0*(net_income-prev_ni)/NULLIF(prev_ni,0),1) AS \"Net income growth (%)\",\n       ROUND(eps_diluted,2) AS \"Diluted EPS (USD)\"\nFROM a\nORDER BY fiscal_year;",
+      "purpose": "MSFT revenue, operating income, net income and diluted EPS with growth for every fiscal year"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year AS \"Fiscal year\",\n       ROUND(100.0*gross_profit/NULLIF(revenue,0),1) AS \"Gross margin (%)\",\n       ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS \"Operating margin (%)\",\n       ROUND(100.0*net_income/NULLIF(revenue,0),1) AS \"Net margin (%)\",\n       ROUND(100.0*research_and_development/NULLIF(revenue,0),1) AS \"R&D as % of revenue\"\nFROM income_statements\nWHERE company_ticker='MSFT' AND period_type='FY'\nORDER BY fiscal_year;",
+      "purpose": "MSFT profitability ratios for every fiscal year"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year AS \"Fiscal year\",\n       ROUND(cash_and_equivalents/1e9,1) AS \"Cash and equivalents (USD bn)\",\n       ROUND(total_assets/1e9,1) AS \"Total assets (USD bn)\",\n       ROUND(total_liabilities/1e9,1) AS \"Total liabilities (USD bn)\",\n       ROUND(stockholders_equity/1e9,1) AS \"Stockholders' equity (USD bn)\",\n       ROUND(total_debt/1e9,1) AS \"Total debt (USD bn)\",\n       ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS \"Current ratio\",\n       ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS \"Debt to equity\"\nFROM balance_sheets\nWHERE company_ticker='MSFT' AND period_type='FY'\nORDER BY fiscal_year;",
+      "purpose": "MSFT balance sheet figures and leverage/liquidity ratios for every fiscal year"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT c.fiscal_year AS \"Fiscal year\",\n       ROUND(c.operating_cash_flow/1e9,1) AS \"Operating cash flow (USD bn)\",\n       ROUND(c.capital_expenditures/1e9,1) AS \"Capital expenditures (USD bn)\",\n       ROUND(f.free_cash_flow/1e9,1) AS \"Free cash flow (USD bn)\",\n       ROUND(100.0*c.capital_expenditures/NULLIF(i.revenue,0),1) AS \"CapEx as % of revenue\",\n       ROUND(100.0*f.free_cash_flow/NULLIF(i.revenue,0),1) AS \"FCF margin (%)\",\n       ROUND(c.share_repurchases/1e9,1) AS \"Share repurchases (USD bn)\",\n       ROUND(c.dividends_paid/1e9,1) AS \"Dividends paid (USD bn)\"\nFROM cash_flows c\nJOIN income_statements i\n  ON i.company_ticker=c.company_ticker AND i.fiscal_year=c.fiscal_year AND i.period_type='FY'\nJOIN free_cash_flow f\n  ON f.company_ticker=c.company_ticker AND f.fiscal_year=c.fiscal_year AND f.period_end=c.period_end\nWHERE c.company_ticker='MSFT' AND c.period_type='FY'\nORDER BY c.fiscal_year;",
+      "purpose": "MSFT cash flow, capex, free cash flow, repurchases and dividends for every fiscal year"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT DISTINCT segment_name FROM segment_revenue WHERE company_ticker='MSFT' ORDER BY segment_name;",
+      "purpose": "List MSFT segment names in current segment table"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT DISTINCT region FROM geographic_revenue WHERE company_ticker='MSFT' ORDER BY region;",
+      "purpose": "List MSFT region names"
+     }
+    }
+   ],
+   "reasoning_chars": 2349
+  },
+  {
+   "role": "tool",
+   "chars": 1491,
+   "text": "[E041] {\"sql\": \"WITH a AS (\\n  SELECT fiscal_year, revenue, operating_income, net_income, eps_diluted,\\n         LAG(revenue) OVER (ORDER BY fiscal_year) AS prev_rev,\\n         LAG(net_income) OVER (ORDER BY fiscal_year) AS prev_ni\\n  FROM income_statements\\n  WHERE company_ticker='MSFT' AND period_type='FY'\\n  ORDER BY fiscal_year\\n)\\nSELECT fiscal_year AS \\\"Fiscal year\\\",\\n       ROUND(revenue/1e9,1) AS \\\"Revenue (USD bn)\\\",\\n       ROUND(100.0*(revenue-prev_rev)/NULLIF(prev_rev,0),1) AS \\\"Revenue growth (%)\\\",\\n       ROUND(operating_income/1e9,1) AS \\\"Operating income (USD bn)\\\",\\n       ROUND(net_income/1e9,1) AS \\\"Net income (USD bn)\\\",\\n       ROUND(100.0*(net_income-prev_ni)/NULLIF(prev_ni,0),1) AS \\\"Net income growth (%)\\\",\\n       ROUND(eps_diluted,2) AS \\\"Diluted EPS (USD)\\\"\\nFROM a\\nORDER BY fiscal_year\", \"columns\": [\"Fiscal year\", \"Revenue (USD bn)\", \"Revenue growth (%)\", \"Operating income (USD bn)\", \"Net income (USD bn)\", \"Net income growth (%)\", \"Diluted EPS (USD)\"], \"rows\": [[2019, 125.8, null, 43.0, 39.2, null, 5.06], [2020, 143.0, 13.6, 53.0, 44.3, 12.8, 5.76], [2021, 168.1, 17.5, 69.9, 61.3, 38.4, 8.05], [2022, 198.3, 18.0, 83.4, 72.7, 18.7, 9.65], [2023, 211.9, 6.9, 88.5, 72.4, -0.5, 9.68], [2024, 245.1, 15.7, 109.4, 88.1, 21.8, 11.8], [2025, 281.7, 14.9, 128.5, 101.8, 15.5, 13.64], [2026, 331.8, 17.8, 155.2, 133.7, 31.3, 17.95]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 984,
+   "text": "[E042] {\"sql\": \"SELECT fiscal_year AS \\\"Fiscal year\\\",\\n       ROUND(100.0*gross_profit/NULLIF(revenue,0),1) AS \\\"Gross margin (%)\\\",\\n       ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS \\\"Operating margin (%)\\\",\\n       ROUND(100.0*net_income/NULLIF(revenue,0),1) AS \\\"Net margin (%)\\\",\\n       ROUND(100.0*research_and_development/NULLIF(revenue,0),1) AS \\\"R&D as % of revenue\\\"\\nFROM income_statements\\nWHERE company_ticker='MSFT' AND period_type='FY'\\nORDER BY fiscal_year\", \"columns\": [\"Fiscal year\", \"Gross margin (%)\", \"Operating margin (%)\", \"Net margin (%)\", \"R&D as % of revenue\"], \"rows\": [[2019, 65.9, 34.1, 31.2, 13.4], [2020, 67.8, 37.0, 31.0, 13.5], [2021, 68.9, 41.6, 36.5, 12.3], [2022, 68.4, 42.1, 36.7, 12.4], [2023, 68.9, 41.8, 34.1, 12.8], [2024, 69.8, 44.6, 36.0, 12.0], [2025, 68.8, 45.6, 36.1, 11.5], [2026, 67.9, 46.8, 40.3, 10.7]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1449,
+   "text": "[E043] {\"sql\": \"SELECT fiscal_year AS \\\"Fiscal year\\\",\\n       ROUND(cash_and_equivalents/1e9,1) AS \\\"Cash and equivalents (USD bn)\\\",\\n       ROUND(total_assets/1e9,1) AS \\\"Total assets (USD bn)\\\",\\n       ROUND(total_liabilities/1e9,1) AS \\\"Total liabilities (USD bn)\\\",\\n       ROUND(stockholders_equity/1e9,1) AS \\\"Stockholders' equity (USD bn)\\\",\\n       ROUND(total_debt/1e9,1) AS \\\"Total debt (USD bn)\\\",\\n       ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS \\\"Current ratio\\\",\\n       ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS \\\"Debt to equity\\\"\\nFROM balance_sheets\\nWHERE company_ticker='MSFT' AND period_type='FY'\\nORDER BY fiscal_year\", \"columns\": [\"Fiscal year\", \"Cash and equivalents (USD bn)\", \"Total assets (USD bn)\", \"Total liabilities (USD bn)\", \"Stockholders' equity (USD bn)\", \"Total debt (USD bn)\", \"Current ratio\", \"Debt to equity\"], \"rows\": [[2019, 11.4, 286.6, 184.2, 102.3, 72.2, 2.53, 0.71], [2020, 13.6, 301.3, 183.0, 118.3, 63.3, 2.52, 0.54], [2021, 14.2, 333.8, 191.8, 142.0, 58.1, 2.08, 0.41], [2022, 13.9, 364.8, 198.3, 166.5, 49.8, 1.78, 0.3], [2023, 34.7, 412.0, 205.8, 206.2, 47.2, 1.77, 0.23], [2024, 18.3, 512.2, 243.7, 268.5, 44.9, 1.27, 0.17], [2025, 30.2, 619.0, 275.5, 343.5, 43.2, 1.35, 0.13], [2026, 20.9, 758.4, 316.0, 442.4, 40.3, 1.23, 0.09]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1710,
+   "text": "[E046] {\"sql\": \"SELECT c.fiscal_year AS \\\"Fiscal year\\\",\\n       ROUND(c.operating_cash_flow/1e9,1) AS \\\"Operating cash flow (USD bn)\\\",\\n       ROUND(c.capital_expenditures/1e9,1) AS \\\"Capital expenditures (USD bn)\\\",\\n       ROUND(f.free_cash_flow/1e9,1) AS \\\"Free cash flow (USD bn)\\\",\\n       ROUND(100.0*c.capital_expenditures/NULLIF(i.revenue,0),1) AS \\\"CapEx as % of revenue\\\",\\n       ROUND(100.0*f.free_cash_flow/NULLIF(i.revenue,0),1) AS \\\"FCF margin (%)\\\",\\n       ROUND(c.share_repurchases/1e9,1) AS \\\"Share repurchases (USD bn)\\\",\\n       ROUND(c.dividends_paid/1e9,1) AS \\\"Dividends paid (USD bn)\\\"\\nFROM cash_flows c\\nJOIN income_statements i\\n  ON i.company_ticker=c.company_ticker AND i.fiscal_year=c.fiscal_year AND i.period_type='FY'\\nJOIN free_cash_flow f\\n  ON f.company_ticker=c.company_ticker AND f.fiscal_year=c.fiscal_year AND f.period_end=c.period_end\\nWHERE c.company_ticker='MSFT' AND c.period_type='FY'\\nORDER BY c.fiscal_year\", \"columns\": [\"Fiscal year\", \"Operating cash flow (USD bn)\", \"Capital expenditures (USD bn)\", \"Free cash flow (USD bn)\", \"CapEx as % of revenue\", \"FCF margin (%)\", \"Share repurchases (USD bn)\", \"Dividends paid (USD bn)\"], \"rows\": [[2019, 52.2, 13.9, 38.3, 11.1, 30.4, 19.5, 13.8], [2020, 60.7, 15.4, 45.2, 10.8, 31.6, 23.0, 15.1], [2021, 76.7, 20.6, 56.1, 12.3, 33.4, 27.4, 16.5], [2022, 89.0, 23.9, 65.1, 12.0, 32.9, 32.7, 18.1], [2023, 87.6, 28.1, 59.5, 13.3, 28.1, 22.2, 19.8], [2024, 118.5, 44.5, 74.1, 18.1, 30.2, 17.3, 21.8], [2025, 136.2, 64.6, 71.6, 22.9, 25.4, 18.4, 24.1], [2026, 182.9, 115.9, 67.0, 34.9, 20.2, 22.3, 26.4]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 368,
+   "text": "[E045] {\"sql\": \"SELECT DISTINCT segment_name FROM segment_revenue WHERE company_ticker='MSFT' ORDER BY segment_name\", \"columns\": [\"segment_name\"], \"rows\": [[\"Intelligent Cloud\"], [\"More Personal Computing\"], [\"Productivity and Business Processes\"]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 300,
+   "text": "[E044] {\"sql\": \"SELECT DISTINCT region FROM geographic_revenue WHERE company_ticker='MSFT' ORDER BY region\", \"columns\": [\"region\"], \"rows\": [[\"Other countries\"], [\"United States\"]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH cur AS (\n  SELECT segment_name, revenue\n  FROM segment_revenue\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2026\n),\nprev AS (\n  SELECT segment_name, revenue\n  FROM segment_revenue\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2025\n),\ntot AS (\n  SELECT revenue\n  FROM income_statements\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2026\n)\nSELECT cur.segment_name AS \"Segment\",\n       ROUND(prev.revenue/1e9,1) AS \"FY2025 (USD bn)\",\n       ROUND(cur.revenue/1e9,1) AS \"FY2026 (USD bn)\",\n       ROUND(100.0*(cur.revenue-prev.revenue)/NULLIF(prev.revenue,0),1) AS \"Growth (%)\",\n       ROUND(100.0*cur.revenue/NULLIF(tot.revenue,0),1) AS \"Share of FY2026 revenue (%)\"\nFROM cur\nJOIN prev ON prev.segment_name=cur.segment_name\nCROSS JOIN tot\nORDER BY cur.revenue DESC;",
+      "purpose": "MSFT revenue by current segment for FY2025 and FY2026 with growth and share of FY2026 revenue"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH cur AS (\n  SELECT region, revenue\n  FROM geographic_revenue\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2026\n),\nprev AS (\n  SELECT region, revenue\n  FROM geographic_revenue\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2025\n),\ntot AS (\n  SELECT revenue\n  FROM income_statements\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2026\n)\nSELECT cur.region AS \"Region\",\n       ROUND(prev.revenue/1e9,1) AS \"FY2025 (USD bn)\",\n       ROUND(cur.revenue/1e9,1) AS \"FY2026 (USD bn)\",\n       ROUND(100.0*(cur.revenue-prev.revenue)/NULLIF(prev.revenue,0),1) AS \"Growth (%)\",\n       ROUND(100.0*cur.revenue/NULLIF(tot.revenue,0),1) AS \"Share of FY2026 revenue (%)\"\nFROM cur\nJOIN prev ON prev.region=cur.region\nCROSS JOIN tot\nORDER BY cur.revenue DESC;",
+      "purpose": "MSFT revenue by region for FY2025 and FY2026 with growth and share of FY2026 revenue"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT segment_name AS \"Segment\",\n       ROUND(MAX(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \"FY2023\",\n       ROUND(MAX(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \"FY2024\",\n       ROUND(MAX(CASE WHEN fiscal_year=2025 THEN revenue END)/1e9,1) AS \"FY2025\",\n       ROUND(MAX(CASE WHEN fiscal_year=2026 THEN revenue END)/1e9,1) AS \"FY2026\"\nFROM segment_revenue\nWHERE company_ticker='MSFT' AND period_type='FY'\nGROUP BY segment_name\nORDER BY segment_name;",
+      "purpose": "MSFT segment revenue history on the current composition, FY2023 to FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT region AS \"Region\",\n       ROUND(MAX(CASE WHEN fiscal_year=2021 THEN revenue END)/1e9,1) AS \"FY2021\",\n       ROUND(MAX(CASE WHEN fiscal_year=2022 THEN revenue END)/1e9,1) AS \"FY2022\",\n       ROUND(MAX(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \"FY2023\",\n       ROUND(MAX(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \"FY2024\",\n       ROUND(MAX(CASE WHEN fiscal_year=2025 THEN revenue END)/1e9,1) AS \"FY2025\",\n       ROUND(MAX(CASE WHEN fiscal_year=2026 THEN revenue END)/1e9,1) AS \"FY2026\"\nFROM geographic_revenue\nWHERE company_ticker='MSFT' AND period_type='FY'\nGROUP BY region\nORDER BY region;",
+      "purpose": "MSFT regional revenue history, FY2021 to FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT segment_name AS \"Segment\",\n       ROUND(MAX(CASE WHEN fiscal_year=2021 THEN revenue END)/1e9,1) AS \"FY2021\",\n       ROUND(MAX(CASE WHEN fiscal_year=2022 THEN revenue END)/1e9,1) AS \"FY2022\",\n       ROUND(MAX(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \"FY2023\",\n       ROUND(MAX(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \"FY2024\"\nFROM segment_revenue_prior_basis\nWHERE company_ticker='MSFT' AND period_type='FY'\nGROUP BY segment_name\nORDER BY segment_name;",
+      "purpose": "MSFT segment revenue history on the pre-August 2024 composition, FY2021 to FY2024"
+     }
+    }
+   ],
+   "reasoning_chars": 1865
+  },
+  {
+   "role": "tool",
+   "chars": 1285,
+   "text": "[E131] {\"sql\": \"WITH cur AS (\\n  SELECT segment_name, revenue\\n  FROM segment_revenue\\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2026\\n),\\nprev AS (\\n  SELECT segment_name, revenue\\n  FROM segment_revenue\\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2025\\n),\\ntot AS (\\n  SELECT revenue\\n  FROM income_statements\\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2026\\n)\\nSELECT cur.segment_name AS \\\"Segment\\\",\\n       ROUND(prev.revenue/1e9,1) AS \\\"FY2025 (USD bn)\\\",\\n       ROUND(cur.revenue/1e9,1) AS \\\"FY2026 (USD bn)\\\",\\n       ROUND(100.0*(cur.revenue-prev.revenue)/NULLIF(prev.revenue,0),1) AS \\\"Growth (%)\\\",\\n       ROUND(100.0*cur.revenue/NULLIF(tot.revenue,0),1) AS \\\"Share of FY2026 revenue (%)\\\"\\nFROM cur\\nJOIN prev ON prev.segment_name=cur.segment_name\\nCROSS JOIN tot\\nORDER BY cur.revenue DESC\", \"columns\": [\"Segment\", \"FY2025 (USD bn)\", \"FY2026 (USD bn)\", \"Growth (%)\", \"Share of FY2026 revenue (%)\"], \"rows\": [[\"Productivity and Business Processes\", 120.8, 140.0, 15.9, 42.2], [\"Intelligent Cloud\", 106.3, 137.8, 29.7, 41.5], [\"More Personal Computing\", 54.6, 54.1, -1.1, 16.3]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1182,
+   "text": "[E129] {\"sql\": \"WITH cur AS (\\n  SELECT region, revenue\\n  FROM geographic_revenue\\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2026\\n),\\nprev AS (\\n  SELECT region, revenue\\n  FROM geographic_revenue\\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2025\\n),\\ntot AS (\\n  SELECT revenue\\n  FROM income_statements\\n  WHERE company_ticker='MSFT' AND period_type='FY' AND fiscal_year=2026\\n)\\nSELECT cur.region AS \\\"Region\\\",\\n       ROUND(prev.revenue/1e9,1) AS \\\"FY2025 (USD bn)\\\",\\n       ROUND(cur.revenue/1e9,1) AS \\\"FY2026 (USD bn)\\\",\\n       ROUND(100.0*(cur.revenue-prev.revenue)/NULLIF(prev.revenue,0),1) AS \\\"Growth (%)\\\",\\n       ROUND(100.0*cur.revenue/NULLIF(tot.revenue,0),1) AS \\\"Share of FY2026 revenue (%)\\\"\\nFROM cur\\nJOIN prev ON prev.region=cur.region\\nCROSS JOIN tot\\nORDER BY cur.revenue DESC\", \"columns\": [\"Region\", \"FY2025 (USD bn)\", \"FY2026 (USD bn)\", \"Growth (%)\", \"Share of FY2026 revenue (%)\"], \"rows\": [[\"United States\", 144.5, 170.8, 18.2, 51.5], [\"Other countries\", 137.2, 161.0, 17.4, 48.5]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 873,
+   "text": "[E127] {\"sql\": \"SELECT segment_name AS \\\"Segment\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \\\"FY2023\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \\\"FY2024\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2025 THEN revenue END)/1e9,1) AS \\\"FY2025\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2026 THEN revenue END)/1e9,1) AS \\\"FY2026\\\"\\nFROM segment_revenue\\nWHERE company_ticker='MSFT' AND period_type='FY'\\nGROUP BY segment_name\\nORDER BY segment_name\", \"columns\": [\"Segment\", \"FY2023\", \"FY2024\", \"FY2025\", \"FY2026\"], \"rows\": [[\"Intelligent Cloud\", 72.9, 87.5, 106.3, 137.8], [\"More Personal Computing\", 44.8, 50.8, 54.6, 54.1], [\"Productivity and Business Processes\", 94.2, 106.8, 120.8, 140.0]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 997,
+   "text": "[E128] {\"sql\": \"SELECT region AS \\\"Region\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2021 THEN revenue END)/1e9,1) AS \\\"FY2021\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2022 THEN revenue END)/1e9,1) AS \\\"FY2022\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \\\"FY2023\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \\\"FY2024\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2025 THEN revenue END)/1e9,1) AS \\\"FY2025\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2026 THEN revenue END)/1e9,1) AS \\\"FY2026\\\"\\nFROM geographic_revenue\\nWHERE company_ticker='MSFT' AND period_type='FY'\\nGROUP BY region\\nORDER BY region\", \"columns\": [\"Region\", \"FY2021\", \"FY2022\", \"FY2023\", \"FY2024\", \"FY2025\", \"FY2026\"], \"rows\": [[\"Other countries\", 84.1, 98.1, 105.2, 120.4, 137.2, 161.0], [\"United States\", 84.0, 100.2, 106.7, 124.7, 144.5, 170.8]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 881,
+   "text": "[E130] {\"sql\": \"SELECT segment_name AS \\\"Segment\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2021 THEN revenue END)/1e9,1) AS \\\"FY2021\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2022 THEN revenue END)/1e9,1) AS \\\"FY2022\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \\\"FY2023\\\",\\n       ROUND(MAX(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \\\"FY2024\\\"\\nFROM segment_revenue_prior_basis\\nWHERE company_ticker='MSFT' AND period_type='FY'\\nGROUP BY segment_name\\nORDER BY segment_name\", \"columns\": [\"Segment\", \"FY2021\", \"FY2022\", \"FY2023\", \"FY2024\"], \"rows\": [[\"Intelligent Cloud\", 59.7, 75.0, 87.9, 105.4], [\"More Personal Computing\", 54.4, 59.9, 54.7, 62.0], [\"Productivity and Business Processes\", 53.9, 63.4, 69.3, 77.7]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/financials_MSFT.md",
+      "content": "# Microsoft (MSFT) — Financial Tables\n\n## Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---:|---:|---:|---:|---:|---:|---:|---|\n| 2019 | 125.8 | n/a | 43.0 | 39.2 | n/a | 5.06 | [E041] |\n| 2020 | 143.0 | 13.6 | 53.0 | 44.3 | 12.8 | 5.76 | [E041] |\n| 2021 | 168.1 | 17.5 | 69.9 | 61.3 | 38.4 | 8.05 | [E041] |\n| 2022 | 198.3 | 18.0 | 83.4 | 72.7 | 18.7 | 9.65 | [E041] |\n| 2023 | 211.9 | 6.9 | 88.5 | 72.4 | -0.5 | 9.68 | [E041] |\n| 2024 | 245.1 | 15.7 | 109.4 | 88.1 | 21.8 | 11.8 | [E041] |\n| 2025 | 281.7 | 14.9 | 128.5 | 101.8 | 15.5 | 13.64 | [E041] |\n| 2026 | 331.8 | 17.8 | 155.2 | 133.7 | 31.3 | 17.95 | [E041] |\n\nRevenue growth (%) = 100 x (revenue - revenue of the year before) / revenue of the year before; n/a for FY2019 because no prior fiscal year is in the database. Net income growth (%) = 100 x (net income - net income of the year before) / net income of the year before; n/a for FY2019 for the same reason.\n\n## Revenue by segment\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---:|---:|---:|---:|---|\n| Productivity and Business Processes | 120.8 | 140.0 | 15.9 | 42.2 | [E131] |\n| Intelligent Cloud | 106.3 | 137.8 | 29.7 | 41.5 | [E131] |\n| More Personal Computing | 54.6 | 54.1 | -1.1 | 16.3 | [E131] |\n\nGrowth (%) = 100 x (FY2026 segment revenue - FY2025 segment revenue) / FY2025 segment revenue. Share of FY2026 revenue (%) = 100 x FY2026 segment revenue / company revenue of FY2026.\n\n## Revenue by region\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---:|---:|---:|---:|---|\n| United States | 144.5 | 170.8 | 18.2 | 51.5 | [E129] |\n| Other countries | 137.2 | 161.0 | 17.4 | 48.5 | [E129] |\n\nGrowth (%) = 100 x (FY2026 region revenue - FY2025 region revenue) / FY2025 region revenue. Share of FY2026 revenue (%) = 100 x FY2026 region revenue / company revenue of FY2026.\n\n## Profitability\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---:|---:|---:|---:|---:|---|\n| 2019 | 65.9 | 34.1 | 31.2 | 13.4 | [E042] |\n| 2020 | 67.8 | 37.0 | 31.0 | 13.5 | [E042] |\n| 2021 | 68.9 | 41.6 | 36.5 | 12.3 | [E042] |\n| 2022 | 68.4 | 42.1 | 36.7 | 12.4 | [E042] |\n| 2023 | 68.9 | 41.8 | 34.1 | 12.8 | [E042] |\n| 2024 | 69.8 | 44.6 | 36.0 | 12.0 | [E042] |\n| 2025 | 68.8 | 45.6 | 36.1 | 11.5 | [E042] |\n| 2026 | 67.9 | 46.8 | 40.3 | 10.7 | [E042] |\n\nGross margin (%) = 100 x gross_profit / revenue. Operating margin (%) = 100 x operating_income / revenue. Net margin (%) = 100 x net_income / revenue. R&D as % of revenue = 100 x research_and_development / revenue.\n\n## Balance sheet\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---:|---:|---:|---:|---:|---:|---:|---:|---|\n| 2019 | 11.4 | 286.6 | 184.2 | 102.3 | 72.2 | 2.53 | 0.71 | [E043] |\n| 2020 | 13.6 | 301.3 | 183.0 | 118.3 | 63.3 | 2.52 | 0.54 | [E043] |\n| 2021 | 14.2 | 333.8 | 191.8 | 142.0 | 58.1 | 2.08 | 0.41 | [E043] |\n| 2022 | 13.9 | 364.8 | 198.3 | 166.5 | 49.8 | 1.78 | 0.3 | [E043] |\n| 2023 | 34.7 | 412.0 | 205.8 | 206.2 | 47.2 | 1.77 | 0.23 | [E043] |\n| 2024 | 18.3 | 512.2 | 243.7 | 268.5 | 44.9 | 1.27 | 0.17 | [E043] |\n| 2025 | 30.2 | 619.0 | 275.5 | 343.5 | 43.2 | 1.35 | 0.13 | [E043] |\n| 2026 | 20.9 | 758.4 | 316.0 | 442.4 | 40.3 | 1.23 | 0.09 | [E043] |\n\nCurrent ratio = total_current_assets / total_current_liabilities. Debt to equity = total_debt / stockholders_equity.\n\n## Cash flow and capital expenditure\n\n| Fiscal year | Operating cash flow (USD bn) | Capital expenditures (USD bn) | Free cash flow (USD bn) | CapEx as % of revenue | FCF margin (%) | Share repurchases (USD bn) | Dividends paid (USD bn) | Evidence |\n|---:|---:|---:|---:|---:|---:|---:|---:|---|\n| 2019 | 52.2 | 13.9 | 38.3 | 11.1 | 30.4 | 19.5 | 13.8 | [E046] |\n| 2020 | 60.7 | 15.4 | 45.2 | 10.8 | 31.6 | 23.0 | 15.1 | [E046] |\n| 2021 | 76.7 | 20.6 | 56.1 | 12.3 | 33.4 | 27.4 | 16.5 | [E046] |\n| 2022 | 89.0 | 23.9 | 65.1 | 12.0 | 32.9 | 32.7 | 18.1 | [E046] |\n| 2023 | 87.6 | 28.1 | 59.5 | 13.3 | 28.1 | 22.2 | 19.8 | [E046] |\n| 2024 | 118.5 | 44.5 | 74.1 | 18.1 | 30.2 | 17.3 | 21.8 | [E046] |\n| 2025 | 136.2 | 64.6 | 71.6 | 22.9 | 25.4 | 18.4 | 24.1 | [E046] |\n| 2026 | 182.9 | 115.9 | 67.0 | 34.9 | 20.2 | 22.3 | 26.4 | [E046] |\n\nFree cash flow = operating cash flow - capital expenditures. CapEx as % of revenue = 100 x capital_expenditures / revenue. FCF margin (%) = 100 x free cash flow / revenue.\n\n## Segment revenue history\n\n| Segment | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---:|---:|---:|---:|---|\n| Intelligent Cloud | 72.9 | 87.5 | 106.3 | 137.8 | [E127] |\n| More Personal Computing | 44.8 | 50.8 | 54.6 | 54.1 | [E127] |\n| Productivity and Business Processes | 94.2 | 106.8 | 120.8 | 140.0 | [E127] |\n\nNo derived columns; values are reported segment revenue on Microsoft's current segment composition.\n\n## Regional revenue history\n\n| Region | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---:|---:|---:|---:|---:|---:|---|\n| Other countries | 84.1 | 98.1 | 105.2 | 120.4 | 137.2 | 161.0 | [E128] |\n| United States | 84.0 | 100.2 | 106.7 | 124.7 | 144.5 | 170.8 | [E128] |\n\nNo derived columns; values are reported regional revenue.\n\n## Segment revenue before the August 2024 change\n\n| Segment | FY2021 | FY2022 | FY2023 | FY2024 | Evidence |\n|---|---:|---:|---:|---:|---|\n| Intelligent Cloud | 59.7 | 75.0 | 87.9 | 105.4 | [E130] |\n| More Personal Computing | 54.4 | 59.9 | 54.7 | 62.0 | [E130] |\n| Productivity and Business Processes | 53.9 | 63.4 | 69.3 | 77.7 | [E130] |\n\nThis table uses the composition before Microsoft's August 2024 segment change and is not comparable with the \"Revenue by segment\" or \"Segment revenue history\" tables; no derived columns.\n"
+     }
+    }
+   ],
+   "reasoning_chars": 6714
+  },
+  {
+   "role": "tool",
+   "chars": 38,
+   "text": "Updated file /notes/financials_MSFT.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 7255,
+   "text": "# Microsoft (MSFT) — Financial Tables\n\n## Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---:|---:|---:|---:|---:|---:|---:|---|\n| 2019 | 125.8 | n/a | 43.0 | 39.2 | n/a | 5.06 | [E041] |\n| 2020 | 143.0 | 13.6 | 53.0 | 44.3 | 12.8 | 5.76 | [E041] |\n| 2021 | 168.1 | 17.5 | 69.9 | 61.3 | 38.4 | 8.05 | [E041] |\n| 2022 | 198.3 | 18.0 | 83.4 | 72.7 | 18.7 | 9.65 | [E041] |\n| 2023 | 211.9 | 6.9 | 88.5 | 72.4 | -0.5 | 9.68 | [E041] |\n| 2024 | 245.1 | 15.7 | 109.4 | 88.1 | 21.8 | 11.8 | [E041] |\n| 2025 | 281.7 | 14.9 | 128.5 | 101.8 | 15.5 | 13.64 | [E041] |\n| 2026 | 331.8 | 17.8 | 155.2 | 133.7 | 31.3 | 17.95 | [E041] |\n\nRevenue growth (%) = 100 x (revenue - revenue of the year before) / revenue of the year before; n/a for FY2019 because no prior fiscal year is in the database. Net income growth (%) = 100 x (net income - net income of the year before) / net income of the year before; n/a for FY2019 for the same reason.\n\n## Revenue by segment\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---:|---:|---:|---:|---|\n| Productivity and Business Processes | 120.8 | 140.0 | 15.9 | 42.2 | [E131] |\n| Intelligent Cloud | 106.3 | 137.8 | 29.7 | 41.5 | [E131] |\n| More Personal Computing | 54.6 | 54.1 | -1.1 | 16.3 | [E131] |\n\nGrowth (%) = 100 x (FY2026 segment revenue - FY2025 segment revenue) / FY2025 segment revenue. Share of FY2026 revenue (%) = 100 x FY2026 segment revenue / company revenue of FY2026.\n\n## Revenue by region\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---:|---:|---:|---:|---|\n| United States | 144.5 | 170.8 | 18.2 | 51.5 | [E129] |\n| Other countries | 137.2 | 161.0 | 17.4 | 48.5 | [E129] |\n\nGrowth (%) = 100 x (FY2026 region revenue - FY2025 region revenue) / FY2025 region revenue. Share of FY2026 revenue (%) = 100 x FY2026 region revenue / company revenue of FY2026.\n\n## Profitability\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---:|---:|---:|---:|---:|---|\n| 2019 | 65.9 | 34.1 | 31.2 | 13.4 | [E042] |\n| 2020 | 67.8 | 37.0 | 31.0 | 13.5 | [E042] |\n| 2021 | 68.9 | 41.6 | 36.5 | 12.3 | [E042] |\n| 2022 | 68.4 | 42.1 | 36.7 | 12.4 | [E042] |\n| 2023 | 68.9 | 41.8 | 34.1 | 12.8 | [E042] |\n| 2024 | 69.8 | 44.6 | 36.0 | 12.0 | [E042] |\n| 2025 | 68.8 | 45.6 | 36.1 | 11.5 | [E042] |\n| 2026 | 67.9 | 46.8 | 40.3 | 10.7 | [E042] |\n\nGross margin (%) = 100 x gross_profit / revenue. Operating margin (%) = 100 x operating_income / revenue. Net margin (%) = 100 x net_income / revenue. R&D as % of revenue = 100 x research_and_development / revenue.\n\n## Balance sheet\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---:|---:|---:|---:|---:|---:|---:|---:|---|\n| 2019 | 11.4 | 286.6 | 184.2 | 102.3 | 72.2 | 2.53 | 0.71 | [E043] |\n| 2020 | 13.6 | 301.3 | 183.0 | 118.3 | 63.3 | 2.52 | 0.54 | [E043] |\n| 2021 | 14.2 | 333.8 | 191.8 | 142.0 | 58.1 | 2.08 | 0.41 | [E043] |\n| 2022 | 13.9 | 364.8 | 198.3 | 166.5 | 49.8 | 1.78 | 0.3 | [E043] |\n| 2023 | 34.7 | 412.0 | 205.8 | 206.2 | 47.2 | 1.77 | 0.23 | [E043] |\n| 2024 | 18.3 | 512.2 | 243.7 | 268.5 | 44.9 | 1.27 | 0.17 | [E043] |\n| 2025 | 30.2 | 619.0 | 275.5 | 343.5 | 43.2 | 1.35 | 0.13 | [E043] |\n| 2026 | 20.9 | 758.4 | 316.0 | 442.4 | 40.3 | 1.23 | 0.09 | [E043] |\n\nCurrent ratio = total_current_assets / total_current_liabilities. Debt to equity = total_debt / stockholders_equity.\n\n## Cash flow and capital expenditure\n\n| Fiscal year | Operating cash flow (USD bn) | Capital expenditures (USD bn) | Free cash flow (USD bn) | CapEx as % of revenue | FCF margin (%) | Share repurchases (USD bn) | Dividends paid (USD bn) | Evidence |\n|---:|---:",
+   "reasoning_chars": 2279
+  }
+ ]
+}

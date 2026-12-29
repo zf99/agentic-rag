@@ -1,0 +1,178 @@
+{
+ "run_id": "final-v2-1c",
+ "started_at": "2026-12-22T02:21:48",
+ "elapsed_seconds": 298.6,
+ "dataset": "v2",
+ "companies": [
+  "AAPL",
+  "MSFT",
+  "GOOGL"
+ ],
+ "mode": "isolated",
+ "model": "deepseek-flash",
+ "request": null,
+ "git_commit": "b4cab14",
+ "git_dirty_app": true,
+ "prompt_sha256": "7630cd7a8206bc6e",
+ "continued_from": {
+  "run_id": "final-v2-1",
+  "prompt_sha256": "fc3ee521133d8cd6",
+  "total_tokens": 1797741,
+  "cost_cny": 3.573744,
+  "model_calls": 86,
+  "elapsed_seconds": 311.4,
+  "peak_hours_at_start": true,
+  "by_agent": {
+   "filing_reader": {
+    "model_calls": 68,
+    "total_tokens": 1477577,
+    "cost_cny": 2.781469
+   },
+   "financial_analyst": {
+    "model_calls": 16,
+    "total_tokens": 243042,
+    "cost_cny": 0.448223
+   },
+   "lead": {
+    "model_calls": 2,
+    "total_tokens": 77122,
+    "cost_cny": 0.344052
+   }
+  }
+ },
+ "reasoning_effort": "high",
+ "incomplete": false,
+ "incomplete_reason": null,
+ "failure": null,
+ "model_calls": 14,
+ "peak_hours_at_start": true,
+ "by_agent": {
+  "fact_checker": {
+   "model_calls": 8,
+   "total_tokens": 364141,
+   "cost_cny": 0.359211
+  },
+  "lead": {
+   "model_calls": 6,
+   "total_tokens": 386778,
+   "cost_cny": 0.355812
+  }
+ },
+ "check_report_calls": [
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "write_file",
+   "result": "14 PROBLEMS",
+   "problems": 14,
+   "checked": {
+    "figures": 1044,
+    "figures_supported": 1032,
+    "quotations": 94,
+    "quotations_verbatim_on_page": 92,
+    "evidence_ids_cited": 115
+   },
+   "at_seconds": 108.4
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "revise_report",
+   "result": "1 PROBLEMS",
+   "problems": 1,
+   "checked": {
+    "figures": 1032,
+    "figures_supported": 1032,
+    "quotations": 92,
+    "quotations_verbatim_on_page": 91,
+    "evidence_ids_cited": 115
+   },
+   "at_seconds": 121.8
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "revise_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 1032,
+    "figures_supported": 1032,
+    "quotations": 93,
+    "quotations_verbatim_on_page": 93,
+    "evidence_ids_cited": 115
+   },
+   "at_seconds": 126.9
+  },
+  {
+   "agent": "fact_checker",
+   "task": "call_01_jD1JEdHvgBT9KDTfQHwv6093",
+   "trigger": "check_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 1032,
+    "figures_supported": 1032,
+    "quotations": 93,
+    "quotations_verbatim_on_page": 93,
+    "evidence_ids_cited": 115
+   },
+   "at_seconds": 130.8
+  },
+  {
+   "agent": "lead",
+   "task": null,
+   "trigger": "check_report",
+   "result": "CLEAN",
+   "problems": 0,
+   "checked": {
+    "figures": 1032,
+    "figures_supported": 1032,
+    "quotations": 93,
+    "quotations_verbatim_on_page": 93,
+    "evidence_ids_cited": 115
+   },
+   "at_seconds": 300.5
+  }
+ ],
+ "forced_wrap_ups": [],
+ "sent_back": [],
+ "balance_before_cny": 21.74,
+ "balance_after_cny": 21.39,
+ "cost_cny": 0.715023,
+ "total_tokens": 750919,
+ "evidence_records": 528,
+ "checks": {
+  "summary": {
+   "figures": 1032,
+   "figures_direct": 1031,
+   "figures_derived": 1,
+   "figures_unsupported": 0,
+   "figures_uncited": 0,
+   "figures_unknown_id": 0,
+   "figures_supported_pct": 100.0,
+   "quotes": 93,
+   "quotes_verbatim_on_page": 93,
+   "quotes_other_page": 0,
+   "quotes_not_verbatim": 0,
+   "quotes_uncited": 0,
+   "quotes_with_verified_evidence": 93,
+   "evidence_ids_cited": 115,
+   "evidence_ids_unknown": 0,
+   "evidence_records": 528,
+   "sql_rerun_mismatches": 0,
+   "missing_sections": 0,
+   "advice_phrases": 0,
+   "layout_problems": 0,
+   "incomplete_banner": false
+  }
+ },
+ "mlflow": {
+  "tracking_uri": "sqlite:////Users/zf/agentic-rag-takehome-fw/.claude/worktrees/need-more-test-cases-aa9501/mlflow.db",
+  "experiment": "deep_agent_reports",
+  "run_name": "final-v2-1c",
+  "mlflow_run_id": "b9a6ce1460ac44cf8dc9be713c4e6cbf",
+  "trace_id": "tr-472a91b3f155993127982c707b67a7cd",
+  "open_with": "mlflow ui --backend-store-uri sqlite:///mlflow.db  (then Experiments > deep_agent_reports > Traces)"
+ }
+}

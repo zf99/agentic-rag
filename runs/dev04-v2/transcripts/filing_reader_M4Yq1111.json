@@ -1,0 +1,728 @@
+{
+ "agent": "filing_reader",
+ "task": "call_09_ET_GkaOfS3FgVdWzhA1M4Yq1111",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 1357,
+   "text": "You are the filing_reader. Read ONE filing only: Microsoft (MSFT) FY2023 Form 10-K (fiscal year ended June 2023). Search the whole filing.\n\nReturn, as verified quotations (each returned verified by your verify_quote tool, with exact page number and the evidence id of the verification):\n1. Five to eight quotations on strategy, artificial intelligence / cloud (Azure), and capital expenditure or other investment (property and equipment, research and development, acquisitions, share repurchases, dividends).\n2. What the filing says drove revenue for each reportable segment (as reported in this filing — note the segment names as this filing uses them) — quotation(s) with page and id.\n3. What the filing says about capital expenditure / investment plans — quotation.\n4. Two or three risks the company states itself, from Item 1A Risk Factors, each a short verbatim quotation with page and id.\n\nFormat: bullets, each with\n- a one-sentence paraphrase in your own words,\n- the exact verbatim quotation in double quotes,\n- the citation \"(MSFT FY2023 10-K, p. N)\",\n- the verification evidence id in square brackets [E###].\n\nPrefer short, self-contained quotations (15-40 words) that make sense out of context. If you cannot find something, say so rather than paraphrasing as a quote. Also write your detailed notes to a file under /notes/ and tell me the path."
+  },
+  {
+   "role": "ai",
+   "chars": 62,
+   "text": "I'll start by searching the filing across the required topics.",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "strategy focus on cloud and artificial intelligence innovation",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Azure and other cloud services revenue growth",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures property and equipment additions",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence investment research and development expense",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "7"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 477,
+   "text": "[E027] {\"query\": \"strategy focus on cloud and artificial intelligence innovation\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"1\"}, \"hits\": [\"p. 4-5 (Item 1)\", \"p. 5-6 (Item 1)\", \"p. 3-4 (Item 1)\", \"p. 14-15 (Item 1)\", \"p. 11-12 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 466,
+   "text": "[E026] {\"query\": \"Azure and other cloud services revenue growth\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 36-37 (Item 7)\", \"p. 37-39 (Item 7)\", \"p. 38-40 (Item 7)\", \"p. 45-46 (Item 7)\", \"p. 37-38 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 474,
+   "text": "[E007] {\"query\": \"capital expenditures property and equipment additions\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 43-45 (Item 7)\", \"p. 44-45 (Item 7)\", \"p. 45-46 (Item 7)\", \"p. 42-43 (Item 7)\", \"p. 46-47 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 485,
+   "text": "[E015] {\"query\": \"artificial intelligence investment research and development expense\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 46-47 (Item 7)\", \"p. 45-46 (Item 7)\", \"p. 40-41 (Item 7)\", \"p. 44-45 (Item 7)\", \"p. 35 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 67,
+   "text": "Verifying key passages from round 1 while running round 2 searches.",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 6,
+      "quote": "We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the new AI wave across our solution areas."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 5,
+      "quote": "We have a long-term partnership with OpenAI, a leading AI research and deployment company. We deploy OpenAI’s models across our consumer and enterprise products."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 45,
+      "quote": "We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 38,
+      "quote": "Revenue increased $13.6 billion or 7% driven by growth in Intelligent Cloud and Productivity and Business Processes, offset in part by a decline in More Personal Computing. Intelligent Cloud revenue increased driven by Azure and other cloud services. Productivity and Business Processes revenue increased driven by Office 365 Commercial and LinkedIn."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 39,
+      "quote": "Server products and cloud services revenue increased $12.6 billion or 19% driven by Azure and other cloud services. Azure and other cloud services revenue grew 29% driven by growth in our consumption-based services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 39,
+      "quote": "Office Commercial products and cloud services revenue increased $3.7 billion or 10%. Office 365 Commercial revenue grew 13% with seat growth of 11%"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 39,
+      "quote": "Windows revenue decreased $3.2 billion or 13% driven by a decrease in Windows OEM. Windows OEM revenue decreased 25% as elevated channel inventory levels continued to drive additional weakness beyond declining PC demand."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 35,
+      "quote": "The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 45,
+      "quote": "During fiscal year 2023 and 2022, our Board of Directors declared quarterly dividends of $0.68 per share and $0.62 per share, totaling $20.2 billion and $18.6 billion, respectively."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors artificial intelligence competitors failure to innovate",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors datacenter capacity supply chain availability of components",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "1A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "reportable segments Productivity and Business Processes Intelligent Cloud More Personal Computing description",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "additions to property and equipment purchases of property and equipment cash flows",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "8"
+     }
+    }
+   ],
+   "reasoning_chars": 2350
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E053] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E051] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 5, \"pages_found\": [5], \"message\": \"verbatim on page 5 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E058] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E055] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E057] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E056] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E052] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E054] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 35, \"pages_found\": [35], \"message\": \"verbatim on page 35 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E059] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 492,
+   "text": "[E072] {\"query\": \"risk factors artificial intelligence competitors failure to innovate\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"1A\"}, \"hits\": [\"p. 20-21 (Item 1A)\", \"p. 21-22 (Item 1A)\", \"p. 26-27 (Item 1A)\", \"p. 26 (Item 1A)\", \"p. 20-21 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 496,
+   "text": "[E074] {\"query\": \"risk factors datacenter capacity supply chain availability of components\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"1A\"}, \"hits\": [\"p. 31 (Item 1A)\", \"p. 26-27 (Item 1A)\", \"p. 31-32 (Item 1A)\", \"p. 30-31 (Item 1A)\", \"p. 26-27 (Item 1A)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 525,
+   "text": "[E073] {\"query\": \"reportable segments Productivity and Business Processes Intelligent Cloud More Personal Computing description\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"1\"}, \"hits\": [\"p. 9-10 (Item 1)\", \"p. 11-12 (Item 1)\", \"p. 3-4 (Item 1)\", \"p. 12-13 (Item 1)\", \"p. 4-5 (Item 1)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 503,
+   "text": "[E075] {\"query\": \"additions to property and equipment purchases of property and equipment cash flows\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"8\"}, \"hits\": [\"p. 50-51 (Item 8)\", \"p. 58-59 (Item 8)\", \"p. 74-76 (Item 8)\", \"p. 65-67 (Item 8)\", \"p. 73-75 (Item 8)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 21,
+      "quote": "We are investing in artificial intelligence (“AI”) across the entire company and infusing generative AI capabilities into our consumer and commercial offerings. We expect AI technology and services to be a highly competitive and rapidly evolving market."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 26,
+      "quote": "Issues in the development and use of AI may result in reputational or competitive harm or liability."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 26,
+      "quote": "Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units (“GPUs”) and other components."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 27,
+      "quote": "There are limited suppliers for certain device and datacenter components. Our competitors use some of the same suppliers and their demand for hardware components can affect the capacity available to us."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 21,
+      "quote": "Besides software development costs, we are incurring costs to build and maintain infrastructure to support cloud computing services. These costs will reduce the operating margins we have previously achieved."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 9,
+      "quote": "We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 12,
+      "quote": "Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that can power modern business and developers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 66,
+      "quote": "As of June 30, 2023, we have committed $13.5 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 76,
+      "quote": "As of June 30, 2023, we have additional operating and finance leases, primarily for datacenters, that have not yet commenced of $7.7 billion and $34.4 billion, respectively."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "liquidity and capital resources additions to property and equipment cash used in investing",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "research and development expense increased driven by investments in cloud engineering AI",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "returned to shareholders through dividends and share repurchases",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "7"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "More Personal Computing revenue decreased Gaming Xbox content and services Search and news advertising",
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "section": "7"
+     }
+    }
+   ],
+   "reasoning_chars": 3077
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E200] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 21, \"pages_found\": [21], \"message\": \"verbatim on page 21 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E204] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 26, \"pages_found\": [26], \"message\": \"verbatim on page 26 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 207,
+   "text": "[E202] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 26, \"pages_found\": [14, 15, 26, 35], \"message\": \"verbatim on page 26 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E205] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 27, \"pages_found\": [27], \"message\": \"verbatim on page 27 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E199] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 21, \"pages_found\": [21], \"message\": \"verbatim on page 21 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 192,
+   "text": "[E206] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 256,
+   "text": "[E207] {\"verified\": false, \"status\": \"other_page\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 12, \"pages_found\": [11, 80], \"message\": \"the passage is verbatim in the MSFT FY2023 10-K on page(s) 11, 80, not on page 12; cite that page\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E203] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 66, \"pages_found\": [66], \"message\": \"verbatim on page 66 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E201] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 76, \"pages_found\": [76], \"message\": \"verbatim on page 76 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 508,
+   "text": "[E222] {\"query\": \"liquidity and capital resources additions to property and equipment cash used in investing\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 43 (Item 7)\", \"p. 43-45 (Item 7)\", \"p. 42-43 (Item 7)\", \"p. 44-45 (Item 7)\", \"p. 45-46 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 506,
+   "text": "[E223] {\"query\": \"research and development expense increased driven by investments in cloud engineering AI\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 35 (Item 7)\", \"p. 37-39 (Item 7)\", \"p. 40-41 (Item 7)\", \"p. 45-46 (Item 7)\", \"p. 38-40 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 482,
+   "text": "[E224] {\"query\": \"returned to shareholders through dividends and share repurchases\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 43 (Item 7)\", \"p. 44-45 (Item 7)\", \"p. 42-43 (Item 7)\", \"p. 37-38 (Item 7)\", \"p. 43-45 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 523,
+   "text": "[E225] {\"query\": \"More Personal Computing revenue decreased Gaming Xbox content and services Search and news advertising\", \"filters\": {\"company\": \"MSFT\", \"fiscal_year\": 2023, \"section\": \"7\"}, \"hits\": [\"p. 38-40 (Item 7)\", \"p. 37-38 (Item 7)\", \"p. 37-39 (Item 7)\", \"p. 40-41 (Item 7)\", \"p. 34-35 (Item 7)\"], \"note\": \"excerpts removed from your context: you saw them in the turn after this search. Quotations you verified from them are in your verify_quote calls. Search again only if you need a passage you did not verify.\"}",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 11,
+      "quote": "Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that can power modern business and developers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 11,
+      "quote": "The Productivity and Business Processes segment consists of products and services in our portfolio of productivity, communication, and information services"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 11,
+      "quote": "More Personal Computing comprises our Windows platform and devices, gaming, and search and news advertising"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 45,
+      "quote": "We will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of technology, as well as acquisitions that align with our business strategy."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 45,
+      "quote": "Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 45,
+      "quote": "During fiscal years 2023 and 2022, we repurchased 69 million shares and 95 million shares of our common stock for $18.4 billion and $28.0 billion, respectively, through our share repurchase programs."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 40,
+      "quote": "Research and development expenses increased $2.7 billion or 11% driven by investments in cloud engineering and LinkedIn."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 39,
+      "quote": "LinkedIn revenue increased $1.3 billion or 10% driven by Talent Solutions."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 40,
+      "quote": "Search and news advertising revenue increased $617 million or 5%. Search and news advertising revenue excluding traffic acquisition costs increased 11% driven by higher search volume and the Xandr acquisition."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 34,
+      "quote": "We are creating the platforms and tools, powered by artificial intelligence (“AI”), that deliver better, faster, and more effective solutions to support small and large business competitiveness"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 35,
+      "quote": "We continue to identify and evaluate opportunities to expand our datacenter locations and increase our server capacity to meet the evolving needs of our customers, particularly given the growing demand for AI services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 45,
+      "quote": "Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 44,
+      "quote": "of intangible and other assets, offset in part by a $8.2 billion decrease in cash from net investment purchases, sales, and maturities, and a $4.2 billion increase in additions to property and equipment."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "MSFT",
+      "fiscal_year": 2023,
+      "page": 39,
+      "quote": "Gaming revenue decreased $764 million or 5% driven by declines in Xbox hardware and Xbox content and services."
+     }
+    }
+   ],
+   "reasoning_chars": 4349
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E316] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 11, \"pages_found\": [11, 80], \"message\": \"verbatim on page 11 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 272,
+   "text": "[E325] {\"verified\": false, \"status\": \"not_verbatim\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 11, \"pages_found\": [], \"message\": \"not verbatim in the MSFT FY2023 10-K: copy the passage exactly from a search_filings excerpt, without changing a word\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 272,
+   "text": "[E319] {\"verified\": false, \"status\": \"not_verbatim\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 11, \"pages_found\": [], \"message\": \"not verbatim in the MSFT FY2023 10-K: copy the passage exactly from a search_filings excerpt, without changing a word\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E321] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E317] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E324] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E326] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 40, \"pages_found\": [40], \"message\": \"verbatim on page 40 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E327] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E318] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 40, \"pages_found\": [40], \"message\": \"verbatim on page 40 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 198,
+   "text": "[E323] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 34, \"pages_found\": [3, 34], \"message\": \"verbatim on page 34 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 199,
+   "text": "[E328] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 35, \"pages_found\": [14, 35], \"message\": \"verbatim on page 35 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E329] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E322] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 44, \"pages_found\": [44], \"message\": \"verbatim on page 44 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 195,
+   "text": "[E320] {\"verified\": true, \"status\": \"verified\", \"company\": \"MSFT\", \"fiscal_year\": 2023, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the MSFT FY2023 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_MSFT_FY2023.md",
+      "content": "# MSFT FY2023 10-K — filing reader notes\n\nAll quotations below were confirmed with verify_quote (verified: true). Segment names are as this filing uses them: Productivity and Business Processes, Intelligent Cloud, More Personal Computing.\n\n## 1. Strategy (Item 1, Item 7)\n\n- Management frames the company around helping customers get value from the Microsoft Cloud while leading in AI. \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the new AI wave across our solution areas.\" (MSFT FY2023 10-K, p. 6) [E053]\n- In MD&A the company describes creating AI-powered platforms and tools for businesses. \"We are creating the platforms and tools, powered by artificial intelligence (“AI”), that deliver better, faster, and more effective solutions to support small and large business competitiveness\" (MSFT FY2023 10-K, p. 34) [E323]\n- Investment in AI is expected to raise costs and can pressure margins. \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2023 10-K, p. 35) [E054]\n\n## 2. Artificial intelligence and cloud (Azure)\n\n- The filing names OpenAI as a long-term partner whose models Microsoft deploys. \"We have a long-term partnership with OpenAI, a leading AI research and deployment company. We deploy OpenAI’s models across our consumer and enterprise products.\" (MSFT FY2023 10-K, p. 5) [E051]\n- Microsoft states it is investing in AI company-wide and embedding generative AI in its offerings. \"We are investing in artificial intelligence (“AI”) across the entire company and infusing generative AI capabilities into our consumer and commercial offerings. We expect AI technology and services to be a highly competitive and rapidly evolving market.\" (MSFT FY2023 10-K, p. 21) [E200]\n- Azure growth in FY2023 came from consumption-based services. \"Server products and cloud services revenue increased $12.6 billion or 19% driven by Azure and other cloud services. Azure and other cloud services revenue grew 29% driven by growth in our consumption-based services.\" (MSFT FY2023 10-K, p. 39) [E057]\n- Cloud infrastructure spending is expected to compress margins relative to prior levels. \"Besides software development costs, we are incurring costs to build and maintain infrastructure to support cloud computing services. These costs will reduce the operating margins we have previously achieved.\" (MSFT FY2023 10-K, p. 21) [E199]\n\n## 3. Capital expenditure, R&D and shareholder returns\n\n- The company expects capex to rise for cloud and AI infrastructure. \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure.\" (MSFT FY2023 10-K, p. 45) [E058]\n- Future additions to property and equipment cover new facilities, datacenters and computer systems. \"Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff.\" (MSFT FY2023 10-K, p. 45) [E317]\n- The company also plans spending on sales, marketing and acquisitions aligned with strategy. \"We will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of technology, as well as acquisitions that align with our business strategy.\" (MSFT FY2023 10-K, p. 45) [E321]\n- Datacenter expansion is tied to demand for AI services. \"We continue to identify and evaluate opportunities to expand our datacenter locations and increase our server capacity to meet the evolving needs of our customers, particularly given the growing demand for AI services.\" (MSFT FY2023 10-K, p. 35) [E328]\n- Construction commitments at year end. \"As of June 30, 2023, we have committed $13.5 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2023 10-K, p. 66) [E203]\n- Future lease obligations, primarily datacenters, not yet commenced. \"As of June 30, 2023, we have additional operating and finance leases, primarily for datacenters, that have not yet commenced of $7.7 billion and $34.4 billion, respectively.\" (MSFT FY2023 10-K, p. 76) [E201]\n- Purchase commitments mainly relate to datacenters. \"Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above.\" (MSFT FY2023 10-K, p. 45) [E329]\n- A $4.2 billion increase in additions to property and equipment was a factor in lower investing cash outflow. \"of intangible and other assets, offset in part by a $8.2 billion decrease in cash from net investment purchases, sales, and maturities, and a $4.2 billion increase in additions to property and equipment.\" (MSFT FY2023 10-K, p. 44) [E322]\n- R&D expense rose, driven by cloud engineering and LinkedIn. \"Research and development expenses increased $2.7 billion or 11% driven by investments in cloud engineering and LinkedIn.\" (MSFT FY2023 10-K, p. 40) [E326]\n- Share repurchases. \"During fiscal years 2023 and 2022, we repurchased 69 million shares and 95 million shares of our common stock for $18.4 billion and $28.0 billion, respectively, through our share repurchase programs.\" (MSFT FY2023 10-K, p. 45) [E324]\n- Dividends declared. \"During fiscal year 2023 and 2022, our Board of Directors declared quarterly dividends of $0.68 per share and $0.62 per share, totaling $20.2 billion and $18.6 billion, respectively.\" (MSFT FY2023 10-K, p. 45) [E059]\n\n## 4. Risks (Item 1A)\n\n- AI development and use risk. \"Issues in the development and use of AI may result in reputational or competitive harm or liability.\" (MSFT FY2023 10-K, p. 26) [E204]\n- Datacenter build-out depends on land, power and components including GPUs. \"Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units (“GPUs”) and other components.\" (MSFT FY2023 10-K, p. 26) [E202]\n- Supply concentration and competitor demand for components. \"There are limited suppliers for certain device and datacenter components. Our competitors use some of the same suppliers and their demand for hardware components can affect the capacity available to us.\" (MSFT FY2023 10-K, p. 27) [E205]\n- Cloud cost structure can dilute margins. \"Besides software development costs, we are incurring costs to build and maintain infrastructure to support cloud computing services. These costs will reduce the operating margins we have previously achieved.\" (MSFT FY2023 10-K, p. 21) [E199]\n\n## 5. Segments\n\n- The filing reports three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing. \"We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\" (MSFT FY2023 10-K, p. 9) [E206]\n- Intelligent Cloud is defined as public, private and hybrid server products and cloud services. \"Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that can power modern business and developers.\" (MSFT FY2023 10-K, p. 11) [E316]\n- Total revenue rose 7%, led by Intelligent Cloud and Productivity and Business Processes. \"Revenue increased $13.6 billion or 7% driven by growth in Intelligent Cloud and Productivity and Business Processes, offset in part by a decline in More Personal Computing. Intelligent Cloud revenue increased driven by Azure and other cloud services. Productivity and Business Processes revenue increased driven by Office 365 Commercial and LinkedIn.\" (MSFT FY2023 10-K, p. 38) [E055]\n- Intelligent Cloud: Azure and other cloud services drove the increase (quote above, p. 39) [E057].\n- Productivity and Business Processes: Office Commercial products and cloud services grew with seat growth. \"Office Commercial products and cloud services revenue increased $3.7 billion or 10%. Office 365 Commercial revenue grew 13% with seat growth of 11%\" (MSFT FY2023 10-K, p. 39) [E056]\n- Productivity and Business Processes: LinkedIn growth driven by Talent Solutions. \"LinkedIn revenue increased $1.3 billion or 10% driven by Talent Solutions.\" (MSFT FY2023 10-K, p. 39) [E327]\n- More Personal Computing: Windows declined on OEM weakness and channel inventory. \"Windows revenue decreased $3.2 billion or 13% driven by a decrease in Windows OEM. Windows OEM revenue decreased 25% as elevated channel inventory levels continued to drive additional weakness beyond declining PC demand.\" (MSFT FY2023 10-K, p. 39) [E052]\n- More Personal Computing: Gaming declined. \"Gaming revenue decreased $764 million or 5% driven by declines in Xbox hardware and Xbox content and services.\" (MSFT FY2023 10-K, p. 39) [E320]\n- More Personal Computing: search and news advertising grew. \"Search and news advertising revenue increased $617 million or 5%. Search and news advertising revenue excluding traffic acquisition costs increased 11% driven by higher search volume and the Xandr acquisition.\" (MSFT FY2023 10-K, p. 40) [E318]\n\n## Not found / not verified\n\n- Verbatim definition sentences for Productivity and Business Processes and for More Personal Computing (Item 1, ~p. 11) did not verify with the wording I tried; not quoted here. The three-segment statement (p. 9) and the Intelligent Cloud definition (p. 11) are verified.\n- No further searches were available (12 of 12 used); Items 1A topics beyond AI, datacenter/supply and cloud-margin risk (e.g., cybersecurity, regulation) were not separately quoted.\n"
+     }
+    }
+   ],
+   "reasoning_chars": 386
+  },
+  {
+   "role": "tool",
+   "chars": 41,
+   "text": "Updated file /notes/filing_MSFT_FY2023.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 5229,
+   "text": "Notes written to **/notes/filing_MSFT_FY2023.md**. Key verified findings (segment names as this filing uses them: Productivity and Business Processes, Intelligent Cloud, More Personal Computing):\n\n**Strategy / AI / cloud**\n- Management's stated focus is the Microsoft Cloud plus leading in AI. \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the new AI wave across our solution areas.\" (MSFT FY2023 10-K, p. 6) [E053]\n- OpenAI is named as a long-term partner whose models Microsoft deploys. \"We have a long-term partnership with OpenAI, a leading AI research and deployment company. We deploy OpenAI’s models across our consumer and enterprise products.\" (MSFT FY2023 10-K, p. 5) [E051]\n- AI is described as company-wide investment and a competitive, fast-moving market. \"We are investing in artificial intelligence (“AI”) across the entire company and infusing generative AI capabilities into our consumer and commercial offerings. We expect AI technology and services to be a highly competitive and rapidly evolving market.\" (MSFT FY2023 10-K, p. 21) [E200]\n- MD&A frames the company as building AI-powered platforms and tools. \"We are creating the platforms and tools, powered by artificial intelligence (“AI”), that deliver better, faster, and more effective solutions to support small and large business competitiveness\" (MSFT FY2023 10-K, p. 34) [E323]\n- Cloud/AI investment is expected to raise costs. \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2023 10-K, p. 35) [E054]\n\n**Capital expenditure and investment plans**\n- Capex guidance. \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure.\" (MSFT FY2023 10-K, p. 45) [E058]\n- Datacenter expansion tied to AI demand. \"We continue to identify and evaluate opportunities to expand our datacenter locations and increase our server capacity to meet the evolving needs of our customers, particularly given the growing demand for AI services.\" (MSFT FY2023 10-K, p. 35) [E328]\n- Construction commitments. \"As of June 30, 2023, we have committed $13.5 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2023 10-K, p. 66) [E203]\n- Uncommenced datacenter leases. \"As of June 30, 2023, we have additional operating and finance leases, primarily for datacenters, that have not yet commenced of $7.7 billion and $34.4 billion, respectively.\" (MSFT FY2023 10-K, p. 76) [E201]\n- R&D and buybacks: \"Research and development expenses increased $2.7 billion or 11% driven by investments in cloud engineering and LinkedIn.\" (MSFT FY2023 10-K, p. 40) [E326]; \"During fiscal years 2023 and 2022, we repurchased 69 million shares and 95 million shares of our common stock for $18.4 billion and $28.0 billion, respectively, through our share repurchase programs.\" (MSFT FY2023 10-K, p. 45) [E324]\n\n**Segments and revenue drivers**\n- Three-segment structure. \"We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\" (MSFT FY2023 10-K, p. 9) [E206]\n- Intelligent Cloud definition. \"Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that can power modern business and developers.\" (MSFT FY2023 10-K, p. 11) [E316]\n- Company-wide driver: \"Revenue increased $13.6 billion or 7% driven by growth in Intelligent Cloud and Productivity and Business Processes, offset in part by a decline in More Personal Computing.\" (MSFT FY2023 10-K, p. 38) [E055]\n- Intelligent Cloud: \"Azure and other cloud services revenue grew 29% driven by growth in our consumption-based services.\" (MSFT FY2023 10-K, p. 39)"
+  }
+ ]
+}

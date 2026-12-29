@@ -20,15 +20,14 @@ from __future__ import annotations
 import json
 import re
 import sys
-from bisect import bisect_right
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app.config import DEFAULT_INDEX_DIR  # noqa: E402
+from app.deep.quotes import MIN_WORDS, load_filings, locate, norm, page_set  # noqa: E402,F401
 
-MIN_WORDS = 5
 PAGES = r"pp?\.\s*\d+(?:\s?[–-]\s?\d+)?(?:(?:,\s*|\s+and\s+)(?:pp?\.\s*)?\d+(?:\s?[–-]\s?\d+)?)*"
 TICKERS = {"aapl": "AAPL", "apple": "AAPL", "msft": "MSFT", "microsoft": "MSFT",
            "googl": "GOOGL", "alphabet": "GOOGL", "google": "GOOGL"}
@@ -38,47 +37,6 @@ FULL = re.compile(r"(AAPL|MSFT|GOOGL|Apple|Microsoft|Alphabet|Google)(?:['’]s)
 SHORT = re.compile(r"\((" + PAGES + r")(?=[);])")
 Filing = tuple[str, int]
 
-
-def norm(text: str) -> str:
-    for old, new in (("’", "'"), ("‘", "'"), ("“", '"'), ("”", '"'), ("–", "-"), ("—", "-")):
-        text = text.replace(old, new)
-    return re.sub(r"\s+", " ", text).strip().lower()
-
-
-def page_set(expression: str) -> set[int]:
-    """'pp. 10–11 and p. 13' -> {10, 11, 13}; 'pp. 20, 24, 33' -> {20, 24, 33}."""
-    pages: set[int] = set()
-    for first, last in re.findall(r"(\d+)(?:\s?[–-]\s?(\d+))?", expression):
-        pages.update(range(int(first), int(last or first) + 1))
-    return pages
-
-
-def load_filings(chunks_file: Path) -> dict[Filing, list[tuple[list[str], list[int]]]]:
-    """Per filing, every chunk as (normalised words, page of each word)."""
-    filings: dict[Filing, list[tuple[list[str], list[int]]]] = {}
-    for line in chunks_file.read_text(encoding="utf-8").splitlines():
-        chunk = json.loads(line)
-        marks = chunk.get("page_marks") or [[0, chunk["page_start"]]]
-        offsets = [mark[0] for mark in marks]
-        words, pages = [], []
-        for match in re.finditer(r"\S+", chunk["text"]):
-            words.append(norm(match.group(0)))
-            pages.append(marks[max(0, bisect_right(offsets, match.start()) - 1)][1])
-        filings.setdefault((chunk["company"], chunk["fiscal_year"]), []).append((words, pages))
-    return filings
-
-
-def locate(filings, filing: Filing, quote: str) -> set[int]:
-    """Pages on which the quotation starts or ends, in any chunk of the filing; empty when absent."""
-    words = norm(quote).strip(".,;:").split()
-    found: set[int] = set()
-    for chunk_words, pages in filings.get(filing, []):
-        for i in range(len(chunk_words) - len(words) + 1):
-            window = chunk_words[i:i + len(words)]
-            if (window[0].endswith(words[0]) and window[-1].startswith(words[-1])
-                    and window[1:-1] == words[1:-1]):
-                found.update((pages[i], pages[i + len(words) - 1]))
-    return found
 
 
 def citations(paragraph: str, inherited: Filing | None) -> list[tuple[int, Filing, set[int]]]:

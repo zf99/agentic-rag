@@ -1,0 +1,394 @@
+{
+ "runs": 10,
+ "questions": [
+  {
+   "id": "q_014",
+   "tier": 2,
+   "evaluation": "llm_judge",
+   "required_modalities": [
+    "sql",
+    "pdf"
+   ],
+   "gold_answer": "The three segments in the FY2025 10-K are: (1) Productivity and Business Processes ($120.8B) - includes Microsoft 365 Commercial/Consumer, LinkedIn, and Dynamics; (2) Intelligent Cloud ($106.3B) - includes Azure, SQL Server, Windows Server, GitHub, and enterprise services; (3) More Personal Computing ($54.6B) - includes Windows, Devices, Gaming, and Search/news advertising.",
+   "runs": [
+    {
+     "run": 1,
+     "answer": "Microsoft’s FY2025 10-K defines its three segments as follows; in August 2024 it announced segment changes effective in fiscal 2025, including bringing the commercial components of Microsoft 365 together in Productivity and Business Processes (MSFT FY2025 10-K, p. 5):\n\n| Segment | Definition in FY2025 10-K | FY2025 revenue |\n|---|---|---|\n| Productivity and Business Processes | Microsoft 365 Commercial products and cloud services; Microsoft 365 Consumer products and cloud services; LinkedIn; Dynamics products and cloud services (MSFT FY2025 10-K, p. 5) | $120.8 billion (segment_revenue) |\n| Intelligent Cloud | Public, private and hybrid server products and cloud services, primarily Azure and other cloud services, GitHub cloud, Nuance Healthcare cloud, virtual desktop and other cloud services, plus Server products and Enterprise and partner services (MSFT FY2025 10-K, p. 7) | $106.3 billion (segment_revenue) |\n| More Personal Computing | Windows and Devices; Gaming, including Xbox hardware, content and services, Game Pass and Xbox Cloud Gaming; Search and news advertising, including Bing, Copilot, Microsoft News, Edge and third-party affiliates (MSFT FY2025 10-K, p. 8) | $54.6 billion (segment_revenue) |",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"The Intelligent Cloud definition does not explicitly identify SQL Server and Windows Server.\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 11014,
+     "completion_tokens": 1085,
+     "reasoning_tokens": 553,
+     "elapsed": 5.24,
+     "cached_tokens": 5248,
+     "cache_miss_tokens": 5766,
+     "cost_cny": 0.010211,
+     "unsupported_terms": []
+    },
+    {
+     "run": 2,
+     "answer": "MSFT FY2025 10-K describes the August 2024 change as aligning segments \"with how we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment,\" with the new composition reflected in the information provided to the chief operating decision maker beginning in fiscal year 2025 (MSFT FY2025 10-K, p. 5).\n\n- **Productivity and Business Processes — $120.8 billion in FY2025** (segment_revenue): productivity, communication and information services, comprising Microsoft 365 Commercial products and cloud services, Microsoft 365 Consumer products and cloud services, LinkedIn (Talent, Marketing, Premium Subscriptions, Sales Solutions), and Dynamics products and cloud services (MSFT FY2025 10-K, pp. 5–6).\n- **Intelligent Cloud — $106.3 billion in FY2025** (segment_revenue): public, private and hybrid server products and cloud services — Azure and other cloud services, plus Server products (SQL Server, Windows Server, Visual Studio, System Center, CALs) — and Enterprise and partner services (Enterprise Support Services, Industry Solutions, Nuance professional services, Microsoft Partner Network, Learning Experience) (MSFT FY2025 10-K, p. 7).\n- **More Personal Computing — $54.6 billion in FY2025** (segment_revenue): Windows and Devices (Windows OEM licensing, Surface and PC accessories), Gaming (Xbox hardware, Xbox content and services, Xbox Game Pass, Xbox Cloud Gaming, advertising), and Search and news advertising (Bing and Copilot, Microsoft News, Microsoft Edge, third-party affiliates) (MSFT FY2025 10-K, pp. 8–9).",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"Intelligent Cloud includes GitHub.\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 10191,
+     "completion_tokens": 664,
+     "reasoning_tokens": 57,
+     "elapsed": 3.58,
+     "cached_tokens": 5248,
+     "cache_miss_tokens": 4943,
+     "cost_cny": 0.007704,
+     "unsupported_terms": []
+    },
+    {
+     "run": 3,
+     "answer": "MSFT's FY2025 10-K defines three segments — noting that \"In August 2024, we announced changes to the composition of our segments... most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment,\" effective beginning fiscal year 2025 (MSFT FY2025 10-K, p. 5). FY2025 segment revenue (segment_revenue, FY2025):\n\n| Segment | Definition (MSFT FY2025 10-K, Item 1) | FY2025 revenue |\n|---|---|---|\n| Productivity and Business Processes | Products/services in its \"portfolio of productivity, communication, and information services, spanning a variety of devices and platforms,\" primarily Microsoft 365 Commercial products and cloud services, Microsoft 365 Consumer, LinkedIn, and Dynamics products and cloud services (p. 5) | $120.8 billion |\n| Intelligent Cloud | \"Our public, private, and hybrid server products and cloud services that power modern business and developers,\" primarily Server products and cloud services (including Azure and other cloud services) and Enterprise and partner services (p. 7) | $106.3 billion |\n| More Personal Computing | Products and services \"that put customers at the center of the experience with our technology,\" primarily Windows and Devices, Gaming, and Search and news advertising (p. 8) | $54.6 billion |",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"The Intelligent Cloud definition does not explicitly mention SQL Server, Windows Server, or GitHub.\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 11006,
+     "completion_tokens": 686,
+     "reasoning_tokens": 138,
+     "elapsed": 3.54,
+     "cached_tokens": 5248,
+     "cache_miss_tokens": 5758,
+     "cost_cny": 0.008607,
+     "unsupported_terms": []
+    },
+    {
+     "run": 4,
+     "answer": "Microsoft's FY2025 10-K defines three segments (composition changed in August 2024, aligning segments with how the business is managed, \"most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment\"):\n\n- **Productivity and Business Processes — $120.8 billion in FY2025** (segment_revenue). Defined as products and services in the portfolio of productivity, communication, and information services, primarily comprising Microsoft 365 Commercial products and cloud services, Microsoft 365 Consumer products and cloud services, LinkedIn, and Dynamics products and cloud services (MSFT FY2025 10-K, p. 5).\n- **Intelligent Cloud — $106.3 billion in FY2025** (segment_revenue). Defined as \"our public, private, and hybrid server products and cloud services that power modern business and developers,\" primarily comprising Server products and cloud services (Azure and other cloud services, Server products) and Enterprise and partner services (MSFT FY2025 10-K, p. 7).\n- **More Personal Computing — $54.6 billion in FY2025** (segment_revenue). Defined as products and services that \"put customers at the center of the experience with our technology,\" primarily comprising Windows and Devices, Gaming, and Search and news advertising (MSFT FY2025 10-K, p. 8).",
+     "passed": false,
+     "detail": "{\"verdict\": \"fail\", \"missing\": [\"Intelligent Cloud’s listed components include SQL Server, Windows Server, and GitHub.\"], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 10079,
+     "completion_tokens": 552,
+     "reasoning_tokens": 22,
+     "elapsed": 3.17,
+     "cached_tokens": 5248,
+     "cache_miss_tokens": 4831,
+     "cost_cny": 0.007144,
+     "unsupported_terms": []
+    },
+    {
+     "run": 5,
+     "answer": "The August 2024 changes aligned the segments with how Microsoft manages the business, notably bringing the commercial components of Microsoft 365 together in Productivity and Business Processes (MSFT FY2025 10-K, p. 5). Revenue by segment, fiscal_year 2025 (segment_revenue):\n\n| Segment | FY2025 revenue | Definition (MSFT FY2025 10-K) |\n|---|---|---|\n| Productivity and Business Processes | $120.8 billion | Products and services in the portfolio of productivity, communication, and information services, primarily comprising Microsoft 365 Commercial products and cloud services (including Microsoft 365 Commercial cloud — Microsoft 365 Commercial, Enterprise Mobility + Security, the cloud portion of Windows Commercial, the per-user portion of Power BI, Exchange, SharePoint, Microsoft Teams, Microsoft 365 Security and Compliance, and Microsoft 365 Copilot — and Microsoft 365 Commercial products), Microsoft 365 Consumer products and cloud services, LinkedIn (Talent, Marketing, Premium Subscriptions, Sales Solutions), and Dynamics products and cloud services (pp. 5–6) |\n| Intelligent Cloud | $106.3 billion | \"our public, private, and hybrid server products and cloud services that power modern business and developers,\" primarily Server products and cloud services — Azure and other cloud services (cloud and AI consumption-based services, GitHub cloud services, Nuance Healthcare cloud services, virtual desktop offerings), and Server products (SQL Server, Windows Server, Visual Studio, System Center, CALs) — plus Enterprise and partner services such as Enterprise Support Services and Industry Solutions (p. 7) |\n| More Personal Computing | $54.6 billion | \"products and services that put customers at the center of the experience with our technology,\" primarily Windows and Devices (Windows OEM licensing, Surface and PC accessories), Gaming (Xbox hardware and Xbox content and services, Xbox Game Pass, Xbox Cloud Gaming), and Search and news advertising (Bing and Copilot, Microsoft News, Microsoft Edge, third-party affiliates) (p. 8) |\n\nSource: segment_revenue (MSFT, fiscal_year 2025); segment definitions from MSFT FY2025 10-K, Item 1.",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 11064,
+     "completion_tokens": 786,
+     "reasoning_tokens": 62,
+     "elapsed": 3.78,
+     "cached_tokens": 5376,
+     "cache_miss_tokens": 5688,
+     "cost_cny": 0.00894,
+     "unsupported_terms": []
+    },
+    {
+     "run": 6,
+     "answer": "MSFT's FY2025 10-K defines its three segments as follows (the August 2024 changes brought the commercial components of Microsoft 365 together in Productivity and Business Processes), with FY2025 revenue from `segment_revenue`:\n\n- **Productivity and Business Processes — $120.8 billion in FY2025.** Products and services in its \"portfolio of productivity, communication, and information services, spanning a variety of devices and platforms,\" primarily Microsoft 365 Commercial products and cloud services (including Enterprise Mobility + Security, the cloud portion of Windows Commercial, the per-user portion of Power BI, Exchange, SharePoint, Teams, Microsoft 365 Security and Compliance, and Microsoft 365 Copilot); Microsoft 365 Consumer products and cloud services; LinkedIn (Talent Solutions, Marketing Solutions, Premium Subscriptions, Sales Solutions); and Dynamics products and cloud services (MSFT FY2025 10-K, p. 5).\n- **Intelligent Cloud — $106.3 billion in FY2025.** \"Our public, private, and hybrid server products and cloud services that power modern business and developers,\" primarily server products and cloud services (Azure and other cloud services — cloud and AI consumption-based services, GitHub cloud services, Nuance Healthcare cloud services, virtual desktop offerings — plus SQL Server, Windows Server, Visual Studio, System Center and CALs) and enterprise and partner services (Enterprise Support Services, Industry Solutions, Nuance professional services, Microsoft Partner Network, Learning Experience) (MSFT FY2025 10-K, p. 7).\n- **More Personal Computing — $54.6 billion in FY2025.** \"Products and services that put customers at the center of the experience with our technology,\" primarily Windows and Devices (Windows OEM licensing, Surface and PC accessories), Gaming (Xbox hardware, Xbox content and services, Xbox Game Pass and other subscriptions, Xbox Cloud Gaming, advertising), and search and news advertising (Bing and Copilot, Microsoft News, Microsoft Edge, third-party affiliates) (MSFT FY2025 10-K, p. 8).\n\n(Amounts from the segment_revenue table, rounded to one decimal.)",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 10921,
+     "completion_tokens": 696,
+     "reasoning_tokens": 15,
+     "elapsed": 3.17,
+     "cached_tokens": 5248,
+     "cache_miss_tokens": 5673,
+     "cost_cny": 0.008562,
+     "unsupported_terms": []
+    },
+    {
+     "run": 7,
+     "answer": "MSFT's FY2025 10-K describes three operating segments, following the August 2024 realignment that \"align[s] our segments with how we currently manage our business, most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment\" (MSFT FY2025 10-K, p. 5). Revenue is from segment_revenue (FY2025).\n\n- **Productivity and Business Processes — $120.8 billion in FY2025.** Defined as \"products and services in our portfolio of productivity, communication, and information services, spanning a variety of devices and platforms,\" primarily comprising Microsoft 365 Commercial products and cloud services (including Microsoft 365 Copilot, Enterprise Mobility + Security, the cloud portion of Windows Commercial, the per-user portion of Power BI, Exchange, SharePoint, Teams, Security and Compliance), Microsoft 365 Consumer products and cloud services, LinkedIn (Talent Solutions, Marketing Solutions, Premium Subscriptions, Sales Solutions), and Dynamics products and cloud services (MSFT FY2025 10-K, p. 5).\n- **Intelligent Cloud — $106.3 billion in FY2025.** Defined as \"our public, private, and hybrid server products and cloud services that power modern business and developers,\" primarily comprising Server products and cloud services — Azure and other cloud services (cloud and AI consumption-based services, GitHub cloud services, Nuance Healthcare cloud services, virtual desktop offerings) and Server products (SQL Server, Windows Server, Visual Studio, System Center, CALs) — plus Enterprise and partner services (Enterprise Support Services, Industry Solutions, Nuance professional services, Microsoft Partner Network, Learning Experience) (MSFT FY2025 10-K, p. 7).\n- **More Personal Computing — $54.6 billion in FY2025.** Defined as \"products and services that put customers at the center of the experience with our technology,\" primarily comprising Windows and Devices (Windows OEM licensing, Surface and PC accessories), Gaming (Xbox hardware and Xbox content and services, Xbox Game Pass, Xbox Cloud Gaming), and Search and news advertising (Bing and Copilot, Microsoft News, Microsoft Edge, third-party affiliates) (MSFT FY2025 10-K, p. 8).",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 10989,
+     "completion_tokens": 819,
+     "reasoning_tokens": 91,
+     "elapsed": 3.82,
+     "cached_tokens": 5248,
+     "cache_miss_tokens": 5741,
+     "cost_cny": 0.009122,
+     "unsupported_terms": []
+    },
+    {
+     "run": 8,
+     "answer": "Microsoft reported three segments in FY2025, after the August 2024 reconfiguration that \"most notably [brought] the commercial components of Microsoft 365 together in the Productivity and Business Processes segment\" (MSFT FY2025 10-K, p. 5):\n\n- **Productivity and Business Processes — $120.8 billion in FY2025** (income_statements/segment_revenue). Comprises Microsoft 365 Commercial and Consumer products and cloud services, LinkedIn (Talent, Marketing, Premium, Sales Solutions), and Dynamics products and cloud services (MSFT FY2025 10-K, p. 5).\n- **Intelligent Cloud — $106.3 billion in FY2025.** Comprises server products and cloud services (Azure and other cloud services, GitHub cloud, Nuance Healthcare cloud, virtual desktop, plus on-premises SQL Server, Windows Server, Visual Studio, System Center) and enterprise and partner services (MSFT FY2025 10-K, p. 7).\n- **More Personal Computing — $54.6 billion in FY2025.** Comprises Windows and Devices (Windows OEM licensing, Surface and PC accessories), Gaming (Xbox hardware, content and services, Game Pass, cloud gaming), and search and news advertising (Bing and Copilot, Microsoft News, Microsoft Edge) (MSFT FY2025 10-K, p. 8).",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 10102,
+     "completion_tokens": 596,
+     "reasoning_tokens": 61,
+     "elapsed": 2.85,
+     "cached_tokens": 5248,
+     "cache_miss_tokens": 4854,
+     "cost_cny": 0.007343,
+     "unsupported_terms": []
+    },
+    {
+     "run": 9,
+     "answer": "Microsoft reports three segments, and in August 2024 it announced changes to their composition, most notably bringing the commercial components of Microsoft 365 together in Productivity and Business Processes, effective fiscal year 2025 (MSFT FY2025 10-K, p. 5).\n\n- **Productivity and Business Processes — $120.8 billion in FY2025.** Products and services in its portfolio of productivity, communication, and information services; primarily Microsoft 365 Commercial products and cloud services (Microsoft 365 Commercial cloud, Enterprise Mobility + Security, the cloud portion of Windows Commercial, per-user Power BI, Exchange, SharePoint, Teams, Microsoft 365 Security and Compliance, and Microsoft 365 Copilot; plus Windows Commercial on-premises and Office licensed on-premises), Microsoft 365 Consumer products and cloud services, LinkedIn (Talent, Marketing, Premium Subscriptions, Sales Solutions), and Dynamics products and cloud services (MSFT FY2025 10-K, pp. 5–6; segment_revenue).\n- **Intelligent Cloud — $106.3 billion in FY2025.** Its public, private, and hybrid server products and cloud services: Server products and cloud services (Azure and other cloud services including cloud and AI consumption-based services, GitHub cloud services, Nuance Healthcare cloud services, virtual desktop offerings; and Server products such as SQL Server, Windows Server, Visual Studio, System Center and CALs), plus Enterprise and partner services (Enterprise Support Services, Industry Solutions, Nuance professional services, Microsoft Partner Network, Learning Experience) (MSFT FY2025 10-K, p. 7; segment_revenue).\n- **More Personal Computing — $54.6 billion in FY2025.** Products and services that put customers at the center of the experience with its technology: Windows and Devices (Windows OEM licensing, Surface and PC accessories), Gaming (Xbox hardware and Xbox content and services, including first- and third-party content, Xbox Game Pass and other subscriptions, Xbox Cloud Gaming, advertising), and Search and news advertising (Bing and Copilot, Microsoft News, Microsoft Edge, third-party affiliates) (MSFT FY2025 10-K, p. 8; segment_revenue).",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 10973,
+     "completion_tokens": 771,
+     "reasoning_tokens": 53,
+     "elapsed": 3.69,
+     "cached_tokens": 5248,
+     "cache_miss_tokens": 5725,
+     "cost_cny": 0.008914,
+     "unsupported_terms": []
+    },
+    {
+     "run": 10,
+     "answer": "MSFT FY2025 revenue by segment, with the FY2025 10-K definitions:\n\n- **Productivity and Business Processes — $120.8 billion in FY2025** — products and services in its \"portfolio of productivity, communication, and information services,\" primarily Microsoft 365 Commercial products and cloud services, Microsoft 365 Consumer products and cloud services, LinkedIn (Talent Solutions, Marketing Solutions, Premium Subscriptions, Sales Solutions) and Dynamics products and cloud services (MSFT FY2025 10-K, pp. 5–6; segment_revenue).\n- **Intelligent Cloud — $106.3 billion in FY2025** — \"our public, private, and hybrid server products and cloud services that power modern business and developers,\" primarily Server products and cloud services (Azure and other cloud services, GitHub cloud services, Nuance Healthcare cloud services; SQL Server, Windows Server, Visual Studio and other on-premises offerings) plus Enterprise and partner services (MSFT FY2025 10-K, p. 7; segment_revenue).\n- **More Personal Computing — $54.6 billion in FY2025** — \"products and services that put customers at the center of the experience with our technology,\" primarily Windows and Devices (Windows OEM licensing, Surface and PC accessories), Gaming (Xbox hardware, Xbox content and services, Xbox Game Pass) and Search and news advertising (Bing and Copilot, Microsoft News, Microsoft Edge) (MSFT FY2025 10-K, p. 8; segment_revenue).\n\nOn the restructuring: the company announced in August 2024 changes to the composition of its segments, \"most notably bringing the commercial components of Microsoft 365 together in the Productivity and Business Processes segment,\" and beginning in fiscal year 2025 the information reviewed by its chief operating decision maker reflects those changes (MSFT FY2025 10-K, p. 5).",
+     "passed": true,
+     "detail": "{\"verdict\": \"pass\", \"missing\": [], \"contradictions\": []}",
+     "stop_reason": "answer",
+     "error": null,
+     "truncated": false,
+     "model_calls": 2,
+     "finish_reasons": [
+      "tool_calls",
+      "stop"
+     ],
+     "tools": [
+      "search_filings",
+      "run_sql"
+     ],
+     "modalities": [
+      "pdf",
+      "sql"
+     ],
+     "routing_ok": true,
+     "retrieval_hit": true,
+     "prompt_tokens": 10146,
+     "completion_tokens": 823,
+     "reasoning_tokens": 160,
+     "elapsed": 3.8,
+     "cached_tokens": 5248,
+     "cache_miss_tokens": 4898,
+     "cost_cny": 0.008295,
+     "unsupported_terms": []
+    }
+   ],
+   "passes": 6,
+   "consistent": false,
+   "routing_passes": 10,
+   "retrieval_hits": 10,
+   "mean_elapsed": 3.66,
+   "max_elapsed": 5.24,
+   "mean_tokens": 11396,
+   "max_tokens": 12099,
+   "runs_with_unsupported_terms": 0
+  }
+ ],
+ "summary": {
+  "questions": 1,
+  "runs_per_question": 10,
+  "passes": "6/10",
+  "pass_rate": 0.6,
+  "all_runs_passed": 0,
+  "consistent": 0,
+  "by_tier": {
+   "2": "6/10"
+  },
+  "by_evaluation": {
+   "llm_judge": "6/10"
+  },
+  "routing": "10/10",
+  "retrieval": "10/10",
+  "judge_agreement": null,
+  "runs_with_unsupported_terms": 0,
+  "mean_elapsed": 3.7,
+  "max_elapsed": 5.24,
+  "mean_tokens": 11396,
+  "total_tokens": 113963,
+  "total_prompt_tokens": 106485,
+  "total_completion_tokens": 7478,
+  "total_reasoning_tokens": 1212,
+  "total_cached_tokens": 52608,
+  "total_cache_miss_tokens": 53877,
+  "total_cost_cny": 0.0848,
+  "mean_cost_cny": 0.00848
+ },
+ "elapsed": 55.3,
+ "judge_sanity": null,
+ "config": {
+  "chat_model": "deepseek-flash",
+  "embedding_model": "text-embedding-3-small",
+  "dataset": "v1",
+  "judge_model": "gpt-6-luna",
+  "judge_provider": "openai",
+  "second_judge_model": null,
+  "runs": 10,
+  "max_steps": 8,
+  "reasoning_effort": "high",
+  "questions": "questions/dev_questions_with_answers.json",
+  "finished_at": "2026-12-22 00:40:53",
+  "deepseek_balance_before": 39.14,
+  "deepseek_balance_after": 38.66,
+  "deepseek_balance_currency": "CNY",
+  "openai_judge_usd": 0.004785
+ }
+}

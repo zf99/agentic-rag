@@ -15,8 +15,9 @@ capitalised terms of the answer that appear in no source (names a model can
 only have supplied from memory). Questions
 run several times because temperature 0 does not make the API deterministic;
 the summary reports passes per run and whether the runs agreed. The judge is
-checked on the key itself (must pass) and on a corrupted key (must fail), and
-a second judge measures agreement.
+checked on the key itself (must pass) and on a corrupted key (must fail). A
+second judge can measure agreement; it is off by default (JUDGE_MODEL and
+SECOND_JUDGE_MODEL below, decision D20).
 
 Offline tests: tests/test_eval.py. Real run: scripts/eval_dev.py.
 """
@@ -38,9 +39,19 @@ log = logging.getLogger(__name__)
 REL_TOLERANCE = 0.005                    # 0.5% of the gold value
 ABS_TOLERANCE = 0.05                     # for small values: percentages and ratios
 DEFAULT_RUNS = 3
-JUDGE_MODEL = "accounts/fireworks/models/deepseek-v4p1-flash"      # not the answering model's family
-SECOND_JUDGE_MODEL = "accounts/fireworks/models/kimi-k3"
+# The judge must not share a family with the answering model. Answers now come
+# from DeepSeek, so the judge is OpenAI's cheapest chat model (Fireworks, which
+# hosted the earlier judges, is unavailable; docs/decisions.md). Its spend
+# counts against the OpenAI cap in app/budget.py.
+JUDGE_MODEL = "gpt-6-luna"
+SECOND_JUDGE_MODEL: str | None = None    # off by default; e.g. "accounts/fireworks/models/kimi-k3" with --second-judge-provider fireworks
 JUDGE_MAX_TOKENS = 16000                 # the judges reason before answering; tier-3 gradings ran past 4,000 tokens
+JUDGE_SEED = 7
+# Request options per provider. gpt-6-luna rejects max_tokens and any temperature but its default.
+JUDGE_OPTIONS: dict[str, dict[str, Any]] = {
+    "openai": {"max_completion_tokens": JUDGE_MAX_TOKENS, "seed": JUDGE_SEED},
+    "fireworks": {"temperature": 0, "max_tokens": JUDGE_MAX_TOKENS},
+}
 
 MODALITY_OF_TOOL = {"run_sql": "sql", "search_filings": "pdf"}
 COMPANY_ALIASES = {"AAPL": ("apple", "aapl"), "MSFT": ("microsoft", "msft"), "GOOGL": ("alphabet", "google", "googl")}
@@ -176,17 +187,33 @@ def parse_judge_json(text: str) -> dict[str, Any]:
             "contradictions": list(payload.get("contradictions") or [])}
 
 
-def fireworks_judge(create: Callable[..., Any], *, model: str = JUDGE_MODEL, retries: int = 2) -> JudgeFn:
-    """A JudgeFn over an OpenAI-style chat.completions.create; errors become verdict 'error'."""
+def chat_judge(
+    create: Callable[..., Any], *, model: str = JUDGE_MODEL, retries: int = 2,
+    options: dict[str, Any] | None = None, rubric: str | None = None,
+    before_call: Callable[[], None] | None = None, on_usage: Callable[[Any], None] | None = None,
+) -> JudgeFn:
+    """A JudgeFn over an OpenAI-style chat.completions.create; errors become verdict 'error'.
+
+    options are the provider's request options (default JUDGE_OPTIONS["openai"]).
+    before_call runs ahead of every request and may raise to forbid it (the
+    spending cap); what it raises propagates. on_usage receives each response's
+    usage object, for the ledger.
+    """
+    options = dict(JUDGE_OPTIONS["openai"] if options is None else options)
+
     def judge(question: str, gold: str, answer: str) -> dict[str, Any]:
         messages = [
-            {"role": "system", "content": JUDGE_RUBRIC},
+            {"role": "system", "content": rubric or JUDGE_RUBRIC},
             {"role": "user", "content": f"Question: {question}\n\nReference answer: {gold}\n\nAnswer to grade: {answer}"},
         ]
         last: Exception | None = None
         for _ in range(retries + 1):
+            if before_call is not None:
+                before_call()
             try:
-                response = create(model=model, messages=messages, temperature=0, max_tokens=JUDGE_MAX_TOKENS)
+                response = create(model=model, messages=messages, **options)
+                if on_usage is not None and getattr(response, "usage", None) is not None:
+                    on_usage(response.usage)
                 choice = response.choices[0]
                 content = choice.message.content or ""
                 if not content.strip() and getattr(choice, "finish_reason", None) == "length":
@@ -254,6 +281,9 @@ def known_text(chunks_file: Path | str, db_path: Path | str) -> str:
     with sqlite3.connect(f"file:{Path(db_path).resolve()}?mode=ro", uri=True) as db:
         for table, column in (("companies", "*"), ("segment_revenue", "segment_name"), ("geographic_revenue", "region")):
             parts.append(" ".join(str(v) for row in db.execute(f"SELECT DISTINCT {column} FROM {table}") for v in row))
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'prices_daily'").fetchone():
+            # a dataset with share prices: the index funds (SPY, QQQ) are names the agent reads there
+            parts.append(" ".join(str(v) for (v,) in db.execute("SELECT DISTINCT ticker FROM prices_daily")))
     return "\n".join(parts).lower()
 
 
@@ -354,6 +384,18 @@ def judge_sanity(items: Sequence[dict[str, Any]], judge: JudgeFn) -> dict[str, A
     """The judge must pass each reference answer and fail its corrupted twin."""
     report: dict[str, Any] = {"judged": 0, "gold_passes": 0, "corrupted_fails": 0, "failures": []}
     for item in items:
+        examples = item.get("sanity_answers")
+        if item.get("evaluation") == "declines" and examples:      # a refusal that must pass, a made-up figure that must fail
+            report["judged"] += 1
+            if score_answer(item, examples["pass"], judge).passed:
+                report["gold_passes"] += 1
+            else:
+                report["failures"].append(f"{item['id']}: the example refusal was judged fail")
+            if not score_answer(item, examples["fail"], judge).passed:
+                report["corrupted_fails"] += 1
+            else:
+                report["failures"].append(f"{item['id']}: the example with a made-up figure was judged pass")
+            continue
         if item.get("evaluation") != "llm_judge":
             continue
         report["judged"] += 1
@@ -407,6 +449,8 @@ def evaluate(
                 "retrieval_hit": retrieval_hit(result, expected),
                 "prompt_tokens": result.usage.prompt_tokens, "completion_tokens": result.usage.completion_tokens,
                 "reasoning_tokens": result.usage.reasoning_tokens, "elapsed": round(result.elapsed, 2),
+                "cached_tokens": result.usage.cached_tokens, "cache_miss_tokens": result.usage.cache_miss_tokens,
+                "cost_cny": round(result.usage.cost_cny, 6),
                 "unsupported_terms": unsupported_terms(result.answer, item["question"], known) if known is not None else None,
             }
             if item.get("evaluation") == "llm_judge" and second_judge is not None:
@@ -464,6 +508,11 @@ def summarise(rows: Sequence[dict[str, Any]], runs: int, agreements: Sequence[bo
         "max_elapsed": max((r["max_elapsed"] for r in rows), default=None),
         "mean_tokens": round(statistics.mean(r["mean_tokens"] for r in rows)) if rows else None,
         "total_tokens": sum(sum(x["prompt_tokens"] + x["completion_tokens"] for x in r["runs"]) for r in rows),
+        **{f"total_{key}": sum(sum(x.get(key, 0) or 0 for x in r["runs"]) for r in rows)
+           for key in ("prompt_tokens", "completion_tokens", "reasoning_tokens", "cached_tokens", "cache_miss_tokens")},
+        "total_cost_cny": round(sum(sum(x.get("cost_cny", 0.0) or 0.0 for x in r["runs"]) for r in rows), 4),
+        "mean_cost_cny": (round(sum(sum(x.get("cost_cny", 0.0) or 0.0 for x in r["runs"]) for r in rows) / total, 5)
+                          if total else None),
     }
 
 
@@ -488,6 +537,11 @@ def render_summary(report: dict[str, Any]) -> str:
     lines += ["", f"By tier: {s['by_tier']}. By scoring mode: {s['by_evaluation']}.",
               f"Latency mean {s['mean_elapsed']} s, max {s['max_elapsed']} s; tokens mean {s['mean_tokens']:,} per question, "
               f"total {s['total_tokens']:,}; wall clock {report.get('elapsed')} s."]
+    if s.get("total_cost_cny"):
+        lines.append(f"Cost CNY {s['total_cost_cny']:.4f} in total, {s['mean_cost_cny']:.5f} per question run. "
+                     f"Prompt tokens {s['total_prompt_tokens']:,}: {s['total_cached_tokens']:,} cache hits, "
+                     f"{s['total_cache_miss_tokens']:,} cache misses. Completion tokens {s['total_completion_tokens']:,}, "
+                     f"of which reasoning {s['total_reasoning_tokens']:,}.")
     sanity = report.get("judge_sanity")
     if sanity:
         lines.append(f"Judge sanity: reference answers passed {sanity['gold_passes']}/{sanity['judged']}, "

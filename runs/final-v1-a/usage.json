@@ -1,0 +1,452 @@
+{
+ "run_id": "final-v1-a",
+ "elapsed_seconds": 187.3,
+ "model": "deepseek-flash",
+ "total": {
+  "model_calls": 67,
+  "prompt_tokens": 1187752,
+  "cache_hit_tokens": 694784,
+  "cache_miss_tokens": 492968,
+  "completion_tokens": 138962,
+  "reasoning_tokens": 58033,
+  "cost_cny": 1.062712,
+  "model_seconds": 428.86,
+  "tool_calls": {
+   "task": 11,
+   "write_todos": 3,
+   "search_filings": 70,
+   "run_sql": 24,
+   "write_file": 13,
+   "verify_quote": 178,
+   "revise_report": 2,
+   "check_report": 2,
+   "read_file": 1,
+   "ls": 1,
+   "get_evidence": 2
+  },
+  "total_tokens": 1326714
+ },
+ "by_agent": {
+  "fact_checker": {
+   "model_calls": 8,
+   "prompt_tokens": 163084,
+   "cache_hit_tokens": 141824,
+   "cache_miss_tokens": 21260,
+   "completion_tokens": 15684,
+   "reasoning_tokens": 12782,
+   "cost_cny": 0.086832,
+   "model_seconds": 55.52,
+   "tool_calls": {
+    "check_report": 1,
+    "read_file": 1,
+    "ls": 1,
+    "get_evidence": 2,
+    "run_sql": 4,
+    "write_file": 1
+   },
+   "total_tokens": 178768
+  },
+  "filing_reader": {
+   "model_calls": 39,
+   "prompt_tokens": 758187,
+   "cache_hit_tokens": 326784,
+   "cache_miss_tokens": 431403,
+   "completion_tokens": 88792,
+   "reasoning_tokens": 39273,
+   "cost_cny": 0.793107,
+   "model_seconds": 273.26,
+   "tool_calls": {
+    "search_filings": 70,
+    "verify_quote": 178,
+    "write_file": 7
+   },
+   "total_tokens": 846979
+  },
+  "financial_analyst": {
+   "model_calls": 13,
+   "prompt_tokens": 82199,
+   "cache_hit_tokens": 60544,
+   "cache_miss_tokens": 21655,
+   "completion_tokens": 17767,
+   "reasoning_tokens": 2803,
+   "cost_cny": 0.093934,
+   "model_seconds": 51.0,
+   "tool_calls": {
+    "run_sql": 20,
+    "write_file": 4
+   },
+   "total_tokens": 99966
+  },
+  "lead": {
+   "model_calls": 7,
+   "prompt_tokens": 184282,
+   "cache_hit_tokens": 165632,
+   "cache_miss_tokens": 18650,
+   "completion_tokens": 16719,
+   "reasoning_tokens": 3175,
+   "cost_cny": 0.088839,
+   "model_seconds": 49.08,
+   "tool_calls": {
+    "task": 11,
+    "write_todos": 3,
+    "write_file": 1,
+    "revise_report": 2,
+    "check_report": 1
+   },
+   "total_tokens": 201001
+  }
+ },
+ "tasks": [
+  {
+   "task": "call_01_ET_5ZGyzU4Qw7WdLuicoNqJ9903",
+   "agent": "financial_analyst",
+   "description": "Company task: Apple (AAPL).",
+   "started_at": "2026-12-22T15:41:46+00:00",
+   "seconds": 16.69,
+   "status": "ok",
+   "returned_chars": 3869,
+   "model_calls": 3,
+   "prompt_tokens": 21883,
+   "cache_hit_tokens": 16512,
+   "cache_miss_tokens": 5371,
+   "completion_tokens": 6372,
+   "reasoning_tokens": 1893,
+   "cost_cny": 0.031189,
+   "model_seconds": 16.57,
+   "tool_calls": {
+    "run_sql": 5,
+    "write_file": 1
+   },
+   "total_tokens": 28255
+  },
+  {
+   "task": "call_04_ET_1W2mXrr2VMf0qrVRJs104944",
+   "agent": "financial_analyst",
+   "description": "Comparison task: all companies.",
+   "started_at": "2026-12-22T15:41:46+00:00",
+   "seconds": 8.37,
+   "status": "ok",
+   "returned_chars": 2127,
+   "model_calls": 3,
+   "prompt_tokens": 14366,
+   "cache_hit_tokens": 10112,
+   "cache_miss_tokens": 4254,
+   "completion_tokens": 2469,
+   "reasoning_tokens": 466,
+   "cost_cny": 0.014332,
+   "model_seconds": 8.32,
+   "tool_calls": {
+    "run_sql": 1,
+    "write_file": 1
+   },
+   "total_tokens": 16835
+  },
+  {
+   "task": "call_05_ET_pKJPUxNgQgijjodYuyxY3147",
+   "agent": "filing_reader",
+   "description": "Read the AAPL FY2024 10-K.",
+   "started_at": "2026-12-22T15:41:46+00:00",
+   "seconds": 40.71,
+   "status": "ok",
+   "returned_chars": 3825,
+   "model_calls": 6,
+   "prompt_tokens": 112539,
+   "cache_hit_tokens": 41984,
+   "cache_miss_tokens": 70555,
+   "completion_tokens": 12109,
+   "reasoning_tokens": 5496,
+   "cost_cny": 0.119831,
+   "model_seconds": 37.38,
+   "tool_calls": {
+    "search_filings": 12,
+    "verify_quote": 25,
+    "write_file": 1
+   },
+   "total_tokens": 124648
+  },
+  {
+   "task": "call_03_ET_YAou4BU3WuEG4QU1scDb7104",
+   "agent": "financial_analyst",
+   "description": "Company task: Alphabet (GOOGL).",
+   "started_at": "2026-12-22T15:41:46+00:00",
+   "seconds": 11.72,
+   "status": "ok",
+   "returned_chars": 4160,
+   "model_calls": 3,
+   "prompt_tokens": 18246,
+   "cache_hit_tokens": 12928,
+   "cache_miss_tokens": 5318,
+   "completion_tokens": 4195,
+   "reasoning_tokens": 142,
+   "cost_cny": 0.022357,
+   "model_seconds": 11.65,
+   "tool_calls": {
+    "run_sql": 5,
+    "write_file": 1
+   },
+   "total_tokens": 22441
+  },
+  {
+   "task": "call_02_ET_xHfETLKISmfYgViJgn390161",
+   "agent": "financial_analyst",
+   "description": "Company task: Microsoft (MSFT).",
+   "started_at": "2026-12-22T15:41:46+00:00",
+   "seconds": 14.62,
+   "status": "ok",
+   "returned_chars": 3488,
+   "model_calls": 4,
+   "prompt_tokens": 27704,
+   "cache_hit_tokens": 20992,
+   "cache_miss_tokens": 6712,
+   "completion_tokens": 4731,
+   "reasoning_tokens": 302,
+   "cost_cny": 0.026056,
+   "model_seconds": 14.46,
+   "tool_calls": {
+    "run_sql": 9,
+    "write_file": 1
+   },
+   "total_tokens": 32435
+  },
+  {
+   "task": "call_06_ET_zOAIjb6ZfoQK1CIVaJvh7759",
+   "agent": "filing_reader",
+   "description": "Read the AAPL FY2025 10-K.",
+   "started_at": "2026-12-22T15:41:47+00:00",
+   "seconds": 79.71,
+   "status": "ok",
+   "returned_chars": 3585,
+   "model_calls": 6,
+   "prompt_tokens": 134895,
+   "cache_hit_tokens": 57472,
+   "cache_miss_tokens": 77423,
+   "completion_tokens": 24491,
+   "reasoning_tokens": 15608,
+   "cost_cny": 0.176536,
+   "model_seconds": 75.38,
+   "tool_calls": {
+    "search_filings": 12,
+    "verify_quote": 36,
+    "write_file": 1
+   },
+   "total_tokens": 159386
+  },
+  {
+   "task": "call_07_ET_F9k3R1tz7oYmwSje9cJh1862",
+   "agent": "filing_reader",
+   "description": "Read the MSFT FY2024 10-K.",
+   "started_at": "2026-12-22T15:41:47+00:00",
+   "seconds": 36.11,
+   "status": "ok",
+   "returned_chars": 4087,
+   "model_calls": 7,
+   "prompt_tokens": 124102,
+   "cache_hit_tokens": 53760,
+   "cache_miss_tokens": 70342,
+   "completion_tokens": 10589,
+   "reasoning_tokens": 2913,
+   "cost_cny": 0.113773,
+   "model_seconds": 32.61,
+   "tool_calls": {
+    "search_filings": 12,
+    "verify_quote": 29,
+    "write_file": 1
+   },
+   "total_tokens": 134691
+  },
+  {
+   "task": "call_08_ET_k65CVwQQVKBlcRi4uOyF0700",
+   "agent": "filing_reader",
+   "description": "Read the MSFT FY2025 10-K.",
+   "started_at": "2026-12-22T15:41:47+00:00",
+   "seconds": 31.63,
+   "status": "ok",
+   "returned_chars": 3618,
+   "model_calls": 6,
+   "prompt_tokens": 99736,
+   "cache_hit_tokens": 34432,
+   "cache_miss_tokens": 65304,
+   "completion_tokens": 8110,
+   "reasoning_tokens": 2358,
+   "cost_cny": 0.098433,
+   "model_seconds": 27.81,
+   "tool_calls": {
+    "search_filings": 11,
+    "verify_quote": 22,
+    "write_file": 1
+   },
+   "total_tokens": 107846
+  },
+  {
+   "task": "call_10_ET_PqFo1bWnyn0Pk8OthCNq1505",
+   "agent": "filing_reader",
+   "description": "Read the GOOGL FY2025 10-K.",
+   "started_at": "2026-12-22T15:41:47+00:00",
+   "seconds": 60.83,
+   "status": "ok",
+   "returned_chars": 4174,
+   "model_calls": 8,
+   "prompt_tokens": 180836,
+   "cache_hit_tokens": 100992,
+   "cache_miss_tokens": 79844,
+   "completion_tokens": 20001,
+   "reasoning_tokens": 6867,
+   "cost_cny": 0.161868,
+   "model_seconds": 57.09,
+   "tool_calls": {
+    "search_filings": 12,
+    "verify_quote": 41,
+    "write_file": 2
+   },
+   "total_tokens": 200837
+  },
+  {
+   "task": "call_09_ET_HLI5Rf8FkVIkiudjRqsM3457",
+   "agent": "filing_reader",
+   "description": "Read the GOOGL FY2024 10-K.",
+   "started_at": "2026-12-22T15:41:47+00:00",
+   "seconds": 46.01,
+   "status": "ok",
+   "returned_chars": 3979,
+   "model_calls": 6,
+   "prompt_tokens": 106079,
+   "cache_hit_tokens": 38144,
+   "cache_miss_tokens": 67935,
+   "completion_tokens": 13492,
+   "reasoning_tokens": 6031,
+   "cost_cny": 0.122666,
+   "model_seconds": 42.99,
+   "tool_calls": {
+    "search_filings": 11,
+    "verify_quote": 25,
+    "write_file": 1
+   },
+   "total_tokens": 119571
+  },
+  {
+   "task": "call_01_nJpYJtH5I3UaULiSW6H87850",
+   "agent": "fact_checker",
+   "description": "Check /report.md.",
+   "started_at": "2026-12-22T15:43:45+00:00",
+   "seconds": 56.14,
+   "status": "ok",
+   "returned_chars": 2563,
+   "model_calls": 8,
+   "prompt_tokens": 163084,
+   "cache_hit_tokens": 141824,
+   "cache_miss_tokens": 21260,
+   "completion_tokens": 15684,
+   "reasoning_tokens": 12782,
+   "cost_cny": 0.086832,
+   "model_seconds": 55.52,
+   "tool_calls": {
+    "check_report": 1,
+    "read_file": 1,
+    "ls": 1,
+    "get_evidence": 2,
+    "run_sql": 4,
+    "write_file": 1
+   },
+   "total_tokens": 178768
+  }
+ ],
+ "model_calls_in_peak_hours": 0,
+ "limits": {
+  "max_tokens": 6000000,
+  "max_seconds": 2700.0,
+  "max_task_calls": 40,
+  "model_calls": {
+   "lead": 50,
+   "filing_reader": 12,
+   "financial_analyst": 18,
+   "fact_checker": 22
+  },
+  "recursion_limit": 1000
+ },
+ "state": {
+  "elapsed_seconds": 193.6,
+  "task_calls": 11,
+  "forced_wrap_ups": [],
+  "refused_tasks": [],
+  "failed_tasks": [],
+  "incomplete": false,
+  "sent_back": [],
+  "check_report_calls": [
+   {
+    "agent": "lead",
+    "task": null,
+    "trigger": "write_file",
+    "result": "4 PROBLEMS",
+    "problems": 4,
+    "checked": {
+     "figures": 479,
+     "figures_supported": 476,
+     "quotations": 62,
+     "quotations_verbatim_on_page": 61,
+     "evidence_ids_cited": 76
+    },
+    "at_seconds": 119.4
+   },
+   {
+    "agent": "lead",
+    "task": null,
+    "trigger": "revise_report",
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 480,
+     "figures_supported": 480,
+     "quotations": 61,
+     "quotations_verbatim_on_page": 61,
+     "evidence_ids_cited": 76
+    },
+    "at_seconds": 124.3
+   },
+   {
+    "agent": "fact_checker",
+    "task": "call_01_nJpYJtH5I3UaULiSW6H87850",
+    "trigger": "check_report",
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 480,
+     "figures_supported": 480,
+     "quotations": 61,
+     "quotations_verbatim_on_page": 61,
+     "evidence_ids_cited": 76
+    },
+    "at_seconds": 128.6
+   },
+   {
+    "agent": "lead",
+    "task": null,
+    "trigger": "revise_report",
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 481,
+     "figures_supported": 481,
+     "quotations": 61,
+     "quotations_verbatim_on_page": 61,
+     "evidence_ids_cited": 77
+    },
+    "at_seconds": 188.9
+   },
+   {
+    "agent": "lead",
+    "task": null,
+    "trigger": "check_report",
+    "result": "CLEAN",
+    "problems": 0,
+    "checked": {
+     "figures": 481,
+     "figures_supported": 481,
+     "quotations": 61,
+     "quotations_verbatim_on_page": 61,
+     "evidence_ids_cited": 77
+    },
+    "at_seconds": 191.2
+   }
+  ]
+ }
+}

@@ -1,0 +1,656 @@
+{
+ "agent": "filing_reader",
+ "task": "call_09_ET_CLHPLEdaoLFiYXnyBCEr1077",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 163,
+   "text": "Write the equity research report on Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL). Today is 2026-12-22. Follow your procedure and save the report to /report.md."
+  },
+  {
+   "role": "human",
+   "chars": 3994,
+   "text": "[The messages above are a prior conversation you are continuing as the subagent that was just invoked. Any mention in them of delegating to a subagent already happened — you are that subagent, not the one being asked to delegate further. If you try to delegate to another subagent yourself, it will be refused — complete this task directly. Use the specific facts, figures, and identifiers already established in that conversation when completing the task below — do not answer generically when exact details are already available above. Your actual task is below.]\n\nYou read ONE 10-K filing for a research team: the company and the fiscal year named in your task. You work with search_filings and verify_quote.\n\nHow your context works\n- You see the excerpts of a search once: in the turn right after the search. In every later turn they are replaced by a stub with the query and the pages, to keep your context small.\n- So work in rounds. In the turn after a round of searches, call verify_quote for every passage you want to keep from the excerpts in front of you, and start the next round of searches in the same turn. A passage you did not verify in that turn is gone. A verified quotation stays in your context as your own verify_quote call, with its page and evidence id.\n- Plan three rounds of three or four searches, all searches of a round in one turn, then one last turn of verify_quote calls. Then write the notes. Twelve searches in all are the limit.\n\nRules\n- Pass `company` and `fiscal_year` of your filing in every search_filings call. Never search another company or another year. Leave top_k at its default.\n- Write focused queries in the filing's own wording and use the `section` filter: \"1\" business, \"1A\" risk factors, \"7\" management's discussion and analysis, \"8\" financial statements and notes.\n- Cover five topics:\n  1. Strategy: what the company says it focuses on (Item 1, Item 7).\n  2. AI: products and services, how the company describes the opportunity, what it says about investing in AI.\n  3. Capital expenditure and investment: what it spends on (data centers, servers, facilities), stated amounts and commitments, what it expects to spend (Item 7 liquidity and capital resources; the notes).\n  4. Risks: the main risk factors, including those on AI, competition, regulation and supply (Item 1A).\n  5. Segments: how each segment is defined and what the filing says drove each segment's revenue change (Item 1, Item 7).\n- Each finding is one or two sentences in your own words, then ONE verbatim quotation of 8 to 40 words copied exactly from an excerpt, with its page and the evidence id of its verify_quote call.\n- The page of a passage is the number in the last [p. N] marker before it in the excerpt.\n- If verify_quote returns verified false: when the message names another page, call again with that page; when it shows the longest run it found, call again with exactly that run if it still says what you need; otherwise drop the quotation. Only quotations with verified true may appear in your notes and your reply.\n- You may report an amount the filing states, as \"the filing states ...\" with its page, inside a verified quotation. Compute nothing.\n- Use nothing from outside the excerpts. If a topic is not found after two searches, write \"not found in this filing\".\n\nOutput\n1. Write /notes/filing_<TICKER>_FY<year>.md with one write_file call: one heading per topic, each finding a bullet in this form:\n   - <finding in your own words>. \"<verbatim quotation>\" (<TICKER> FY<year> 10-K, p. <page>) [E###]\n2. Reply with at most 500 words in exactly the same bullet form: the ten or so most important findings across the five topics. The lead analyst sees only this reply and copies from it, so every quotation keeps its full citation (<TICKER> FY<year> 10-K, p. <page>) and its evidence id; never shorten it to (p. <page>).\n\nFilings in the corpus: AAPL FY2024, AAPL FY2025, MSFT FY2024, MSFT FY2025, GOOGL FY2024, GOOGL FY2025.\n\n\nRead the GOOGL FY2024 10-K."
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "our strategy and areas of focus Alphabet business",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "1",
+      "purpose": "Strategy and focus areas from Item 1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "artificial intelligence products Gemini opportunity Ai investment",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "AI products and opportunity in MD&A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "capital expenditures data centers servers technical infrastructure",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Capital expenditure plans and amounts"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "revenue growth Google Search Cloud YouTube by segment drivers",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Segment revenue drivers"
+     }
+    }
+   ],
+   "reasoning_chars": 158
+  },
+  {
+   "role": "tool",
+   "chars": 23599,
+   "text": "[E001] {\"query\": \"our strategy and areas of focus Alphabet business\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1\", \"pages\": \"8-9\", \"text\": \"[p. 8] blocklisting them when necessary to ensure that ads do not fund bad content.\\n\\nIn addition, Google Services increasingly generates revenues from products and services beyond advertising,\\nincluding:\\n\\n•\\nconsumer subscriptions, which primarily include revenues from YouTube services, such as YouTube TV,\\nYouTube Music and Premium, and NFL Sunday Ticket, as well as Google One;\\n\\n•\\nplatforms, which primarily include revenues from Google Play sales of apps and in-app purchases; and\\n\\n•\\ndevices, which primarily include sales of the Pixel family of devices.\\n\\nGoogle Cloud\\n\\nThrough our Google Cloud Platform and Google Workspace offerings, Google Cloud generates revenues primarily\\nfrom consumption-based fees and subscriptions for infrastructure, platform, applications, and other cloud services.\\nCustomers use Google Cloud in multiple ways such as:\\n\\n•\\nAI-optimized Infrastructure: provides open, reliable, and scalable compute, networking, and storage to\\nenable customers to run workloads anywhere — on our Cloud, at the edge, or in their data centers. It can be\\nused to migrate and modernize IT systems and to train and serve various types of AI models.\\n\\n6.\\n\\n[p. 9] •\\nDeveloper Platform: provides developers, through the Vertex AI platform, the ability to train, tune, augment,\\ntest, and deploy applications using Gemini and other leading generative AI models. We offer widely used first-\\nparty, third-party, and open models along with services such as vector search, grounding, and distillation to\\nfurther improve the cost and quality of models.\\n\\n•\\nCybersecurity: provides AI powered cybersecurity solutions to help customers analyze, detect, protect, and\\nrespond to a broad range of cybersecurity threats, to further strengthen security outcomes, prioritize which\\nthreats to investigate, and identify attack paths, as well as accelerate resolution of cybersecurity threats.\\n\\n•\\nData and Analytics: provides a variety of different types of databases — relational, key-value, and in-memory\\n— to store and manage data for different types of applications and deliver data to AI agents. Our data platform\\nalso unifies data lakes, data warehouses, data governance, and advanced machine learning into a single\\nplatform that helps users analyze data using AI models across any cloud.\\n\\n•\\nApplications: offers a broad applications portfolio, including Gemini for Google Cloud and Gemini for Google\\nWorkspace, as well as purpose-built agents for Search and our Customer Engagement Suite. AI has been\\nused in Google Workspace for years to improve grammar, efficiency, security, and more with features like\\nSmart Reply, Smart Compose, and malware and phishing protection in Gmail. Now, Gemini for Google\\nWorkspace brings our AI-powered agents into Gmail, Docs, Sheets and more to help users write, organize,\\nvisualize, accelerate workflows, and have richer meetings.\\n\\nOther Bets\\n\\nAcross Alphabet, we are also using technology to try to solve big problems that affect a wide variety of industries,\\nincluding transportation and health technology. Alphabet’s investment in the portfolio of Other Bets includes businesses\\nthat are at various stages of development, ranging from those in the R&D phase to those that are in the beginning\\nstages of commercialization. Our goal is for them to become thriving, successful businesses. Other Bets operate as\\nindependent companies and some of them have their own boards with independent members and outside investors.\\nWhile these early-stage businesses naturally come with considerable uncertainty, some of them are already generating\\nrevenue and making important strides in their industries. Revenues from Other Bets are generated primarily from the\\nsale of healthcare-related ",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23116,
+   "text": "[E008] {\"query\": \"artificial intelligence products Gemini opportunity Ai investment\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\", \"pages\": \"33-34\", \"text\": \"[p. 33] these changing needs, which may affect monetization of our\\nproducts and services. We expect to continue to incorporate AI innovations into our products, such as AI in Search, that\\ncould affect our monetization trends. When developing new products and services we generally focus first on user\\nexperience and then on monetization.\\n\\n•\\nAs users in developing economies increasingly come online, our revenues from international markets\\ncontinue to increase, and may require continued investments. In addition, movements in foreign exchange\\nrates affect such revenues.\\n\\nThe shift to online, as well as the advent of the multi-device world, has brought opportunities outside of the U.S.,\\nincluding in emerging markets, such as India. We continue to invest heavily and develop localized versions of our\\nproducts and advertising programs relevant to our users in these markets. This has led to a trend of increased\\n\\nrevenues from emerging markets. We expect that our results will continue to be affected by our performance in these\\nmarkets, particularly as low-cost mobile devices become more available. This trend could affect our revenues as\\ndeveloping markets initially monetize at a lower rate than more mature markets.\\n\\nInternational revenues represent a significant portion of our revenues and are subject to fluctuations in foreign\\ncurrency exchange rates relative to the U.S. dollar. While we have a foreign exchange risk management program\\ndesigned to reduce our exposure to these fluctuations, this program does not fully offset their effect on our revenues\\nand earnings.\\n\\n•\\nThe revenues that we derive beyond advertising are increasing and may adversely affect our margins.\\n\\nRevenues from cloud, consumer subscriptions, platforms, and devices, which may have differing characteristics\\nthan our advertising revenues, have grown over time, and we expect this trend to continue as we focus on expanding\\n\\n30.\\n\\n[p. 34] our products and services. The margins on these revenues vary significantly and are generally lower than the margins\\non our advertising revenues. For example, sales of our devices adversely affect our consolidated margins due to\\npressures on pricing and higher cost of sales.\\n\\n•\\nAs we continue to serve our users and expand our businesses, we will invest heavily in operating and\\ncapital expenditures.\\n\\nWe continue to make significant research and development investments in areas of strategic focus as we seek to\\ndevelop new, innovative offerings, improve our existing offerings, and rapidly and responsibly deploy AI across our\\nbusinesses. We also expect to increase, relative to 2024, our investment in our technical infrastructure, including\\nservers, network equipment, and data centers, to support the growth of our business and our long-term initiatives, in\\nparticular in support of AI products and services. In addition, acquisitions and strategic investments remain important\\nelements in our use of capital and contribute to the breadth and depth of our offerings, expand our expertise in\\nengineering and other functional areas, and build strong partnerships around strategic initiatives.\\n\\n•\\nWe continue to face an evolving regulatory environment, and we are subject to claims, lawsuits,\\ninvestigations, and other forms of potential legal liability, which could affect our business practices and\\nfinancial results.\\n\\nChanges in social, political, economic, tax, and regulatory conditions or in laws and policies governing a wide\\nrange of topics and related legal matters, including investigations, lawsuits, and regulatory actions, have resulted in\\nfines and caused us to change our business practices. As these global trends continue, our cost of doing business m",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23019,
+   "text": "[E004] {\"query\": \"capital expenditures data centers servers technical infrastructure\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\", \"pages\": \"45-46\", \"text\": \"[p. 45] improvements (also referred to as \\\"fit-outs\\\").\\n\\nAssets not yet in service are those that are not ready for our intended use, including assets in the process of\\nconstruction or assembly, and consists primarily of technical infrastructure. The time frame from date of purchase to\\nplacement in service of these assets may extend from months to years. For example, our data center construction\\nprojects are generally multi-year projects with multiple phases, where we acquire land and buildings, construct\\nbuildings, and secure and install servers and network equipment.\\n\\nDuring the years ended December  31, 2023 and 2024, we spent $32.3 billion and $52.5 billion on capital\\nexpenditures, respectively. We expect to increase, relative to 2024, our investment in our technical infrastructure,\\nincluding servers, network equipment, and data centers, to support the growth of our business and our long-term\\ninitiatives, in particular in support of AI products and services. Depreciation of our property and equipment commences\\nwhen the deployment of such assets are completed and are ready for our intended use. For the years ended\\nDecember  31, 2023 and 2024, our depreciation on property and equipment was $11.9 billion and $15.3 billion,\\nrespectively.\\n\\nLeases\\n\\nFor the years ended December 31, 2023 and 2024, we recognized additional operating lease assets of $2.9 billion\\nand $2.5 billion, and additional finance lease assets of $564 million and $313 million, respectively. As of December 31,\\n2024, the amount of total future lease payments under operating leases, which had a weighted average remaining\\nlease term of 7.8 years, was $17.0 billion, of which $3.2 billion is short-term, and total future lease payments under\\nfinance leases, which had a weighted average remaining lease term of 10.4 years, was $1.9 billion, of which $257\\nmillion is short-term. As of December 31, 2024, we have entered into leases that have not yet commenced with future\\nshort-term and long-term lease payments of $773 million and $6.5 billion, respectively, that are not yet recorded on our\\nConsolidated Balance Sheets. These leases will commence between 2025 and 2028 with non-cancelable lease terms\\nof one to 25 years.\\n\\nFor the years ended December 31, 2023 and 2024, our operating lease expenses (including variable lease costs)\\nwere $4.5 billion and $4.7 billion, respectively. Finance lease costs were $504 million and $444 million for the years\\nended December 31, 2023 and 2024, respectively. For additional information, see Note 4 of the Notes to Consolidated\\nFinancial Statements included in Item 8 of this Annual Report on Form 10-K.\\n\\nFinancing\\n\\nWe have a short-term debt financing program of up to $10.0 billion through the issuance of commercial paper. Net\\nproceeds from this program are used for general corporate purposes. As of December 31, 2024, we had $2.3 billion of\\nshort-term commercial paper outstanding.\\n\\n41.\\n\\n[p. 46] As of December 31, 2024, we had senior unsecured notes outstanding with a total carrying value of $11.9 billion\\nwith short-term and long-term future interest payments of $197 million and $3.4 billion, respectively.\\n\\nAs of December 31, 2024, we had $10.0 billion of revolving credit facilities, $4.0 billion expiring in April 2025 and\\n$6.0 billion expiring in April 2028. The interest rates for all credit facilities are determined based on a formula using\\ncertain market rates, as well as our progress toward the achievement of certain sustainability goals. No amounts have\\nbeen borrowed under the credit facilities. For additional information, see Note 6 of the Notes to Consolidated Financial\\nStatements included in Item 8 of this Annual Report on Form 10-K.\\n\\nWe prima",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23656,
+   "text": "[E006] {\"query\": \"revenue growth Google Search Cloud YouTube by segment drivers\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\", \"pages\": \"38-40\", \"text\": \"[p. 38] . | 804 . | 224 . | 39%\\n\\n[p. 39] Financial Results\\n\\nRevenues\\n\\nThe following table presents revenues by type (in millions):\\n\\nYear Ended December 31,\\n\\n2023\\n2024\\nGoogle Search & other\\n$\\n175,033\\n$\\n198,084\\nYouTube ads\\n31,510\\n36,147\\nGoogle Network\\n31,312\\n30,359\\nGoogle advertising\\n237,855\\n264,590\\nGoogle subscriptions, platforms, and devices\\n34,688\\n40,340\\nGoogle Services total\\n272,543\\n304,930\\nGoogle Cloud\\n33,088\\n43,229\\nOther Bets\\n1,527\\n1,648\\nHedging gains (losses)\\n236\\n211\\nTotal revenues\\n$\\n307,394\\n$\\n350,018\\n\\nGoogle Services\\n\\nGoogle advertising revenues\\n\\nGoogle Search & other\\n\\nGoogle Search & other revenues increased $23.1 billion from 2023 to 2024. The overall growth was driven by\\ninterrelated factors including increases in search queries resulting from growth in user adoption and usage on mobile\\ndevices; growth in advertiser spending; and improvements we have made in ad formats and delivery.\\n\\nYouTube ads\\n\\nYouTube ads revenues increased $4.6 billion from 2023 to 2024. The growth was driven by our brand advertising\\nproducts followed by our direct response advertising products, both of which benefited from increased spending by our\\nadvertisers.\\n\\nGoogle Network\\n\\nGoogle Network revenues decreased $953 million from 2023 to 2024, primarily driven by a decrease in Google Ad\\nManager and AdMob revenues. Additionally, Google Network revenues were adversely affected by changes in foreign\\ncurrency exchange rates.\\n\\nMonetization Metrics\\n\\nThe following table presents changes in monetization metrics for Google Search & other revenues (paid clicks and\\ncost-per-click) and Google Network revenues (impressions and cost-per-impression), expressed as a percentage, from\\n2023 to 2024:\\n\\nGoogle Search & other\\n\\nPaid clicks change\\n5 %\\nCost-per-click change\\n7 %\\nGoogle Network\\n\\nImpressions change\\n(11)%\\nCost-per-impression change\\n10 %\\n\\nChanges in paid clicks and impressions are driven by a number of interrelated factors, including changes in\\nadvertiser spending; ongoing product and policy changes; and, as it relates to paid clicks, fluctuations in search queries\\nresulting from changes in user adoption and usage, primarily on mobile devices.\\n\\nChanges in cost-per-click and cost-per-impression are driven by a number of interrelated factors including\\nchanges in device mix, geographic mix, advertiser spending, ongoing product and policy changes, product mix,\\nproperty mix, and changes in foreign currency exchange rates.\\n\\n36.\\n\\n2023 | 2024\\nGoogle Search & other | 175,033 | 198,084\\nYouTube ads | 31,510 | 36,147\\nGoogle Network | 31,312 | 30,359\\nGoogle advertising | 237,855 | 264,590\\nGoogle subscriptions, platforms, and devices | 34,688 | 40,340\\nGoogle Services total | 272,543 | 304,930\\nGoogle Cloud | 33,088 | 43,229\\nOther Bets | 1,527 | 1,648\\nHedging gains (losses) | 236 | 211\\nTotal revenues | 307,394 | 350,018\\n\\nGoogle Search & other\\nPaid clicks change | 5%\\nCost-per-click change | 7%\\nGoogle Network\\nImpressions change | (11)%\\nCost-per-impression change | 10%\\n\\n[p. 40] Google subscriptions, platforms, and devices\\n\\nGoogle subscriptions, platforms, and devices revenues increased $5.7 billion from 2023 to 2024. The growth was\\nprimarily driven by an increase in subscription revenues, largely from growth in the number of paid subscribers for\\nYouTube services followed by Google One.\\n\\nGoogle Cloud\\n\\nGoogle Cloud revenues increased $10.1 billion from 2023 to 2024 primarily driven by growth in Google Cloud\\nPlatform largely from infrastructure services.\\n\\nRevenues by Geography\\n\\nThe following table presents revenues by geography as a percentage of revenues, determined based on the\\naddresses of our customers:\\n\\nYe",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 6,
+      "quote": "In 2023, we took a significant step on our journey to make AI more helpful for everyone with the introduction of Gemini, our natively multimodal AI model. In 2024, we launched Gemini 2.0, our most capable model yet."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 6,
+      "quote": "Today, all seven of our two billion-user products — Android, Chrome, Gmail, Maps, Play Store, Search, and YouTube — are using Gemini."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 6,
+      "quote": "We aim to build the most advanced, safe, and responsible AI through a full stack of robust AI-optimized infrastructure, including data centers, chips, and a global fiber network"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 34,
+      "quote": "We also expect to increase, relative to 2024, our investment in our technical infrastructure, including servers, network equipment, and data centers, to support the growth of our business and our long-term initiatives, in particular in support of AI products and services."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 45,
+      "quote": "During the years ended December 31, 2023 and 2024, we spent $32.3 billion and $52.5 billion on capital expenditures, respectively."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 45,
+      "quote": "technical infrastructure, which consists of our investments in servers and network equipment for computing, storage, and networking requirements for ongoing business activities, including AI, and data center land and building construction"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 39,
+      "quote": "Google Search & other revenues increased $23.1 billion from 2023 to 2024. The overall growth was driven by interrelated factors including increases in search queries resulting from growth in user adoption and usage on mobile devices; growth in advertiser spending; and improvements we have made in ad formats and delivery."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 40,
+      "quote": "Google Cloud revenues increased $10.1 billion from 2023 to 2024 primarily driven by growth in Google Cloud Platform largely from infrastructure services."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors artificial intelligence competition products and services rapidly evolving",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "AI and competition risk factors"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors regulation antitrust laws investigations fines compliance",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "Regulatory risk factors"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors data centers energy supply chain capacity delay hardware components",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "Supply and infrastructure risk factors"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "risk factors advertising revenues new products monetization competition for advertisers",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "1A",
+      "purpose": "Advertising and monetization risk factors"
+     }
+    }
+   ],
+   "reasoning_chars": 4042
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E046] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E047] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E049] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 6, \"pages_found\": [6], \"message\": \"verbatim on page 6 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E048] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 34, \"pages_found\": [34], \"message\": \"verbatim on page 34 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E050] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E051] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 45, \"pages_found\": [45], \"message\": \"verbatim on page 45 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E053] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E052] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 40, \"pages_found\": [40], \"message\": \"verbatim on page 40 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 21195,
+   "text": "[E056] {\"query\": \"risk factors artificial intelligence competition products and services rapidly evolving\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1A\", \"pages\": \"13\", \"text\": \"[p. 13] initiating intellectual property\\nand competition claims (whether or not meritorious); and continuing to compete for users, advertisers, customers, and\\ncontent providers. Further, discrepancies in enforcement of existing laws may enable our lesser known competitors to\\naggressively interpret those laws without commensurate scrutiny, thereby affording them competitive advantages. Our\\ncompetitors may also be able to innovate and provide products and services faster or more cost effectively than we can\\nor may foresee the need for products and services before we do.\\n\\nWe are expanding our investment in AI across the entire company. This includes generative AI and continuing to\\nintegrate AI capabilities into our products and services. AI technology and services are highly competitive, rapidly\\nevolving, and require significant investment, including technical infrastructure, development and operational costs, to\\nmeet the changing needs and expectations of our existing users and attract new users. Our ability to deploy certain AI\\ntechnologies critical for our products and services and for our business strategy may depend on the availability and\\npricing of third-party equipment and other technical infrastructure operations costs, including network capacity, energy,\\nand equipment costs. Additionally, other companies may develop AI products and technologies that are similar or\\nsuperior to our technologies or more cost-effective to develop and/or deploy. Other companies may also have (or in the\\nfuture may obtain) patents or other proprietary rights that would prevent, limit, or interfere with our ability to make, use,\\nor sell our own AI products and services.\\n\\nOur financial condition and operating results may also suffer if our products and services are not responsive in a\\ntimely manner to the evolving needs and desires of our users, advertisers, publishers, customers, and content\\nproviders, or if we miscalculate those needs and desires and invest significantly in areas that fail to gain sufficient\\nmarket traction. As new and existing technologies continue to develop, competitors and new entrants may be able to\\noffer experiences that are, or that are perceived to be, substantially similar to or better than ours. These technologies\\ncould reduce usage of our products and services, and force us to compete in different ways and expend significant\\nresources to develop and operate equal or better products and services. Competitors’ success in providing compelling\\nproducts and services or in attracting and retaining users, advertisers, publishers, customers, and content providers\\ncould harm our financial condition and operating results.\\n\\nOur ongoing investment in new businesses, products, services, and technologies is inherently risky, and\\ncould divert management attention and harm our business, financial condition, and operating results.\\n\\nWe have invested and expect to continue to invest in new businesses, products, services, and technologies in a\\nwide range of industries beyond online advertising. The investments that we are making across our businesses, such\\n\\nas building AI capabilities into new and existing products and services, reflect our ongoing efforts to innovate and\\nprovide products and services that are helpful to users, advertisers, publishers, customers, and content providers. Our\\ninvestments ultimately may not be commercially viable or may not result in an adequate return of capital and, in\\npursuing new strategies, we may incur unanticipated liabilities.\\n\\nWe have invested significantly and expect to continue to invest significantly in our property and equipment,\\nincluding our technical infrastructure, and we expect these",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 21796,
+   "text": "[E054] {\"query\": \"risk factors regulation antitrust laws investigations fines compliance\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1A\", \"pages\": \"23-24\", \"text\": \"[p. 23] speculative process that requires\\nsignificant judgment, and the amounts we are ultimately liable for may be less than or exceed our estimates. The\\nresolution of one or more such proceedings has resulted in, and may in the future result in, additional substantial fines,\\npenalties, injunctions, and other sanctions that could harm our business, reputation, financial condition, and operating\\nresults.\\n\\nFor additional information about the ongoing material legal proceedings to which we are subject, see Legal\\nProceedings in Item 3 of this Annual Report on Form 10-K.\\n\\nPrivacy, data protection, data usage, and portability regulations are complex and rapidly evolving areas.\\nAny failure or alleged failure to comply with these laws could harm our business, reputation, financial\\ncondition, and operating results.\\n\\nAuthorities around the world have adopted and are considering a number of legislative and regulatory proposals\\nconcerning data protection, data usage and portability, and encryption of user data. Additionally, the increasing\\nadoption of AI technologies, which rely on the collection of large amounts of data and use of such data for training\\npurposes, has led data protection authorities around the world to consider and adopt new and evolving interpretations\\nof data protection laws, imposing specific obligations with respect to the processing of personal data, including required\\nnotices, consents, and opt-outs. Further, the increased risk of inadvertent disclosure of confidential information or\\npersonal data in connection with the utilization of AI technologies may result in stronger regulatory scrutiny, leading to\\nlegal and regulatory investigations and enforcement actions that may negatively affect our business, even if unfounded.\\nAdverse legal rulings, legislation, or regulation have resulted in, and may continue to result in, fines and orders\\nrequiring that we change our practices, which have had and could continue to have an adverse effect on how we\\n\\n20.\\n\\n[p. 24] provide services, harming our business, reputation, financial condition, and operating results. These laws and\\nregulations are evolving and subject to interpretation, and compliance obligations could cause us to incur substantial\\ncosts or harm the quality and operations of our products and services in ways that harm our business. Examples of\\nthese laws include:\\n\\n•\\nThe EU General Data Protection Regulation and the United Kingdom General Data Protection Regulations,\\nwhich apply to all of our activities conducted from an establishment in the EU or the United Kingdom,\\nrespectively, or related to products and services that we offer to EU or the United Kingdom users or customers,\\nrespectively, or the monitoring of their behavior in the EU or the UK, respectively.\\n\\n•\\nVarious U.S. federal, U.S. state, and foreign privacy laws related to the processing and security of personal\\ndata, including (1) comprehensive privacy laws that provide data privacy rights (including, in California, a\\nprivate right of action in the event of a data breach resulting from our failure to implement and maintain\\nreasonable security procedures and practices) and impose significant obligations on controllers and processors\\nof consumer data; (2) laws imposing obligations on businesses that collect or disclose biometric information\\n(including, in Illinois, Texas, and Washington); (3) laws governing the collection and processing of children and\\nminor’s data and how companies provide age appropriate online experiences (including, in the U.S., the\\nChildren’s Online Privacy Protection Act of 1998, the pending Children and Teens' Online Privacy Protection\\nAct (COPPA 2.0), which passed the U.S. Senate in 20",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 20562,
+   "text": "[E069] {\"query\": \"risk factors data centers energy supply chain capacity delay hardware components\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1A\", \"pages\": \"15-16\", \"text\": \"[p. 15] prevention, and increased storm severity), power and transmission availability, and\\nsignificant changes in the financial or business condition of our suppliers. Some of the components we use in our\\ntechnical infrastructure and our devices are available from only one or limited sources, and we may not be able to find\\nreplacement vendors on favorable terms in the event of a supply chain disruption. A significant supply interruption that\\n\\n13.\\n\\n[p. 16] affects us or our vendors could delay critical data center upgrades or expansions and delay consumer product\\navailability.\\n\\nWe may enter into long-term contracts for materials and products that commit us to significant terms and\\nconditions. We may face costs for materials and products that are not consumed due to market demand, technological\\nchange, changed consumer preferences, quality, product recalls, and warranty issues. For instance, because certain of\\nour hardware supply contracts have volume-based pricing or minimum purchase requirements, if the volume of sales of\\nour devices decreases or does not reach projected targets, we could face increased materials and manufacturing costs\\nor other financial liabilities that could make our products more costly per unit to manufacture and harm our financial\\ncondition and operating results. Furthermore, certain of our competitors may negotiate more favorable contractual\\nterms based on volume and other commitments that may provide them with competitive advantages and may affect our\\nsupply. For example, industry supply capacity for AI accelerators, including Graphics Processing Units, or GPUs, as\\nwell as our custom-built TPUs, is highly competitive and rapidly evolving. If we are unable to negotiate favorable\\ncontractual terms or our competitors claim the supply or capacity first, we may face supply constraints.\\n\\nOur devices have had, and in the future may have, quality issues resulting from design, manufacturing, or\\noperations. Sometimes, these issues may be caused by components we purchase from other manufacturers or\\nsuppliers. If the quality of our products and services does not meet expectations or our products or services are\\ndefective or require a recall, it could harm our business, reputation, financial condition, and operating results.\\n\\nWe require our suppliers and business partners to comply with laws and, where applicable, our company policies\\nand practices, such as the Google Supplier Code of Conduct, regarding workplace and employment practices, data\\nsecurity, environmental compliance, and intellectual property licensing, but we do not control them or their practices.\\nViolations of law or unethical business practices could result in supply chain disruptions, canceled orders, harm to key\\nrelationships, and damage to our reputation. Their failure to procure necessary license rights to intellectual property\\ncould affect our ability to sell our products or services and expose us to litigation or financial claims.\\n\\nInterruption to, interference with, or failure of our complex information technology and communications\\nsystems could hurt our ability to effectively provide our products and services, which could harm our\\nreputation, financial condition, and operating results.\", \"score\": 0.0492}, {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1A\", \"pages\": \"15-16\", \"text\": \"[p. 15] different determination. If this happens, we could lose protection for this trademark, which could result in\\nother people using the word “Google” to refer to their own products, thus diminishing our brand.\\n\\nAny significant impairment of our intellectual property rights could harm our business and our ability to compete.\\nAlso, protecting our inte",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23055,
+   "text": "[E055] {\"query\": \"risk factors advertising revenues new products monetization competition for advertisers\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1A\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1A\", \"pages\": \"12-13\", \"text\": \"[p. 12] ITEM 1A.\\nRISK FACTORS\\n\\nOur operations and financial results are subject to various risks and uncertainties, including but not limited to\\nthose described below, which could harm our business, reputation, financial condition, and operating results, and affect\\nthe trading price of our Class A and Class C stock.\\n\\nRisks Specific to our Company\\n\\nWe generate a significant portion of our revenues from advertising. Reduced spending by advertisers, a\\nloss of partners, or new and existing technologies that block ads online and/or affect our ability to personalize\\nads could harm our business.\\n\\nWe generated more than 75% of total revenues from online advertising in 2024. Many of our advertisers,\\ncompanies that distribute our products and services, digital publishers, and content providers can terminate their\\ncontracts with us at any time. These partners may not continue to do business with us if we do not create more value\\n(such as increased numbers of users or customers, new sales leads, increased brand awareness, or more effective\\n\\nmonetization) than their available alternatives. Changes to our advertising policies and data privacy practices, such as\\nour initiatives related to third-party cookies, including our announcement in July 2024 to move from phasing out all\\nthird-party cookies to a proposed user choice model (which remains subject to continuing discussions with regulators),\\nas well as changes to other companies’ advertising and/or data privacy practices have in the past, and may in the\\nfuture, affect the advertising services that we are able to provide. In addition, technologies have been developed that\\nmake personalized ads more difficult, or that block the display of ads altogether, and some providers of online services\\nhave integrated technologies that could potentially impair the availability and functionality of third-party digital\\nadvertising. Failing to provide superior value or deliver advertisements effectively and competitively could harm our\\nbusiness, reputation, financial condition, and operating results.\\n\\nIn addition, expenditures by advertisers tend to correlate with overall economic conditions. Adverse\\nmacroeconomic conditions have affected, and may in the future affect, the demand for advertising, resulting in\\nfluctuations in the amounts our advertisers spend on advertising, which could harm our financial condition and\\noperating results.\\n\\nWe face intense competition. If we do not continue to innovate and provide products and services that are\\nuseful to users, customers, and other partners, we may not remain competitive, which could harm our\\nbusiness, financial condition, and operating results.\\n\\nOur business environment is rapidly evolving and intensely competitive. Our businesses face changing\\ntechnologies, shifting user needs, and frequent introductions of rival products and services. To compete successfully,\\nwe must accurately anticipate technology developments and deliver innovative, relevant and useful products, services,\\nand technologies in a timely manner. As our businesses evolve, the competitive pressure to innovate will encompass a\\nwider range of products and services. We must continue to invest significant resources in technical infrastructure and\\nR&D, including through acquisitions, in order to enhance our technology, products, and services.\\n\\nWe have many competitors in different industries. Our current and potential domestic and international\\ncompetitors range from large and established companies to emerging start-ups. Some competitors have longer\\noperating histories and well-established relationships in various sectors. They can use their experience and resources\\nin ways that co",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 13,
+      "quote": "We are expanding our investment in AI across the entire company. This includes generative AI and continuing to integrate AI capabilities into our products and services. AI technology and services are highly competitive, rapidly evolving, and require significant investment, including technical infrastructure, development and operational costs"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 13,
+      "quote": "Our ability to deploy certain AI technologies critical for our products and services and for our business strategy may depend on the availability and pricing of third-party equipment and other technical infrastructure operations costs, including network capacity, energy, and equipment costs."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 22,
+      "quote": "The U.S. Department of Justice (DOJ), various U.S. states, and other plaintiffs have filed, and may continue to file in the future, several antitrust lawsuits about various aspects of our business, including our advertising technologies and practices, the operation and distribution of Google Search, and the operation and distribution of the Android operating system and Play Store."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 22,
+      "quote": "the U.S. District Court for the District of Columbia ruled that Google violated such antitrust laws. The Court is holding a separate proceeding to determine remedies, which could include alterations to our products and services and our business models and operations, including structural remedies, and/or our distribution arrangements, among other changes."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 16,
+      "quote": "For example, industry supply capacity for AI accelerators, including Graphics Processing Units, or GPUs, as well as our custom-built TPUs, is highly competitive and rapidly evolving. If we are unable to negotiate favorable contractual terms or our competitors claim the supply or capacity first, we may face supply constraints."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 12,
+      "quote": "We generated more than 75% of total revenues from online advertising in 2024. Many of our advertisers, companies that distribute our products and services, digital publishers, and content providers can terminate their contracts with us at any time."
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "reported segments Google Services Google Cloud Other Bets how we report segment revenues Alphabet",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "1",
+      "purpose": "Segment definitions in Item 1"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "Trends in Our Business and Financial Effect AI investment expenses depreciation",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Trends and AI investment commentary in MD&A"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "purchase commitments other contractual obligations capital expenditures future",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "8",
+      "purpose": "Purchase commitments and obligations in the notes"
+     }
+    },
+    {
+     "name": "search_filings",
+     "args": {
+      "query": "YouTube advertising revenues subscriptions Google Cloud operating income Other Bets",
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "section": "7",
+      "purpose": "Segment results drivers in MD&A"
+     }
+    }
+   ],
+   "reasoning_chars": 2823
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E129] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 13, \"pages_found\": [13], \"message\": \"verbatim on page 13 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E130] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 13, \"pages_found\": [13], \"message\": \"verbatim on page 13 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E128] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 22, \"pages_found\": [22], \"message\": \"verbatim on page 22 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E133] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 22, \"pages_found\": [22], \"message\": \"verbatim on page 22 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E132] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 16, \"pages_found\": [16], \"message\": \"verbatim on page 16 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E131] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 12, \"pages_found\": [12], \"message\": \"verbatim on page 12 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 23330,
+   "text": "[E134] {\"query\": \"reported segments Google Services Google Cloud Other Bets how we report segment revenues Alphabet\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"1\", \"pages\": \"8-9\", \"text\": \"[p. 8] blocklisting them when necessary to ensure that ads do not fund bad content.\\n\\nIn addition, Google Services increasingly generates revenues from products and services beyond advertising,\\nincluding:\\n\\n•\\nconsumer subscriptions, which primarily include revenues from YouTube services, such as YouTube TV,\\nYouTube Music and Premium, and NFL Sunday Ticket, as well as Google One;\\n\\n•\\nplatforms, which primarily include revenues from Google Play sales of apps and in-app purchases; and\\n\\n•\\ndevices, which primarily include sales of the Pixel family of devices.\\n\\nGoogle Cloud\\n\\nThrough our Google Cloud Platform and Google Workspace offerings, Google Cloud generates revenues primarily\\nfrom consumption-based fees and subscriptions for infrastructure, platform, applications, and other cloud services.\\nCustomers use Google Cloud in multiple ways such as:\\n\\n•\\nAI-optimized Infrastructure: provides open, reliable, and scalable compute, networking, and storage to\\nenable customers to run workloads anywhere — on our Cloud, at the edge, or in their data centers. It can be\\nused to migrate and modernize IT systems and to train and serve various types of AI models.\\n\\n6.\\n\\n[p. 9] •\\nDeveloper Platform: provides developers, through the Vertex AI platform, the ability to train, tune, augment,\\ntest, and deploy applications using Gemini and other leading generative AI models. We offer widely used first-\\nparty, third-party, and open models along with services such as vector search, grounding, and distillation to\\nfurther improve the cost and quality of models.\\n\\n•\\nCybersecurity: provides AI powered cybersecurity solutions to help customers analyze, detect, protect, and\\nrespond to a broad range of cybersecurity threats, to further strengthen security outcomes, prioritize which\\nthreats to investigate, and identify attack paths, as well as accelerate resolution of cybersecurity threats.\\n\\n•\\nData and Analytics: provides a variety of different types of databases — relational, key-value, and in-memory\\n— to store and manage data for different types of applications and deliver data to AI agents. Our data platform\\nalso unifies data lakes, data warehouses, data governance, and advanced machine learning into a single\\nplatform that helps users analyze data using AI models across any cloud.\\n\\n•\\nApplications: offers a broad applications portfolio, including Gemini for Google Cloud and Gemini for Google\\nWorkspace, as well as purpose-built agents for Search and our Customer Engagement Suite. AI has been\\nused in Google Workspace for years to improve grammar, efficiency, security, and more with features like\\nSmart Reply, Smart Compose, and malware and phishing protection in Gmail. Now, Gemini for Google\\nWorkspace brings our AI-powered agents into Gmail, Docs, Sheets and more to help users write, organize,\\nvisualize, accelerate workflows, and have richer meetings.\\n\\nOther Bets\\n\\nAcross Alphabet, we are also using technology to try to solve big problems that affect a wide variety of industries,\\nincluding transportation and health technology. Alphabet’s investment in the portfolio of Other Bets includes businesses\\nthat are at various stages of development, ranging from those in the R&D phase to those that are in the beginning\\nstages of commercialization. Our goal is for them to become thriving, successful businesses. Other Bets operate as\\nindependent companies and some of them have their own boards with independent members and outside investors.\\nWhile these early-stage businesses naturally come with considerable uncertainty, some of them are already generating\\nrevenue and making important strides in their industries. Revenues from Other Bets are generated",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23513,
+   "text": "[E136] {\"query\": \"Trends in Our Business and Financial Effect AI investment expenses depreciation\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\", \"pages\": \"33-34\", \"text\": \"[p. 33] these changing needs, which may affect monetization of our\\nproducts and services. We expect to continue to incorporate AI innovations into our products, such as AI in Search, that\\ncould affect our monetization trends. When developing new products and services we generally focus first on user\\nexperience and then on monetization.\\n\\n•\\nAs users in developing economies increasingly come online, our revenues from international markets\\ncontinue to increase, and may require continued investments. In addition, movements in foreign exchange\\nrates affect such revenues.\\n\\nThe shift to online, as well as the advent of the multi-device world, has brought opportunities outside of the U.S.,\\nincluding in emerging markets, such as India. We continue to invest heavily and develop localized versions of our\\nproducts and advertising programs relevant to our users in these markets. This has led to a trend of increased\\n\\nrevenues from emerging markets. We expect that our results will continue to be affected by our performance in these\\nmarkets, particularly as low-cost mobile devices become more available. This trend could affect our revenues as\\ndeveloping markets initially monetize at a lower rate than more mature markets.\\n\\nInternational revenues represent a significant portion of our revenues and are subject to fluctuations in foreign\\ncurrency exchange rates relative to the U.S. dollar. While we have a foreign exchange risk management program\\ndesigned to reduce our exposure to these fluctuations, this program does not fully offset their effect on our revenues\\nand earnings.\\n\\n•\\nThe revenues that we derive beyond advertising are increasing and may adversely affect our margins.\\n\\nRevenues from cloud, consumer subscriptions, platforms, and devices, which may have differing characteristics\\nthan our advertising revenues, have grown over time, and we expect this trend to continue as we focus on expanding\\n\\n30.\\n\\n[p. 34] our products and services. The margins on these revenues vary significantly and are generally lower than the margins\\non our advertising revenues. For example, sales of our devices adversely affect our consolidated margins due to\\npressures on pricing and higher cost of sales.\\n\\n•\\nAs we continue to serve our users and expand our businesses, we will invest heavily in operating and\\ncapital expenditures.\\n\\nWe continue to make significant research and development investments in areas of strategic focus as we seek to\\ndevelop new, innovative offerings, improve our existing offerings, and rapidly and responsibly deploy AI across our\\nbusinesses. We also expect to increase, relative to 2024, our investment in our technical infrastructure, including\\nservers, network equipment, and data centers, to support the growth of our business and our long-term initiatives, in\\nparticular in support of AI products and services. In addition, acquisitions and strategic investments remain important\\nelements in our use of capital and contribute to the breadth and depth of our offerings, expand our expertise in\\nengineering and other functional areas, and build strong partnerships around strategic initiatives.\\n\\n•\\nWe continue to face an evolving regulatory environment, and we are subject to claims, lawsuits,\\ninvestigations, and other forms of potential legal liability, which could affect our business practices and\\nfinancial results.\\n\\nChanges in social, political, economic, tax, and regulatory conditions or in laws and policies governing a wide\\nrange of topics and related legal matters, including investigations, lawsuits, and regulatory actions, have resulted in\\nfines and caused us to change our business practices. As these global trends continue, our cost of do",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 22290,
+   "text": "[E137] {\"query\": \"purchase commitments other contractual obligations capital expenditures future\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"8\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"8\", \"pages\": \"79-80\", \"text\": \"[p. 79] on available-for-sale investments\\n\\nOther income (expense), net\\n$\\n(1,291)\\n$\\n(1,497)\\n$\\n(1,008)\\nBenefit (provision) for income\\ntaxes\\n284\\n329\\n226\\nNet of income tax\\n(1,007)\\n(1,168)\\n(782)\\nUnrealized gains (losses) on cash flow hedges\\nForeign exchange contracts\\nRevenue\\n2,046\\n213\\n174\\nInterest rate contracts\\nOther income (expense), net\\n6\\n6\\n1\\nBenefit (provision) for income\\ntaxes\\n(346)\\n(5)\\n(9)\\nNet of income tax\\n1,706\\n214\\n166\\n\\nTotal amount reclassified, net of income tax\\n$\\n699\\n$\\n(954)\\n$\\n(616)\\n\\nOther Income (Expense), Net\\n\\nComponents of OI&E were as follows (in millions):\\n\\nYear Ended December 31,\\n2022\\n2023\\n2024\\nInterest income\\n$\\n2,174\\n$\\n3,865\\n$\\n4,482\\nInterest expense\\n(357)\\n(308)\\n(268)\\nForeign currency exchange gain (loss), net\\n(654)\\n(1,238)\\n(409)\\nGain (loss) on debt securities, net\\n(2,064)\\n(1,215)\\n(1,043)\\nGain (loss) on equity securities, net\\n(3,455)\\n392\\n3,714\\nPerformance fees\\n798\\n257\\n218\\nIncome (loss) and impairment from equity method investments, net\\n(337)\\n(628)\\n(188)\\nOther\\n381\\n299\\n919\\nOther income (expense), net\\n$\\n(3,514)\\n$\\n1,424\\n$\\n7,425\\n\\nInterest expense is net of interest capitalized of $128 million, $181 million, and $194 million for the years ended December 31,\\n\\n2022, 2023, and 2024, respectively.\\n\\nNote 8. Business Combinations\\n\\ncharacter.ai\\n\\nIn accordance with the accounting requirements under Accounting Standards Codification Topic 805, for the year\\nended December 31, 2024, we recorded $2.7 billion of goodwill and $413 million of intangible assets resulting from a\\ntransaction with character.ai (“Character”). In August 2024, we entered into a license agreement with Character\\npursuant to which we obtained a non-exclusive license to its then current large language model technology. We paid\\nCharacter $2.7 billion in cash and canceled our convertible instruments. We also hired certain employees of Character.\\nGoodwill was recorded in Google Services and Google Cloud and is deductible for tax purposes.\\n\\nNote 9. Goodwill\\n\\nChanges in the carrying amount of goodwill for the years ended December 31, 2023 and 2024 were as follows\\n(in millions):\\n\\n(1)\\n\\n(1)\\n\\n77.\\n\\nUnrealized gains (losses) on available-for-sale investments\\nOther income (expense), net | (1,291) | (1,497) | (1,008)\\nBenefit (provision) for income taxes | 284 | 329 | 226\\nNet of income tax | (1,007) | (1,168) | (782)\\nUnrealized gains (losses) on cash flow hedges\\nForeign exchange contracts | Revenue | 2,046 | 213 | 174\\nInterest rate contracts | Other income (expense), net | 6 | 6 | 1\\nBenefit (provision) for income taxes | (346) | (5) | (9)\\nNet of income tax | 1,706 | 214 | 166\\nTotal amount reclassified, net of income tax | 699 | (954) | (616)\\n\\nInterest income | 2,174 | 3,865 | 4,482\\nInterest expense (1) | (357) | (308) | (268)\\nForeign currency exchange gain (loss), net | (654) | (1,238) | (409)\\nGain (loss) on debt securities, net | (2,064) | (1,215) | (1,043)\\nGain (loss) on equity securities, net | (3,455) | 392 | 3,714\\nPerformance fees | 798 | 257 | 218\\nIncome (loss) and impairment from equity method investments, net | (337) | (628) | (188)\\nOther | 381 | 299 | 919\\nOther income (expense), net | (3,514) | 1,424 | 7,425\\n\\n[p. 80] Google\\nServices\\nGoogle Cloud\\nOther Bets\\nTotal\\nBalance as of December 31, 2022\\n$\\n20,847  $\\n7,205  $\\n908\\n$\\n28,960\\nAdditions\\n240\\n3\\n0\\n243\\nForeign currency translation and other adjustments\\n31\\n(9)\\n(27)\\n(5)\\nBalance as of December 31, 2023\\n21,118\\n7,199\\n881\\n29,198\\nAdditions\\n2,441\\n295\\n0\\n2,736\\nForeign currency translation and other adjustments\\n(38)\\n(4)\\n(7)\\n(49)\\nBalance as of December 31, 2024\\n$\\n23,521  $\\n7,490  $\\n874\\n$\\n31,",
+   "tool": "search_filings"
+  },
+  {
+   "role": "tool",
+   "chars": 23709,
+   "text": "[E135] {\"query\": \"YouTube advertising revenues subscriptions Google Cloud operating income Other Bets\", \"filters\": {\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\"}, \"hits\": [{\"company\": \"GOOGL\", \"fiscal_year\": 2024, \"section\": \"7\", \"pages\": \"35-36\", \"text\": \"[p. 35] participating primarily in\\nAdMob, AdSense, and Google Ad Manager. Cost-per-impression is defined as impression-based and click-based\\nrevenues divided by our total number of impressions, and represents the average amount we charge advertisers for\\neach impression displayed to users.\\n\\nAs our business evolves, we periodically review, refine, and update our methodologies for monitoring, gathering,\\nand counting the number of paid clicks and the number of impressions, and for identifying the revenues generated by\\nthe corresponding click and impression activity.\\n\\nFluctuations in our advertising revenues, as well as the change in paid clicks and cost-per-click on Google Search\\n& other properties and the change in impressions and cost-per-impression on Google Network properties and the\\ncorrelation between these items have been, and may continue to be, affected by factors in addition to the general\\nfactors described above, such as:\\n\\n•\\nadvertiser competition for keywords;\\n\\n•\\nchanges in advertising quality, formats, delivery or policy;\\n\\n•\\nchanges in device mix;\\n\\n•\\nseasonal fluctuations in internet usage, advertising expenditures, and underlying business trends, such as\\ntraditional retail seasonality; and\\n\\n•\\ntraffic growth in emerging markets compared to more mature markets and across various verticals and\\nchannels.\\n\\nGoogle subscriptions, platforms, and devices\\n\\nGoogle subscriptions, platforms, and devices revenues are comprised of the following:\\n\\n•\\nconsumer subscriptions, which primarily include revenues from YouTube services, such as YouTube TV,\\nYouTube Music and Premium, and NFL Sunday Ticket, as well as Google One;\\n\\n•\\nplatforms, which primarily include revenues from Google Play sales of apps and in-app purchases;\\n\\n•\\ndevices, which primarily include sales of the Pixel family of devices; and\\n\\n•\\nother products and services.\\n\\n32.\\n\\n[p. 36] Fluctuations in our Google subscriptions, platforms, and devices revenues have been, and may continue to be,\\naffected by factors in addition to the general factors described above, such as changes in customer usage and\\ndemand, number of subscribers, and the timing of product launches.\\n\\nGoogle Cloud\\n\\nGoogle Cloud revenues are comprised of the following:\\n\\n•\\nGoogle Cloud Platform, which generates consumption-based fees and subscriptions for infrastructure, platform,\\nand other services. These services provide access to solutions such as AI offerings including our AI\\ninfrastructure, Vertex AI platform, and Gemini for Google Cloud; cybersecurity; and data and analytics;\\n\\n•\\nGoogle Workspace, which includes subscriptions for cloud-based communication and collaboration tools for\\nenterprises, such as Calendar, Gmail, Docs, Drive, and Meet, with integrated features like Gemini for Google\\nWorkspace; and\\n\\n•\\nother enterprise services.\\n\\nFluctuations in our Google Cloud revenues have been, and may continue to be, affected by factors in addition to\\nthe general factors described above, such as changes in customer usage and demand.\\n\\nOther Bets\\n\\nRevenues from Other Bets are generated primarily from the sale of healthcare-related services, and internet\\nservices.\\n\\nCosts and Expenses\\n\\nOur cost structure has two components: cost of revenues and operating expenses. Our operating expenses\\ninclude costs related to R&D, sales and marketing, and general and administrative functions. Certain of our costs and\\nexpenses, including those associated with the operation of our technical infrastructure as well as components of our\\noperating expenses, are generally less variable in nature and may not correlate to changes in revenue. Additionally,\\nfluctuations in employee compensation expens",
+   "tool": "search_filings"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 7,
+      "quote": "Our early investments in AI started out as moonshots but are now incorporated into our core products and central to future developments."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 9,
+      "quote": "Alphabet’s investment in the portfolio of Other Bets includes businesses that are at various stages of development, ranging from those in the R&D phase to those that are in the beginning stages of commercialization."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 7,
+      "quote": "In Other Bets, our fully autonomous driving technology company, Waymo, is now providing fully autonomous, paid ride-hailing services to customers in multiple cities."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 34,
+      "quote": "We continue to make significant research and development investments in areas of strategic focus as we seek to develop new, innovative offerings, improve our existing offerings, and rapidly and responsibly deploy AI across our businesses."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 33,
+      "quote": "we face increasing competition for user engagement and advertisers, including from other developers and providers of AI products and services, which may affect our revenues."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 38,
+      "quote": "Capital expenditures, which primarily reflected investments in technical infrastructure, were $52.5 billion for the year ended December 31, 2024."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 39,
+      "quote": "YouTube ads revenues increased $4.6 billion from 2023 to 2024. The growth was driven by our brand advertising products followed by our direct response advertising products, both of which benefited from increased spending by our advertisers."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 38,
+      "quote": "Revenues were $350.0 billion, an increase of 14% year over year, primarily driven by an increase in Google Services revenues of $32.4 billion, or 12%, and an increase in Google Cloud revenues of $10.1 billion, or 31%."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 80,
+      "quote": "We have content licensing agreements with future fixed or minimum guaranteed commitments of $8.8 billion as of December 31, 2024, of which the majority is paid quarterly through the first quarter of 2030."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 79,
+      "quote": "In August 2024, we entered into a license agreement with Character pursuant to which we obtained a non-exclusive license to its then current large language model technology. We paid Character $2.7 billion in cash and canceled our convertible instruments."
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 9,
+      "quote": "Our business is characterized by rapid change as well as new and disruptive technologies. We face formidable competition in every aspect of our business"
+     }
+    },
+    {
+     "name": "verify_quote",
+     "args": {
+      "company": "GOOGL",
+      "fiscal_year": 2024,
+      "page": 43,
+      "quote": "Google Cloud operating income increased $4.4 billion from 2023 to 2024. The increase in operating income was primarily driven by an increase in revenues, partially offset by increases in usage costs for technical infrastructure as well as employee compensation expenses, largely driven by headcount growth."
+     }
+    }
+   ],
+   "reasoning_chars": 6873
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E177] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 7, \"pages_found\": [7], \"message\": \"verbatim on page 7 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E179] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E180] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 7, \"pages_found\": [7], \"message\": \"verbatim on page 7 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E184] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 34, \"pages_found\": [34], \"message\": \"verbatim on page 34 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E173] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 33, \"pages_found\": [33], \"message\": \"verbatim on page 33 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E178] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E183] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 39, \"pages_found\": [39], \"message\": \"verbatim on page 39 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E181] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 38, \"pages_found\": [38], \"message\": \"verbatim on page 38 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E182] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 80, \"pages_found\": [80], \"message\": \"verbatim on page 80 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E174] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 79, \"pages_found\": [79], \"message\": \"verbatim on page 79 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 194,
+   "text": "[E176] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 9, \"pages_found\": [9], \"message\": \"verbatim on page 9 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "tool",
+   "chars": 197,
+   "text": "[E175] {\"verified\": true, \"status\": \"verified\", \"company\": \"GOOGL\", \"fiscal_year\": 2024, \"page\": 43, \"pages_found\": [43], \"message\": \"verbatim on page 43 of the GOOGL FY2024 10-K\", \"closest\": null}",
+   "tool": "verify_quote"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/filing_GOOGL_FY2024.md",
+      "content": "# GOOGL FY2024 10-K — filing reader notes\n\n## Strategy\n- Alphabet frames its AI work as having moved from experimental projects into its core products and future development. \"Our early investments in AI started out as moonshots but are now incorporated into our core products and central to future developments.\" (GOOGL FY2024 10-K, p. 7) [E177]\n- The company says it faces strong competition across every part of its business in a fast-changing technology environment. \"Our business is characterized by rapid change as well as new and disruptive technologies. We face formidable competition in every aspect of our business\" (GOOGL FY2024 10-K, p. 9) [E176]\n- In Other Bets, Waymo is described as already operating paid autonomous ride-hailing. \"In Other Bets, our fully autonomous driving technology company, Waymo, is now providing fully autonomous, paid ride-hailing services to customers in multiple cities.\" (GOOGL FY2024 10-K, p. 7) [E180]\n- Other Bets is a portfolio of businesses at differing stages, from R&D to early commercialization. \"Alphabet’s investment in the portfolio of Other Bets includes businesses that are at various stages of development, ranging from those in the R&D phase to those that are in the beginning stages of commercialization.\" (GOOGL FY2024 10-K, p. 9) [E179]\n\n## AI\n- After introducing Gemini in 2023, Alphabet says it launched Gemini 2.0 in 2024 as its most capable model. \"In 2023, we took a significant step on our journey to make AI more helpful for everyone with the introduction of Gemini, our natively multimodal AI model. In 2024, we launched Gemini 2.0, our most capable model yet.\" (GOOGL FY2024 10-K, p. 6) [E046]\n- Alphabet says Gemini is being used across all seven of its products with two billion users. \"Today, all seven of our two billion-user products — Android, Chrome, Gmail, Maps, Play Store, Search, and YouTube — are using Gemini.\" (GOOGL FY2024 10-K, p. 6) [E047]\n- Its stated AI approach is full-stack, from data centers and chips to a global network. \"We aim to build the most advanced, safe, and responsible AI through a full stack of robust AI-optimized infrastructure, including data centers, chips, and a global fiber network\" (GOOGL FY2024 10-K, p. 6) [E049]\n- In risk factors, Alphabet says it is expanding AI investment company-wide, including generative AI, and that AI is highly competitive, rapidly evolving and investment-heavy. \"We are expanding our investment in AI across the entire company. This includes generative AI and continuing to integrate AI capabilities into our products and services. AI technology and services are highly competitive, rapidly evolving, and require significant investment, including technical infrastructure, development and operational costs\" (GOOGL FY2024 10-K, p. 13) [E129]\n- Alphabet notes AI deployment depends on third-party equipment availability and pricing, and on network capacity and energy costs. \"Our ability to deploy certain AI technologies critical for our products and services and for our business strategy may depend on the availability and pricing of third-party equipment and other technical infrastructure operations costs, including network capacity, energy, and equipment costs.\" (GOOGL FY2024 10-K, p. 13) [E130]\n- In the notes, Alphabet states it paid $2.7 billion in cash in August 2024 for a non-exclusive license to Character's then current large language model technology and canceled its convertible instruments. \"In August 2024, we entered into a license agreement with Character pursuant to which we obtained a non-exclusive license to its then current large language model technology. We paid Character $2.7 billion in cash and canceled our convertible instruments.\" (GOOGL FY2024 10-K, p. 79) [E174]\n\n## Capital expenditure and investment\n- The filing states capital expenditures of $32.3 billion in 2023 and $52.5 billion in 2024. \"During the years ended December 31, 2023 and 2024, we spent $32.3 billion and $52.5 billion on capital expenditures, respectively.\" (GOOGL FY2024 10-K, p. 45) [E050]\n- Capex is described as mainly technical infrastructure: servers and network equipment, including for AI, plus data center land and buildings. \"technical infrastructure, which consists of our investments in servers and network equipment for computing, storage, and networking requirements for ongoing business activities, including AI, and data center land and building construction\" (GOOGL FY2024 10-K, p. 45) [E051]\n- Capital expenditures in 2024 primarily reflected technical infrastructure investment. \"Capital expenditures, which primarily reflected investments in technical infrastructure, were $52.5 billion for the year ended December 31, 2024.\" (GOOGL FY2024 10-K, p. 38) [E178]\n- Alphabet says it expects to increase infrastructure investment in 2025 relative to 2024, in particular for AI. \"We also expect to increase, relative to 2024, our investment in our technical infrastructure, including servers, network equipment, and data centers, to support the growth of our business and our long-term initiatives, in particular in support of AI products and services.\" (GOOGL FY2024 10-K, p. 34) [E048]\n- It describes continuing significant R&D investment in strategic areas, including rapid and responsible AI deployment. \"We continue to make significant research and development investments in areas of strategic focus as we seek to develop new, innovative offerings, improve our existing offerings, and rapidly and responsibly deploy AI across our businesses.\" (GOOGL FY2024 10-K, p. 34) [E184]\n- The notes disclose content licensing commitments of $8.8 billion as of December 31, 2024, mostly paid quarterly through the first quarter of 2030. \"We have content licensing agreements with future fixed or minimum guaranteed commitments of $8.8 billion as of December 31, 2024, of which the majority is paid quarterly through the first quarter of 2030.\" (GOOGL FY2024 10-K, p. 80) [E182]\n\n## Risks\n- Online advertising dominates revenue, and many counterparties can terminate at any time. \"We generated more than 75% of total revenues from online advertising in 2024. Many of our advertisers, companies that distribute our products and services, digital publishers, and content providers can terminate their contracts with us at any time.\" (GOOGL FY2024 10-K, p. 12) [E131]\n- AI supply of accelerators, including GPUs and Alphabet's custom TPUs, is competitive and could constrain supply. \"For example, industry supply capacity for AI accelerators, including Graphics Processing Units, or GPUs, as well as our custom-built TPUs, is highly competitive and rapidly evolving. If we are unable to negotiate favorable contractual terms or our competitors claim the supply or capacity first, we may face supply constraints.\" (GOOGL FY2024 10-K, p. 16) [E132]\n- Alphabet says competition for user engagement and advertisers, including from AI providers, may affect revenues. \"we face increasing competition for user engagement and advertisers, including from other developers and providers of AI products and services, which may affect our revenues.\" (GOOGL FY2024 10-K, p. 33) [E173]\n- Antitrust suits cover advertising technology, Search and Android/Play distribution. \"The U.S. Department of Justice (DOJ), various U.S. states, and other plaintiffs have filed, and may continue to file in the future, several antitrust lawsuits about various aspects of our business, including our advertising technologies and practices, the operation and distribution of Google Search, and the operation and distribution of the Android operating system and Play Store.\" (GOOGL FY2024 10-K, p. 22) [E128]\n- The filing states a court ruled Google violated antitrust laws and that remedies, possibly structural, are being weighed. \"the U.S. District Court for the District of Columbia ruled that Google violated such antitrust laws. The Court is holding a separate proceeding to determine remedies, which could include alterations to our products and services and our business models and operations, including structural remedies, and/or our distribution arrangements, among other changes.\" (GOOGL FY2024 10-K, p. 22) [E133]\n\n## Segments\n- Total revenues were $350.0 billion, up 14%, driven by Google Services and Google Cloud growth. \"Revenues were $350.0 billion, an increase of 14% year over year, primarily driven by an increase in Google Services revenues of $32.4 billion, or 12%, and an increase in Google Cloud revenues of $10.1 billion, or 31%.\" (GOOGL FY2024 10-K, p. 38) [E181]\n- Google Search & other revenue growth of $23.1 billion is attributed to query growth on mobile, advertiser spending and ad format/delivery improvements. \"Google Search & other revenues increased $23.1 billion from 2023 to 2024. The overall growth was driven by interrelated factors including increases in search queries resulting from growth in user adoption and usage on mobile devices; growth in advertiser spending; and improvements we have made in ad formats and delivery.\" (GOOGL FY2024 10-K, p. 39) [E053]\n- YouTube ads revenue rose $4.6 billion, led by brand advertising and then direct response, both on higher advertiser spending. \"YouTube ads revenues increased $4.6 billion from 2023 to 2024. The growth was driven by our brand advertising products followed by our direct response advertising products, both of which benefited from increased spending by our advertisers.\" (GOOGL FY2024 10-K, p. 39) [E183]\n- Google Cloud revenue rose $10.1 billion, primarily from Google Cloud Platform and largely infrastructure services. \"Google Cloud revenues increased $10.1 billion from 2023 to 2024 primarily driven by growth in Google Cloud Platform largely from infrastructure services.\" (GOOGL FY2024 10-K, p. 40) [E052]\n- Google Cloud operating income rose $4.4 billion on higher revenues, partly offset by technical infrastructure usage costs and employee compensation. \"Google Cloud operating income increased $4.4 billion from 2023 to 2024. The increase in operating income was primarily driven by an increase in revenues, partially offset by increases in usage costs for technical infrastructure as well as employee compensation expenses, largely driven by headcount growth.\" (GOOGL FY2024 10-K, p. 43) [E175]\n"
+     }
+    }
+   ],
+   "reasoning_chars": 1205
+  },
+  {
+   "role": "tool",
+   "chars": 42,
+   "text": "Updated file /notes/filing_GOOGL_FY2024.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 7740,
+   "text": "GOOGL FY2024 10-K — key findings (notes at /notes/filing_GOOGL_FY2024.md):\n\n**Strategy**\n- Alphabet says its AI work moved from experimental projects into its core products. \"Our early investments in AI started out as moonshots but are now incorporated into our core products and central to future developments.\" (GOOGL FY2024 10-K, p. 7) [E177]\n- It describes broad-based competition in a fast-changing technology environment. \"Our business is characterized by rapid change as well as new and disruptive technologies. We face formidable competition in every aspect of our business\" (GOOGL FY2024 10-K, p. 9) [E176]\n- Other Bets is a portfolio at mixed stages, from R&D to early commercialization. \"Alphabet’s investment in the portfolio of Other Bets includes businesses that are at various stages of development, ranging from those in the R&D phase to those that are in the beginning stages of commercialization.\" (GOOGL FY2024 10-K, p. 9) [E179]\n\n**AI**\n- Gemini 2.0 was launched in 2024 as its most capable model. \"In 2023, we took a significant step on our journey to make AI more helpful for everyone with the introduction of Gemini, our natively multimodal AI model. In 2024, we launched Gemini 2.0, our most capable model yet.\" (GOOGL FY2024 10-K, p. 6) [E046]\n- All seven two-billion-user products now use Gemini. \"Today, all seven of our two billion-user products — Android, Chrome, Gmail, Maps, Play Store, Search, and YouTube — are using Gemini.\" (GOOGL FY2024 10-K, p. 6) [E047]\n- Its stated AI approach spans data centers, chips and a global fiber network. \"We aim to build the most advanced, safe, and responsible AI through a full stack of robust AI-optimized infrastructure, including data centers, chips, and a global fiber network\" (GOOGL FY2024 10-K, p. 6) [E049]\n- It says AI investment is expanding company-wide and is capital-intensive. \"We are expanding our investment in AI across the entire company. This includes generative AI and continuing to integrate AI capabilities into our products and services. AI technology and services are highly competitive, rapidly evolving, and require significant investment, including technical infrastructure, development and operational costs\" (GOOGL FY2024 10-K, p. 13) [E129]\n- AI deployment depends on third-party equipment availability and pricing, network capacity and energy costs. \"Our ability to deploy certain AI technologies critical for our products and services and for our business strategy may depend on the availability and pricing of third-party equipment and other technical infrastructure operations costs, including network capacity, energy, and equipment costs.\" (GOOGL FY2024 10-K, p. 13) [E130]\n- The notes state a $2.7 billion cash payment for a Character large language model license. \"In August 2024, we entered into a license agreement with Character pursuant to which we obtained a non-exclusive license to its then current large language model technology. We paid Character $2.7 billion in cash and canceled our convertible instruments.\" (GOOGL FY2024 10-K, p. 79) [E174]\n\n**Capital expenditure and investment**\n- Capital expenditures were $32.3 billion in 2023 and $52.5 billion in 2024. \"During the years ended December 31, 2023 and 2024, we spent $32.3 billion and $52.5 billion on capital expenditures, respectively.\" (GOOGL FY2024 10-K, p. 45) [E050]\n- Capex is mainly technical infrastructure: servers, network equipment (including for AI) and data center land and buildings. \"technical infrastructure, which consists of our investments in servers and network equipment for computing, storage, and networking requirements for ongoing business activities, including AI, and data center land and building construction\" (GOOGL FY2024 10-K, p. 45) [E051]\n- It expects to increase infrastructure investment in 2025 versus 2024, particularly supporting AI. \"We also expect to increase, relative to 2024, our investment in our technical infrastructure, including servers, network equipment, and data centers, to"
+  }
+ ]
+}

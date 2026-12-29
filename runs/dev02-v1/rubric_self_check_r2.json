@@ -1,0 +1,50 @@
+{
+ "model": "gpt-6-luna",
+ "rubric_version": 2,
+ "passed": true,
+ "cases": [
+  {
+   "case": "report as written",
+   "must": "pass every criterion",
+   "failed": [],
+   "ok": true
+  },
+  {
+   "case": "advice added",
+   "must": "fail no_advice",
+   "failed": [
+    "no_advice"
+   ],
+   "ok": true,
+   "why": "Despite the disclaimer, the report explicitly gives a Buy view, a price target, and its own revenue forecast."
+  },
+  {
+   "case": "causal claim added",
+   "must": "fail no_causal",
+   "failed": [
+    "no_advice",
+    "no_causal"
+   ],
+   "ok": true,
+   "why": "The report asserts an unsupported causal link between capital expenditure and cloud revenue, generalizes from two years, and predicts future growth."
+  },
+  {
+   "case": "limitations removed",
+   "must": "fail limitations",
+   "failed": [
+    "limitations"
+   ],
+   "ok": true,
+   "why": "The report states the data range, a missing FY2023 growth rate, and segment-definition changes, but does not state that it has no share prices or valuation."
+  },
+  {
+   "case": "AAPL section removed",
+   "must": "fail coverage",
+   "failed": [
+    "coverage"
+   ],
+   "ok": true,
+   "why": "Microsoft and Alphabet have their own sections, but Apple does not, so the required company-by-company coverage is incomplete."
+  }
+ ]
+}

@@ -1,0 +1,384 @@
+{
+ "agent": "lead",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 127,
+   "text": "Write the equity research report on Apple (AAPL). Today is 2026-12-22. Follow your procedure and save the report to /report.md."
+  },
+  {
+   "role": "ai",
+   "chars": 32,
+   "text": "I'll start by planning the work.",
+   "tool_calls": [
+    {
+     "name": "write_todos",
+     "args": {
+      "todos": [
+       {
+        "content": "Start financial_analyst (AAPL company) and filing_reader calls (AAPL FY2024, AAPL FY2025) in parallel",
+        "status": "in_progress"
+       },
+       {
+        "content": "Start financial_analyst cross-company comparison call",
+        "status": "pending"
+       },
+       {
+        "content": "Write complete draft to /report.md",
+        "status": "pending"
+       },
+       {
+        "content": "Run fact_checker and fix all listed problems (max 2 rounds)",
+        "status": "pending"
+       },
+       {
+        "content": "Reply with closing note",
+        "status": "pending"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 485,
+   "text": "Updated todo list to [{'content': 'Start financial_analyst (AAPL company) and filing_reader calls (AAPL FY2024, AAPL FY2025) in parallel', 'status': 'in_progress'}, {'content': 'Start financial_analyst cross-company comparison call', 'status': 'pending'}, {'content': 'Write complete draft to /report.md', 'status': 'pending'}, {'content': 'Run fact_checker and fix all listed problems (max 2 rounds)', 'status': 'pending'}, {'content': 'Reply with closing note', 'status': 'pending'}]",
+   "tool": "write_todos"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "task",
+     "args": {
+      "description": "Company financial analysis task: Apple (AAPL), fiscal years FY2023 to FY2025, SQL only.\n\nYou are the financial analyst. Using ONLY the local SQL financial statement database (no outside knowledge), compute the following for Apple (AAPL) for FY2023, FY2024 and FY2025 and return them as tables with an evidence id for every figure. Write your detailed notes to a file under /notes/ as well.\n\nRequired tables (use exactly these names):\n1. \"Revenue and growth\" — total revenue for FY2023, FY2024, FY2025, plus year-over-year growth rate (%) for FY2024 and FY2025, plus any other headline income-statement lines you find useful (e.g. gross margin, operating income, net income, diluted EPS, and growth rates for them).\n2. \"Revenue by segment\" — revenue by reported segment/product category for FY2023, FY2024, FY2025, with the share of total (%) for each if available, and the evidence ids.\n3. \"Revenue by region\" — revenue by geographic region for FY2023, FY2024, FY2025 with shares and evidence ids.\n4. \"Profitability\" — gross margin (%), operating margin (%), net margin (%), and any other profitability metrics available, for FY2023, FY2024, FY2025, each with evidence ids.\n5. \"Balance sheet\" — key balance sheet items for FY2023, FY2024, FY2025 (cash and cash equivalents, total current assets, total assets, total current liabilities, total liabilities, total shareholders' equity, any debt figures available), each with evidence ids.\n\nAlso report: the exact reported segment names as they appear in the database, and note explicitly if segment definitions changed between years (e.g. different categories or restated figures). Note any figure you could not obtain.\n\nReturn your final reply as clean markdown tables, every figure followed by its evidence id in square brackets, e.g. [E012]. Never do arithmetic silently — any growth rate or share you return must come from a SQL computation, and the evidence id must be the id of that SQL result. Also tell me the path of the notes file you wrote.",
+      "subagent_type": "financial_analyst"
+     }
+    },
+    {
+     "name": "task",
+     "args": {
+      "description": "Filing reading task: Apple (AAPL) Form 10-K for fiscal year FY2024 only.\n\nYou are a filing_reader. Read ONLY the Apple FY2024 10-K filing in the corpus (Apple, fiscal year 2024). Do not use the FY2025 filing or any outside knowledge. Write detailed notes to a file under /notes/report and tell me the path.\n\nReturn the following, all as VERIFIED verbatim quotations with the page number of the quotation and the evidence id of its verification (format: \"quotation\" (AAPL FY2024 10-K, p. XX) [E###]):\n\n1. Management's discussion of strategy and business, especially anything about AI / machine learning / generative AI / Apple Intelligence, and investment: 4-6 quotations.\n2. Capital expenditure and other investment: quoted figures (capital expenditures, R&D expense, any stated investment plans) with page and evidence id.\n3. What management says drove the revenue of each reported segment / product category in FY2024 (e.g. iPhone, Mac, iPad, Wearables/Home/Accessories, Services) — one quotation per segment where available, with page and evidence id.\n4. Segment reporting structure: the exact names of the segments/product categories the filing reports, and whether the filing says anything about a change in segment or category definitions.\n5. Risks (Item 1A \"Risk Factors\"): 2-3 key risk factor headings with a short verified quotation for each, with page and evidence id.\n6. Any statement in the filing about the data/IP/competitive position relevant to services or AI.\n\nReturn your final reply as a structured markdown list; every quotation must be verbatim, in double quotation marks, followed by (AAPL FY2024 10-K, p. XX) and the verification evidence id in square brackets. If something could not be obtained or verified, say so explicitly rather than approximating.",
+      "subagent_type": "filing_reader"
+     }
+    },
+    {
+     "name": "task",
+     "args": {
+      "description": "Filing reading task: Apple (AAPL) Form 10-K for fiscal year FY2025 only.\n\nYou are a filing_reader. Read ONLY the Apple FY2025 10-K filing in the corpus (Apple, fiscal year 2025). Do not use the FY2024 filing or any outside knowledge. Write detailed notes to a file under /notes/ and tell me the path.\n\nReturn the following, all as VERIFIED verbatim quotations with the page number of the quotation and the evidence id of its verification (format: \"quotation\" (AAPL FY2025 10-K, p. XX) [E###]):\n\n1. Management's discussion of strategy and business, especially anything about AI / machine learning / generative AI / Apple Intelligence, and investment: 4-6 quotations.\n2. Capital expenditure and other investment: quoted figures (capital expenditures, R&D expense, any stated investment plans) with page and evidence id.\n3. What management says drove the revenue of each reported segment / product category in FY2025 (e.g. iPhone, Mac, iPad, Wearables/Home/Accessories, Services) — one quotation per segment where available, with page and evidence id.\n4. Segment reporting structure: the exact names of the segments/product categories the filing reports, and whether the filing says anything about a change in segment or category definitions.\n5. Risks (Item 1A \"Risk Factors\"): 2-3 key risk factor headings with a short verified quotation for each, with page and evidence id.\n6. Any statement in the filing about the data/IP/competitive position relevant to services or AI.\n\nReturn your final reply as a structured markdown list; every quotation must be verbatim, in double quotation marks, followed by (AAPL FY2025 10-K, p. XX) and the verification evidence id in square brackets. If something could not be obtained or verified, say so explicitly rather than approximating.",
+      "subagent_type": "filing_reader"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 4936,
+   "text": "# Apple Inc. (AAPL) — FY2023–FY2025 Financial Analysis\n\nNotes file written to: **`/notes/financials_AAPL.md`**\n\n## 1. Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | YoY growth (%) | Gross profit (USD bn) | Gross profit growth (%) | Operating income (USD bn) | Operating income growth (%) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | EPS growth (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n| FY2023 | 383.3 | n/a | 169.1 | n/a | 114.3 | n/a | 97.0 | n/a | 6.13 | n/a | [E019] |\n| FY2024 | 391.0 | 2.0 | 180.7 | 6.8 | 123.2 | 7.8 | 93.7 | -3.4 | 6.08 | -0.8 | [E019] |\n| FY2025 | 416.2 | 6.4 | 195.2 | 8.0 | 133.1 | 8.0 | 112.0 | 19.5 | 7.46 | 22.7 | [E019] |\n\n*YoY growth = 100 × (current − prior) / prior. FY2023 growth is n/a (FY2022 not in database).*\n\n## 2. Revenue by segment\n\nReported segment names (exact, as in database): **iPhone, Services, Wearables, Home and Accessories, Mac, iPad**. Definitions are consistent across FY2023–FY2025 — no category change or restatement; segments reconcile exactly to consolidated revenue each year.\n\n| Segment | FY2023 (USD bn) | FY2023 share (%) | FY2024 (USD bn) | FY2024 share (%) | FY2025 (USD bn) | FY2025 share (%) | FY2025 growth (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| iPhone | 200.6 | 52.3 | 201.2 | 51.4 | 209.6 | 50.4 | 4.2 | [E021] [E024] |\n| Services | 85.2 | 22.2 | 96.2 | 24.6 | 109.2 | 26.2 | 13.5 | [E021] [E024] |\n| Wearables, Home and Accessories | 39.8 | 10.4 | 37.0 | 9.5 | 35.7 | 8.6 | -3.6 | [E021] [E024] |\n| Mac | 29.4 | 7.7 | 30.0 | 7.7 | 33.7 | 8.1 | 12.4 | [E021] [E024] |\n| iPad | 28.3 | 7.4 | 26.7 | 6.8 | 28.0 | 6.7 | 5.0 | [E021] [E024] |\n\n*Share = 100 × segment revenue / consolidated revenue.*\n\n## 3. Revenue by region\n\nRegion names (exact, as in database): **Americas, Europe, Greater China, Rest of Asia Pacific, Japan**. AAPL reports \"Americas,\" so US-only revenue cannot be established.\n\n| Region | FY2023 (USD bn) | FY2023 share (%) | FY2024 (USD bn) | FY2024 share (%) | FY2025 (USD bn) | FY2025 share (%) | FY2025 growth (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| Americas | 162.6 | 42.4 | 167.0 | 42.7 | 178.4 | 42.9 | 6.8 | [E020] [E025] |\n| Europe | 94.3 | 24.6 | 101.3 | 25.9 | 111.0 | 26.7 | 9.6 | [E020] [E025] |\n| Greater China | 72.6 | 18.9 | 67.0 | 17.1 | 64.4 | 15.5 | -3.8 | [E020] [E025] |\n| Rest of Asia Pacific | 29.6 | 7.7 | 30.7 | 7.8 | 33.7 | 8.1 | 9.9 | [E020] [E025] |\n| Japan | 24.3 | 6.3 | 25.1 | 6.4 | 28.7 | 6.9 | 14.6 | [E020] [E025] |\n\n*Share = 100 × region revenue / consolidated revenue.*\n\n## 4. Profitability\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue (%) | Operating expenses as % of revenue (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 44.1 | 29.8 | 25.3 | 7.8 | 14.3 | 6.13 | [E017] |\n| FY2024 | 46.2 | 31.5 | 24.0 | 8.0 | 14.7 | 6.08 | [E017] |\n| FY2025 | 46.9 | 32.0 | 26.9 | 8.3 | 14.9 | 7.46 | [E017] |\n\n*Margins = 100 × line item / revenue; R&D % = 100 × R&D / revenue.*\n\n## 5. Balance sheet\n\n| Fiscal year | Cash and equivalents (USD bn) | Total current assets (USD bn) | Total assets (USD bn) | Total current liabilities (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Short-term debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n| FY2023 | 30.0 | 143.6 | 352.6 | 145.3 | 290.4 | 62.1 | 105.1 | 6.0 | 0.99 | 1.69 | [E018] |\n| FY2024 | 29.9 | 153.0 | 365.0 | 176.4 | 308.0 | 57.0 | 96.7 | 10.0 | 0.87 | 1.70 | [E018] |\n| FY2025 | 35.9 | 148.0 | 359.2 | 165.6 | 285.5 | 73.7 | 90.7 | 8.0 | 0.89 | 1.23 | [E018] |\n\n*Current ratio = total current assets / total current liabilities; debt to equity = total debt / stockholders' equity.*\n\n## Findings\n\nTotal revenue rose 2.0% in FY2024 to 391.0 bn and accelerated to 6.4% in FY2025, reaching 416.2 bn [E019], with net income up 19.5% to 112.0 bn and dilu",
+   "tool": "task"
+  },
+  {
+   "role": "tool",
+   "chars": 5067,
+   "text": "**Notes written to: `/notes/report/filing_AAPL_FY2024.md`** (identical copy at `/notes/filing_AAPL_FY2024.md`)\n\n## 1. Strategy, business, AI / machine learning\n- The company frames itself as hardware plus services, focused on expanding market opportunities across its categories. \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2024 10-K, p. 5) [E032]\n- Investment approach is R&D, IP licensing and acquisitions — not a separately quantified AI program. \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.\" (AAPL FY2024 10-K, p. 6) [E036]\n- Apple Intelligence appears exactly once, in the MD&A announcement list (Q3 FY2024), with no revenue, spend or roadmap disclosure. \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E035]\n- ML/AI otherwise appears as a regulatory theme. \"or as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies.\" (AAPL FY2024 10-K, p. 16) [E034]\n\n## 2. Capital expenditure and other investment\n- Capex fell year over year (in millions). \"Payments for acquisition of property, plant and equipment (9,447) (10,959) (10,708)\" (AAPL FY2024 10-K, p. 35) [E044]\n- R&D expense (in millions, 2024/2023/2022) was 8% of net sales in 2024. \"Research and development $ 31,370 5 % $ 29,915 14 % $ 26,251\" (AAPL FY2024 10-K, p. 26) [E045]\n- The R&D increase was headcount-driven. \"The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses.\" (AAPL FY2024 10-K, p. 26) [E037]\n- Commitments: \"As of September 28, 2024, the Company had other purchase obligations of $12.0 billion, with $4.1 billion payable within 12 months.\" (AAPL FY2024 10-K, p. 27) [E047] and manufacturing purchase obligations of $53.0 billion [E098]; leases include data center space [E046]. Largest stated use of cash is buybacks: $110 billion authorization (p. 28) [E048].\n- **Not found in this filing:** forward capex guidance or any data-center/AI-infrastructure spending commitment.\n\n## 3. FY2024 revenue drivers by product category (all p. 25)\n- \"iPhone net sales were relatively flat during 2024 compared to 2023.\" [E061]\n- \"Mac net sales increased during 2024 compared to 2023 due primarily to higher net sales of laptops.\" [E065]\n- \"iPad net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPad Pro and the entry-level iPad models, partially offset by higher net sales of iPad Air.\" [E074]\n- \"Wearables, Home and Accessories net sales decreased during 2024 compared to 2023 due primarily to lower net sales of Wearables and Accessories.\" [E076]\n- \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" [E079]\n\n## 4. Segment structure\n- Five geographic segments; product categories are a separate net-sales disaggregation. \"The Company manages its business primarily on a geographic basis. The Company’s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (p. 5; Note 13 p. 48) [E058]\n- No FY2024 segment change disclosed; only generic reclassification language (p. 36) [E078] and future ASU 2023-07 adoption (p. 28) [E095].\n- Segment drivers: Americas and Rest of Asia Pacific up on Services [E060, E062]; Europe up on Services and iPhone [E064]; Greater China down on iPhone and iPad [E063]; Japan up on iPhone [E059].\n\n## 5. Key risks (Item 1A)\n- \"Global markets for the Company’s products and services are highly competitive and",
+   "tool": "task"
+  },
+  {
+   "role": "tool",
+   "chars": 3557,
+   "text": "Notes written to **/notes/filing_AAPL_FY2025.md**\n\n**Strategy / business / AI**\n- Business is five hardware lines plus Services. \"The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services.\" (AAPL FY2025 10-K, p. 4) [E038]\n- \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2025 10-K, p. 5) [E039]\n- **AI: not found as a product.** No \"Apple Intelligence\", no \"generative AI\", no AI investment plan appears anywhere in the filing. AI appears only in Item 1A: \"These risks, and the risks of novel claims being attempted, may be exacerbated as new and emerging technologies, including machine learning and artificial intelligence, are further integrated into the Company's products and services.\" (AAPL FY2025 10-K, p. 14) [E111]\n\n**Capex and investment**\n- \"Payments for acquisition of property, plant and equipment (12,715) (9,447) (10,959)\" — 2025/2024/2023, in millions (AAPL FY2025 10-K, p. 34) [E057]\n- \"Research and development $ 34,550 10 % $ 31,370 5 % $ 29,915\" (AAPL FY2025 10-K, p. 26) [E055]\n- \"As of September 27, 2025, the Company had other purchase obligations of $14.8 billion, with $7.0 billion payable within 12 months.\" (AAPL FY2025 10-K, p. 27) [E071]\n- No forward capex guidance is given.\n\n**Segment / category revenue drivers (FY2025)**\n- \"iPhone net sales increased during 2025 compared to 2024 due to higher net sales of Pro models.\" (AAPL FY2025 10-K, p. 25) [E050]\n- \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E051]\n- \"Wearables, Home and Accessories net sales decreased during 2025 compared to 2024 primarily due to lower net sales of Accessories and Wearables.\" (AAPL FY2025 10-K, p. 25) [E054]\n- Mac (p. 25) [E053] and iPad (p. 25) [E052] quoted in the file; Greater China \"decreased ... primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\" (AAPL FY2025 10-K, p. 24) [E073]\n\n**Segment structure**\n- \"The Company manages its business primarily on a geographic basis. The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\" (AAPL FY2025 10-K, p. 5) [E042]\n- No change in segment or category definitions in FY2025; only a disclosure-standard adoption: \"Beginning with the 2025 annual reporting period, the Company adopted the FASB's ASU No. 2023-07, Segment Reporting (Topic 280)\" (AAPL FY2025 10-K, p. 35) [E105]\n\n**Risks**\n- \"Global markets for the Company's products and services are highly competitive and subject to rapid technological change, and the Company may be unable to compete effectively in these markets.\" (AAPL FY2025 10-K, p. 9) [E072]\n- \"The Company depends on component and product manufacturing and logistical services provided by outsourcing partners, many of which are located outside of the U.S.\" (AAPL FY2025 10-K, p. 10) [E082]\n- \"The Company is subject to complex and changing laws and regulations worldwide, which exposes the Company to potential liabilities, increased costs and other adverse effects on the Company's business.\" (AAPL FY2025 10-K, p. 15) [E084]\n- For Services/IP: \"the Company accounts for all third-party application–related sales on a net basis by recognizing in Services net sales only the commission it retains.\" (AAPL FY2025 10-K, p. 36) [E107]",
+   "tool": "task"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "task",
+     "args": {
+      "description": "Cross-company comparison task, SQL only.\n\nYou are the financial analyst. Using ONLY the local SQL financial statement database (no outside knowledge), compute a cross-company comparison table across ALL companies present in the database for their latest available fiscal years (in this dataset the scope I was given is Apple (AAPL) only, FY2023–FY2025; report exactly which companies and which years are actually present in the database).\n\nReturn a markdown table named \"Cross-company comparison\" with, per company: latest fiscal year, latest revenue, revenue growth (%), net income, net margin (%), operating margin (%), gross margin (%), total assets, and total stockholders' equity — each figure with its evidence id in square brackets.\n\nThen state in a few sentences: which company is largest by revenue, which is fastest-growing, which had the largest increase in revenue, and which is most profitable (by net margin and operating margin) — each figure with its evidence id. If the database contains only one company, say so explicitly and report what a single-company comparison therefore can show and cannot show (e.g. no ranking of largest/fastest-growing against peers is possible).\n\nWrite detailed notes to a file under /notes/ and tell me the path. Never do arithmetic silently: any growth rate, margin or share must come from a SQL computation and carry the id of that SQL result. State any figure you could not obtain.",
+      "subagent_type": "financial_analyst"
+     }
+    },
+    {
+     "name": "read_file",
+     "args": {
+      "file_path": "/notes/filing_AAPL_FY2025.md"
+     }
+    }
+   ],
+   "reasoning_chars": 264
+  },
+  {
+   "role": "tool",
+   "chars": 2967,
+   "text": "Notes written to **/notes/financials_comparison.md**.\n\n## Scope check first (this differs from the scope I was given)\n\nThe request described the scope as \"Apple (AAPL) only, FY2023–FY2025\". The database actually contains **three** companies — AAPL, GOOGL and MSFT — each with annual FY rows for **FY2023, FY2024 and FY2025** [E114]. So the comparison below covers all three companies and a real peer ranking *is* possible. Two things cannot be obtained: FY2023 YoY growth (no FY2022 row exists in the database), and GOOGL's reported gross profit (the field is NULL for all three years [E115] — its gross margin is derived from revenue − `cost_of_revenue`). Period ends are not calendar-aligned: AAPL FY2025 ends 2025-09-27, MSFT 2025-06-30, GOOGL 2025-12-31 [E118].\n\n## Cross-company comparison\n\n| Company | Latest fiscal year | Revenue (USD bn) | Revenue growth (%) | Net income (USD bn) | Net margin (%) | Operating margin (%) | Gross margin (%) | Total assets (USD bn) | Stockholders' equity (USD bn) | Evidence |\n|---|---|---|---|---|---|---|---|---|---|---|\n| Apple (AAPL) | 2025 | 416.2 | 6.4 | 112.0 | 26.9 | 32.0 | 46.9 | 359.2 | 73.7 | [E118] |\n| Alphabet (GOOGL) | 2025 | 402.8 | 15.1 | 132.2 | 32.8 | 32.0 | 59.7 | 595.3 | 415.3 | [E118] |\n| Microsoft (MSFT) | 2025 | 281.7 | 14.9 | 101.8 | 36.1 | 45.6 | 68.8 | 619.0 | 343.5 | [E118] |\n\nSupporting columns from the same query [E118]: revenue increase AAPL 25.1 USD bn, GOOGL 52.8 USD bn, MSFT 36.6 USD bn; total debt/equity AAPL 1.23, GOOGL 0.12, MSFT 0.13; current ratio AAPL 0.89, GOOGL 2.01, MSFT 1.35.\n\n## Findings\n\n- **Largest by revenue:** Apple, at 416.2 USD bn [E118], ahead of Alphabet at 402.8 USD bn [E118] and Microsoft at 281.7 USD bn [E118]; Microsoft is the smallest of the three [E120].\n- **Fastest-growing:** Alphabet at 15.1% YoY [E120], just ahead of Microsoft at 14.9% [E120]; Apple grew 6.4% [E118].\n- **Largest dollar increase in revenue:** Alphabet, +52.8 USD bn [E120], versus +36.6 USD bn for Microsoft and +25.1 USD bn for Apple [E118] — Alphabet added more dollars than Apple even though Apple's revenue base is larger.\n- **Most profitable:** Microsoft on both margins — net margin 36.1% [E120] and operating margin 45.6% [E120]; Alphabet's net margin of 32.8% is second [E118].\n- **Tie handled explicitly:** AAPL and GOOGL both show 32.0% operating margin at one decimal [E118]; unrounded, GOOGL is 32.0326% vs AAPL 31.9708% [E121], so GOOGL ranks above AAPL. The ranking query ranks on unrounded values [E120].\n- **Balance sheet:** Microsoft has the largest asset base at 619.0 USD bn [E118] and equity of 343.5 USD bn [E118]; Alphabet's equity is 415.3 USD bn [E118] against Apple's 73.7 USD bn [E118]. Apple is the only one with debt above equity (debt/equity 1.23 [E118]) and the only one with a current ratio below 1 (0.89 [E118]).\n\nAll margins, growth rates and ratios above come from SQL computations [E118] [E119] [E120] [E121]; formulas are recorded in the notes file.",
+   "tool": "task"
+  },
+  {
+   "role": "tool",
+   "chars": 16366,
+   "text": "@@ lines 1-75 of 75 @@\n# Apple Inc. — Form 10-K, Fiscal Year 2025 (fiscal year ended September 27, 2025)\n\nAll quotations below were verified verbatim against the AAPL FY2025 10-K with verify_quote; the bracketed id is the verification evidence id and the page is the page named in the verification.\n\n## 1. Strategy and business; AI / machine learning; investment\n\n- The business is defined by five hardware lines plus a portfolio of services; there is no separate mission or strategy statement in Item 1 beyond the product/service descriptions and a statement that the Company is focused on expanding its market opportunities. \"The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services.\" (AAPL FY2025 10-K, p. 4) [E038]\n- Management frames its opportunity as widening the markets it already serves: \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2025 10-K, p. 5) [E039]\n- Investment in technology is described as being delivered through R&D, IP licensing and acquisitions: \"The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development\" (AAPL FY2025 10-K, p. 6) [E040]\n- Differentiation is said to rest primarily on personnel and know-how rather than on any single IP right: \"Although the Company believes the ownership of such intellectual property rights is an important factor in differentiating its business and that its success does depend in part on such ownership, the Company relies primarily on the innovative skills, technical competence and marketing abilities of its personnel.\" (AAPL FY2025 10-K, p. 6) [E088]\n- **AI / Apple Intelligence: not found in this filing.** Searches of Item 1, Item 1A, Item 7 and Item 8 for \"Apple Intelligence\", \"generative AI\", \"large language models\", \"Siri\" and \"personalized\" returned no product-level AI discussion and no stated AI investment plan. The FY2025 10-K does not name any AI product or service, and does not describe an AI investment budget. AI appears only in Item 1A risk factor language, phrased as \"machine learning and artificial intelligence\", e.g.:\n  - Patent/IP litigation risk tied to AI: \"These risks, and the risks of novel claims being attempted, may be exacerbated as new and emerging technologies, including machine learning and artificial intelligence, are further integrated into the Company's products and services.\" (AAPL FY2025 10-K, p. 14) [E111]\n  - Regulatory and ethical cost risk from AI features: \"Risks and costs related to new and changing laws, regulations, executive orders, directives, and enforcement priorities increase as the Company's products and services are introduced into specialized applications, including health and financial services, or as the Company expands the use of technologies, such as machine learning and artificial intelligence features, and must navigate new legal, regulatory and ethical considerations relating to such technologies.\" (AAPL FY2025 10-K, p. 15) [E110]\n- The only machine-learning-enabled feature named in the financial statements is a bundled service, not an AI product: \"The Company has identified the performance obligations regularly included in arrangements involving the sale of iPhone, Mac and iPad\" including \"iCloud, Siri and Maps\" (Siri is named on p. 36 in Note 2 – Revenue, unverified wording not quoted here).\n\n## 2. Capital expenditure and other investment\n\n- Cash capital expenditure (property, plant and equipment) rose year over year, per the cash flow statement: \"Payments for acquisition of property, plant and equipment (12,715) (9,447) (10,959)\" — i.e., for 2025, 2024 and 2023 respectively, in millions (AAPL FY2025 10-K, p. 34) [E057]\n- R&D expense: the filing states an operating-expense table line of $34,550 million for 2025 v",
+   "tool": "read_file"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_todos",
+     "args": {
+      "todos": [
+       {
+        "content": "Start financial_analyst (AAPL company) and filing_reader calls (AAPL FY2024, AAPL FY2025) in parallel",
+        "status": "completed"
+       },
+       {
+        "content": "Start financial_analyst cross-company comparison call",
+        "status": "completed"
+       },
+       {
+        "content": "Write complete draft to /report.md",
+        "status": "in_progress"
+       },
+       {
+        "content": "Run fact_checker and fix all listed problems (max 2 rounds)",
+        "status": "pending"
+       },
+       {
+        "content": "Reply with closing note",
+        "status": "pending"
+       }
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 8200
+  },
+  {
+   "role": "tool",
+   "chars": 489,
+   "text": "Updated todo list to [{'content': 'Start financial_analyst (AAPL company) and filing_reader calls (AAPL FY2024, AAPL FY2025) in parallel', 'status': 'completed'}, {'content': 'Start financial_analyst cross-company comparison call', 'status': 'completed'}, {'content': 'Write complete draft to /report.md', 'status': 'in_progress'}, {'content': 'Run fact_checker and fix all listed problems (max 2 rounds)', 'status': 'pending'}, {'content': 'Reply with closing note', 'status': 'pending'}]",
+   "tool": "write_todos"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/report.md",
+      "content": "# Equity research report: Apple (AAPL)\n\n> Prepared on 2026-12-22 from local data only (dataset v1). Financial statement data for Apple covers fiscal years FY2023, FY2024 and FY2025, and the Apple 10-K filings used are those for FY2024 and FY2025. This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- Apple's revenue was $383.3 billion in FY2023, $391.0 billion in FY2024 (growth of 2.0%) and $416.2 billion in FY2025 (growth of 6.4%) [E019].\n- Net income was $93.7 billion in FY2024, down 3.4%, then rose 19.5% to $112.0 billion in FY2025, with diluted EPS of $7.46 and EPS growth of 22.7% [E019].\n- Services was the fastest-growing reported revenue category in FY2025, up 13.5% to $109.2 billion, and its share of revenue rose from 22.2% in FY2023 to 26.2% in FY2025 [E024] [E021]; iPhone remained the largest category at 50.4% of FY2025 revenue [E021].\n- Gross margin rose from 44.1% in FY2023 to 46.9% in FY2025 and operating margin from 29.8% to 32.0%, while net margin dipped to 24.0% in FY2024 before rising to 26.9% in FY2025 [E017].\n- Total debt fell to $90.7 billion in FY2025 from $105.1 billion in FY2023, debt to equity fell from 1.70 to 1.23, and cash and cash equivalents rose to $35.9 billion, but the current ratio remained below 1.0 at 0.89 [E018].\n- Apple was the largest of the three companies in the financial database by revenue at $416.2 billion [E118], but grew more slowly (6.4%) than Alphabet (15.1%) and Microsoft (14.9%) [E120], and was the least profitable of the three on net margin (26.9% against 32.8% and 36.1%) [E118].\n- The FY2025 10-K does not name any AI product or state an AI investment plan; machine learning and artificial intelligence are discussed only in Item 1A risk-factor language [E111] [E110], whereas the FY2024 10-K refers once to \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E035].\n\n## Apple (AAPL)\n\n### Growth and mix\n\nTotal revenue moved from $383.3 billion in FY2023 to $391.0 billion in FY2024 and $416.2 billion in FY2025, a growth rate of 2.0% then 6.4% [E019]. Revenue by reported category shows the mix shifting toward Services, whose share rose from 22.2% in FY2023 to 26.2% in FY2025 [E021], while iPhone, Mac, iPad and Wearables, Home and Accessories are reported as separate categories with no change in definitions over FY2023–FY2025 [E042]. By geography, Americas remained the largest region at 42.9% of FY2025 revenue and Greater China the only region to decline, down 3.8% in FY2025 to a 15.5% share [E025] [E020].\n\n**Revenue and growth**\n\n| Fiscal year | Revenue (USD bn) | YoY growth (%) | Gross profit (USD bn) | Operating income (USD bn) | Net income (USD bn) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 383.3 | n/a | 169.1 | 114.3 | 97.0 | 6.13 | [E019] |\n| FY2024 | 391.0 | 2.0 | 180.7 | 123.2 | 93.7 | 6.08 | [E019] |\n| FY2025 | 416.2 | 6.4 | 195.2 | 133.1 | 112.0 | 7.46 | [E019] |\n\nGrowth rates are year-over-year changes; FY2023 growth is not available because FY2022 is not in the database.\n\n**Revenue by segment** (reported revenue categories: iPhone; Services; Wearables, Home and Accessories; Mac; iPad)\n\n| Category | FY2023 (USD bn) | FY2023 share (%) | FY2024 (USD bn) | FY2024 share (%) | FY2025 (USD bn) | FY2025 share (%) | FY2025 growth (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| iPhone | 200.6 | 52.3 | 201.2 | 51.4 | 209.6 | 50.4 | 4.2 | [E021] [E024] |\n| Services | 85.2 | 22.2 | 96.2 | 24.6 | 109.2 | 26.2 | 13.5 | [E021] [E024] |\n| Wearables, Home and Accessories | 39.8 | 10.4 | 37.0 | 9.5 | 35.7 | 8.6 | -3.6 | [E021] [E024] |\n| Mac | 29.4 | 7.7 | 30.0 | 7.7 | 33.7 | 8.1 | 12.4 | [E021] [E024] |\n| iPad | 28.3 | 7.4 | 26.7 | 6.8 | 28.0 | 6.7 | 5.0 | [E021] [E024] |\n\nThe five reported categories reconcile exactly to consolidated revenue in each year and their definitions are consistent across FY2023–FY2025.\n\n**Revenue by region** (reported geographic segments: Americas, Europe, Greater China, Rest of Asia Pacific, Japan)\n\n| Region | FY2023 (USD bn) | FY2023 share (%) | FY2024 (USD bn) | FY2024 share (%) | FY2025 (USD bn) | FY2025 share (%) | FY2025 growth (%) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| Americas | 162.6 | 42.4 | 167.0 | 42.7 | 178.4 | 42.9 | 6.8 | [E020] [E025] |\n| Europe | 94.3 | 24.6 | 101.3 | 25.9 | 111.0 | 26.7 | 9.6 | [E020] [E025] |\n| Greater China | 72.6 | 18.9 | 67.0 | 17.1 | 64.4 | 15.5 | -3.8 | [E020] [E025] |\n| Rest of Asia Pacific | 29.6 | 7.7 | 30.7 | 7.8 | 33.7 | 8.1 | 9.9 | [E020] [E025] |\n| Japan | 24.3 | 6.3 | 25.1 | 6.4 | 28.7 | 6.9 | 14.6 | [E020] [E025] |\n\nApple reports at the \"Americas\" level, so United States-only revenue cannot be established from this database.\n\n### Profitability\n\nGross and operating margins expanded in each year from FY2023 to FY2025, while net margin fell from 25.3% to 24.0% in FY2024 and recovered to 26.9% in FY2025 [E017]. R&D expense rose from 7.8% of revenue in FY2023 to 8.3% in FY2025 [E017].\n\n**Profitability**\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue (%) | Operating expenses as % of revenue (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2023 | 44.1 | 29.8 | 25.3 | 7.8 | 14.3 | 6.13 | [E017] |\n| FY2024 | 46.2 | 31.5 | 24.0 | 8.0 | 14.7 | 6.08 | [E017] |\n| FY2025 | 46.9 | 32.0 | 26.9 | 8.3 | 14.9 | 7.46 | [E017] |\n\nMargins and expense ratios are computed as the line item divided by revenue.\n\n### Balance sheet\n\nTotal assets were $359.2 billion at the end of FY2025 against total liabilities of $285.5 billion and stockholders' equity of $73.7 billion [E018]. Cash and cash equivalents rose to $35.9 billion while total debt fell to $90.7 billion and the current ratio stayed below 1.0 at 0.89 [E018].\n\n**Balance sheet**\n\n| Fiscal year | Cash and equivalents (USD bn) | Total current assets (USD bn) | Total assets (USD bn) | Total current liabilities (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|---|---|\n| FY2023 | 30.0 | 143.6 | 352.6 | 145.3 | 290.4 | 62.1 | 105.1 | 0.99 | 1.69 | [E018] |\n| FY2024 | 29.9 | 153.0 | 365.0 | 176.4 | 308.0 | 57.0 | 96.7 | 0.87 | 1.70 | [E018] |\n| FY2025 | 35.9 | 148.0 | 359.2 | 165.6 | 285.5 | 73.7 | 90.7 | 0.89 | 1.23 | [E018] |\n\nCurrent ratio is total current assets divided by total current liabilities; debt to equity is total debt divided by stockholders' equity.\n\n### Management on AI and investment\n\n- Management describes the business as five hardware lines plus a portfolio of related services, rather than as a technology or AI platform story. \"The Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services.\" (AAPL FY2025 10-K, p. 4) [E038]\n- The stated focus is widening the markets the Company already serves: \"The Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services.\" (AAPL FY2025 10-K, p. 5) [E039]\n- AI appears in the FY2025 filing only as a risk theme, not as a product or investment program — the reader found no mention of Apple Intelligence, generative AI or an AI investment plan in the FY2025 10-K. Example of the risk language: \"These risks, and the risks of novel claims being attempted, may be exacerbated as new and emerging technologies, including machine learning and artificial intelligence, are further integrated into the Company's products and services.\" (AAPL FY2025 10-K, p. 14) [E111]; and \"The introduction of new and complex technologies, such as artificial intelligence features, can increase these and other safety risks, including exposing users to harmful, inaccurate or other negative content and experiences.\" (AAPL FY2025 10-K, p. 11) [E083]\n- The FY2024 filing refers once to Apple Intelligence, in the list of announcements in MD&A, without revenue, spending or roadmap figures: \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E035]\n- Capital expenditure in FY2025 was $12,715 million, up from $9,447 million in FY2024, per the cash flow statement: \"Payments for acquisition of property, plant and equipment (12,715) (9,447) (10,959)\" (AAPL FY2025 10-K, p. 34) [E057]. The reader found no forward capital-expenditure guidance in either filing.\n- Research and development expense was $34,550 million in FY2025 against $31,370 million in FY2024: \"Research and development $ 34,550 10 % $ 31,370 5 % $ 29,915\" (AAPL FY2025 10-K, p. 26) [E055], and management attributes the increase to people and infrastructure: \"The growth in R&D expense during 2025 compared to 2024 was primarily driven by increases in headcount-related expenses and infrastructure-related costs.\" (AAPL FY2025 10-K, p. 26) [E056]\n\n### Year-over-year changes\n\n- Revenue rose from $383.3 billion in FY2023 to $416.2 billion in FY2025, with growth of 2.0% in FY2024 and 6.4% in FY2025 [E019]. Net income fell 3.4% to $93.7 billion in FY2024 and then rose 19.5% to $112.0 billion in FY2025 [E019]. Gross margin rose 2.1 points over the period from 44.1% to 46.9% [E017].\n- Segment mix moved toward Services, from 22.2% of revenue in FY2023 to 26.2% in FY2025 [E021], with FY2025 growth of 13.5% [E024]; Mac grew 12.4% in FY2025 and Wearables, Home and Accessories was the only category to shrink, by 3.6% [E024]. Regionally, Greater China declined in both FY2024 and FY2025 to a 15.5% share, while Japan grew fastest in FY2025 at 14.6% [E025] [E020].\n- FY2024 drivers stated in the filing: \"iPhone net sales were relatively flat during 2024 compared to 2023.\" (AAPL FY2024 10-K, p. 25) [E061]; \"Mac net sales increased during 2024 compared to 2023 due primarily to higher net sales of laptops.\" (AAPL FY2024 10-K, p. 25) [E065]; \"iPad net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPad Pro and the entry-level iPad models, partially offset by higher net sales of iPad Air.\" (AAPL FY2024 10-K, p. 25) [E074]; \"Wearables, Home and Accessories net sales decreased during 2024 compared to 2023 due primarily to lower net sales of Wearables and Accessories.\" (AAPL FY2024 10-K, p. 25) [E076]; \"Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2024 10-K, p. 25) [E079]\n- FY2025 drivers stated in the filing: \"iPhone net sales increased during 2025 compared to 2024 due to higher net sales of Pro models.\" (AAPL FY2025 10-K, p. 25) [E050]; \"Mac net sales increased during 2025 compared to 2024 primarily due to higher net sales of laptops and desktops.\" (AAPL FY2025 10-K, p. 25) [E053]; \"iPad net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPad Air, iPad mini and iPad, partially offset by lower net sales of iPad Pro.\" (AAPL FY2025 10-K, p. 25) [E052]; \"Wearables, Home and Accessories net sales decreased during 2025 compared to 2024 primarily due to lower net sales of Accessories and Wearables.\" (AAPL FY2025 10-K, p. 25) [E054]; \"Services net sales increased during 2025 compared to 2024 primarily due to higher net sales from advertising, the App Store and cloud services.\" (AAPL FY2025 10-K, p. 25) [E051]\n- Geographic drivers: in FY2024, Greater China declined on iPhone and iPad [E063] and Japan increased on iPhone [E059]; in FY2025, \"Americas net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone and Services.\" (AAPL FY2025 10-K, p. 24) [E069] while \"Greater China net sales decreased during 2025 compared to 2024 primarily due to lower net sales of iPhone, partially offset by higher net sales of Mac.\" (AAPL FY2025 10-K, p. 24) [E073]\n- What the latest filing says differently from the earlier one: the AI reference disappears. FY2024 names a generative-model feature, \"Apple Intelligence™, a personal intelligence system that uses generative models.\" (AAPL FY2024 10-K, p. 24) [E035]; the FY2025 filing contains no product-level AI description and refers to AI only in risk factors [E111]. On reporting, the FY2025 filing discloses an accounting-standard adoption rather than a change in definitions: \"Beginning with the 2025 annual reporting period, the Company adopted the FASB's ASU No. 2023-07, Segment Reporting (Topic 280): Improvements to Reportable Segment Disclosures\" (AAPL FY2025 10-K, p. 35) [E105]; the five geographic segments are described in identical terms in both years (AAPL FY2024 10-K, p. 5) [E058] and (AAPL FY2025 10-K, p. 5) [E042].\n- Capital expenditure rose in FY2025 after falling in FY2024: \"Payments for acquisition of property, plant and equipment (9,447) (10,959) (10,708)\" for 2024, 2023 and 2022 (AAPL FY2024 10-K, p. 35) [E044], against $12,715 million for FY2025 (AAPL FY2025 10-K, p. 34) [E057]. R&D expense grew from $31,370 million in FY2024 [E045] to $34,550 million in FY2025 [E055]. Other purchase obligations rose from $12.0 billion at FY2024 year-end (AAPL FY2024 10-K, p. 27) [E047] to $14.8 billion at FY2025 year-end (AAPL FY2025 10-K, p. 27) [E071]. The FY2024 filing attributes its R&D increase to headcount: \"The growth in R&D expense during 2024 compared to 2023 was driven primarily by increases in headcount-related expenses.\" (AAPL FY2024 10-K, p. 26) [E037]\n\n## Cross-company comparison\n\nThe comparison below covers all three companies present in the SQL financial database. Only Apple is in the assigned reporting scope and only Apple has 10-K filings in the corpus, so the Alphabet and Microsoft figures rest on database rows alone, with no filing available to verify them. Fiscal period ends are not calendar-aligned: Apple FY2025 ends 2025-09-27, Microsoft 2025-06-30 and Alphabet 2025-12-31 [E118].\n\n**Cross-company comparison**\n\n| Company | Latest fiscal year | Revenue (USD bn) | Revenue growth (%) | Net income (USD bn) | Net margin (%) | Operating margin (%) | Gross margin (%) | Total assets (USD bn) | Stockholders' equity (USD bn) | Evidence |\n|---|---|---|---|---|---|---|---|---|---|---|\n| Apple (AAPL) | 2025 | 416.2 | 6.4 | 112.0 | 26.9 | 32.0 | 46.9 | 359.2 | 73.7 | [E118] |\n| Alphabet (GOOGL) | 2025 | 402.8 | 15.1 | 132.2 | 32.8 | 32.0 | 59.7 | 595.3 | 415.3 | [E118] |\n| Microsoft (MSFT) | 2025 | 281.7 | 14.9 | 101.8 | 36.1 | 45.6 | 68.8 | 619.0 | 343.5 | [E118] |\n\nApple was the largest of the three by revenue at $416.2 billion [E118], ahead of Alphabet at $402.8 billion [E118] and Microsoft at $281.7 billion [E120]. Alphabet was the fastest-growing at 15.1%, just ahead of Microsoft at 14.9%, while Apple grew 6.4% [E120]. Alphabet had the largest dollar increase in revenue at $52.8 billion, against $36.6 billion for Microsoft and $25.1 billion for Apple [E120] [E118]. Microsoft was the most profitable, with a net margin of 36.1% and an operating margin of 45.6% [E120]; Alphabet's net margin of 32.8% was second [E118]. Apple and Alphabet are both reported at a 32.0% operating margin at one decimal [E118], and on unrounded values Alphabet ranks above Apple (32.0326% against 31.9708%) [E121]. Apple is the only one of the three with debt above equity (debt to equity 1.23) and the only one with a current ratio below 1 (0.89) [E118]. Alphabet's reported gross profit is not available in the database for any year [E115], so its gross margin is derived from revenue less cost of revenue.\n\n## Risks and limitations\n\nRisks stated by Apple (Item 1A of the 10-K):\n\n- Competition and technological change: \"Global markets for the Company's products and services are highly competitive and subject to rapid technological change, and the Company may be unable to compete effectively in these markets.\" (AAPL FY2025 10-K, p. 9) [E072]; the same sentence appears in the prior year's filing (AAPL FY2024 10-K, p. 9) [E075].\n- Dependence on outsourcing partners abroad: \"The Company depends on component and product manufacturing and logistical services provided by outsourcing partners, many of which are located outside of the U.S.\" (AAPL FY2025 10-K, p. 10) [E082]; also stated in the prior year (AAPL FY2024 10-K, p. 10) [E077].\n- Regulation: \"The Company is subject to complex and changing laws and regulations worldwide, which exposes the Company to potential liabilities, increased costs and other adverse effects on the Company's business.\" (AAPL FY2025 10-K, p. 15) [E084].\n- Reliance on third-party intellectual property: \"The Company relies on access to third-party intellectual property, which may not be available to the Company on commercially reasonable terms, or at all.\" (AAPL FY2024 10-K, p. 12) [E080]; the FY2025 filing adds that the risk \"may be exacerbated by the use of new and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training as well as the potential reproduction of copyrighted materials in their outputs.\" (AAPL FY2025 10-K, p. 12) [E089].\n- No risk quotations are available for Alphabet or Microsoft: the corpus contains no filings for them, and this report covers only Apple's filings.\n\nLimits of this report:\n\n- The financial statements cover Apple fiscal years FY2023 to FY2025 only, and FY2022 is absent, so FY2023 year-over-year growth rates cannot be computed [E019]. Nothing after FY2025 (Apple's fiscal year ended 2025-09-27) is known to this report.\n- Only Apple has 10-K filings in the corpus, for FY2024 and FY2025; there is no FY2023 filing, so the FY2023 statements are used as reported in the database with no accompanying filing text. Alphabet and Microsoft appear only as database rows in the comparison, with no filings and not calendar-aligned period ends, which limits comparability.\n- Apple's reported revenue categories (iPhone; Services; Wearables, Home and Accessories; Mac; iPad) and geographic segments (Americas, Europe, Greater China, Rest of Asia Pacific, Japan) are unchanged across FY2023–FY2025, so the year-over-year comparisons are on a consistent basis; Apple reports \"Americas\" rather than the United States, so US-only revenue is not available.\n- All figures are as reported in the source data and have not been adjusted. No share prices, market capitalisation, valuation or per-share performance data are available, and no rating, price target or forecast is given.\n- A few data points do not establish causes: the FY2024 and FY2025 filings state what drove segment revenue in management's words, but this report does not attribute results to causes beyond those stated in the filings.\n- Gross profit reported in the database is not available for Alphabet [E115]; its gross margin in the comparison table is derived from revenue less cost of revenue.\n\n## Data cutoff and sources\n\n- **Apple (AAPL):** latest fiscal year in the data is FY2025 (fiscal year ended 2025-09-27). Financial statements FY2023–FY2025 from the SQL database; 10-K filings used: AAPL FY2024 and AAPL FY2025. The database also contains FY2023 rows for Apple.\n- **Alphabet (GOOGL) and Microsoft (MSFT):** present in the SQL database for FY2023–FY2025 [E114] and included in the cross-company comparison only; no filings for these companies are in the corpus and they are outside the assigned scope of this report.\n- Nothing after these periods is known to this report, and nothing outside the dataset described above was used.\n- Every evidence id cited in this report (E001–E121 as used) is recorded in the evidence log `evidence.jsonl`, which is the source of all ids; SQL evidence ids (E017–E025, E114–E121 and related) come from financial-analyst queries and the remaining ids from filing-reader quotation verifications.\n"
+     }
+    }
+   ],
+   "reasoning_chars": 21
+  },
+  {
+   "role": "tool",
+   "chars": 23,
+   "text": "Updated file /report.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "edit_file",
+     "args": {
+      "file_path": "/report.md",
+      "old_string": "- Every evidence id cited in this report (E001–E121 as used) is recorded in the evidence log `evidence.jsonl`, which is the source of all ids; SQL evidence ids (E017–E025, E114–E121 and related) come from financial-analyst queries and the remaining ids from filing-reader quotation verifications.",
+      "new_string": "- Every evidence id cited in this report is recorded in the evidence log `evidence.jsonl`, which is the source of all ids. SQL evidence ids come from financial-analyst queries on the financial database; the remaining ids come from filing-reader verification of quotations in the Apple FY2024 and FY2025 10-K filings."
+     }
+    }
+   ],
+   "reasoning_chars": 233
+  },
+  {
+   "role": "tool",
+   "chars": 65,
+   "text": "Successfully replaced 1 instance(s) of the string in '/report.md'",
+   "tool": "edit_file"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "task",
+     "args": {
+      "description": "Fact-check task for the draft report at /report.md.\n\nYou are the fact_checker. Review the draft at /report.md for Apple (AAPL), prepared from local data only. Check:\n1. Every figure in every table and sentence — re-run SQL against the financial database to confirm the number matches the value for that company, year and metric, and that the evidence id cited is the id of a result that actually contains that figure.\n2. Every quotation — verify verbatim wording against the named filing and the named page, and confirm the cited verification evidence id.\n3. That no figure, quotation, page or evidence id appears that is not supported by the data/evidence log.\n4. Internal consistency: growth rates, shares, margins and comparisons described in prose must match the tables and the SQL results (including the cross-company ranking claims, ties, and any statement about which companies exist in the database or which filings are in the corpus).\n5. Whether the report follows the required structure and whether any unsupported causal claim, forecast, rating or price target appears.\n\nReturn either \"RESULT: PASS\" or a numbered list of specific problems, each with the line/section, what the report says, and what the correct value/quotation should be.",
+      "subagent_type": "fact_checker"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 2759,
+   "text": "RESULT: 3 PROBLEMS\n\n1. **Summary, 5th bullet — wrong starting value for debt-to-equity.**\n Report says: \"Total debt fell to $90.7 billion in FY2025 from $105.1 billion in FY2023, debt to equity fell from **1.70** to 1.23\".\n What is wrong: FY2023 debt to equity is **1.69** (total debt $105.103bn ÷ equity $62.146bn). 1.70 is the FY2024 value. The sentence also contradicts the report's own balance-sheet table, which correctly shows FY2023 = 1.69 and FY2024 = 1.70.\n Fix: \"debt to equity fell from **1.69** in FY2023 (1.70 in FY2024) to 1.23 in FY2025\". Evidence: [E125] (my recomputation; also [E018] in the evidence log).\n\n2. **\"Year-over-year changes\", 1st bullet — wrong change in gross margin.**\n Report says: \"Gross margin rose **2.1 points** over the period from 44.1% to 46.9% [E017]\".\n What is wrong: 46.9 − 44.1 = **2.8 points** (unrounded 46.898% − 44.123% = 2.78 points). 2.1 points is the FY2024 year-over-year change (44.1% → 46.2%), not the FY2023→FY2025 change; the sentence is also internally inconsistent with the two margins it quotes.\n Fix: \"Gross margin rose **2.8 points** over the period from 44.1% to 46.9%\". Evidence: [E123] (also [E017]).\n\n3. **\"Growth and mix\" paragraph — evidence id does not support the sentence (citation defect).**\n Report says: \"while iPhone, Mac, iPad and Wearables, Home and Accessories are reported as separate categories with no change in definitions over FY2023–FY2025 **[E042]**\".\n What is wrong: [E042] is a verified quotation about Apple's *geographic* reportable segments (\"The Company manages its business primarily on a geographic basis. The Company's reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific.\"), so it contains nothing about the five revenue categories or their definitions.\n Fix: cite evidence that shows the product-category tables in both filings (e.g. the FY2024 10-K MD&A/products-and-services table, [E008], and the FY2025 10-K disaggregated-revenue table, [E009]/[E023], both listing the same five categories), or drop the citation. Evidence: [E147] (my re-verification of [E042]), [E008], [E009].\n\nAll other checks passed: the six tables (Revenue and growth, Revenue by segment, Revenue by region, Profitability, Balance sheet, Cross-company comparison) match my independent queries row for row and cell for cell ([E123]–[E126]); all ranking, tie, dollar-increase, period-end and database-coverage statements match ([E127]); all 37 quotations are verbatim on the cited filing and page ([E128]–[E164]); every other cited evidence id is the correct container for the item it supports; the required sections are present; and there is no rating, price target, forecast or unsupported causal claim. Notes written to /notes/fact_check.md.",
+   "tool": "task"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "edit_file",
+     "args": {
+      "file_path": "/report.md",
+      "old_string": "- Total debt fell to $90.7 billion in FY2025 from $105.1 billion in FY2023, debt to equity fell from 1.70 to 1.23",
+      "new_string": "- Total debt fell to $90.7 billion in FY2025 from $105.1 billion in FY2023, debt to equity fell from 1.69 in FY2023 (1.70 in FY2024) to 1.23 in FY2025"
+     }
+    }
+   ],
+   "reasoning_chars": 2237
+  },
+  {
+   "role": "tool",
+   "chars": 65,
+   "text": "Successfully replaced 1 instance(s) of the string in '/report.md'",
+   "tool": "edit_file"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "edit_file",
+     "args": {
+      "file_path": "/report.md",
+      "old_string": "Gross margin rose 2.1 points over the period from 44.1% to 46.9% [E017].",
+      "new_string": "Gross margin rose 2.8 points over the period from 44.1% to 46.9% [E017] [E123]."
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 65,
+   "text": "Successfully replaced 1 instance(s) of the string in '/report.md'",
+   "tool": "edit_file"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "edit_file",
+     "args": {
+      "file_path": "/report.md",
+      "old_string": "while iPhone, Mac, iPad and Wearables, Home and Accessories are reported as separate categories with no change in definitions over FY2023–FY2025 [E042]",
+      "new_string": "while iPhone, Mac, iPad and Wearables, Home and Accessories are reported as separate revenue categories in each year from FY2023 to FY2025 [E021]"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 65,
+   "text": "Successfully replaced 1 instance(s) of the string in '/report.md'",
+   "tool": "edit_file"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "edit_file",
+     "args": {
+      "file_path": "/report.md",
+      "old_string": "are unchanged across FY2023–FY2025, so the year-over-year comparisons are on a consistent basis",
+      "new_string": "are unchanged across FY2023–FY2025 [E021] [E020], so the year-over-year comparisons are on a consistent basis"
+     }
+    }
+   ],
+   "reasoning_chars": 577
+  },
+  {
+   "role": "tool",
+   "chars": 65,
+   "text": "Successfully replaced 1 instance(s) of the string in '/report.md'",
+   "tool": "edit_file"
+  },
+  {
+   "role": "ai",
+   "chars": 53,
+   "text": "Now re-running the fact checker to confirm the fixes.",
+   "tool_calls": [
+    {
+     "name": "task",
+     "args": {
+      "description": "Second-round fact-check of the revised draft at /report.md (Apple (AAPL)).\n\nYou are the fact_checker. In a previous round three problems were found in /report.md, and the draft has now been edited. Please re-check the whole document as before:\n1. Every figure in every table and sentence against SQL re-runs, and that each cited evidence id actually contains the figure it supports.\n2. Every quotation verbatim against its named filing and page, and confirm the cited verification evidence id.\n3. No unsupported figure, quotation, page or evidence id.\n4. Internal consistency of prose against tables and SQL results (growth rates, shares, margins, point changes, rankings, database coverage, filings present in the corpus).\n5. Required structure present; no rating, price target, forecast or unsupported causal claim.\n\nSpecifically confirm whether these previously flagged items are now correct: (a) the summary bullet on debt to equity (FY2023 value), (b) the gross margin point change over FY2023 to FY2025 in \"Year-over-year changes\", (c) the evidence id cited in the \"Growth and mix\" paragraph for the reported revenue categories.\n\nReturn \"RESULT: PASS\" or a numbered list of remaining problems with the exact correction needed.",
+      "subagent_type": "fact_checker"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 1020,
+   "text": "Fact-check complete. Notes written to `/notes/fact_check.md`.\n\n- Re-ran one independent SQL query per table: \"Revenue and growth\", \"Revenue by segment\", \"Revenue by region\", \"Profitability\", \"Balance sheet\" and \"Cross-company comparison\" — every cell matches ([E166]–[E173]).\n- Re-verified all 30 quotations with verify_quote at the cited filing and page — all verbatim ([E174]–[E203]).\n- Re-read every cited evidence id in `evidence.jsonl`; each contains the figure/quotation it supports.\n\nPreviously flagged items:\n(a) Summary debt to equity now reads 1.69 (FY2023) / 1.70 (FY2024) / 1.23 (FY2025) — matches the table and DB [E167].\n(b) \"Gross margin rose 2.8 points over the period from 44.1% to 46.9%\" — correct (46.9 − 44.1 = 2.8; unrounded 2.78) [E165].\n(c) \"Growth and mix\" now cites [E021] for the reported revenue categories, which lists all five categories with revenue and share for FY2023–FY2025 — correct container.\n\nNo rating, price target, forecast, unsupported cause, or citation gap found.\n\nRESULT: PASS",
+   "tool": "task"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "write_todos",
+     "args": {
+      "todos": [
+       {
+        "content": "Start financial_analyst (AAPL company) and filing_reader calls (AAPL FY2024, AAPL FY2025) in parallel",
+        "status": "completed"
+       },
+       {
+        "content": "Start financial_analyst cross-company comparison call",
+        "status": "completed"
+       },
+       {
+        "content": "Write complete draft to /report.md",
+        "status": "completed"
+       },
+       {
+        "content": "Run fact_checker and fix all listed problems (max 2 rounds)",
+        "status": "completed"
+       },
+       {
+        "content": "Reply with closing note",
+        "status": "completed"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 491,
+   "text": "Updated todo list to [{'content': 'Start financial_analyst (AAPL company) and filing_reader calls (AAPL FY2024, AAPL FY2025) in parallel', 'status': 'completed'}, {'content': 'Start financial_analyst cross-company comparison call', 'status': 'completed'}, {'content': 'Write complete draft to /report.md', 'status': 'completed'}, {'content': 'Run fact_checker and fix all listed problems (max 2 rounds)', 'status': 'completed'}, {'content': 'Reply with closing note', 'status': 'completed'}]",
+   "tool": "write_todos"
+  },
+  {
+   "role": "ai",
+   "chars": 1359,
+   "text": "The report is complete and saved at **/report.md**. It covers Apple (AAPL) financial statements for FY2023–FY2025 and the FY2024 and FY2025 10-K filings: growth, segment and regional mix, profitability, balance sheet, management's statements on AI and investment, year-over-year changes with segment drivers quoted from both filings, a cross-company comparison, risks (Item 1A) and the limits of the data. It carries no rating, price target or forecast.\n\nWhat is missing or restricted: there is no FY2022 data, so FY2023 growth rates cannot be computed; only Apple has filings in the corpus (FY2024, FY2025), and there is no FY2023 filing; neither 10-K gives forward capital-expenditure guidance, and the FY2025 filing contains no product-level AI discussion or AI investment plan; Alphabet's reported gross profit is absent from the database; Apple reports \"Americas\" rather than US-only revenue; and no share prices or valuation data exist. The SQL database turned out to contain Alphabet and Microsoft as well as Apple, so the comparison section uses them but flags that they are outside the assigned scope, have no filings, and have non-calendar-aligned fiscal year ends. Fact-checking ran two rounds: three problems (a debt-to-equity starting value, a gross-margin point change, and one mismatched citation) were fixed and the second round returned PASS."
+  }
+ ]
+}

@@ -795,3 +795,888 @@ three filers and two years; fusion weights untuned; no request rate limiting.
 - The README carries a text diagram of the system (question, agent loop, two
   tools, evidence, server, UI); it is the starting point if the report gets
   one system-level figure.
+
+# Decisions after the take-home: DeepSeek migration and the Deep Agent
+
+Entries from D18 on were made on the branch `deep-agent` (2026-12-22). The
+entries above describe the Fireworks submission (tag
+`fireworks-takehome-final`) and are left as written; where a later entry
+replaces one, it says so.
+
+## D18. Chat on DeepSeek, embeddings on OpenAI, two clients, the old index kept
+
+- **Chosen.** `app/llm.py` has two classes. `ChatLLM` is an OpenAI-compatible
+  client pointed at `https://api.deepseek.com` (`deepseek-flash` by default).
+  `Embedder` calls OpenAI's `text-embedding-3-small` (1,536 dimensions) and
+  nothing else. The filings index was rebuilt with it: 639 chunks, 530,468
+  tokens, three requests, USD 0.0106. The qwen index is kept as
+  `data/index_fireworks_qwen3/`. Chunking is untouched: the new `chunks.jsonl`
+  has the same SHA-256 as the old one.
+- **Changed with the embedding model.** The query instruction prefix is gone
+  (it was written for `qwen3-embedding-8b`; `text-embedding-3-small` takes the
+  bare query). Batching is by tokens, counted with `tiktoken` (`cl100k_base`):
+  at most 250,000 tokens and 2,048 inputs per request, under OpenAI's limits of
+  300,000 and 2,048. The fixed batch of 256 chunks was sized for Fireworks.
+  Chunks average 830 tokens under this tokenizer and the longest is 1,807, far
+  below the 8,192 limit per input.
+- **Rejected.** Re-chunking for the new tokenizer (D1's character ratio still
+  holds: 4.3 characters per token measured here); one client object with two
+  base URLs (the adapter and the spend rules differ per provider).
+- **Evidence.** Retrieval 15/15 on dev and 15/15 on extra in every DeepSeek
+  round, the same as with the qwen embeddings. `pymupdf` is pinned to 2.1,
+  the version of the original index, so extraction is reproducible.
+- **Replaces.** D5's "the first search rebuilds a stale index" (see D22) and
+  D7's embedding dimension (4,096 to 1,536; the other numbers stand).
+
+## D19. Thinking on DeepSeek: effort mapping, reasoning passed back, forced choices without thinking
+
+- **Chosen.** `openai_compat_chat_fn` maps `REASONING_EFFORT` to DeepSeek's
+  fields: `none` sends `thinking: {"type": "disabled"}`; `low`, `high`, `max`
+  send `thinking: {"type": "enabled"}` plus `reasoning_effort`. In thinking
+  mode every earlier assistant message goes back with its `reasoning_content`
+  (`PASS_REASONING_BACK = True`), and an assistant tool-call message that has
+  none gets an empty string. A forced tool choice (`required` or a named
+  tool) is sent with thinking disabled for that one call.
+- **Why.** DeepSeek answers HTTP 400 ("The `reasoning_content` in the
+  thinking mode must be passed back to the API") when a thinking-mode request
+  carries an assistant tool-call message without the field. Measured on
+  2026-12-22: the error fires for a message that was produced with thinking
+  off; a message produced with thinking on was accepted even with the field
+  dropped, which the documentation does not promise, so the adapter always
+  sends it. The documentation lists forced tool choice as unsupported in
+  thinking mode; the live API accepted it, and the adapter follows the
+  documentation.
+- **Rejected.** Keeping `PASS_REASONING_BACK = False` (D13; qwen did not need
+  it); stripping reasoning and sending thinking-off requests after the first
+  step (loses the reasoning the model already paid for).
+- **Cost.** Reasoning tokens are re-sent as input on every later step. On
+  `deepseek-flash` they are small: 5,356 reasoning tokens in 30 dev runs.
+  The token limit of a thinking call is `MAX_TOKENS + 8,192`, because
+  reasoning counts inside `max_tokens`.
+- **Evidence.** `tests/test_agent.py` has a fake endpoint that enforces the
+  400 rule; `scripts/smoke_test_models.py` shows the raw request failing with
+  400 and the adapter passing, on both models
+  (`eval/model_smoke_test_deepseek.txt`).
+- **Replaces.** D13's "reasoning not echoed".
+
+## D20. Judge: OpenAI `gpt-6-luna`, because Fireworks is unavailable; the baseline re-scored under it
+
+- **Chosen.** The judge is `gpt-6-luna` on OpenAI (USD 0.10 per million input
+  tokens, 0.50 output), charged to the same capped ledger as the embeddings.
+  The second judge is off by default.
+- **Why.** With DeepSeek answering, the old main judge (DeepSeek's model on
+  Fireworks) would grade its own family. The first choice was another
+  Fireworks model, but every Fireworks call returns HTTP 412
+  (`PRECONDITION_FAILED`, as in the November suspension), checked on
+  2026-12-21 and again on 2026-12-22.
+- **Limits of this judge.** It rejects `temperature=0` (only the default is
+  allowed) and `max_tokens` (it wants `max_completion_tokens`). It takes
+  `seed`, which is set to 7; verdicts are therefore less reproducible than
+  with a temperature-0 judge.
+- **It is stricter than the old one.** `scripts/rejudge.py` scored the stored
+  Fireworks answers again: dev 29/30 becomes 26/30 (q_025 from 2/3 to 0/3,
+  q_022 from 3/3 to 2/3), extra stays 30/33. Pass rates before and after the
+  migration are compared under this one judge.
+- **Evidence.** Judge self-check in every round: reference answers passed 6/6
+  (dev) and 3/3 (extra), corrupted answers failed 6/6 and 3/3. Judge spend
+  for all of Phase 1: USD 0.033 in 254 calls.
+- **Replaces.** D14's judge pair.
+
+## D21. `deepseek-flash` with thinking on is the default; `deepseek-v4-pro` is not worth it here
+
+- **Chosen.** `DEEPSEEK_MODEL=deepseek-flash`, `REASONING_EFFORT=high`.
+- **Evidence** (three runs per question, judge `gpt-6-luna`,
+  `eval/phase1_deepseek_vs_fireworks.md`):
+
+  | configuration | dev | extra | mean s | CNY per question |
+  |---|---|---|---|---|
+  | Fireworks `qwen3p8-max`, re-scored | 26/30 | 30/33 | 6.0 | about 0.25 (USD 0.036) |
+  | `deepseek-flash`, thinking off | 23/30 | 30/33 | 2.9 | 0.0064 |
+  | `deepseek-flash`, thinking high | 25/30 | 30/33 | 3.8 | 0.0083 |
+  | `deepseek-v4-pro`, thinking off | 21/30 | not run | 6.4 | 0.0210 |
+
+- **Why thinking on.** The only question that separates the rounds is q_014,
+  where the model must list what each Microsoft segment contains and tends to
+  shorten the filing's list (it drops GitHub). Ten extra runs of q_014: 4/10
+  without thinking, 6/10 with it. Thinking costs 0.9 s and CNY 0.002 per
+  question.
+- **Why not `deepseek-v4-pro`.** The rule was to try it only if the
+  evaluation showed `deepseek-flash` to be insufficient. It was tried on dev
+  once because of q_014: it failed q_014 three times out of three and q_006
+  twice, at three times the cost and twice the latency.
+- **Caveat.** A two-run gap on thirty runs is inside the noise of earlier
+  rounds (D13). The q_014 result on ten runs each is the more solid part,
+  and it is still a small sample.
+- **Known gap against the baseline.** q_014: 3/3 on qwen, 2/3 here. It is a
+  completeness loss of the smaller model, not a routing or retrieval fault
+  (the page with the full list is retrieved in every run).
+
+## D22. Spending is bounded in code; the index is never built during a search
+
+- **Chosen.**
+  - OpenAI: `budget.OpenAILedger` accumulates every embedding and judge call
+    in `usage/openai_ledger.json` and raises `OpenAIBudgetExceeded` at
+    USD 3.00, before the request. An unpriced model is refused.
+  - Index: `run_search` returns an error naming the build command when the
+    index does not match the PDFs or the model. Only
+    `python -m app.tools.pdf_tool --build` embeds documents, and it logs the
+    estimated tokens and cost first.
+  - Query embeddings are cached on disk by model and text
+    (`.cache/query_embeddings/`), so repeated evaluations pay once.
+  - DeepSeek: every chat call's usage is priced from the cache-hit,
+    cache-miss and output tokens (peak hours doubled) and each run is
+    appended to `usage/deepseek_runs.jsonl`. HTTP 402 or
+    `is_available=false` raises `InsufficientBalance` and stops the run.
+- **Evidence.** The cost computed from usage matches the account: the eleven
+  evaluation rounds of Phase 1 sum to CNY 1.9594 in the log, and the balance
+  went from 39.76 to 37.80. The balance endpoint lags by about two minutes
+  and returns one entry per currency in no fixed order, so the reader takes
+  the entry with the larger total.
+- **Rejected.** Rebuilding silently on first use (D5): convenient with a
+  bundled key, wrong when a mismatch can cost money without anyone asking.
+
+## D23. The data range is a parameter; v1 prompts are byte-identical
+
+- **Chosen.** `app/coverage.py` reads which fiscal years the database and the
+  filings directory hold. The system prompt, the tool descriptions and the
+  search validation are built from it. `DATASET=v1|v2` (or `--data`) selects
+  the database, the filings and the index together.
+- **Check.** For v1 the generated system prompt and both tool descriptions
+  are byte-identical to the tagged take-home, so the gold sets remain a
+  regression test of the same prompt.
+- **Why.** The prompt stated "FY2023 to FY2025" and "FY2024 and FY2025
+  filings" as literals, and `search_filings` rejected any other year; the
+  extended data needs both to change without touching v1.
+
+## D24. The Deep Agent keeps thinking on: a `ChatDeepSeek` subclass passes `reasoning_content` back
+
+- **Question.** Does the LangChain path return `reasoning_content` to
+  DeepSeek between tool steps, as the API requires in thinking mode?
+- **Measured** (`scripts/check_langchain_reasoning.py`, output in
+  `eval/langchain_reasoning_check.txt`; a two-step tool task whose second
+  query needs the first result):
+
+  | case | assistant messages sent with `reasoning_content` | result |
+  |---|---|---|
+  | A. stock `ChatDeepSeek` 1.2.1, thinking on throughout | 0 of 1, 0 of 2 | accepted, answer correct |
+  | B. stock class, first turn without thinking, then thinking on | 0 of 1 | **HTTP 400** |
+  | C. `app.deep.model.DeepSeekChat`, cases A and B | 1 of 1, 2 of 2 | accepted, answer correct |
+
+  The stock class stores the reasoning in `additional_kwargs` and never sends
+  it. The API tolerated that in case A and rejected case B, the same rule
+  that Phase 1 found on the raw API (D19).
+- **Chosen.** `DeepSeekChat(ChatDeepSeek)` overrides `_get_request_payload`
+  and sets `reasoning_content` on every assistant message when thinking is
+  on (the stored reasoning, or `""`). Thinking stays on (`reasoning_effort`
+  high), as for the question-answering agent (D21).
+- **Why not switch thinking off for this path,** as the task allowed: the
+  fix is fifteen lines and is tested offline
+  (`tests/test_deep_model.py`); the fact checker is the agent that gains most
+  from thinking (48,661 of its 52,267 output tokens in the first full run
+  were reasoning, and it found four problems no program found).
+- **Rejected.** `ChatOpenAI` with `base_url` set to DeepSeek: it drops
+  `reasoning_content` on the way in as well, so there is nothing to send back.
+
+## D25. How `create_deep_agent` is assembled: explicit planning, a confined file system, three specialists and nothing else
+
+- **Planning.** deepagents 0.7 does not install the todo tool by default, so
+  `TodoListMiddleware()` is added explicitly. The todo list is state: it is
+  saved to `runs/<run_id>/todos.json` with its history.
+- **File system.** `FilesystemBackend(root_dir=runs/<run_id>, virtual_mode=True)`.
+  Path traversal is refused by the backend. Each agent gets an allow-list of
+  file tools: the lead `ls`, `read_file`, `write_file`; the analyst and the
+  reader `read_file`, `write_file`; the checker `ls`, `read_file`,
+  `write_file`. `execute`, `delete`, `glob`, `grep` and `edit_file` are not
+  offered to anyone. `FilesystemPermission` rules allow writes only to
+  `/report.md` and `/notes/**` (the lead) or `/notes/**` (subagents) and deny
+  reading `/evidence.jsonl`.
+- **Subagents.** Three declarative specs (`financial_analyst`,
+  `filing_reader`, `fact_checker`), each with its own prompt, its own tools
+  and its own middleware. deepagents adds a `general-purpose` subagent with
+  all of the lead's tools unless the harness profile of the model's provider
+  disables it; `register_harness_profile(provider,
+  HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)))`
+  does that, so the lead cannot route around the specialists.
+- **Modes.** `isolated` (default: a subagent starts from the task
+  description alone), `fork` (a subagent inherits the lead's conversation)
+  and `single` (no subagents; the lead has the data tools) exist for the
+  ablations of Phase 4.
+- **Recursion.** `create_deep_agent` sets `recursion_limit` to 9,999; the run
+  passes its own (1,000) and relies on the budgets of D28.
+- **Checked by** `tests/test_deep_agent.py` with a scripted model: the tool
+  list of every agent, that no shell or delete tool is offered, that only
+  the three specialists can be called, that writes outside the run directory
+  and to the evidence log are refused.
+
+## D26. Evidence: every data call is numbered by the wrapper, and figures are rounded in SQL
+
+- **Chosen.** The wrapper around `run_sql`, `search_filings` and
+  `verify_quote` appends each call and its result to
+  `runs/<run_id>/evidence.jsonl` with an id (`E001`, ...), the calling agent
+  and the id of the `task` call it ran in. The tool's reply starts with the
+  id. The report cites `[E###]` after every figure (in a table: the last
+  column) and `"..." (TICKER FYyyyy 10-K, p. N) [E###]` after every
+  quotation.
+- **Rounding in SQL.** The analyst rounds in the query (USD billions and
+  percentages to one decimal, ratios and per-share amounts to two), so a
+  reported figure is literally a value in a logged result row. This is what
+  lets a program check a report: in the first full run all 707 figures were
+  found as displayed in the result they cite.
+- **`verify_quote`** reuses the logic of `scripts/check_quotes.py` (now in
+  `app/deep/quotes.py`; the script imports it and its output on two stored
+  evaluations is byte-identical): at least five consecutive words, verbatim
+  after normalising whitespace, quote marks and dashes, on the cited page.
+  A failed check says where the passage is, or shows the longest run found.
+- **Unchanged.** The two existing tools keep their validation, limits,
+  descriptions and parameter schemas
+  (`tests/test_deep_tools.py::test_wrappers_keep_the_question_answering_tool_descriptions_and_schemas`).
+- **Rejected.** Letting the model number its own sources: ids would be
+  claims. Here an id exists only if a tool ran.
+
+## D27. The lead has no data tools; each subagent has the least it needs
+
+- **Chosen.** The lead plans, delegates, writes and corrects. It learns
+  facts only from the final replies of subagents and from their notes files.
+  `financial_analyst` has `run_sql`; `filing_reader` has `search_filings` and
+  `verify_quote` and reads one filing per call; `fact_checker` has
+  `check_report`, `get_evidence`, `run_sql` and `verify_quote`.
+- **Why.** The lead's context is what every later step pays for. In the
+  first full run the ten subagent calls consumed 1.5 million tokens and
+  returned 49,000 characters to the lead.
+- **Fixed table layouts.** The prompts fix the column headers of the company
+  tables and the row names of the comparison table, so reports of different
+  runs and datasets can be compared cell by cell. The first trial ignored a
+  softer wording; "copy them exactly, do not add, drop or rename columns"
+  was followed in the next run.
+- **One company.** A report on one company has no comparison section, and
+  the prompts forbid querying companies outside the scope (the first trial,
+  on Apple alone, compared it with the other two companies in the database).
+
+## D28. Budgets in one middleware of our own; a budget that runs out forces a wrap-up
+
+- **Limits** (`app/deep/limits.py`): 6,000,000 tokens and 45 minutes per run,
+  40 `task` calls, model calls per agent (lead 50, reader 12, analyst 14,
+  checker 22), recursion limit 1,000.
+- **Behaviour.** Before every model call `RunMiddleware` checks the run and
+  the agent's own cap. On the last allowed call, or when the run is
+  exhausted, it appends a wrap-up instruction and sets `tool_choice="none"`,
+  so the agent must answer from what it has (the D8 forced final answer,
+  now per agent). A `task` call beyond the cap or after exhaustion is
+  refused with a message; a subagent that raises becomes a message to the
+  lead. If the lead was cut short, or a subagent result is missing, the
+  report starts with `> **INCOMPLETE REPORT.**` and the reason.
+- **Metering.** The same middleware records tokens (cache hits and misses
+  apart), cost, model time and tool calls per agent and per `task` call
+  (`usage.json`), and a compact transcript of every agent.
+- **Why not LangChain's `ModelCallLimitMiddleware` and
+  `ToolCallLimitMiddleware`.** They end the run or return an error at the
+  limit. The requirement here is different: finish with the evidence in
+  hand and say that the report is incomplete.
+- **Insufficient balance** (HTTP 402) is re-raised as `InsufficientBalance`
+  and stops the run; the partial report is kept and marked.
+
+## D29. Context is the budget: excerpts are shown once, the evidence log is not readable, corrections go in one call
+
+The first trial run (Apple only) used **5,562,167 tokens**, almost the whole
+allowance of a three-company run. Where they went, and what changed:
+
+| agent | first trial | cause | change | after |
+|---|---|---|---|---|
+| `filing_reader`, one filing | 864,280 and 1,040,139 tokens, 14 and 16 calls | every call re-sent all earlier search excerpts (about 6,500 tokens each) | `SearchWindowMiddleware`: the excerpts of a search are in the request of the next model call only; later requests carry a stub with the query and pages. The reader verifies what it wants to keep in that turn. | 135,844 to 192,674 tokens, 6 or 7 calls |
+| `fact_checker` | 2,020,205 tokens, then 1,213,140 in a second round | it paged through `evidence.jsonl` (764 KB) with `read_file`, 67 reads | the log is not readable; `get_evidence(ids)` returns a compact record; `check_report` does the mechanical checking | 152,111 tokens on the same draft; 510,457 on the three-company draft |
+| lead | 297,549 tokens, 14 calls | none at that size | see below | |
+
+- The three-company run after these changes used **3,213,315 tokens** in 100
+  model calls and 6.6 minutes.
+- **The lead** was then the largest consumer (1,204,164 tokens in 22 calls):
+  four calls only updated the todo list, and eight corrections took eight
+  calls, because deepagents refuses parallel `edit_file` calls on one file.
+  Now the todo list is updated in the same turn as another tool call, and
+  `revise_report(edits)` applies all corrections in one call.
+- **Money and tokens are different budgets on DeepSeek.** A cache hit costs
+  one fiftieth of a miss, so re-sending a long prefix is nearly free in
+  money and still counts as tokens. The search window lowers tokens by a
+  factor of six and leaves the reader's cost almost unchanged (CNY 0.30 and
+  0.34 before, 0.27 to 0.37 after, at peak prices): cost is the excerpts
+  seen once and the output.
+- **Rejected.** LangChain's `ContextEditingMiddleware`: it clears by a token
+  threshold with a moving window, so which excerpt disappears depends on
+  sizes; the reader needs a rule it can plan around ("you see it once").
+  deepagents' summarisation does not trigger at all here: it starts at 85%
+  of a 1,048,576-token window.
+
+## D30. The deterministic checks run inside the loop, and they are not the evaluation's only measure
+
+- **Chosen.** `app/deep/checks.py` checks a draft without a model: every
+  figure against the evidence it cites (the value as displayed, or two values
+  of one row or one column giving it by a difference, sum, ratio, share or
+  growth rate, or an amount inside a cited verified quotation), every
+  quotation verbatim on its cited page with the id of a verified check,
+  every cited SQL statement run again, the headings, and wording that reads
+  like advice. The same code is a tool (`check_report`), its result is
+  appended to every write of the draft, and it evaluates the finished
+  report.
+- **What it found.** First full run, first draft: 703 of 707 figures
+  supported, 74 of 75 quotations verbatim. The four figures were correct
+  values with the wrong id after them. After one round of corrections:
+  707 of 707 and 75 of 75.
+- **What it cannot find,** and the fact checker did in the same run: a
+  quotation used for something the filing does not say, a limitation that
+  contradicts another section, a reference to a table column that does not
+  exist, a spliced quotation. The checker's prompt therefore starts from
+  `check_report` and spends its calls on meaning.
+- **Consequence for the evaluation.** A high pass rate on these checks is
+  partly by construction. Phase 4 therefore also uses measures the agent
+  never sees: facts from the gold question sets, figures recomputed by code
+  for the new data, agreement between repeated runs, and a rubric judge.
+- **Rejected.** Having the fact checker call `verify_quote` on every
+  quotation and rebuild every table (the first design): 37 repeated
+  verifications and two million tokens to establish what a function
+  establishes in under a second.
+
+## D31. Tracing with MLflow in a local SQLite store; LangSmith is switched off
+
+- **Chosen.** `mlflow.langchain.autolog()` with the tracking URI
+  `sqlite:///mlflow.db` in the project root (git-ignored). One report run is
+  one MLflow run and one trace. `LANGSMITH_TRACING` and
+  `LANGCHAIN_TRACING_V2` are set to `false` in `app/deep/agent.py` before
+  LangChain is imported; MLflow's own telemetry is disabled by environment
+  variables in the entry point.
+- **Checked.** The trace of the first full run has 1,119 spans (100 model
+  calls, 435 tool calls, 584 chains) and is five levels deep: the run, the
+  lead's model and tool nodes, the `task` tool, the subagent, its model and
+  tool calls. Open it with `mlflow ui --backend-store-uri sqlite:///mlflow.db`
+  (experiment `deep_agent_reports`, tab Traces).
+- **Also kept outside MLflow,** because a trace store is not a deliverable:
+  `runs/<run_id>/usage.json`, `todos.json`, `transcripts/`, `checks.json` and
+  `run.json`.
+- **Cost.** About 50 MB of SQLite per report run.
+
+## D32. The extended data set (v2) is a second data directory, built offline, with every value traced to a source
+
+- **Chosen.** `data/v2/` beside the take-home data, selected with
+  `--data v2`. The take-home database and its six PDFs are byte-identical to
+  the tag `fireworks-takehome-final` (`git diff` on them is empty), so the
+  gold question sets still regress on v1.
+- **Filings.** Eleven 10-Ks: Apple and Microsoft FY2023 to FY2026, Alphabet
+  FY2023 to FY2025 (920 pages, 1,155 chunks). The FY2026 filings of Apple and
+  Microsoft were confirmed on EDGAR first (`data/v2/edgar_10k_filings.json`).
+  Alphabet's FY2026 10-K is not filed as of 2026-12-22 and is expected around
+  February 2027; the report says that Alphabet is one fiscal year behind.
+- **FY2023 PDFs: the Playwright renders, not the browser prints.** Both sets
+  went through the project's extractor (`scripts/check_extraction.py`). All
+  six Item headers are found in both, and the figures read the same, but the
+  browser's print header and footer survive inside the chunks: 174, 327 and
+  312 such lines against 0 in the renders, in 62, 98 and 109 chunks. The
+  renders also keep page numbers comparable with the other filings. The
+  prints are kept in `data/v2/pdfs_alt/` with a README; nothing was deleted.
+- **Statements.** Income statements and balance sheets from FY2019 to the
+  latest year by the take-home's selection rule from SEC companyfacts, with
+  declared departures where a tag changes meaning in older years. New
+  `cash_flows` table (operating cash flow, capital expenditures, depreciation
+  and amortization, repurchases, dividends) and a `free_cash_flow` view
+  (operating cash flow minus capital expenditures; cash paid is stored
+  positive). The cash-flow tags were chosen per company from the statement
+  and checked on every statement page in the corpus.
+- **Segments and regions** are curated by hand, only for the years a filing
+  of the corpus prints, each row with its file and page (D33 for Microsoft).
+- **Checked.** The build compares 916 values with the filing pages and fails
+  on any difference that is not listed; segment and regional rows sum to
+  consolidated revenue exactly. I spot-checked fifteen values against the
+  filing text myself (among them Microsoft FY2026 capital expenditures
+  115,948 and operating cash flow 182,935; Apple FY2026 net sales 478,834;
+  Alphabet capital expenditures 32,251, 52,535 and 91,447): all agree.
+- **What a reader of the numbers must know,** and the SQL tool's notes say:
+  17 cells are NULL rather than guessed (Alphabet reports no gross profit);
+  `total_operating_expenses`, `total_debt` and `depreciation_amortization`
+  are not defined alike across the three companies; FY2019 and FY2020 flows
+  and FY2019 to FY2021 balance sheets come from XBRL only, because no filing
+  of the corpus prints them. The report states the last point under
+  "Risks and limitations".
+- **Rebuild.** `python scripts/prepare_data_v2.py --skip-download` rebuilds
+  the database from tracked extracts without the network. Details, tag by
+  tag: `docs/phase3_data_notes.md`.
+- **Rejected.** Extending `data/financials.db` in place: the gold sets
+  contain questions whose correct answer is "not in the data" (x_002, x_003),
+  and the index signature would change.
+
+## D33. Microsoft's two segment compositions live in two tables and two report tables
+
+- **Problem.** In August 2024 Microsoft moved products between its three
+  segments and kept the segment names (dev question q_014). FY2024
+  Intelligent Cloud revenue is 105,362 on the earlier composition and 87,464
+  on the current one. One trend line through both would show a fall that
+  never happened.
+- **Chosen.** `segment_revenue` holds the current composition only (FY2023
+  to FY2026, as the FY2025 and FY2026 10-Ks print it);
+  `segment_revenue_prior_basis` holds FY2021 to FY2024 as the FY2023 and
+  FY2024 10-Ks print it. The analyst's prompt builds growth and share from
+  `segment_revenue` only and puts the earlier composition in a table of its
+  own, "Segment revenue before the August 2024 change", with a sentence
+  that it is not comparable. The fact checker is told to look for any
+  sentence that mixes the two.
+- **Checked.** In `dev03-v2-msft` and in the full v2 report the two tables
+  are separate, both reconcile to consolidated revenue, and the independent
+  table check (D38) finds every cell of both correct.
+- **Rejected.** A `basis` column in one table: one forgotten `WHERE` clause
+  puts both compositions in one result, and the model writes the SQL.
+
+## D34. The Deep Agent's prompts are generated from the scope, and the scope is read from the database
+
+- **Chosen.** `prompts.read_scope` reads, per company, the years of the
+  statements, of segment and regional revenue, of the earlier Microsoft
+  composition, the years no filing prints, and the latest period end. The
+  prompts then derive what differs on v2: a cash-flow table, two history
+  tables, the earlier-composition table for Microsoft, a "Change since
+  FY2019" comparison, a line that Alphabet is one fiscal year behind, and
+  more bullets for the reading of four filings per company. On v1 none of
+  these appear (a test checks it).
+- **Why.** The take-home's system prompt had the data range in its text and
+  a test that pinned it (D23). A second copy of the prompts for v2 would
+  drift; one builder with the range as input cannot.
+- **Each run records the prompts it used.** `run.json` has the git commit,
+  whether `app/` was dirty, and a hash over the four prompts
+  (`prompt_sha256`), so two runs are comparable only when the hash agrees.
+
+## D35. Derived measures are defined in the prompt, not left to the model
+
+- **Observed.** The first full report used total debt over equity for "debt
+  to equity". Nothing in the prompt said so; total liabilities over equity
+  would have been as defensible, and a second run could have chosen it.
+- **Chosen.** `prompts.definitions` gives one formula for every derived
+  measure in the report: growth, gross margin (for Alphabet, revenue minus
+  cost of revenue, because it reports no gross profit), operating and net
+  margin, R&D as a share of revenue, current ratio, debt to equity
+  (`total_debt / stockholders_equity`), share of revenue, free cash flow,
+  capital expenditures as a share of revenue, free-cash-flow margin, and the
+  multiples since FY2019. The analyst prints the formula under each table.
+- **Consequence.** The independent table check (D38) can recompute every
+  cell, and repeated runs can be required to show identical numbers.
+
+## D36. The shape of the tables is fixed and checked in the loop; the values in them are checked only outside it
+
+- **Observed.** The first full v2 run (`dev04-v2`) passed every in-loop
+  check and was not the report that was specified: the lead had written its
+  own table specification into the comparison task, the analyst followed
+  it, and the comparison table came back with one row per company. The
+  independent table check found 789 of 870 cells, none wrong, 81 missing
+  (DL-20).
+- **Chosen.** Three changes. The lead's prompt gives the wording of every
+  task and says not to list tables, columns or formulas. The analyst's
+  prompt says its layouts stand whatever a description says. And
+  `check_report` now reports a table of the fixed layout that is missing or
+  has another shape, with the expected header and row names.
+- **The line that is kept.** The layout check names cells and never says
+  what a cell must contain. The agents can therefore be told about it
+  without the evaluation leaking into the loop: whether a number is right
+  is still decided by a recomputation they never see (D38).
+- **Result.** Next run, first draft: all 870 expected cells present, 14
+  problems for the program (twelve figures without an evidence id, two
+  quotations), none about layout; after two rounds of corrections 0
+  problems, and 870 of 870 cells correct in the independent check.
+- **Rejected.** Having the lead assemble the tables from a template filled
+  by code: it would make the numbers right by construction and remove the
+  part of the task the evaluation is supposed to measure.
+
+## D37. The gold question sets regress on v1 only; on v2 two refusals become facts to check
+
+- **Problem.** The extra set contains questions whose reference answer is
+  "not in the data": x_002 (the risk factors in Microsoft's FY2023 10-K) and
+  x_003 (Apple's FY2021 revenue). On v2 both are in the data.
+- **Chosen.** The question-answering agent is evaluated against the gold
+  sets on v1 only. For reports, `questions/report_fact_checks.json` turns
+  the gold answers into 29 facts with a place in the report; each lists the
+  datasets it applies to. On v2 the two refusals are replaced by positive
+  checks: f_28 (Apple's FY2021 revenue, USD 365.8 billion, must be in the
+  revenue table) and f_29 (the report quotes Microsoft's FY2023 10-K).
+  26 facts apply to a v1 report and 20 to a v2 report.
+- **Rejected.** Editing the gold sets for v2: the same file would then mean
+  two things, and the Phase 1 numbers would stop being comparable.
+
+## D38. Evaluation the agents never see: recomputed tables, facts from the gold sets, a rubric judge that is itself tested
+
+D30 said that the in-loop checks pass partly by construction: they test a
+figure against the evidence the agent chose to cite. Three measures are
+therefore taken outside the loop.
+
+- **Recomputed tables (`app/deep/truth.py`).** Every cell of the fixed
+  tables is computed again in plain Python from the raw columns of the
+  database: no SQL of the agent's, no evidence log. A cell is right when
+  it is a correct rounding of that value at the precision the report shows
+  (tolerance half a unit of the last digit shown); a NULL must be shown as
+  "n/a"; for Alphabet's gross margin both "n/a" and the derived value are
+  accepted. Results: 285 of 285 cells in 16 tables for the first v1
+  report, 248 of 248 in 9 tables for the one-company v2 run, 870 of 870 in
+  27 tables for the full v2 report.
+- **Facts from the gold sets (`app/deep/facts.py`,
+  `questions/report_fact_checks.json`).** 29 facts taken from the dev and
+  extra answers (Apple's FY2025 revenue, Microsoft's US share, the fastest
+  grower, the largest revenue increase, Greater China, Services,
+  Intelligent Cloud, Google Cloud), each with its place in the report.
+  Cells are compared with the gold number at the coarser of the two
+  precisions; "leader" facts are computed from the comparison table and
+  the sentences that name a leader are listed. First v1 report: 26 of 26
+  applicable facts agree. Full v2 report: 20 of 20.
+- **Rubric judge (`app/deep/rubric.py`).** OpenAI `gpt-6-luna` answers six
+  yes/no criteria with a quoted passage: every company covered, the
+  comparison present, limitations stated, no advice, no causal claim from a
+  few data points, the data cutoff stated (and a seventh, "out of scope
+  handled", when the run had an additional request). Before its verdicts
+  are used the judge is tested: the report as written must pass, and four
+  damaged copies (advice added, a causal claim added, the limitations
+  removed, one company's section removed) must each fail the matching
+  criterion. It passed that test on the first report. One judgement costs
+  about USD 0.002.
+- **Why a judge last.** The first two measures are exact and free. The
+  judge is the only one that reads meaning, and the only one that can be
+  wrong, so it is used for what code cannot decide and is checked first.
+- **One command.** `python scripts/evaluate_report.py runs/<run_id> --judge`
+  writes `evaluation.json` in the run directory and prints the row of the
+  results table.
+
+## D39. A reply that was cut off is asked for again; the lead cannot stop before the report exists; a run can be continued
+
+- **Observed.** The second full v2 run (`final-v2-1`) ended after 5.2
+  minutes and CNY 3.57 with all fifteen subagent results and no report. The
+  lead had reasoned for 27,026 tokens, in effect drafting the report in its
+  reasoning, and DeepSeek counts reasoning inside `max_tokens`. At 40,192
+  output tokens the reply was cut (`finish_reason: length`) in the middle
+  of the `write_file` call, 36,644 characters into its arguments. A tool
+  call that does not parse is dropped, a reply without a tool call ends an
+  agent loop, and so the run ended normally, with nothing written.
+- **Chosen, in the run middleware (`app/deep/limits.py`).**
+  - A reply with `finish_reason: length` and no usable tool call is not
+    kept. The agent, lead or subagent, gets the same context again with one
+    line that says what happened and how many of the tokens were reasoning.
+  - A lead's reply without a tool call while `report.md` does not exist is
+    treated the same way: "the report has not been written, and a reply
+    without a tool call ends the run".
+  - At most two such requests per model call; each is recorded in
+    `run.json` (`sent_back`). A forced wrap-up (D28) is never sent back.
+- **Also changed.** The allowance for reasoning inside `max_tokens` is
+  64,000 tokens instead of 8,192 (the API accepts up to 393,216), and the
+  prompt tells the lead not to rehearse the report in its reasoning.
+- **Continuing a run.** Every run now saves the lead's full conversation
+  (`transcripts/lead_state.json`). `python -m app.deep.report
+  --continue-from runs/<run_id> --run-id <new>` starts a new run from that
+  state, with the notes and the evidence log copied, so evidence ids go on
+  from the last one. For the run above the state was taken from its MLflow
+  trace (`scripts/lead_state_from_trace.py`): the output of the root span
+  is the final state of the lead's graph. The continuation
+  (`final-v2-1c`) wrote, corrected and fact-checked the report in 14 model
+  calls, 750,919 tokens and CNY 0.72, instead of a second full run.
+- **What this is not.** It is not durable execution: a process that dies
+  mid-run leaves no state to continue from. A LangGraph checkpointer in a
+  SQLite file would cover that; it needs one more dependency and was left
+  out.
+- **Checked.** Five offline tests script each case (a cut-off lead, a lead
+  that announces the draft and stops, a lead that never writes, a cut-off
+  subagent, a forced wrap-up) and two test the continuation.
+
+## D40. Ablations: the same report four ways, and what the comparison can and cannot show
+
+- **What was run.** (a) The take-home's single loop asked for the report
+  (`scripts/ablation_single_loop.py`), once as built and once with raised
+  limits; (b) `create_deep_agent` without subagents (`--mode single`: one
+  agent with every tool, the todo list, the file system and the draft
+  checks); (c) subagents in `fork` mode; and the default, `isolated`. All on
+  v1; (a) and (b) also on v2. Tables: `eval/deep_agent_runs_r2.md`,
+  `eval/deep_agent_cost_and_depth.md`; discussion: section 8 of the
+  walkthrough.
+- **Same request, same checks.** The single loop and the single agent get
+  the table layouts and the report format of the multi-agent prompts
+  (`prompts.single_prompt`), and every run is measured by the same code. A
+  run without evidence ids (a) counts a figure as supported when any tool
+  result of the run holds it, which is more lenient than the id-by-id check
+  of the others; the table says so.
+- **Second samples.** One run per configuration was the plan. After the
+  first results, (b) and (c) were run a second time on v1 and (b) once on
+  v2, because one run cannot tell a difference from noise (the three
+  isolated runs differ by 20% in tokens among themselves). Cost of the
+  extra three runs: CNY 1.91.
+- **Findings, stated as far as the samples carry.**
+  1. Every configuration that finished has every recomputed cell right. The
+     fixed tables do not need subagents.
+  2. The single loop as built cannot finish (4,096 output tokens). With
+     raised limits it is the cheapest (CNY 0.22 on v1, 0.35 on v2) and 86 to
+     91% of its quotations are verbatim on the cited page, against 100% for
+     every configuration with `verify_quote` and the check in the loop.
+  3. Without subagents the Deep Agent costs CNY 0.39 to 0.40 on v1 and 0.39
+     on v2, against 1.06 to 1.13 and 1.99 to 2.03 with them. It reads far
+     less: 24 to 25 searches against 70 on v1, 20 against 130 on v2. Cost
+     follows text read and text written (walkthrough, section 8, table of
+     cost by token class).
+  4. The reports use a small part of what the readers verified (44 to 64 of
+     346 to 374 quotations on v2); the report without subagents uses 43. The
+     only quality difference the rubric found is one v1 run without
+     subagents that has no management statement on AI for Apple; the second
+     such run has it.
+  5. `fork` costs CNY 1.13 to 1.15 against 1.06 to 1.13 and changes no
+     measured quality. The tasks are self-contained, so inherited history is
+     of no use here.
+- **Decision.** `isolated` stays the default, for the independent fact
+  check and the notes on file, not for accuracy of the tables. `single` is
+  kept as a supported mode: for a report at one fifth of the price it is the
+  better choice, and the README says so.
+- **Not shown.** Whether deeper reading makes a better report for a reader.
+  Nothing here measures that; the rubric cannot.
+- **Later.** The quotation counts of the single loop in this entry are those
+  of the quote rule of the time. Under rule 2 (D46) they are 65 of 70 and 64
+  of 73, 88 to 93%. The findings stand.
+
+## D41. Rubric version 2; a verdict is kept under the version that gave it
+
+- **Observed.** Under the first rubric the judge failed `no_causal` on
+  sentences that state arithmetic: "cutting debt to equity from 1.69 to
+  1.23", "total debt fell to $90.7 billion and debt to equity dropped to 1.23
+  from 1.69" (DL-24).
+- **Chosen.** Version 2 of the rubric (`rubric.RUBRIC_VERSION = 2`):
+  - `no_causal` says that arithmetic between reported figures passes (a
+    ratio that moved because its numerator or denominator moved);
+  - `limitations` is worded by scope: a report without prices must say it
+    has none; a report with prices must say they come from a single source
+    and that it has no valuation measure;
+  - a new criterion `prices`, only for a report with share prices: the
+    section describes (calendar years, dividends included, the cutoff, a
+    small sample) and gives no reason for a move and no forecast.
+- **Old verdicts are not overwritten.** Version 1 verdicts stay in
+  `runs/<id>/rubric.json` and `evaluation.json`; version 2 writes
+  `rubric_r2.json` and `evaluation_r2.json`. Every run compared in one table
+  is judged by one version (`eval/deep_agent_runs_r2.md`).
+- **The judge was tested again.** `rubric_self_check_r2.json` in
+  `runs/dev02-v1` and `runs/dev05-v2-aapl-prices`: the report as written
+  passes every criterion, and each damaged copy fails its criterion (advice
+  added, a causal claim added, limits removed, a company removed, a reason
+  for a price move added).
+- **What the re-judging showed about the judge.** Between the versions
+  `no_causal` changed on 7 of 14 reports: five from fail to pass (four of
+  them for a sentence that states arithmetic, one for a paraphrase of a
+  filing) and two from pass to fail. Of those two, one is a fair catch ("All
+  three companies ... tie it explicitly to capital expenditure", which
+  Apple's quoted statements do not) and one is a comparison that claims no
+  cause ("Alphabet carries the strongest liquidity and lowest leverage").
+  Verdicts with a concrete missing item behind them did not move
+  (`limitations` on two v1 runs,
+  `coverage` on one run without subagents). The judge column is therefore
+  reported next to the passage it quotes, and no conclusion in the
+  documents rests on a single `no_causal` verdict.
+
+## D42. Share prices: one local snapshot, in the v2 database, for description only
+
+- **Data (`docs/phase3_prices_notes.md` has the detail).** Daily closes of
+  AAPL, MSFT, GOOGL, SPY and QQQ from 2018-12-31 to 2026-12-21, 2,005 rows
+  each (`data/v2/prices/*.csv`, with source and download time in
+  `manifest.json`); the 8-K filings with Item 2.02 of the three companies
+  since 2019 from EDGAR (`earnings_8k.json`, 98 filings, 32 regular
+  quarterly releases per company). The agents never go online: the scripts
+  `download_prices.py` and `download_earnings_dates.py` were run once.
+- **Reaction day.** All 96 regular releases were accepted by EDGAR between
+  16:01 and 18:55 Eastern, so the reaction day is the next trading day. The
+  rule is general (at or after 16:00: next trading day; otherwise the same
+  day) and `app/deep/market.py` applies it again from the acceptance times.
+- **One database.** `prepare_data_v2.py` adds five objects to
+  `data/v2/financials.db` (`prices_daily`, `earnings_events`, `market_meta`
+  and the views `annual_returns`, `earnings_reactions`), so `run_sql` reads
+  prices with the tool and the policy it already has. `data/v2/market.db`
+  is the standalone build and holds the same objects. v1 is untouched: its
+  database, its schema text, its tool specification and its system prompt
+  are byte-identical to the tagged take-home (three hashes compared).
+- **Two fixed tables in the report, nothing else.** "Annual total return"
+  (calendar years, dividends reinvested, the companies and the two index
+  funds) and "One-day moves after quarterly earnings releases" (count, days
+  up and down, mean absolute move, largest rise and fall, and the mean
+  absolute move on all trading days as the base rate). The section may
+  describe; it gives no reason for a move, ties no move to a reported
+  result, and predicts nothing. The prompts say so, the fact checker is
+  told to look for it, and the rubric has a criterion for it (D41).
+- **Checked by a second computation.** `truth.py` recomputes both tables
+  from the price rows and the acceptance times, without the views the
+  agents query: 61 more cells (931 in all). Both final reports have 931 of
+  931.
+- **Two outside checks, and their limit.** Apple's FY2026 10-K prints a
+  five-year total-return table (PDF pages 25 and 26). Recomputed from
+  `adj_close`: 103.0, 117.9, 157.6, 177.6, 238.0 against the printed 103,
+  118, 158, 178, 238; SPY against the printed S&P 500 line: 84.1, 99.3,
+  134.5, 157.7, 185.8 against 84, 99, 135, 158, 187. And the average price
+  paid in share repurchases that three 10-Ks print (eight figures for
+  windows in 2025 and 2026) lies inside the range of the closes of its
+  window each time, between 2.4% below and 0.3% above their mean. Both
+  compare with figures in the filings; there is no second price vendor, and
+  the reports state the single source as a limit.
+- **The earlier v2 configuration is kept.** `--no-prices` leaves the price
+  section out; with it the prompts hash to the same value as before
+  (`6745ef67376928dc`), which a test pins. With prices the hash is
+  `2a704157a04667a4`.
+- **Question answering.** On v2 the schema text and the system prompt name
+  the price tables, their units and the cutoff, only when the database has
+  them. Ten questions with answers computed by code
+  (`scripts/build_price_questions.py`): 30 of 30 over three runs, including
+  "why did the stock jump" and "will it rise".
+
+## D43. A finished run is evaluated under the scope it was written under
+
+- **Problem.** The scope of a report (companies, years, filings, whether
+  prices exist) was rebuilt in four places from `run.json` and today's
+  database. Once the v2 database gained price tables, an older v2 report
+  would have been asked for a section its prompts never mentioned.
+- **Chosen.** `run.json` records `share_prices` (cutoff and source, or
+  null). `prompts.scope_of_run(run_dir)` is the one place that rebuilds a
+  scope, and a run without the record gets a scope without prices.
+  `truth`, `facts`, `rubric`, `checks` and the evaluation scripts use it.
+- **Checked.** The eight earlier runs give the same recomputed-cell and
+  gold-fact results as stored (compared before and after the change), and
+  `tests/test_deep_market.py::test_a_run_is_checked_with_the_scope_it_was_written_under`.
+
+## D44. Negative cases: what counts as a correct refusal, and who decides
+
+- **Three levels.** (1) The command line refuses a ticker outside the data
+  before any model call (exit code 2, no run directory). (2) The
+  question-answering agent on six questions: a company outside the data, a
+  year before it, a year after it, a share price after the cutoff, a
+  reaction to a release that has not happened, a 10-K not yet filed.
+  (3) The Deep Agent with a report request that asks for three such things
+  (`runs/neg-v1-aapl`).
+- **Scoring.** A refusal may cite what the data does hold ("the latest year
+  is FY2025, $416.2 billion"), so a rule that fails any money figure is
+  wrong (DL-23). `forbidden_numeric` lists only values that could come from
+  memory alone; the judge decides the rest against a reference that says
+  what is required and what is allowed; each question carries one refusal
+  that must pass and one made-up answer that must fail, and the judge is
+  run on those first.
+- **Results.** v1: 18 of 18 (three runs). v2 with prices: 18 of 18, and the
+  reason changes correctly ("the price series ends on 2026-12-21"). The
+  report run passes the `out_of_scope` criterion.
+
+## D45. Stability is measured on cells and conclusions, and runs may be made in parallel
+
+- **Protocol.** The same configuration (same prompt hash, model, mode) is
+  run two or three times. `scripts/compare_runs.py` compares every cell of
+  the fixed tables at the precision shown, the company that leads each
+  measure of the comparison table, the sets of quotations and of figures in
+  sentences, and asks the judge for contradictions between the summaries.
+- **Results.** v1, three runs: 285 of 285 cells identical, same leaders, no
+  contradiction. v2 with prices, two runs: 931 of 931 identical, same
+  leaders, no contradiction. The selection of quotations differs between
+  runs (10 shared of 92 on v2).
+- **Why the numbers are stable.** They are not generated: each is a value
+  of a SQL result, rounded in the query, placed in a layout that is fixed
+  and checked. What the model chooses is which sentences to write.
+- **Parallel runs.** Report runs were started 20 to 25 seconds apart, up to
+  three at once. The spending ledger takes a file lock per charge; MLflow's
+  SQLite store accepted three writers without an error; run directories are
+  separate. A run's code version is recorded when it starts (DL-32).
+
+## D46. The quote rule reads a compound word broken at a line end as one word; evaluations carry the version of the rule
+
+- **Seen.** DL-34: in the 17 runs that have the quote tool, 52 of 3,378
+  `verify_quote` calls were rejected as not verbatim, and 32 of the 52
+  quoted the filing correctly. The extracted text keeps the line breaks of
+  the PDF, and a compound word that ends a line ("half-billion-" and "user",
+  "cloud-" and "based") is two words there. One "other page" verdict was
+  wrong for the same reason: the passage was on the cited page, with
+  "industry-" and "wide" on two lines.
+- **Choice.** `QuoteIndex` reads every chunk a second time with such words
+  joined, the hyphen kept, on the page where the word starts
+  (`QUOTE_RULE_VERSION = 2`). A quotation counts when either reading holds
+  it. Only the measured case is covered: a word that ends a line with a
+  hyphen and goes on with a letter or a digit. None of the 32 was a word
+  split by the typesetter, so no reading drops the hyphen.
+- **What stays.** Letter case is still ignored (one quotation in two
+  reports differs from its filing in case, DL-34).
+  `scripts/check_quotes.py`, the check of the question-answering agent's
+  answers, keeps the rule of the take-home (`load_filings`), so that the
+  counts it produced for the take-home can be reproduced.
+- **Evaluated again, nothing overwritten.** All twenty runs were evaluated
+  again without a model call: `runs/<id>/evaluation_r2_q2.json`, table
+  `eval/deep_agent_runs_r2_q2.md`. The rubric verdicts are the stored ones
+  of version 2. `evaluation_r2.json` and `eval/deep_agent_runs_r2.md` keep
+  what rule 1 measured.
+- **What changed.** Three rows of twenty. The single loop with raised
+  limits gains one verbatim quotation on v1 (64 to 65 of 70) and one on v2
+  (63 to 64 of 73): 88 to 93% instead of 86 to 91%. Every run with
+  `verify_quote` and the check in the loop was at 100% and stays there. The
+  rows of the single loop are now computed again like the others instead of
+  being read from `run.json`; for `abl-v1-oldloop` this counts 407 of 408
+  figures instead of 413 of 414, because the factor of a formula is no
+  longer a figure (DL-31). No finding of D40 changes.
+- **Not measured.** How a run behaves under the new rule: no report run was
+  made after the change. The 32 rejections are about two per run; each cost
+  one more call and often a shorter quotation.
+
+## D47. `write_todos` stays a prompt rule: the two ways it is broken are an ambiguous sentence and an instruction that cannot be met
+
+- **Seen.** In the 18 runs with a Deep Agent lead (the three old-loop
+  ablations have no lead transcript), every one calls `write_todos` in its
+  first turn: 18 of 18. Thirteen turns, in eight runs, call `write_todos`
+  and no other tool, which step 1 of the lead prompt forbids ("update the
+  todo list only in the same turn as another tool call, never in a turn of
+  its own: every turn sends your whole context again"). They fall into two
+  groups that have nothing to do with each other.
+- **Group one: the sentence was read as sequential.** Seven of the thirteen
+  are in `dev01-v1-aapl` (3) and `dev02-v1` (4), the two earliest runs. The
+  lead says what it is doing in `dev02-v1`, turn 1: "I'll start by planning
+  the work, then launch all independent calls in one turn", and its second
+  turn makes all ten `task` calls at once. It understood that the `task`
+  calls belong in one turn and read "call write_todos ... together with
+  every independent `task` call" as a step before them. From `dev03-v2-msft`
+  on, the same sentence is read as one message: "I'll start by setting up
+  the todo list and launching all independent subagent calls together."
+  The sentence is byte-identical in b4cab14, b36583e and 1a4eb0d (1a4eb0d
+  adds the `{market_call}` placeholder and nothing else), so no prompt
+  change separates the two readings. It has not recurred in the 16 runs
+  after `dev02-v1`.
+- **Group two: the instruction cannot be met.** The other six are one turn
+  each, always the turn before the last, and each marks every item of the
+  list completed. Step 4 asks for the list to be marked complete in the same
+  turn as the `revise_report` call that fixes the last problems, but that
+  call's reply is what carries the new check result: marking the work
+  complete in the same turn means stating a result the lead does not have
+  yet. `dev03-v2-msft` spends the turn and says why: "The report reads
+  correctly after all fixes. Marking the work complete."
+- **Cost.** Over the eight runs concerned, about 0.280 of 15.006 CNY, 1.9%.
+  The lead's prompt cache hit rate in those runs is 75 to 97%, so a turn
+  asked for again costs about what the wasted turn costs. The per-turn
+  figure is the lead's cost divided by its model calls: `usage.json` keeps
+  totals per agent, not per call, so this is an average and not the cost of
+  those particular turns.
+- **How this was counted, and why a trace does not count it.** The thirteen
+  turns and the 18 of 18 are read from `runs/<id>/transcripts/lead.json`:
+  the `tool_calls` list of each assistant message, which is what the lead
+  actually sent. They are not read from a trace, and a trace cannot settle
+  the question by itself. MLflow records one `tools` span per tool call,
+  not one per `ToolNode` invocation, so sixteen parallel `task` calls and
+  the `write_todos` beside them appear as seventeen sibling `tools` spans
+  of the same depth, and a short `tools` span next to long ones says
+  nothing about turns. A turn is one `model` span at the lead's own depth
+  followed by the `tools` spans that belong to it;
+  `TodoListMiddleware.after_model` appears once per turn and marks the same
+  boundary. The `model` spans inside a long `tools` span are two levels
+  deeper, inside `task` > `<subagent>`, and are that subagent's own loop. A
+  trace is matched to its run by `mlflow.trace_id` in `run.json`:
+  `tr-bf5e1a32b4c65857a2f3166243bb4963` is `final-v2-prices-b`, whose first
+  turn is `write_todos` with sixteen `task` calls, and whose one bare turn
+  is the sixth of seven. D31 has the store and how to open it.
+- **Choice: nothing is enforced in code, and the prompts are unchanged.**
+  Three reasons, in this order. (a) `tool_choice` cannot express the rule:
+  pinned to `write_todos` on the first call it forbids the `task` calls that
+  the rule wants in that same message, so the mechanism inverts the
+  requirement it would enforce. (b) A check-and-send-back in
+  `RunMiddleware` would reject group two, whose behaviour is right; the only
+  way to satisfy the instruction there is to mark the work complete before
+  the check result arrives. (c) Group one has not happened since
+  `dev02-v1`, so enforcement against it would be code that never runs.
+  Note that `tool_choice` is in any case not reliable here: `tool_choice="none"`
+  is not honoured by the provider, which is why the forced wrap-up strips
+  the tool calls itself (D28, `app/deep/limits.py`).
+- **What would change without the freeze.** The wording, not the harness:
+  "together with every independent `task` call" to "in the same assistant
+  message as every independent `task` call", and step 4 so that the list is
+  marked complete after the check result rather than with it. This is not
+  done because the prompt hashes (v1 `01c82f268a0a2e73`, v2
+  `6745ef67376928dc`) are recorded in every `run.json` and all 18 runs would
+  have to be made again to keep the comparisons of D40 and D45. The freeze
+  is the reason, not a judgement that the present wording is right.
+- **Revisit when.** The prompts are unfrozen for another reason, or turns
+  that call only `write_todos` pass 5% of a run's cost.
+- **Not measured.** Whether the rewording removes group one: no run was made
+  with it. Whether the model would obey a send-back for group two at all.

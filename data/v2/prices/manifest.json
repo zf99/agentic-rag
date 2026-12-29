@@ -1,0 +1,872 @@
+{
+  "dataset": "v2 market data: daily prices",
+  "description": "Daily closing prices of AAPL, MSFT, GOOGL, SPY and QQQ from the last trading day of 2018 to the latest completed trading day, written by scripts/download_prices.py. Times are UTC. The splits and dividends are those the source returned with the prices; adj_close can be rebuilt from close and the dividends.",
+  "source": "Yahoo Finance chart API (v8)",
+  "url_pattern": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={period1}&period2={period2}&interval=1d&events=div%2Csplits",
+  "user_agent": "Mozilla/5.0 (compatible; research-data-script)",
+  "columns": {
+    "date": "trading day, YYYY-MM-DD, New York calendar date of the session",
+    "close": "closing price in USD restated for share splits only (a price level; dividends are not added back)",
+    "adj_close": "close also adjusted for cash dividends: each close before an ex-dividend date is multiplied by (1 - dividend / previous close). adj_close(b) / adj_close(a) - 1 is the total return from a to b with dividends reinvested. The level of old values changes with every later dividend, so only ratios within one snapshot are meaningful."
+  },
+  "number_format": "The source sends single-precision numbers. Each value is written as the shortest decimal that reads back as the same single-precision number.",
+  "price_cutoff_date": "2026-12-21",
+  "files": [
+    {
+      "file": "data/v2/prices/AAPL.csv",
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "instrument_type": "EQUITY",
+      "exchange": "NasdaqGS",
+      "currency": "USD",
+      "source": "Yahoo Finance chart API (v8)",
+      "url_pattern": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={period1}&period2={period2}&interval=1d&events=div%2Csplits",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?period1=1545609600&period2=1798009919&interval=1d&events=div%2Csplits",
+      "downloaded_at": "2026-12-22T07:11:59Z",
+      "rows": 2005,
+      "first_date": "2018-12-31",
+      "last_date": "2026-12-21",
+      "sha256": "7e55f5bdfda84ff67f20ec3e04210074eb1812414707e24dee39650732b626d4",
+      "notes": [],
+      "splits": [
+        {
+          "date": "2020-08-31",
+          "ratio": "4:1",
+          "numerator": 4.0,
+          "denominator": 1.0
+        }
+      ],
+      "dividends": [
+        {
+          "ex_date": "2019-02-08",
+          "amount": 0.1825
+        },
+        {
+          "ex_date": "2019-05-10",
+          "amount": 0.1925
+        },
+        {
+          "ex_date": "2019-08-09",
+          "amount": 0.1925
+        },
+        {
+          "ex_date": "2019-11-07",
+          "amount": 0.1925
+        },
+        {
+          "ex_date": "2020-02-07",
+          "amount": 0.1925
+        },
+        {
+          "ex_date": "2020-05-08",
+          "amount": 0.205
+        },
+        {
+          "ex_date": "2020-08-07",
+          "amount": 0.205
+        },
+        {
+          "ex_date": "2020-11-06",
+          "amount": 0.205
+        },
+        {
+          "ex_date": "2021-02-05",
+          "amount": 0.205
+        },
+        {
+          "ex_date": "2021-05-07",
+          "amount": 0.22
+        },
+        {
+          "ex_date": "2021-08-06",
+          "amount": 0.22
+        },
+        {
+          "ex_date": "2021-11-05",
+          "amount": 0.22
+        },
+        {
+          "ex_date": "2022-02-04",
+          "amount": 0.22
+        },
+        {
+          "ex_date": "2022-05-06",
+          "amount": 0.23
+        },
+        {
+          "ex_date": "2022-08-05",
+          "amount": 0.23
+        },
+        {
+          "ex_date": "2022-11-04",
+          "amount": 0.23
+        },
+        {
+          "ex_date": "2023-02-10",
+          "amount": 0.23
+        },
+        {
+          "ex_date": "2023-05-12",
+          "amount": 0.24
+        },
+        {
+          "ex_date": "2023-08-11",
+          "amount": 0.24
+        },
+        {
+          "ex_date": "2023-11-10",
+          "amount": 0.24
+        },
+        {
+          "ex_date": "2024-02-09",
+          "amount": 0.24
+        },
+        {
+          "ex_date": "2024-05-10",
+          "amount": 0.25
+        },
+        {
+          "ex_date": "2024-08-12",
+          "amount": 0.25
+        },
+        {
+          "ex_date": "2024-11-08",
+          "amount": 0.25
+        },
+        {
+          "ex_date": "2025-02-10",
+          "amount": 0.25
+        },
+        {
+          "ex_date": "2025-05-12",
+          "amount": 0.26
+        },
+        {
+          "ex_date": "2025-08-11",
+          "amount": 0.26
+        },
+        {
+          "ex_date": "2025-11-10",
+          "amount": 0.26
+        },
+        {
+          "ex_date": "2026-02-09",
+          "amount": 0.26
+        },
+        {
+          "ex_date": "2026-05-11",
+          "amount": 0.27
+        },
+        {
+          "ex_date": "2026-08-10",
+          "amount": 0.27
+        },
+        {
+          "ex_date": "2026-11-12",
+          "amount": 0.27
+        }
+      ]
+    },
+    {
+      "file": "data/v2/prices/MSFT.csv",
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "instrument_type": "EQUITY",
+      "exchange": "NasdaqGS",
+      "currency": "USD",
+      "source": "Yahoo Finance chart API (v8)",
+      "url_pattern": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={period1}&period2={period2}&interval=1d&events=div%2Csplits",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1545609600&period2=1798009919&interval=1d&events=div%2Csplits",
+      "downloaded_at": "2026-12-22T07:12:01Z",
+      "rows": 2005,
+      "first_date": "2018-12-31",
+      "last_date": "2026-12-21",
+      "sha256": "d1cdf73713b8d140ffd029f021b2bff3e5450cf074867246c98ae2a8982debad",
+      "notes": [],
+      "splits": [],
+      "dividends": [
+        {
+          "ex_date": "2019-02-20",
+          "amount": 0.46
+        },
+        {
+          "ex_date": "2019-05-15",
+          "amount": 0.46
+        },
+        {
+          "ex_date": "2019-08-14",
+          "amount": 0.46
+        },
+        {
+          "ex_date": "2019-11-20",
+          "amount": 0.51
+        },
+        {
+          "ex_date": "2020-02-19",
+          "amount": 0.51
+        },
+        {
+          "ex_date": "2020-05-20",
+          "amount": 0.51
+        },
+        {
+          "ex_date": "2020-08-19",
+          "amount": 0.51
+        },
+        {
+          "ex_date": "2020-11-18",
+          "amount": 0.56
+        },
+        {
+          "ex_date": "2021-02-17",
+          "amount": 0.56
+        },
+        {
+          "ex_date": "2021-05-19",
+          "amount": 0.56
+        },
+        {
+          "ex_date": "2021-08-18",
+          "amount": 0.56
+        },
+        {
+          "ex_date": "2021-11-17",
+          "amount": 0.62
+        },
+        {
+          "ex_date": "2022-02-16",
+          "amount": 0.62
+        },
+        {
+          "ex_date": "2022-05-18",
+          "amount": 0.62
+        },
+        {
+          "ex_date": "2022-08-17",
+          "amount": 0.62
+        },
+        {
+          "ex_date": "2022-11-16",
+          "amount": 0.68
+        },
+        {
+          "ex_date": "2023-02-15",
+          "amount": 0.68
+        },
+        {
+          "ex_date": "2023-05-17",
+          "amount": 0.68
+        },
+        {
+          "ex_date": "2023-08-16",
+          "amount": 0.68
+        },
+        {
+          "ex_date": "2023-11-15",
+          "amount": 0.75
+        },
+        {
+          "ex_date": "2024-02-14",
+          "amount": 0.75
+        },
+        {
+          "ex_date": "2024-05-15",
+          "amount": 0.75
+        },
+        {
+          "ex_date": "2024-08-15",
+          "amount": 0.75
+        },
+        {
+          "ex_date": "2024-11-21",
+          "amount": 0.83
+        },
+        {
+          "ex_date": "2025-02-20",
+          "amount": 0.83
+        },
+        {
+          "ex_date": "2025-05-15",
+          "amount": 0.83
+        },
+        {
+          "ex_date": "2025-08-21",
+          "amount": 0.83
+        },
+        {
+          "ex_date": "2025-11-20",
+          "amount": 0.91
+        },
+        {
+          "ex_date": "2026-02-19",
+          "amount": 0.91
+        },
+        {
+          "ex_date": "2026-05-21",
+          "amount": 0.91
+        },
+        {
+          "ex_date": "2026-08-20",
+          "amount": 0.91
+        },
+        {
+          "ex_date": "2026-11-19",
+          "amount": 0.98
+        }
+      ]
+    },
+    {
+      "file": "data/v2/prices/GOOGL.csv",
+      "ticker": "GOOGL",
+      "name": "Alphabet Inc.",
+      "instrument_type": "EQUITY",
+      "exchange": "NasdaqGS",
+      "currency": "USD",
+      "source": "Yahoo Finance chart API (v8)",
+      "url_pattern": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={period1}&period2={period2}&interval=1d&events=div%2Csplits",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1545609600&period2=1798009919&interval=1d&events=div%2Csplits",
+      "downloaded_at": "2026-12-22T07:12:02Z",
+      "rows": 2005,
+      "first_date": "2018-12-31",
+      "last_date": "2026-12-21",
+      "sha256": "585331bed279409e31e24d476458109a4b8e7b8c65c42a56aa00378b81c33b03",
+      "notes": [],
+      "splits": [
+        {
+          "date": "2022-07-18",
+          "ratio": "20:1",
+          "numerator": 20.0,
+          "denominator": 1.0
+        }
+      ],
+      "dividends": [
+        {
+          "ex_date": "2024-06-10",
+          "amount": 0.2
+        },
+        {
+          "ex_date": "2024-09-09",
+          "amount": 0.2
+        },
+        {
+          "ex_date": "2024-12-09",
+          "amount": 0.2
+        },
+        {
+          "ex_date": "2025-03-10",
+          "amount": 0.2
+        },
+        {
+          "ex_date": "2025-06-09",
+          "amount": 0.21
+        },
+        {
+          "ex_date": "2025-09-08",
+          "amount": 0.21
+        },
+        {
+          "ex_date": "2025-12-08",
+          "amount": 0.21
+        },
+        {
+          "ex_date": "2026-03-09",
+          "amount": 0.21
+        },
+        {
+          "ex_date": "2026-06-08",
+          "amount": 0.22
+        },
+        {
+          "ex_date": "2026-09-04",
+          "amount": 0.22
+        },
+        {
+          "ex_date": "2026-12-07",
+          "amount": 0.22
+        }
+      ]
+    },
+    {
+      "file": "data/v2/prices/SPY.csv",
+      "ticker": "SPY",
+      "name": "State Street SPDR S&P 500 ETF Trust",
+      "instrument_type": "ETF",
+      "exchange": "NYSEArca",
+      "currency": "USD",
+      "source": "Yahoo Finance chart API (v8)",
+      "url_pattern": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={period1}&period2={period2}&interval=1d&events=div%2Csplits",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=1545609600&period2=1798009919&interval=1d&events=div%2Csplits",
+      "downloaded_at": "2026-12-22T07:12:03Z",
+      "rows": 2005,
+      "first_date": "2018-12-31",
+      "last_date": "2026-12-21",
+      "sha256": "2dad1a64ec7ca693db9a651751a75b46238404928a6ca1d9714341e9e2aac45e",
+      "notes": [],
+      "splits": [],
+      "dividends": [
+        {
+          "ex_date": "2019-03-15",
+          "amount": 1.233
+        },
+        {
+          "ex_date": "2019-06-21",
+          "amount": 1.432
+        },
+        {
+          "ex_date": "2019-09-20",
+          "amount": 1.384
+        },
+        {
+          "ex_date": "2019-12-20",
+          "amount": 1.57
+        },
+        {
+          "ex_date": "2020-03-20",
+          "amount": 1.406
+        },
+        {
+          "ex_date": "2020-06-19",
+          "amount": 1.366
+        },
+        {
+          "ex_date": "2020-09-18",
+          "amount": 1.339
+        },
+        {
+          "ex_date": "2020-12-18",
+          "amount": 1.58
+        },
+        {
+          "ex_date": "2021-03-19",
+          "amount": 1.278
+        },
+        {
+          "ex_date": "2021-06-18",
+          "amount": 1.376
+        },
+        {
+          "ex_date": "2021-09-17",
+          "amount": 1.428
+        },
+        {
+          "ex_date": "2021-12-17",
+          "amount": 1.633
+        },
+        {
+          "ex_date": "2022-03-18",
+          "amount": 1.366
+        },
+        {
+          "ex_date": "2022-06-17",
+          "amount": 1.577
+        },
+        {
+          "ex_date": "2022-09-16",
+          "amount": 1.596
+        },
+        {
+          "ex_date": "2022-12-16",
+          "amount": 1.781
+        },
+        {
+          "ex_date": "2023-03-17",
+          "amount": 1.506
+        },
+        {
+          "ex_date": "2023-06-16",
+          "amount": 1.638
+        },
+        {
+          "ex_date": "2023-09-15",
+          "amount": 1.583
+        },
+        {
+          "ex_date": "2023-12-15",
+          "amount": 1.906
+        },
+        {
+          "ex_date": "2024-03-15",
+          "amount": 1.595
+        },
+        {
+          "ex_date": "2024-06-21",
+          "amount": 1.759
+        },
+        {
+          "ex_date": "2024-09-20",
+          "amount": 1.746
+        },
+        {
+          "ex_date": "2024-12-20",
+          "amount": 1.966
+        },
+        {
+          "ex_date": "2025-03-21",
+          "amount": 1.696
+        },
+        {
+          "ex_date": "2025-06-20",
+          "amount": 1.761
+        },
+        {
+          "ex_date": "2025-09-19",
+          "amount": 1.831
+        },
+        {
+          "ex_date": "2025-12-19",
+          "amount": 1.993
+        },
+        {
+          "ex_date": "2026-03-20",
+          "amount": 1.797
+        },
+        {
+          "ex_date": "2026-06-18",
+          "amount": 1.904
+        },
+        {
+          "ex_date": "2026-09-18",
+          "amount": 1.889
+        },
+        {
+          "ex_date": "2026-12-18",
+          "amount": 2.337
+        }
+      ]
+    },
+    {
+      "file": "data/v2/prices/QQQ.csv",
+      "ticker": "QQQ",
+      "name": "Invesco QQQ Trust",
+      "instrument_type": "ETF",
+      "exchange": "NasdaqGM",
+      "currency": "USD",
+      "source": "Yahoo Finance chart API (v8)",
+      "url_pattern": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={period1}&period2={period2}&interval=1d&events=div%2Csplits",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/QQQ?period1=1545609600&period2=1798009919&interval=1d&events=div%2Csplits",
+      "downloaded_at": "2026-12-22T07:12:04Z",
+      "rows": 2005,
+      "first_date": "2018-12-31",
+      "last_date": "2026-12-21",
+      "sha256": "288ae6a6361020a776a377486fba3241d7772e94e1f607a39a727e75ae68f8ff",
+      "notes": [],
+      "splits": [],
+      "dividends": [
+        {
+          "ex_date": "2019-03-18",
+          "amount": 0.324
+        },
+        {
+          "ex_date": "2019-06-24",
+          "amount": 0.416
+        },
+        {
+          "ex_date": "2019-09-23",
+          "amount": 0.384
+        },
+        {
+          "ex_date": "2019-12-23",
+          "amount": 0.458
+        },
+        {
+          "ex_date": "2020-03-23",
+          "amount": 0.363
+        },
+        {
+          "ex_date": "2020-06-22",
+          "amount": 0.424
+        },
+        {
+          "ex_date": "2020-12-21",
+          "amount": 0.561
+        },
+        {
+          "ex_date": "2021-03-22",
+          "amount": 0.395
+        },
+        {
+          "ex_date": "2021-06-21",
+          "amount": 0.397
+        },
+        {
+          "ex_date": "2021-09-20",
+          "amount": 0.414
+        },
+        {
+          "ex_date": "2021-12-20",
+          "amount": 0.491
+        },
+        {
+          "ex_date": "2022-03-21",
+          "amount": 0.434
+        },
+        {
+          "ex_date": "2022-06-21",
+          "amount": 0.527
+        },
+        {
+          "ex_date": "2022-09-19",
+          "amount": 0.519
+        },
+        {
+          "ex_date": "2022-12-19",
+          "amount": 0.655
+        },
+        {
+          "ex_date": "2023-03-20",
+          "amount": 0.472
+        },
+        {
+          "ex_date": "2023-06-20",
+          "amount": 0.504
+        },
+        {
+          "ex_date": "2023-09-18",
+          "amount": 0.536
+        },
+        {
+          "ex_date": "2023-12-18",
+          "amount": 0.808
+        },
+        {
+          "ex_date": "2023-12-27",
+          "amount": 0.216
+        },
+        {
+          "ex_date": "2024-03-18",
+          "amount": 0.573
+        },
+        {
+          "ex_date": "2024-06-24",
+          "amount": 0.762
+        },
+        {
+          "ex_date": "2024-09-23",
+          "amount": 0.677
+        },
+        {
+          "ex_date": "2024-12-23",
+          "amount": 0.835
+        },
+        {
+          "ex_date": "2025-03-24",
+          "amount": 0.716
+        },
+        {
+          "ex_date": "2025-06-23",
+          "amount": 0.591
+        },
+        {
+          "ex_date": "2025-09-22",
+          "amount": 0.694
+        },
+        {
+          "ex_date": "2025-12-22",
+          "amount": 0.794
+        },
+        {
+          "ex_date": "2026-03-23",
+          "amount": 0.733
+        },
+        {
+          "ex_date": "2026-06-22",
+          "amount": 0.813
+        },
+        {
+          "ex_date": "2026-09-21",
+          "amount": 0.751
+        },
+        {
+          "ex_date": "2026-12-21",
+          "amount": 1.181
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "symbols": [
+      "AAPL",
+      "MSFT",
+      "GOOGL",
+      "SPY",
+      "QQQ"
+    ],
+    "trading_days": 2005,
+    "first_date": "2018-12-31",
+    "last_date": "2026-12-21",
+    "calendars_identical": true,
+    "longest_gap": {
+      "calendar_days": 4,
+      "from": "2026-09-04",
+      "to": "2026-09-08"
+    },
+    "calendar_vs_exchange_holiday_rules": {
+      "trading_days_per_year": {
+        "2018": 1,
+        "2019": 252,
+        "2020": 253,
+        "2021": 252,
+        "2022": 251,
+        "2023": 250,
+        "2024": 252,
+        "2025": 250,
+        "2026": 244
+      },
+      "weekdays_without_prices": 76,
+      "by_reason": {
+        "Christmas Day": 7,
+        "Good Friday": 8,
+        "Independence Day": 8,
+        "Juneteenth": 5,
+        "Labor Day": 8,
+        "Martin Luther King Jr. Day": 8,
+        "Memorial Day": 8,
+        "New Year's Day": 7,
+        "Thanksgiving Day": 8,
+        "Washington's Birthday": 8,
+        "national day of mourning for President Carter": 1
+      },
+      "special_closures": {
+        "2025-01-09": "national day of mourning for President Carter"
+      },
+      "unexplained_closures": [],
+      "sessions_on_a_holiday_or_weekend": {}
+    },
+    "per_symbol": {
+      "AAPL": {
+        "lowest_close": 35.5475,
+        "values_not_single_precision": 0,
+        "largest_one_day_fall_close": {
+          "date": "2020-03-16",
+          "pct": -12.864695596573805
+        },
+        "largest_one_day_rise_close": {
+          "date": "2025-04-09",
+          "pct": 15.328852926139657
+        },
+        "largest_one_day_fall_adj_close": {
+          "date": "2020-03-16",
+          "pct": -12.864707997867232
+        },
+        "largest_one_day_rise_adj_close": {
+          "date": "2025-04-09",
+          "pct": 15.328858715924643
+        },
+        "splits": [
+          {
+            "date": "2020-08-31",
+            "ratio": "4:1",
+            "close_change_pct": 3.391214827961697,
+            "unadjusted_change_would_be_pct": -75.0
+          }
+        ],
+        "dividends": 32,
+        "adj_close_vs_recomputed_max_relative_difference": 4.884178714803511e-07,
+        "adj_close_vs_recomputed_worst_date": "2019-01-23"
+      },
+      "MSFT": {
+        "lowest_close": 97.4,
+        "values_not_single_precision": 0,
+        "largest_one_day_fall_close": {
+          "date": "2020-03-16",
+          "pct": -14.739031286425519
+        },
+        "largest_one_day_rise_close": {
+          "date": "2026-07-30",
+          "pct": 15.506733300956487
+        },
+        "largest_one_day_fall_adj_close": {
+          "date": "2020-03-16",
+          "pct": -14.739004234613095
+        },
+        "largest_one_day_rise_adj_close": {
+          "date": "2026-07-30",
+          "pct": 15.506737946974635
+        },
+        "splits": [],
+        "dividends": 32,
+        "adj_close_vs_recomputed_max_relative_difference": 4.901674751645047e-07,
+        "adj_close_vs_recomputed_worst_date": "2019-09-23"
+      },
+      "GOOGL": {
+        "lowest_close": 51.2735,
+        "values_not_single_precision": 0,
+        "largest_one_day_fall_close": {
+          "date": "2026-10-29",
+          "pct": -12.641203321887406
+        },
+        "largest_one_day_rise_close": {
+          "date": "2024-04-26",
+          "pct": 10.224357018103959
+        },
+        "largest_one_day_fall_adj_close": {
+          "date": "2026-10-29",
+          "pct": -12.64119827907848
+        },
+        "largest_one_day_rise_adj_close": {
+          "date": "2024-04-26",
+          "pct": 10.224347328207696
+        },
+        "splits": [
+          {
+            "date": "2022-07-18",
+            "ratio": "20:1",
+            "close_change_pct": -2.4580059928059006,
+            "unadjusted_change_would_be_pct": -95.0
+          }
+        ],
+        "dividends": 11,
+        "adj_close_vs_recomputed_max_relative_difference": 4.49996022333643e-07,
+        "adj_close_vs_recomputed_worst_date": "2023-09-07"
+      },
+      "SPY": {
+        "lowest_close": 222.95,
+        "values_not_single_precision": 0,
+        "largest_one_day_fall_close": {
+          "date": "2020-03-16",
+          "pct": -10.942373540494488
+        },
+        "largest_one_day_rise_close": {
+          "date": "2025-04-09",
+          "pct": 10.501930183911302
+        },
+        "largest_one_day_fall_adj_close": {
+          "date": "2020-03-16",
+          "pct": -10.94237022059642
+        },
+        "largest_one_day_rise_adj_close": {
+          "date": "2025-04-09",
+          "pct": 10.501930889212097
+        },
+        "splits": [],
+        "dividends": 32,
+        "adj_close_vs_recomputed_max_relative_difference": 5.490067463975734e-07,
+        "adj_close_vs_recomputed_worst_date": "2020-06-08"
+      },
+      "QQQ": {
+        "lowest_close": 149.82,
+        "values_not_single_precision": 0,
+        "largest_one_day_fall_close": {
+          "date": "2020-03-16",
+          "pct": -11.97878430113809
+        },
+        "largest_one_day_rise_close": {
+          "date": "2025-04-09",
+          "pct": 12.003077136578888
+        },
+        "largest_one_day_fall_adj_close": {
+          "date": "2020-03-16",
+          "pct": -11.978800385363398
+        },
+        "largest_one_day_rise_adj_close": {
+          "date": "2025-04-09",
+          "pct": 12.003069434524537
+        },
+        "splits": [],
+        "dividends": 32,
+        "adj_close_vs_recomputed_max_relative_difference": 4.909951598630613e-07,
+        "adj_close_vs_recomputed_worst_date": "2020-08-31"
+      }
+    }
+  }
+}

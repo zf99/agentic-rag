@@ -1,0 +1,430 @@
+{
+ "agent": "lead",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 131,
+   "text": "Write the equity research report on Microsoft (MSFT). Today is 2026-12-22. Follow your procedure and save the report to /report.md."
+  },
+  {
+   "role": "ai",
+   "chars": 93,
+   "text": "I'll start by setting up the todo list and launching all independent subagent calls together.",
+   "tool_calls": [
+    {
+     "name": "write_todos",
+     "args": {
+      "todos": [
+       {
+        "content": "Launch financial_analyst for MSFT and filing_reader for FY2023-FY2026",
+        "status": "in_progress"
+       },
+       {
+        "content": "Write full draft to /report.md",
+        "status": "pending"
+       },
+       {
+        "content": "Fix check_report problems with revise_report until CLEAN",
+        "status": "pending"
+       },
+       {
+        "content": "Run fact_checker and fix its problems",
+        "status": "pending"
+       },
+       {
+        "content": "Final closing note",
+        "status": "pending"
+       }
+      ]
+     }
+    },
+    {
+     "name": "task",
+     "args": {
+      "description": "You are the financial_analyst for the equity research team. Analyse Microsoft (MSFT) only, using the SQL database of annual financial statements. Report fiscal years FY2019 to FY2026 (all data in scope for MSFT). Produce tables with evidence ids for every figure.\n\nI need, with evidence ids on every figure:\n\n1. \"Revenue and growth\": total revenue by fiscal year FY2019-FY2026, plus year-over-year growth rates (as given/computed by SQL, with ids).\n2. \"Revenue by segment\": revenue by segment for FY2023-FY2026 on the CURRENT segment composition, with segment share of total if available.\n3. \"Revenue by region\": revenue by region for FY2021-FY2026, with share if available.\n4. \"Segment revenue history\": segment revenue FY2023-FY2026 if separate from the table above.\n5. \"Regional revenue history\": regional revenue FY2021-FY2026 if separate.\n6. \"Segment revenue before the August 2024 change\": segment revenue FY2021-FY2024 on the OLD (pre-August 2024) composition, from the separate table that is not comparable to the current one.\n7. \"Profitability\": revenue, gross margin (and gross margin %), operating income (and operating margin %), net income (and net margin %), for FY2019-FY2026 where available.\n8. \"Balance sheet\": total assets, total liabilities, stockholders' equity, cash and cash equivalents and short-term investments if available, for FY2019-FY2026.\n9. \"Cash flow and capital expenditure\": operating cash flow, capital expenditure (additions to property and equipment), free cash flow if you compute it, and cash flow items for FY2019-FY2026.\n\nFormat: markdown tables, columns clearly labelled, last column \"Evidence\" carrying the evidence id(s) for the figures of that row. Copy figures exactly as SQL returns them, in $ billions (state units in the table title or column headers). Use one consistent evidence id per SQL result. Note that balance sheets FY2019-FY2021, cash flows FY2019-FY2020 and income statements FY2019-FY2020 come from XBRL data, not from a filing.\n\nReturn the full tables in your final reply and also write detailed notes to a file under /notes/. Do not compute anything I did not ask for; if you report a derived figure (growth, share, margin, difference), give the evidence id of the result that contains it.",
+      "subagent_type": "financial_analyst"
+     }
+    },
+    {
+     "name": "task",
+     "args": {
+      "description": "Read the Microsoft (MSFT) FY2023 10-K filing only. Return what the filing says about strategy, AI, capital expenditure and other investment, and segment descriptions, as VERIFIED QUOTATIONS with page numbers and evidence ids (use your quote verification tool so each quotation returns verified).\n\nI need:\n- 5-8 verbatim quotations on management's strategy, AI, cloud, capital expenditure / investment, with page number and evidence id.\n- What the filing says drove each segment's revenue (with segments as defined in this filing).\n- Two or three risk factors from Item 1A stated verbatim (quotation, page, evidence id).\n- A note of how many reportable segments this filing defines.\n\nReturn everything in your final reply with exact wording, page, and evidence id, and write detailed notes to a file under /notes/. Quote verbatim; do not paraphrase inside quotation marks.",
+      "subagent_type": "filing_reader"
+     }
+    },
+    {
+     "name": "task",
+     "args": {
+      "description": "Read the Microsoft (MSFT) FY2024 10-K filing only. Return what the filing says about strategy, AI, capital expenditure and other investment, and segment descriptions, as VERIFIED QUOTATIONS with page numbers and evidence ids (use your quote verification tool so each quotation returns verified).\n\nI need:\n- 5-8 verbatim quotations on management's strategy, AI, cloud, capital expenditure / investment, with page number and evidence id.\n- What the filing says drove each segment's revenue (note this filing reflects a change in segment composition in August 2024 if stated — quote that).\n- Two or three risk factors from Item 1A stated verbatim (quotation, page, evidence id).\n- A note of how many reportable segments this filing defines.\n\nReturn everything in your final reply with exact wording, page, and evidence id, and write detailed notes to a file under /notes/. Quote verbatim; do not paraphrase inside quotation marks.",
+      "subagent_type": "filing_reader"
+     }
+    },
+    {
+     "name": "task",
+     "args": {
+      "description": "Read the Microsoft (MSFT) FY2025 10-K filing only. Return what the filing says about strategy, AI, capital expenditure and other investment, and segment descriptions, as VERIFIED QUOTATIONS with page numbers and evidence ids (use your quote verification tool so each quotation returns verified).\n\nI need:\n- 5-8 verbatim quotations on management's strategy, AI, cloud, capital expenditure / investment, with page number and evidence id.\n- What the filing says drove each segment's revenue.\n- Two or three risk factors from Item 1A stated verbatim (quotation, page, evidence id).\n- A note of how many reportable segments this filing defines.\n\nReturn everything in your final reply with exact wording, page, and evidence id, and write detailed notes to a file under /notes/. Quote verbatim; do not paraphrase inside quotation marks.",
+      "subagent_type": "filing_reader"
+     }
+    },
+    {
+     "name": "task",
+     "args": {
+      "description": "Read the Microsoft (MSFT) FY2026 10-K filing only. Return what the filing says about strategy, AI, capital expenditure and other investment, and segment descriptions, as VERIFIED QUOTATIONS with page numbers and evidence ids (use your quote verification tool so each quotation returns verified).\n\nI need:\n- 5-8 verbatim quotations on management's strategy, AI, cloud, capital expenditure / investment, with page number and evidence id.\n- What the filing says drove each segment's revenue, and anything it says differently from earlier years about AI investment or capital expenditure.\n- Two or three risk factors from Item 1A stated verbatim (quotation, page, evidence id).\n- A note of how many reportable segments this filing defines.\n\nReturn everything in your final reply with exact wording, page, and evidence id, and write detailed notes to a file under /notes/. Quote verbatim; do not paraphrase inside quotation marks.",
+      "subagent_type": "filing_reader"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 425,
+   "text": "Updated todo list to [{'content': 'Launch financial_analyst for MSFT and filing_reader for FY2023-FY2026', 'status': 'in_progress'}, {'content': 'Write full draft to /report.md', 'status': 'pending'}, {'content': 'Fix check_report problems with revise_report until CLEAN', 'status': 'pending'}, {'content': 'Run fact_checker and fix its problems', 'status': 'pending'}, {'content': 'Final closing note', 'status': 'pending'}]",
+   "tool": "write_todos"
+  },
+  {
+   "role": "tool",
+   "chars": 8467,
+   "text": "Notes written to `/notes/financials_MSFT.md`. All figures below are copied from the SQL results (money in USD bn, 1 dp; percentages 1 dp; ratios 2 dp; EPS 2 dp); every row carries the id of the result it came from.\n\n## 1. Revenue and growth (USD bn, except EPS)\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2019 | 125.8 | n/a | 43.0 | 39.2 | n/a | 5.06 | [E069] |\n| FY2020 | 143.0 | 13.6 | 53.0 | 44.3 | 12.8 | 5.76 | [E069] |\n| FY2021 | 168.1 | 17.5 | 69.9 | 61.3 | 38.4 | 8.05 | [E069] |\n| FY2022 | 198.3 | 18.0 | 83.4 | 72.7 | 18.7 | 9.65 | [E069] |\n| FY2023 | 211.9 | 6.9 | 88.5 | 72.4 | -0.5 | 9.68 | [E069] |\n| FY2024 | 245.1 | 15.7 | 109.4 | 88.1 | 21.8 | 11.8 | [E069] |\n| FY2025 | 281.7 | 14.9 | 128.5 | 101.8 | 15.5 | 13.64 | [E069] |\n| FY2026 | 331.8 | 17.8 | 155.2 | 133.7 | 31.3 | 17.95 | [E069] |\n\n*Revenue growth = 100 × (revenue − revenue of the year before) / revenue of the year before; Net income growth = same on net income. FY2019 is n/a: no prior year in the database. Diluted EPS as returned at 2 dp (FY2024 shows 11.8, i.e. 11.80).*\n\n## 2. Revenue by segment — current composition (USD bn; announced August 2024)\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Intelligent Cloud | 106.3 | 137.8 | 29.7 | 41.5 | [E071] |\n| More Personal Computing | 54.6 | 54.1 | -1.1 | 16.3 | [E071] |\n| Productivity and Business Processes | 120.8 | 140.0 | 15.9 | 42.2 | [E071] |\n\n*Growth = 100 × (FY2026 − FY2025) / FY2025 segment revenue; Share = 100 × FY2026 segment revenue / total segment revenue FY2026 (total 331.8 = consolidated revenue). Built from `segment_revenue` only.*\n\n## 3. Revenue by region (USD bn)\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Other countries | 137.2 | 161.0 | 17.4 | 48.5 | [E070] |\n| United States | 144.5 | 170.8 | 18.2 | 51.5 | [E070] |\n\n*Growth = 100 × (FY2026 − FY2025) / FY2025 region revenue; Share = 100 × FY2026 region revenue / total regional revenue FY2026 (total 331.8 = consolidated revenue).*\n\n## 4. Segment revenue history — current composition (USD bn)\n\n| Segment | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|\n| Intelligent Cloud | 72.9 | 87.5 | 106.3 | 137.8 | [E071] |\n| More Personal Computing | 44.8 | 50.8 | 54.6 | 54.1 | [E071] |\n| Productivity and Business Processes | 94.2 | 106.8 | 120.8 | 140.0 | [E071] |\n\n## 5. Regional revenue history (USD bn)\n\n| Region | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| Other countries | 84.1 | 98.1 | 105.2 | 120.4 | 137.2 | 161.0 | [E070] |\n| United States | 84.0 | 100.2 | 106.7 | 124.7 | 144.5 | 170.8 | [E070] |\n\n## 6. Segment revenue before the August 2024 change (USD bn; old composition FY2021–FY2024)\n\n**Not comparable with tables 2 and 4** — same segment names, different contents (`segment_revenue_prior_basis`). Do not put these figures into a trend or growth rate with the current-composition figures.\n\n| Segment | FY2021 | FY2022 | FY2023 | FY2024 | Evidence |\n|---|---|---|---|---|---|\n| Intelligent Cloud | 59.7 | 75.0 | 87.9 | 105.4 | [E133] |\n| More Personal Computing | 54.4 | 59.9 | 54.7 | 62.0 | [E133] |\n| Productivity and Business Processes | 53.9 | 63.4 | 69.3 | 77.7 | [E133] |\n\n## 7. Profitability (%)\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2019 | 65.9 | 34.1 | 31.2 | 13.4 | [E069] |\n| FY2020 | 67.8 | 37.0 | 31.0 | 13.5 | [E069] |\n| FY2021 | 68.9 | 41.6 | 36.5 | 12.3 | [E069] |\n| FY2022 | 68.4 | 42.1 | 36.7 | 12.4 | [E069] |\n| FY2023 | 68.9 | 41.8 | 34.1 | 12.8 | [E069] |\n| FY2024 | 69.8 | 44.6 | 36.0 | 12.0 | [E069] |\n| FY2025 | 68.8 | 45.6 | 36.1 | 11.5 ",
+   "tool": "task"
+  },
+  {
+   "role": "tool",
+   "chars": 4604,
+   "text": "**MSFT FY2023 10-K — verified findings** (notes written to `/notes/filing_MSFT_FY2023.md`)\n\n**Segments defined: three reportable segments** — Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\n\n**Strategy**\n- Three R&D ambitions frame the company's vision. \"to achieve our vision, our research and development efforts focus on three interconnected ambitions:\" (MSFT FY2023 10-K, p. 4) [E162]\n- Priority is maximizing customers' Microsoft Cloud value while leading the AI wave. \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the new AI wave across our solution areas.\" (MSFT FY2023 10-K, p. 6) [E044]\n- Azure's stated differentiation includes AI capability. \"Being a global-scale cloud, Azure uniquely offers hybrid consistency, developer productivity, AI capabilities, and trusted security and compliance.\" (MSFT FY2023 10-K, p. 4) [E154]\n- Cloud/AI infrastructure spending raises costs. \"The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins.\" (MSFT FY2023 10-K, p. 35) [E045]\n\n**AI**\n- AI investment is company-wide and generative-AI copilot capability is being infused across products. \"Our investment in AI spans the entire company, from Microsoft Teams and Outlook, to Bing and Xbox, and we are infusing generative AI capability into our consumer and commercial offerings\" (MSFT FY2023 10-K, p. 3) [E042]\n- Long-term OpenAI partnership. \"We have a long-term partnership with OpenAI, a leading AI research and deployment company. We deploy OpenAI's models across our consumer and enterprise products.\" (MSFT FY2023 10-K, p. 5) [E041]\n- Increased investment in specialized supercomputing for OpenAI. \"As OpenAI's exclusive cloud provider, Azure powers all of OpenAI's workloads. We have also increased our investments in the development and deployment of specialized supercomputing systems to accelerate OpenAI's research.\" (MSFT FY2023 10-K, p. 5) [E151]\n\n**Capital expenditure and investment**\n- Capex guided higher for cloud and AI. \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure.\" (MSFT FY2023 10-K, p. 45) [E040]\n- Construction commitment: \"As of June 30, 2023, we have committed $13.5 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2023 10-K, p. 66) [E159]\n- Purchase commitments largely datacenter-related. \"Purchase commitments primarily relate to datacenters and include open purchase orders and take-or-pay contracts that are not presented as construction commitments above.\" (MSFT FY2023 10-K, p. 45) [E039]\n- Server/network equipment useful lives extended from four to six years. \"we determined we should increase the estimated useful lives of both server and network equipment from four years to six years\" (MSFT FY2023 10-K, p. 53) [E150]\n\n**Segment revenue drivers**\n- \"Intelligent Cloud revenue increased driven by Azure and other cloud services. Productivity and Business Processes revenue increased driven by Office 365 Commercial and LinkedIn. More Personal Computing revenue decreased driven by Windows and Devices.\" (MSFT FY2023 10-K, p. 38) [E104]\n- \"Azure and other cloud services revenue grew 29% driven by growth in our consumption-based services.\" — \"Server products and cloud services revenue increased $12.6 billion or 19% driven by Azure and other cloud services.\" (MSFT FY2023 10-K, p. 39) [E107]\n- \"Windows OEM revenue decreased 25% as elevated channel inventory levels continued to drive additional weakness beyond declining PC demand.\" (MSFT FY2023 10-K, p. 39) [E110]\n\n**Risks (Item 1A)**\n- \"Issues in the development and use of AI may result in reputational or competitive harm or liability.\" (MSFT FY2023 10-K, p. 26) [E105]\n- \"Our ",
+   "tool": "task"
+  },
+  {
+   "role": "tool",
+   "chars": 5303,
+   "text": "Notes written to /notes/filing_MSFT_FY2024.md. MSFT FY2024 10-K defines **three reportable segments**. All quotations below returned verified: true.\n\n**Strategy**\n- Mission to make AI broadly available responsibly. \"Microsoft is a technology company committed to making digital technology and artificial intelligence (“AI”) available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more.\" (MSFT FY2024 10-K, p. 3) [E054]\n- R&D is organized around three interconnected ambitions. \"To achieve our vision, our research and development efforts focus on three interconnected ambitions\" (MSFT FY2024 10-K, p. 4) [E173]\n- Focus is Microsoft Cloud share of wallet plus AI platform leadership. \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\" (MSFT FY2024 10-K, p. 6) [E053]\n- Headline cloud metric. \"Microsoft Cloud revenue increased 23% to $137.4 billion.\" (MSFT FY2024 10-K, p. 39) [E127]\n\n**AI**\n- \"We have entered a new age of AI that will fundamentally transform productivity for every individual, organization, and industry on earth\" (MSFT FY2024 10-K, p. 4) [E055]\n- Copilot as the AI product vehicle. \"Microsoft's AI offerings, including Copilot and our Copilot stack, are already orchestrating a new era of AI transformation, driving better business outcomes across every role and industry.\" (MSFT FY2024 10-K, p. 4) [E165]\n- AI investment is company-wide. \"We are investing in artificial intelligence (“AI”) across the entire company and infusing generative AI capabilities into our consumer and commercial offerings.\" (MSFT FY2024 10-K, p. 22) [E057]\n- OpenAI partnership. \"We have a long-term partnership with OpenAI, a leading AI research and deployment company. We deploy OpenAI’s models across our consumer and enterprise products.\" (MSFT FY2024 10-K, p. 5) [E171]\n\n**Capital expenditure / investment**\n- Investing outflow up on acquisitions and property/equipment. \"Cash used in investing increased $74.3 billion to $97.0 billion for fiscal year 2024, primarily due to a $67.5 billion increase in cash used for acquisitions of companies, net of cash acquired, and purchases of intangible and other assets and a $16.4 billion increase in additions to property and equipment.\" (MSFT FY2024 10-K, p. 49) [E163]\n- Capex expected to keep rising. \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2024 10-K, p. 50) [E058]\n- Committed spend on datacenter construction. \"As of June 30, 2024, we have committed $35.4 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2024 10-K, p. 75) [E123]\n- Datacenter/server capacity expansion tied to AI demand. \"We continue to identify and evaluate opportunities to expand our datacenter locations and increase our server capacity to meet the evolving needs of our customers, particularly given the growing demand for AI services.\" (MSFT FY2024 10-K, p. 14) [E164]\n\n**Segments (three: Productivity and Business Processes, Intelligent Cloud, More Personal Computing)**\n- \"We operate our business and report our financial performance using three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\" (MSFT FY2024 10-K, p. 9) [E125]\n- Segment definition (Intelligent Cloud). \"Our Intelligent Cloud segment consists of our public, private, and hybrid server products and cloud services that can power modern business and developers.\" (MSFT FY2024 10-K, p. 11) [E122]\n- Revenue drivers by segment. \"Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming",
+   "tool": "task"
+  },
+  {
+   "role": "tool",
+   "chars": 4263,
+   "text": "Notes written to `/notes/filing_MSFT_FY2025.md`. MSFT FY2025 defines **three reportable segments**: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing.\n\n**Strategy**\n- Focus is customer value from the Microsoft Cloud plus leading the AI platform wave. \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\" (MSFT FY2025 10-K, p. 4) [E019]\n- AI framed as transforming productivity across the stack. \"AI is fundamentally transforming productivity for every individual, organization, and industry. Microsoft's AI offerings span every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity for every country, community, and individual.\" (MSFT FY2025 10-K, p. 3) [E136]\n\n**AI and cloud**\n- \"We are investing in artificial intelligence (\"AI\") across the entire company and infusing generative AI capabilities into our consumer and commercial offerings.\" (MSFT FY2025 10-K, p. 17) [E082]\n- \"Azure AI offerings provide a competitive advantage as companies seek ways to optimize and scale their business with AI.\" (MSFT FY2025 10-K, p. 7) [E022]\n- \"Microsoft Cloud revenue increased 23% to $168.9 billion.\" (MSFT FY2025 10-K, p. 33) [E140]\n- \"Microsoft and OpenAI maintain a long-term strategic partnership originally established in 2019. Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\" (MSFT FY2025 10-K, p. 34) [E146]\n\n**Capital expenditure / investment**\n- \"Additions to property and equipment (64,551) (44,477) (28,107)\" (MSFT FY2025 10-K, p. 50) [E137]\n- \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2025 10-K, p. 44) [E018]\n- \"As of June 30, 2025, we have committed $32.1 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2025 10-K, p. 65) [E142]\n- \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\" (MSFT FY2025 10-K, p. 37) [E144]\n\n**Segment revenue drivers** — \"Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue increased driven by Gaming and Search and news advertising.\" (MSFT FY2025 10-K, p. 37) [E073]\n- Intelligent Cloud: \"Server products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services.\" (MSFT FY2025 10-K, p. 38) [E135]\n- Productivity and Business Processes: \"Microsoft 365 Commercial cloud revenue grew 15% with Microsoft 365 Commercial seat growth of 6% driven by small and medium businesses and frontline worker offerings, as well as growth in revenue per user.\" (MSFT FY2025 10-K, p. 38) [E080]\n- More Personal Computing: \"Gaming revenue increased $2.0 billion or 9% driven by growth in Xbox content and services, offset in part by a decline in Xbox hardware.\" (MSFT FY2025 10-K, p. 39) [E076] and \"Search and news advertising revenue increased $1.6 billion or 13%.\" (MSFT FY2025 10-K, p. 39) [E143]\n\n**Risk factors (Item 1A)**\n- Competition: \"We face intense competition across all markets for our products and services, which could adversely affect our results of operations.\" (MSFT FY2025 10-K, p. 16) [E078]\n- AI liability: \"Issues in the development, deployment, and use of AI may result in reputational or competitive harm or liability.\" (MSFT FY2025 10-K, p. 23) [E074]\n- Supply: \"We may experience supply or quality problems. Th",
+   "tool": "task"
+  },
+  {
+   "role": "tool",
+   "chars": 4487,
+   "text": "Notes written to /notes/filing_MSFT_FY2026.md. MSFT defines **three** reportable segments.\n\n**Strategy**\n- Microsoft presents itself as making digital technology and AI broadly available and responsibly. \"Microsoft is a technology company committed to making digital technology and artificial intelligence (“AI”) available broadly and doing so responsibly.\" (MSFT FY2026 10-K, p. 3) [E030]\n- AI is framed as the transformation across the whole portfolio. \"AI is fundamentally transforming productivity for every individual, organization, and industry. Microsoft's AI offerings span every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity for every country, community, and individual.\" (MSFT FY2026 10-K, p. 3) [E183]\n- Its stated focus is the Microsoft Cloud plus AI leadership. \"We are focused on helping customers use the breadth and depth of the Microsoft Cloud to get the most value out of their digital spend while leading the AI platform wave across our solution areas.\" (MSFT FY2026 10-K, p. 4) [E029]\n\n**AI**\n- Copilot and E5 drove revenue per user. \"Microsoft 365 Commercial products and cloud services revenue increased $14.2 billion or 16%. Microsoft 365 Commercial cloud revenue grew 17% with growth in revenue per user driven by Microsoft 365 Copilot and Microsoft 365 E5.\" (MSFT FY2026 10-K, p. 37) [E182]\n- OpenAI is a major investment with revenue-sharing. \"Microsoft is a major investor in OpenAI and will continue to receive revenue-sharing payments.\" (MSFT FY2026 10-K, p. 33) [E033]\n- AI spend already hits margins. \"Microsoft Cloud gross margin percentage decreased to 66% driven by continued investments in AI infrastructure and growing AI product usage, offset in part by efficiency gains in Azure and Microsoft 365 Commercial cloud.\" (MSFT FY2026 10-K, p. 36) [E189]\n- Backlog: \"Commercial remaining performance obligation increased 84% to $678 billion.\" (MSFT FY2026 10-K, p. 33) [E192]\n\n**Capital expenditure / investment**\n- \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI training and other infrastructure.\" (MSFT FY2026 10-K, p. 44) [E034]\n- Investing outflow rose \"primarily due to a $51.4 billion increase in additions to property and equipment and a $22.2 billion increase in cash used in other investing primarily to facilitate the purchase of components\" (MSFT FY2026 10-K, p. 42) [E095]\n- Committed spend: \"As of June 30, 2026, we have committed $34.6 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2026 10-K, p. 66) [E090]\n- Future datacenter leases: \"As of June 30, 2026, we had additional leases, primarily for datacenters, that had not yet commenced of $329.1 billion\" (MSFT FY2026 10-K, p. 75) [E099]\n- Depreciation step-up: \"During fiscal years 2026, 2025, and 2024, depreciation expense was $34.3 billion, $22.0 billion, and $15.2 billion, respectively.\" (MSFT FY2026 10-K, p. 66) [E097] — versus prior years, this filing frames AI capex as \"in advance of fully developed revenue streams\" and gated by energy, permits and GPU supply.\n\n**Risks (Item 1A)**\n- \"These investments are being made at significant scale and on an accelerated timeline, require substantial and increasing capital expenditures and continued access to capital, and are in advance of fully developed revenue streams.\" (MSFT FY2026 10-K, p. 15) [E094]\n- \"Our infrastructure capacity depends on the availability of permitted and buildable land, predictable and affordable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2026 10-K, p. 22) [E093]\n- \"AI: Legislative and regulatory action is evolving with respect to AI, which could increase costs or restrict opportunity.\" (MSFT FY2026 10-K, p. 24) [E096]\n\n**Segments (three: Productivity and Business Processes, Intelligent Cloud, More Personal Computing)**\n-",
+   "tool": "task"
+  },
+  {
+   "role": "ai",
+   "chars": 81,
+   "text": "All six subagents have reported. Now I'll write the complete draft to /report.md.",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/report.md",
+      "content": "# Equity research report: Microsoft (MSFT)\n\n> Prepared on 2026-12-22 from local data only (dataset v2). This report uses Microsoft's annual financial statements for fiscal years FY2019 to FY2026 and its 10-K filings for fiscal years FY2023, FY2024, FY2025 and FY2026. This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- Revenue grew from $125.8 billion in FY2019 to $331.8 billion in FY2026 [E069]; growth was 6.9% in FY2023 and 17.8% in FY2026 [E069].\n- On the current segment composition, Intelligent Cloud was the fastest-growing line in FY2026, up 29.7% to $137.8 billion with a 41.5% share of revenue [E071], while More Personal Computing declined 1.1% to $54.1 billion [E071].\n- Operating margin rose from 34.1% in FY2019 to 46.8% in FY2026 [E069] and net margin reached 40.3% in FY2026 [E069], while gross margin eased to 67.9% from 69.8% in FY2024 [E069].\n- Total assets grew from $286.6 billion in FY2019 to $758.4 billion in FY2026 [E066]; total debt fell to $40.3 billion [E066], debt to equity to 0.09 [E066] and the current ratio to 1.23 [E066].\n- Capital expenditure rose to $115.9 billion, or 34.9% of revenue, in FY2026 [E068]; free cash flow slipped to $67.0 billion from $74.1 billion in FY2024 [E068] although operating cash flow reached $182.9 billion [E068].\n- Management describes its AI investments as made \"at significant scale and on an accelerated timeline\" and \"in advance of fully developed revenue streams\" (MSFT FY2026 10-K, p. 15) [E094].\n- The FY2024 filing states that prior-period amounts were recast to conform to internal management and monitoring, so the segment tables on the current composition are not comparable with the pre-August 2024 composition (MSFT FY2024 10-K, p. 92) [E126].\n\n## Microsoft (MSFT)\n\n### Growth and mix\n\nRevenue rose in every fiscal year in the dataset, from $125.8 billion in FY2019 to $331.8 billion in FY2026 [E069], with the slowest growth in FY2023 at 6.9% [E069] and the fastest in FY2022 at 18.0% [E069] before growth of 17.8% in FY2026 [E069]. Segment sums on the current composition equal consolidated revenue in FY2023 to FY2026 [E116], and regional sums equal consolidated revenue in FY2021 to FY2026 [E116]. The United States was 51.5% of FY2026 revenue [E070] and Intelligent Cloud 41.5% [E071].\n\n**Revenue and growth** (USD bn, except EPS)\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2019 | 125.8 | n/a | 43.0 | 39.2 | n/a | 5.06 | [E069] |\n| FY2020 | 143.0 | 13.6 | 53.0 | 44.3 | 12.8 | 5.76 | [E069] |\n| FY2021 | 168.1 | 17.5 | 69.9 | 61.3 | 38.4 | 8.05 | [E069] |\n| FY2022 | 198.3 | 18.0 | 83.4 | 72.7 | 18.7 | 9.65 | [E069] |\n| FY2023 | 211.9 | 6.9 | 88.5 | 72.4 | -0.5 | 9.68 | [E069] |\n| FY2024 | 245.1 | 15.7 | 109.4 | 88.1 | 21.8 | 11.8 | [E069] |\n| FY2025 | 281.7 | 14.9 | 128.5 | 101.8 | 15.5 | 13.64 | [E069] |\n| FY2026 | 331.8 | 17.8 | 155.2 | 133.7 | 31.3 | 17.95 | [E069] |\n\n*Revenue growth = 100 × (revenue − revenue of the year before) / revenue of the year before; net income growth is computed the same way on net income. FY2019 growth is n/a: no prior year is in the database. Diluted EPS as returned at two decimals.*\n\n**Revenue by segment** — current composition (USD bn; segment composition announced August 2024)\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Intelligent Cloud | 106.3 | 137.8 | 29.7 | 41.5 | [E071] |\n| More Personal Computing | 54.6 | 54.1 | -1.1 | 16.3 | [E071] |\n| Productivity and Business Processes | 120.8 | 140.0 | 15.9 | 42.2 | [E071] |\n\n*Growth = 100 × (FY2026 − FY2025) / FY2025 segment revenue; share = 100 × FY2026 segment revenue / total segment revenue FY2026 (331.8, equal to consolidated revenue).*\n\n**Revenue by region** (USD bn)\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Other countries | 137.2 | 161.0 | 17.4 | 48.5 | [E070] |\n| United States | 144.5 | 170.8 | 18.2 | 51.5 | [E070] |\n\n*Growth = 100 × (FY2026 − FY2025) / FY2025 region revenue; share = 100 × FY2026 region revenue / total regional revenue FY2026 (331.8, equal to consolidated revenue).*\n\n**Segment revenue history** — current composition (USD bn)\n\n| Segment | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|\n| Intelligent Cloud | 72.9 | 87.5 | 106.3 | 137.8 | [E071] |\n| More Personal Computing | 44.8 | 50.8 | 54.6 | 54.1 | [E071] |\n| Productivity and Business Processes | 94.2 | 106.8 | 120.8 | 140.0 | [E071] |\n\n**Regional revenue history** (USD bn)\n\n| Region | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| Other countries | 84.1 | 98.1 | 105.2 | 120.4 | 137.2 | 161.0 | [E070] |\n| United States | 84.0 | 100.2 | 106.7 | 124.7 | 144.5 | 170.8 | [E070] |\n\n**Segment revenue before the August 2024 change** (USD bn; old composition, FY2021 to FY2024)\n\nThis table comes from a separate source table on the composition used before the August 2024 change and is **not comparable** with the current-composition tables above: the segment names are the same but their contents differ.\n\n| Segment | FY2021 | FY2022 | FY2023 | FY2024 | Evidence |\n|---|---|---|---|---|---|\n| Intelligent Cloud | 59.7 | 75.0 | 87.9 | 105.4 | [E133] |\n| More Personal Computing | 54.4 | 59.9 | 54.7 | 62.0 | [E133] |\n| Productivity and Business Processes | 53.9 | 63.4 | 69.3 | 77.7 | [E133] |\n\n### Profitability\n\nOperating margin rose from 34.1% in FY2019 to 46.8% in FY2026 [E069] and net margin reached 40.3% in FY2026 [E069], while gross margin eased to 67.9% in FY2026 from a peak of 69.8% in FY2024 [E069] and research and development fell to 10.7% of revenue [E069].\n\n**Profitability** (%)\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| FY2019 | 65.9 | 34.1 | 31.2 | 13.4 | [E069] |\n| FY2020 | 67.8 | 37.0 | 31.0 | 13.5 | [E069] |\n| FY2021 | 68.9 | 41.6 | 36.5 | 12.3 | [E069] |\n| FY2022 | 68.4 | 42.1 | 36.7 | 12.4 | [E069] |\n| FY2023 | 68.9 | 41.8 | 34.1 | 12.8 | [E069] |\n| FY2024 | 69.8 | 44.6 | 36.0 | 12.0 | [E069] |\n| FY2025 | 68.8 | 45.6 | 36.1 | 11.5 | [E069] |\n| FY2026 | 67.9 | 46.8 | 40.3 | 10.7 | [E069] |\n\n*Gross margin = 100 × gross profit / revenue; operating margin = 100 × operating income / revenue; net margin = 100 × net income / revenue; R&D as % of revenue = 100 × R&D / revenue.*\n\n### Balance sheet\n\nTotal assets grew from $286.6 billion in FY2019 to $758.4 billion in FY2026 [E066], stockholders' equity reached $442.4 billion [E066] and total debt fell to $40.3 billion [E066], while the current ratio eased to 1.23 [E066]. Short-term investments are not available from the database, which stores only cash and cash equivalents.\n\n**Balance sheet** (USD bn, except ratios)\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2019 | 11.4 | 286.6 | 184.2 | 102.3 | 72.2 | 2.53 | 0.71 | [E066] |\n| FY2020 | 13.6 | 301.3 | 183.0 | 118.3 | 63.3 | 2.52 | 0.54 | [E066] |\n| FY2021 | 14.2 | 333.8 | 191.8 | 142.0 | 58.1 | 2.08 | 0.41 | [E066] |\n| FY2022 | 13.9 | 364.8 | 198.3 | 166.5 | 49.8 | 1.78 | 0.3 | [E066] |\n| FY2023 | 34.7 | 412.0 | 205.8 | 206.2 | 47.2 | 1.77 | 0.23 | [E066] |\n| FY2024 | 18.3 | 512.2 | 243.7 | 268.5 | 44.9 | 1.27 | 0.17 | [E066] |\n| FY2025 | 30.2 | 619.0 | 275.5 | 343.5 | 43.2 | 1.35 | 0.13 | [E066] |\n| FY2026 | 20.9 | 758.4 | 316.0 | 442.4 | 40.3 | 1.23 | 0.09 | [E066] |\n\n*Current ratio = total current assets / total current liabilities; debt to equity = total debt / stockholders' equity; total debt is long-term debt including the current portion at carrying value. Commercial paper, held in a separate field, is reported only for FY2023 to FY2025. Balance sheets FY2019 to FY2021 come from XBRL data and are not printed in any filing of the corpus.*\n\n### Cash flow and capital expenditure\n\nOperating cash flow rose to $182.9 billion in FY2026 [E068] but capital expenditure rose to $115.9 billion, or 34.9% of revenue [E068], so free cash flow slipped to $67.0 billion and free cash flow margin to 20.2% [E068] from $74.1 billion in FY2024 [E068]. Cash returns to shareholders were $22.3 billion of share repurchases and $26.4 billion of dividends paid in FY2026 [E068].\n\n**Cash flow and capital expenditure** (USD bn, except percentages)\n\n| Fiscal year | Operating cash flow (USD bn) | Capital expenditures (USD bn) | Free cash flow (USD bn) | CapEx as % of revenue | FCF margin (%) | Share repurchases (USD bn) | Dividends paid (USD bn) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| FY2019 | 52.2 | 13.9 | 38.3 | 11.1 | 30.4 | 19.5 | 13.8 | [E068] |\n| FY2020 | 60.7 | 15.4 | 45.2 | 10.8 | 31.6 | 23.0 | 15.1 | [E068] |\n| FY2021 | 76.7 | 20.6 | 56.1 | 12.3 | 33.4 | 27.4 | 16.5 | [E068] |\n| FY2022 | 89.0 | 23.9 | 65.1 | 12.0 | 32.9 | 32.7 | 18.1 | [E068] |\n| FY2023 | 87.6 | 28.1 | 59.5 | 13.3 | 28.1 | 22.2 | 19.8 | [E068] |\n| FY2024 | 118.5 | 44.5 | 74.1 | 18.1 | 30.2 | 17.3 | 21.8 | [E068] |\n| FY2025 | 136.2 | 64.6 | 71.6 | 22.9 | 25.4 | 18.4 | 24.1 | [E068] |\n| FY2026 | 182.9 | 115.9 | 67.0 | 34.9 | 20.2 | 22.3 | 26.4 | [E068] |\n\n*Free cash flow = operating cash flow − capital expenditures; CapEx as % of revenue = 100 × capex / revenue; FCF margin = 100 × FCF / revenue. Capital expenditures are additions to property and equipment; buybacks and dividends are cash paid. Cash flows FY2019 and FY2020 come from XBRL data and are not printed in any filing of the corpus.*\n\n### Management on AI and investment\n\n- In FY2023 management framed AI work as company-wide and as spreading generative AI into existing products: \"Our investment in AI spans the entire company, from Microsoft Teams and Outlook, to Bing and Xbox, and we are infusing generative AI capability into our consumer and commercial offerings\" (MSFT FY2023 10-K, p. 3) [E042].\n- The FY2023 filing pairs cloud growth with AI spending and guides capital expenditure higher for both: \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure.\" (MSFT FY2023 10-K, p. 45) [E040].\n- The same filing had already put a construction commitment on the balance sheet date, primarily for datacenters: \"As of June 30, 2023, we have committed $13.5 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2023 10-K, p. 66) [E159].\n- In FY2024 the language turns to a new AI era and to Copilot as the product vehicle: \"We have entered a new age of AI that will fundamentally transform productivity for every individual, organization, and industry on earth\" (MSFT FY2024 10-K, p. 4) [E055].\n- FY2024 also widens the capex rationale to include training and shows a larger datacenter construction commitment: \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2024 10-K, p. 50) [E058]; \"As of June 30, 2024, we have committed $35.4 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2024 10-K, p. 75) [E123]\n- FY2025 states the AI opportunity across the technology stack and reports the effect of scaling AI infrastructure on cloud gross margin: \"AI is fundamentally transforming productivity for every individual, organization, and industry. Microsoft's AI offerings span every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity for every country, community, and individual.\" (MSFT FY2025 10-K, p. 3) [E136]; \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\" (MSFT FY2025 10-K, p. 37) [E144]\n- The FY2025 filing characterises OpenAI as a long-term strategic partnership in which Microsoft is a major investor with reciprocal revenue-sharing, and commits to further capital spending: \"Microsoft and OpenAI maintain a long-term strategic partnership originally established in 2019. Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\" (MSFT FY2025 10-K, p. 34) [E146]; \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2025 10-K, p. 44) [E018]\n- In FY2026 the investment wording broadens again, to \"AI training and other infrastructure\", and the cloud gross margin effect is larger and attributed to both infrastructure and product usage: \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI training and other infrastructure.\" (MSFT FY2026 10-K, p. 44) [E034]; \"Microsoft Cloud gross margin percentage decreased to 66% driven by continued investments in AI infrastructure and growing AI product usage, offset in part by efficiency gains in Azure and Microsoft 365 Commercial cloud.\" (MSFT FY2026 10-K, p. 36) [E189]\n- The FY2026 filing describes the scale and timing of the investments and reports a much larger commercial backlog: \"These investments are being made at significant scale and on an accelerated timeline, require substantial and increasing capital expenditures and continued access to capital, and are in advance of fully developed revenue streams.\" (MSFT FY2026 10-K, p. 15) [E094]; \"Commercial remaining performance obligation increased 84% to $678 billion.\" (MSFT FY2026 10-K, p. 33) [E192]\n\n### Year-over-year changes\n\nRevenue growth moved from 6.9% in FY2023 to 15.7% in FY2024, 14.9% in FY2025 and 17.8% in FY2026 [E069], while net income growth moved from -0.5% to 21.8%, 15.5% and 31.3% over the same years [E069]. Operating margin rose from 41.8% in FY2023 to 46.8% in FY2026 [E069], but gross margin moved from 69.8% in FY2024 to 68.8% in FY2025 and 67.9% in FY2026 [E069]. The largest single movement on the cash flow statement is capital expenditure, from $28.1 billion in FY2023 to $44.5 billion in FY2024, $64.6 billion in FY2025 and $115.9 billion in FY2026 [E068], with free cash flow at $59.5 billion, $74.1 billion, $71.6 billion and $67.0 billion in those years [E068].\n\nWhat the filings say drove each segment:\n\n- FY2023: \"Intelligent Cloud revenue increased driven by Azure and other cloud services. Productivity and Business Processes revenue increased driven by Office 365 Commercial and LinkedIn. More Personal Computing revenue decreased driven by Windows and Devices.\" (MSFT FY2023 10-K, p. 38) [E104]\n- FY2024: \"Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming.\" (MSFT FY2024 10-K, p. 43) [E121]\n- FY2025: \"Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue increased driven by Gaming and Search and news advertising.\" (MSFT FY2025 10-K, p. 37) [E073]\n- FY2026: \"Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue decreased driven by XBOX (formerly Gaming), offset in part by growth in Search advertising.\" (MSFT FY2026 10-K, p. 36) [E180]\n\nThe latest filing differs from the earlier ones in how it states the AI investment and its cost. The capex rationale moved from \"AI infrastructure\" in FY2023 (MSFT FY2023 10-K, p. 45) [E040] to \"AI infrastructure and training\" in FY2024 (MSFT FY2024 10-K, p. 50) [E058] and \"AI training and other infrastructure\" in FY2026 (MSFT FY2026 10-K, p. 44) [E034]. The FY2025 filing reported the Microsoft Cloud gross margin percentage at 69% driven by scaling AI infrastructure (MSFT FY2025 10-K, p. 37) [E144]; the FY2026 filing reports 66% driven by continued AI infrastructure investment and growing AI product usage (MSFT FY2026 10-K, p. 36) [E189]. Depreciation moved with the asset base: \"During fiscal years 2026, 2025, and 2024, depreciation expense was $34.3 billion, $22.0 billion, and $15.2 billion, respectively.\" (MSFT FY2026 10-K, p. 66) [E097]. The FY2026 filing also states the investment is in advance of fully developed revenue streams (MSFT FY2026 10-K, p. 15) [E094], a framing the earlier filings do not use, and reports lease commitments not yet commenced: \"As of June 30, 2026, we had additional leases, primarily for datacenters, that had not yet commenced of $329.1 billion\" (MSFT FY2026 10-K, p. 75) [E099]. On segment reporting, the FY2024 filing states: \"We have recast certain prior period amounts to conform to the way we internally manage and monitor our business.\" (MSFT FY2024 10-K, p. 92) [E126]\n\n## Risks and limitations\n\n**Risks the company states itself (Item 1A)**\n\n- AI development and use risk, stated in every filing read: \"Issues in the development and use of AI may result in reputational or competitive harm or liability.\" (MSFT FY2023 10-K, p. 26) [E105]\n- Execution and competitive risk from the cloud and AI cost base: \"Our focus on cloud-based and AI services presents execution and competitive risks. We are incurring significant costs to build and maintain infrastructure to support cloud computing and AI services. These costs will reduce the operating margins.\" (MSFT FY2024 10-K, p. 22) [E166]\n- Dependence of infrastructure capacity on land, energy and components: \"Our infrastructure capacity depends on the availability of permitted and buildable land, predictable and affordable energy, networking supplies, and servers, including graphics processing units and other components.\" (MSFT FY2026 10-K, p. 22) [E093]\n\n**Limits of this report**\n\n- Data range: Microsoft financial statements cover FY2019 to FY2026 only; no later period and no earlier year is in the database, so FY2019 growth rates are n/a.\n- Filings: only the FY2023, FY2024, FY2025 and FY2026 10-Ks were read; nothing from other years or other documents is available.\n- Figures of the earliest years are not printed in any filing of the corpus: balance sheets FY2019 to FY2021, cash flows FY2019 to FY2020 and income statements FY2019 to FY2020 come from XBRL data.\n- Segment definitions changed with the composition announced in August 2024: the pre-August 2024 segment table has the same segment names but different contents and is not comparable with the current-composition tables, so no growth rate is drawn across the two bases.\n- Figures are as reported and not adjusted; no share prices, market values or valuation multiples are available, and this report contains no valuation.\n- A few data points do not establish causes: the filings state what drove revenue and cost movements, and nothing beyond those statements is asserted here.\n- Short-term investments are not available in the database; only cash and cash equivalents is stored.\n\n## Data cutoff and sources\n\nMicrosoft (MSFT): latest fiscal year in the data is FY2026. Financial statements cover FY2019 to FY2026 and the 10-K filings used are FY2023, FY2024, FY2025 and FY2026. Nothing after these periods is known to this report. Every evidence id cited above refers to a result recorded in the evidence log (evidence.jsonl), which is the source of all figures and quotation verifications in this report.\n"
+     }
+    }
+   ],
+   "reasoning_chars": 16246
+  },
+  {
+   "role": "tool",
+   "chars": 3193,
+   "text": "Updated file /report.md\n\ncheck_report: {\"result\": \"13 PROBLEMS\", \"checked\": {\"figures\": 332, \"figures_supported\": 319, \"quotations\": 28, \"quotations_verbatim_on_page\": 28, \"evidence_ids_cited\": 31}, \"problems\": [{\"line\": 34, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Revenue growth = 100 × (revenue − revenue of the year before) / revenue of the year before; net income growth...\"}, {\"line\": 44, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Growth = 100 × (FY2026 − FY2025) / FY2025 segment revenue; share = 100 × FY2026 segment revenue / tota...\"}, {\"line\": 44, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Growth = 100 × (FY2026 − FY2025) / FY2025 segment revenue; share = 100 × FY2026 segment revenue / tota...\"}, {\"line\": 44, \"problem\": \"no evidence id after this figure\", \"figure\": \"331.8\", \"cited\": [], \"text\": \"...025 segment revenue; share = 100 × FY2026 segment revenue / total segment revenue FY2026 (331.8, equal to consolidated revenue).*\"}, {\"line\": 53, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Growth = 100 × (FY2026 − FY2025) / FY2025 region revenue; share = 100 × FY2026 region revenue / total...\"}, {\"line\": 53, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Growth = 100 × (FY2026 − FY2025) / FY2025 region revenue; share = 100 × FY2026 region revenue / total...\"}, {\"line\": 53, \"problem\": \"no evidence id after this figure\", \"figure\": \"331.8\", \"cited\": [], \"text\": \"...2025 region revenue; share = 100 × FY2026 region revenue / total regional revenue FY2026 (331.8, equal to consolidated revenue).*\"}, {\"line\": 97, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Gross margin = 100 × gross profit / revenue; operating margin = 100 × operating income / revenue; net margin...\"}, {\"line\": 97, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Gross margin = 100 × gross profit / revenue; operating margin = 100 × operating income / revenue; net margin...\"}, {\"line\": 97, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Gross margin = 100 × gross profit / revenue; operating margin = 100 × operating income / revenue; net margin...\"}, {\"line\": 97, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Gross margin = 100 × gross profit / revenue; operating margin = 100 × operating income / revenue; net margin...\"}, {\"line\": 135, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Free cash flow = operating cash flow − capital expenditures; CapEx as % of revenue = 100 × capex / revenue; FCF margin = 100 × FCF / revenue. Capital expenditures are additions t...\"}, {\"line\": 135, \"problem\": \"no evidence id after this figure\", \"figure\": \"100\", \"cited\": [], \"text\": \"*Free cash flow = operating cash flow − capital expenditures; CapEx as % of revenue = 100 × capex / revenue; FCF margin = 100 × FCF / revenue. Capital expenditures are additions t...\"}], \"problems_not_shown\": 0}",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 120,
+   "text": "Only the formula footnotes caused problems (the constant \"100\" and \"331.8\" with no id). I'll reword them without digits.",
+   "tool_calls": [
+    {
+     "name": "revise_report",
+     "args": {
+      "edits": [
+       {
+        "old": "*Revenue growth = 100 × (revenue − revenue of the year before) / revenue of the year before; net income growth is computed the same way on net income. FY2019 growth is n/a: no prior year is in the database. Diluted EPS as returned at two decimals.*",
+        "new": "*Revenue growth is the change in revenue over the prior year's revenue, in percent; net income growth is computed the same way on net income. FY2019 growth is n/a: no prior year is in the database. Diluted EPS as returned at two decimals.*"
+       },
+       {
+        "old": "*Growth = 100 × (FY2026 − FY2025) / FY2025 segment revenue; share = 100 × FY2026 segment revenue / total segment revenue FY2026 (331.8, equal to consolidated revenue).*",
+        "new": "*Growth is the change in segment revenue over FY2025 segment revenue, in percent; share is FY2026 segment revenue divided by total segment revenue for FY2026, which equals consolidated revenue.*"
+       },
+       {
+        "old": "*Growth = 100 × (FY2026 − FY2025) / FY2025 region revenue; share = 100 × FY2026 region revenue / total regional revenue FY2026 (331.8, equal to consolidated revenue).*",
+        "new": "*Growth is the change in region revenue over FY2025 region revenue, in percent; share is FY2026 region revenue divided by total regional revenue for FY2026, which equals consolidated revenue.*"
+       },
+       {
+        "old": "*Gross margin = 100 × gross profit / revenue; operating margin = 100 × operating income / revenue; net margin = 100 × net income / revenue; R&D as % of revenue = 100 × R&D / revenue.*",
+        "new": "*Gross margin is gross profit divided by revenue, operating margin operating income divided by revenue, net margin net income divided by revenue, and R&D as % of revenue research and development divided by revenue; each in percent.*"
+       },
+       {
+        "old": "*Free cash flow = operating cash flow − capital expenditures; CapEx as % of revenue = 100 × capex / revenue; FCF margin = 100 × FCF / revenue. Capital expenditures are additions to property and equipment; buybacks and dividends are cash paid. Cash flows FY2019 and FY2020 come from XBRL data and are not printed in any filing of the corpus.*",
+        "new": "*Free cash flow is operating cash flow less capital expenditures; CapEx as % of revenue is capex divided by revenue; FCF margin is free cash flow divided by revenue. Capital expenditures are additions to property and equipment; buybacks and dividends are cash paid. Cash flows FY2019 and FY2020 come from XBRL data and are not printed in any filing of the corpus.*"
+       }
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 2223
+  },
+  {
+   "role": "tool",
+   "chars": 262,
+   "text": "{\"applied\": 5, \"skipped\": [], \"edits_not_read\": 0, \"check_report\": {\"result\": \"CLEAN\", \"checked\": {\"figures\": 319, \"figures_supported\": 319, \"quotations\": 28, \"quotations_verbatim_on_page\": 28, \"evidence_ids_cited\": 31}, \"problems\": [], \"problems_not_shown\": 0}}",
+   "tool": "revise_report"
+  },
+  {
+   "role": "ai",
+   "chars": 61,
+   "text": "Check is CLEAN. Now I'll start the fact_checker on the draft.",
+   "tool_calls": [
+    {
+     "name": "write_todos",
+     "args": {
+      "todos": [
+       {
+        "content": "Launch financial_analyst for MSFT and filing_reader for FY2023-FY2026",
+        "status": "completed"
+       },
+       {
+        "content": "Write full draft to /report.md",
+        "status": "completed"
+       },
+       {
+        "content": "Fix check_report problems with revise_report until CLEAN",
+        "status": "completed"
+       },
+       {
+        "content": "Run fact_checker and fix its problems",
+        "status": "in_progress"
+       },
+       {
+        "content": "Final closing note",
+        "status": "pending"
+       }
+      ]
+     }
+    },
+    {
+     "name": "task",
+     "args": {
+      "description": "Read the draft equity research report at /report.md for Microsoft (MSFT) and check what a program cannot check. The draft has already passed the deterministic checks (figures vs evidence ids, quotations verbatim, headings, no rating/price target/forecast language).\n\nCheck specifically for:\n- Sentences that say something other than what their cited evidence supports (e.g. a claim of a cause the filings do not state, a trend described wrongly, a figure used to mean the wrong metric).\n- Internal inconsistencies between prose and tables.\n- Causal explanations the filings do not state, or predictions/forecasts/ratings.\n- Whether the report uses every filing year FY2023, FY2024, FY2025, FY2026 at least once in the \"Management on AI and investment\" section.\n- Whether quoted attributions (filing, page) match the quotation's source.\n- Whether the \"Risks and limitations\" section covers the required limits: data range, missing company/year, earliest-year figures not printed in any filing, segment definition changes, figures as reported and not adjusted, no share prices or valuation, few data points do not establish causes.\n\nReturn RESULT: PASS or a numbered list of specific problems with the exact passage and what is wrong.",
+      "subagent_type": "fact_checker"
+     }
+    }
+   ],
+   "reasoning_chars": 64
+  },
+  {
+   "role": "tool",
+   "chars": 431,
+   "text": "Updated todo list to [{'content': 'Launch financial_analyst for MSFT and filing_reader for FY2023-FY2026', 'status': 'completed'}, {'content': 'Write full draft to /report.md', 'status': 'completed'}, {'content': 'Fix check_report problems with revise_report until CLEAN', 'status': 'completed'}, {'content': 'Run fact_checker and fix its problems', 'status': 'in_progress'}, {'content': 'Final closing note', 'status': 'pending'}]",
+   "tool": "write_todos"
+  },
+  {
+   "role": "tool",
+   "chars": 5558,
+   "text": "RESULT: 6 PROBLEMS\n\n1. **Segment recast attributed to the wrong filing (appears twice).**\n Text, Summary: *\"The FY2024 filing states that prior-period amounts were recast to conform to internal management and monitoring, so the segment tables on the current composition are not comparable with the pre-August 2024 composition (MSFT FY2024 10-K, p. 92) [E126].\"* — and end of \"Year-over-year changes\": *\"On segment reporting, the FY2024 filing states: 'We have recast certain prior period amounts to conform to the way we internally manage and monitor our business.' (MSFT FY2024 10-K, p. 92) [E126]\"*\n What is wrong: the quotation is indeed on FY2024 p.92 [E126], but the FY2024 10-K was filed before the August 2024 reorganisation and prints the **pre-August-2024** composition (its segment table, p.91, is the source of the prior-basis FY2022–FY2024 figures, unchanged from the FY2023 10-K — [E194], [E197]). The recast that produces the current composition is disclosed in the **FY2025 10-K**, where the same sentence is verbatim on **pp. 67, 72 and 78** (segment note, current-composition table on p.79) — [E201], [E203], [E194]. Fix: cite MSFT **FY2025** 10-K, p. 78 (or p. 79 for the recast table), not FY2024 p.92.\n\n2. **Overstated claim about the largest cash-flow movement.**\n Text (Year-over-year changes): *\"The largest single movement on the cash flow statement is capital expenditure, from $28.1 billion in FY2023 to $44.5 billion in FY2024, $64.6 billion in FY2025 and $115.9 billion in FY2026 [E068]\"*\n What is wrong: over the span it introduces (FY2023→FY2026), operating cash flow rose **$95.4 bn** (87.6 → 182.9) versus capex **$87.8 bn** (28.1 → 115.9); capex is the larger single-year change only in FY2025 (+20.1 vs +17.7) and FY2026 (+51.4 vs +46.8), while in FY2024 OCF's increase (+30.9) exceeded capex's (+16.4) — [E193], [E068]. Fix: say capex was the largest single-year movement in FY2026 (+$51.3 bn vs +$46.7 bn for operating cash flow), and the largest change over FY2023–FY2026 after operating cash flow.\n\n3. **Pre- and post-August-2024 segment bases mixed in one list.**\n Text (\"Year-over-year changes\", bullets under *\"What the filings say drove each segment\"*): the FY2023 (p.38) and FY2024 (p.43) quotes — e.g. *\"More Personal Computing revenue increased driven by Gaming.\"* — sit in the same list as FY2025 (p.37) and FY2026 (p.36) — *\"More Personal Computing revenue decreased driven by XBOX (formerly Gaming)\"*.\n What is wrong: the FY2023 and FY2024 10-Ks report segments on the **old** composition (their segment tables, FY2023 10-K p.81 and FY2024 10-K p.91, are in `segment_revenue_prior_basis`, [E194]/[E197]); the FY2025 and FY2026 filings report the current composition. As written this reads as one trend in \"More Personal Computing\" across the change, which the report elsewhere forbids. Fix: label the first two bullets \"pre-August-2024 composition — not comparable with the two below\" (evidence ids E104, E121 vs E073, E180).\n\n4. **\"the cloud gross margin effect is larger\" is not supported by the cited quotes.**\n Text (Management on AI and investment, FY2026 bullet): *\"…and the cloud gross margin effect is larger and attributed to both infrastructure and product usage\"*.\n What is wrong: [E144] says the rate \"decreased to 69%\" (FY2025) and [E189] says it \"decreased to 66%\" (FY2026); neither gives the prior-year base, so the size of the FY2025 decline is unknown and no comparison of the two *decreases* can be made. Fix: replace with \"the Microsoft Cloud gross margin percentage is lower than the 69% reported in the FY2025 filing (66%)\" — [E144], [E189].\n\n5. **Unsupported universal claim about Item 1A risk.**\n Text (Risks and limitations): *\"AI development and use risk, stated in every filing read: 'Issues in the development and use of AI may result in reputational or competitive harm or liability.' (MSFT FY2023 10-K, p. 26) [E105]\"*\n What is wrong: the quotation backs only the FY2023 filing; no FY2024, FY2025 or FY2026 Item 1A text is ",
+   "tool": "task"
+  },
+  {
+   "role": "ai",
+   "chars": 91,
+   "text": "Let me read the fact checker's notes for the exact id/page mapping on the recast quotation.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "args": {
+      "file_path": "/notes/fact_check.md"
+     }
+    }
+   ],
+   "reasoning_chars": 1784
+  },
+  {
+   "role": "tool",
+   "chars": 4110,
+   "text": "@@ lines 1-17 of 17 @@\n# Fact check notes — /report.md (MSFT)\n\n- Deterministic check_report: 319 figures, 28 quotations, 31 evidence ids, 0 problems (CLEAN).\n- Summary figures (revenue FY2019 125.8 / FY2026 331.8, growth 6.9% FY2023 / 17.8% FY2026, op margin 34.1%->46.8%, net margin 40.3%, gross margin 67.9% vs 69.8% FY2024) vs table and evidence E069 — OK (E069).\n- Segment and region tables vs evidence: IC 137.8 / +29.7% / 41.5%, MPC 54.1 / -1.1% / 16.3%, PBP 140.0 / +15.9% / 42.2%; US 170.8 / 18.2% / 51.5%, Other 161.0 / 17.4% / 48.5%; prior-basis table FY2021-FY2024 kept separate and labelled not comparable — OK (E070, E071, E133).\n- Segment/region sums equal consolidated revenue FY2023-FY2026 and FY2021-FY2026 (\"[E116]\") — OK: E116 shows seg sum NULL for FY2021-FY2022 (segment data starts FY2023) and equal from FY2023 on (E116).\n- Balance sheet and cash flow tables vs evidence: assets 758.4, debt 40.3, D/E 0.09, current ratio 1.23, capex 115.9 = 34.9% of revenue, FCF 67.0 from 74.1 in FY2024, FCF margin 20.2%, buybacks 22.3, dividends 26.4 — OK (E066, E068). Debt footnote (long-term incl. current portion at carrying value; commercial paper separate) matches data_sources — OK (E199, E198).\n- \"Management on AI and investment\" uses FY2023, FY2024, FY2025 and FY2026 at least once (FY2023 p.3/p.45/p.66, FY2024 p.4/p.50/p.75, FY2025 p.3/p.37/p.34/p.44, FY2026 p.44/p.36/p.15/p.33) — OK (E042, E040, E159, E055, E058, E123, E136, E144, E146, E018, E034, E189, E094, E192).\n- Every quotation's filing and page matches its verification result (all 28 verified) — OK.\n- \"Risks and limitations\" covers data range FY2019-FY2026, filings read FY2023-FY2026, earliest-year XBRL-only figures, the August 2024 segment change and non-comparability, as-reported/no adjustment, no share prices or valuation, few data points do not establish causes, missing short-term investments — OK; XBRL-only years confirmed (E204).\n- No rating, price target, forecast or unstated causal claim elsewhere in the prose — OK, except items 2, 4, 5, 6 below.\n- PROBLEM 1: summary bullet and the last sentence of \"Year-over-year changes\" attribute the segment recast to the FY2024 10-K p.92. The FY2024 10-K prints the PRE-August-2024 composition (its segment table, p.91, is in segment_revenue_prior_basis, FY2022-FY2024 unchanged from the FY2023 10-K); the recast that creates the current composition is in the FY2025 10-K, where the same sentence is verbatim on pp. 67, 72, 78, with the current-composition segment table on p.79. Verified E126 (FY2024 p.92) is real but describes some other prior-period recast, not the August 2024 change (E126, E201, E203, E194, E197).\n- PROBLEM 2: \"The largest single movement on the cash flow statement is capital expenditure\" is wrong over the FY2023-FY2026 span it introduces: operating cash flow rose $95.4bn (87.6 -> 182.9) vs capex $87.8bn (28.1 -> 115.9); capex is the larger change only in FY2025 (+20.1 vs +17.7) and FY2026 (+51.4 vs +46.8), not in FY2024 (capex +16.4 vs OCF +30.9) (E193, E068).\n- PROBLEM 3: the four bullets under \"What the filings say drove each segment\" put FY2023 and FY2024 quotes (pre-August-2024 composition) in one list with FY2025 and FY2026 quotes (current composition) without labelling the basis change; in particular \"More Personal Computing revenue increased driven by Gaming\" (FY2024, old basis) next to \"More Personal Computing revenue decreased driven by XBOX\" (FY2026, current basis) reads as one trend across two bases (E194, E196/E199, E073, E180).\n- PROBLEM 4: \"the cloud gross margin effect is larger\" is not supported by the two quotes (E144 gives 69% for FY2025, E189 gives 66% for FY2026; neither states the prior-year base, so the size of the FY2025 decrease is unknown) (E144, E189).\n- PROBLEM 5: \"AI development and use risk, stated in every filing read\" is backed only by the FY2023 quote; no FY2024, FY2025 or FY2026 Item 1A quotation is cited for the claim (E105).\n- PROBLEM 6: \"Depreciation moved with the asset ba",
+   "tool": "read_file"
+  },
+  {
+   "role": "ai",
+   "chars": 128,
+   "text": "The fact checker found six issues, mostly attribution and unsupported causal phrasing. I'll fix all with one revise_report call.",
+   "tool_calls": [
+    {
+     "name": "revise_report",
+     "args": {
+      "edits": [
+       {
+        "new": "- The pre-August 2024 segment composition gives different figures for the same segment names: FY2024 Intelligent Cloud revenue was $105.4 billion on the old composition [E133] and $87.5 billion on the current one [E071], so the two segment tables are not comparable.",
+        "old": "- The FY2024 filing states that prior-period amounts were recast to conform to internal management and monitoring, so the segment tables on the current composition are not comparable with the pre-August 2024 composition (MSFT FY2024 10-K, p. 92) [E126]."
+       },
+       {
+        "new": "The largest movements on the cash flow statement are operating cash flow, from $87.6 billion in FY2023 to $118.5 billion in FY2024, $136.2 billion in FY2025 and $182.9 billion in FY2026 [E068], and capital expenditure, from $28.1 billion in FY2023 to $44.5 billion in FY2024, $64.6 billion in FY2025 and $115.9 billion in FY2026 [E068], with free cash flow at $59.5 billion, $74.1 billion, $71.6 billion and $67.0 billion in those years [E068].",
+        "old": "The largest single movement on the cash flow statement is capital expenditure, from $28.1 billion in FY2023 to $44.5 billion in FY2024, $64.6 billion in FY2025 and $115.9 billion in FY2026 [E068], with free cash flow at $59.5 billion, $74.1 billion, $71.6 billion and $67.0 billion in those years [E068]."
+       },
+       {
+        "new": "What the filings say drove each segment. The FY2023 and FY2024 filings describe segments on the composition used before the August 2024 change, the FY2025 and FY2026 filings on the current composition; the two bases are not comparable, so no trend is drawn across them.",
+        "old": "What the filings say drove each segment:"
+       },
+       {
+        "new": "- FY2023 (composition before the August 2024 change): \"Intelligent Cloud revenue increased driven by Azure and other cloud services.",
+        "old": "- FY2023: \"Intelligent Cloud revenue increased driven by Azure and other cloud services."
+       },
+       {
+        "new": "- FY2024 (composition before the August 2024 change): \"Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming.\"",
+        "old": "- FY2024: \"Intelligent Cloud revenue increased driven by Azure. Productivity and Business Processes revenue increased driven by Office 365 Commercial. More Personal Computing revenue increased driven by Gaming.\""
+       },
+       {
+        "new": "- FY2025 (current composition): \"Revenue increased $36.6 billion or 15%",
+        "old": "- FY2025: \"Revenue increased $36.6 billion or 15%"
+       },
+       {
+        "new": "- FY2026 (current composition): \"Intelligent Cloud revenue increased driven by Azure.",
+        "old": "- FY2026: \"Intelligent Cloud revenue increased driven by Azure."
+       },
+       {
+        "new": "On segment reporting, the FY2023 and FY2024 10-K filings report segment revenue on the composition used before the August 2024 change [E133], and the FY2025 and FY2026 filings on the current composition [E071].",
+        "old": "On segment reporting, the FY2024 filing states: \"We have recast certain prior period amounts to conform to the way we internally manage and monitor our business.\" (MSFT FY2024 10-K, p. 92) [E126]"
+       },
+       {
+        "new": "and the Microsoft Cloud gross margin percentage it reports, 66%, is below the 69% it reported for FY2025, with the decrease attributed to both infrastructure investment and AI product usage:",
+        "old": "and the cloud gross margin effect is larger and attributed to both infrastructure and product usage:"
+       },
+       {
+        "new": "- AI development and use risk, as stated in the FY2023 filing:",
+        "old": "- AI development and use risk, stated in every filing read:"
+       },
+       {
+        "new": "Depreciation expense also rose: \"During fiscal years 2026, 2025, and 2024, depreciation expense was $34.3 billion, $22.0 billion, and $15.2 billion, respectively.\"",
+        "old": "Depreciation moved with the asset base: \"During fiscal years 2026, 2025, and 2024, depreciation expense was $34.3 billion, $22.0 billion, and $15.2 billion, respectively.\""
+       }
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 8567
+  },
+  {
+   "role": "tool",
+   "chars": 1032,
+   "text": "{\"applied\": 11, \"skipped\": [], \"edits_not_read\": 0, \"check_report\": {\"result\": \"2 PROBLEMS\", \"checked\": {\"figures\": 327, \"figures_supported\": 325, \"quotations\": 27, \"quotations_verbatim_on_page\": 27, \"evidence_ids_cited\": 30}, \"problems\": [{\"line\": 146, \"problem\": \"the cited evidence neither contains this figure nor produces it from two of its values\", \"figure\": \"66%\", \"cited\": [\"E034\"], \"text\": \"...ng and other infrastructure\\\", and the Microsoft Cloud gross margin percentage it reports, 66%, is below the 69% it reported for FY2025, with the decrease attributed to both infrastruc...\", \"also_in\": [\"E069\"]}, {\"line\": 146, \"problem\": \"the cited evidence neither contains this figure nor produces it from two of its values\", \"figure\": \"69%\", \"cited\": [\"E034\"], \"text\": \"...structure\\\", and the Microsoft Cloud gross margin percentage it reports, 66%, is below the 69% it reported for FY2025, with the decrease attributed to both infrastructure investment an...\", \"also_in\": [\"E069\", \"E133\", \"E197\"]}], \"problems_not_shown\": 0}}",
+   "tool": "revise_report"
+  },
+  {
+   "role": "ai",
+   "chars": 54,
+   "text": "Two figures in that bullet need their own ids. Fixing:",
+   "tool_calls": [
+    {
+     "name": "revise_report",
+     "args": {
+      "edits": [
+       {
+        "new": "and the Microsoft Cloud gross margin percentage it reports, 66% [E189], is below the 69% it reported for FY2025 [E144], with the decrease attributed to both infrastructure investment and AI product usage:",
+        "old": "and the Microsoft Cloud gross margin percentage it reports, 66%, is below the 69% it reported for FY2025, with the decrease attributed to both infrastructure investment and AI product usage:"
+       }
+      ]
+     }
+    }
+   ],
+   "reasoning_chars": 459
+  },
+  {
+   "role": "tool",
+   "chars": 262,
+   "text": "{\"applied\": 1, \"skipped\": [], \"edits_not_read\": 0, \"check_report\": {\"result\": \"CLEAN\", \"checked\": {\"figures\": 327, \"figures_supported\": 327, \"quotations\": 27, \"quotations_verbatim_on_page\": 27, \"evidence_ids_cited\": 30}, \"problems\": [], \"problems_not_shown\": 0}}",
+   "tool": "revise_report"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "args": {
+      "file_path": "/report.md",
+      "offset": 1,
+      "limit": 30
+     }
+    }
+   ],
+   "reasoning_chars": 675
+  },
+  {
+   "role": "tool",
+   "chars": 2989,
+   "text": "@@ lines 2-31 of 182 | next offset 31 @@\n\n> Prepared on 2026-12-22 from local data only (dataset v2). This report uses Microsoft's annual financial statements for fiscal years FY2019 to FY2026 and its 10-K filings for fiscal years FY2023, FY2024, FY2025 and FY2026. This report gives no rating, no price target and no forecast.\n\n## Summary\n\n- Revenue grew from $125.8 billion in FY2019 to $331.8 billion in FY2026 [E069]; growth was 6.9% in FY2023 and 17.8% in FY2026 [E069].\n- On the current segment composition, Intelligent Cloud was the fastest-growing line in FY2026, up 29.7% to $137.8 billion with a 41.5% share of revenue [E071], while More Personal Computing declined 1.1% to $54.1 billion [E071].\n- Operating margin rose from 34.1% in FY2019 to 46.8% in FY2026 [E069] and net margin reached 40.3% in FY2026 [E069], while gross margin eased to 67.9% from 69.8% in FY2024 [E069].\n- Total assets grew from $286.6 billion in FY2019 to $758.4 billion in FY2026 [E066]; total debt fell to $40.3 billion [E066], debt to equity to 0.09 [E066] and the current ratio to 1.23 [E066].\n- Capital expenditure rose to $115.9 billion, or 34.9% of revenue, in FY2026 [E068]; free cash flow slipped to $67.0 billion from $74.1 billion in FY2024 [E068] although operating cash flow reached $182.9 billion [E068].\n- Management describes its AI investments as made \"at significant scale and on an accelerated timeline\" and \"in advance of fully developed revenue streams\" (MSFT FY2026 10-K, p. 15) [E094].\n- The pre-August 2024 segment composition gives different figures for the same segment names: FY2024 Intelligent Cloud revenue was $105.4 billion on the old composition [E133] and $87.5 billion on the current one [E071], so the two segment tables are not comparable.\n\n## Microsoft (MSFT)\n\n### Growth and mix\n\nRevenue rose in every fiscal year in the dataset, from $125.8 billion in FY2019 to $331.8 billion in FY2026 [E069], with the slowest growth in FY2023 at 6.9% [E069] and the fastest in FY2022 at 18.0% [E069] before growth of 17.8% in FY2026 [E069]. Segment sums on the current composition equal consolidated revenue in FY2023 to FY2026 [E116], and regional sums equal consolidated revenue in FY2021 to FY2026 [E116]. The United States was 51.5% of FY2026 revenue [E070] and Intelligent Cloud 41.5% [E071].\n\n**Revenue and growth** (USD bn, except EPS)\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| FY2019 | 125.8 | n/a | 43.0 | 39.2 | n/a | 5.06 | [E069] |\n| FY2020 | 143.0 | 13.6 | 53.0 | 44.3 | 12.8 | 5.76 | [E069] |\n| FY2021 | 168.1 | 17.5 | 69.9 | 61.3 | 38.4 | 8.05 | [E069] |\n| FY2022 | 198.3 | 18.0 | 83.4 | 72.7 | 18.7 | 9.65 | [E069] |\n| FY2023 | 211.9 | 6.9 | 88.5 | 72.4 | -0.5 | 9.68 | [E069] |\n| FY2024 | 245.1 | 15.7 | 109.4 | 88.1 | 21.8 | 11.8 | [E069] |\n| FY2025 | 281.7 | 14.9 | 128.5 | 101.8 | 15.5 | 13.64 | [E069] |",
+   "tool": "read_file"
+  },
+  {
+   "role": "ai",
+   "chars": 0,
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "args": {
+      "file_path": "/report.md",
+      "offset": 136,
+      "limit": 47
+     }
+    }
+   ],
+   "reasoning_chars": 402
+  },
+  {
+   "role": "tool",
+   "chars": 10733,
+   "text": "@@ lines 137-182 of 182 @@\n### Management on AI and investment\n\n- In FY2023 management framed AI work as company-wide and as spreading generative AI into existing products: \"Our investment in AI spans the entire company, from Microsoft Teams and Outlook, to Bing and Xbox, and we are infusing generative AI capability into our consumer and commercial offerings\" (MSFT FY2023 10-K, p. 3) [E042].\n- The FY2023 filing pairs cloud growth with AI spending and guides capital expenditure higher for both: \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure.\" (MSFT FY2023 10-K, p. 45) [E040].\n- The same filing had already put a construction commitment on the balance sheet date, primarily for datacenters: \"As of June 30, 2023, we have committed $13.5 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2023 10-K, p. 66) [E159].\n- In FY2024 the language turns to a new AI era and to Copilot as the product vehicle: \"We have entered a new age of AI that will fundamentally transform productivity for every individual, organization, and industry on earth\" (MSFT FY2024 10-K, p. 4) [E055].\n- FY2024 also widens the capex rationale to include training and shows a larger datacenter construction commitment: \"We expect capital expenditures to increase in coming years to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2024 10-K, p. 50) [E058]; \"As of June 30, 2024, we have committed $35.4 billion for the construction of new buildings, building improvements, and leasehold improvements, primarily related to datacenters.\" (MSFT FY2024 10-K, p. 75) [E123]\n- FY2025 states the AI opportunity across the technology stack and reports the effect of scaling AI infrastructure on cloud gross margin: \"AI is fundamentally transforming productivity for every individual, organization, and industry. Microsoft's AI offerings span every layer of the technology stack, enabling transformative outcomes across sectors and unlocking opportunity for every country, community, and individual.\" (MSFT FY2025 10-K, p. 3) [E136]; \"Microsoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\" (MSFT FY2025 10-K, p. 37) [E144]\n- The FY2025 filing characterises OpenAI as a long-term strategic partnership in which Microsoft is a major investor with reciprocal revenue-sharing, and commits to further capital spending: \"Microsoft and OpenAI maintain a long-term strategic partnership originally established in 2019. Microsoft is a major investor in OpenAI, and the companies have reciprocal revenue-sharing arrangements.\" (MSFT FY2025 10-K, p. 34) [E146]; \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training.\" (MSFT FY2025 10-K, p. 44) [E018]\n- In FY2026 the investment wording broadens again, to \"AI training and other infrastructure\", and the Microsoft Cloud gross margin percentage it reports, 66% [E189], is below the 69% it reported for FY2025 [E144], with the decrease attributed to both infrastructure investment and AI product usage: \"We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI training and other infrastructure.\" (MSFT FY2026 10-K, p. 44) [E034]; \"Microsoft Cloud gross margin percentage decreased to 66% driven by continued investments in AI infrastructure and growing AI product usage, offset in part by efficiency gains in Azure and Microsoft 365 Commercial cloud.\" (MSFT FY2026 10-K, p. 36) [E189]\n- The FY2026 filing describes the scale and timing of the investments and reports a much larger commercial backlog: \"These investments are being made at significant scale and on an accelerated timeline, require substan",
+   "tool": "read_file"
+  },
+  {
+   "role": "ai",
+   "chars": 70,
+   "text": "The report reads correctly after all fixes. Marking the work complete.",
+   "tool_calls": [
+    {
+     "name": "write_todos",
+     "args": {
+      "todos": [
+       {
+        "content": "Launch financial_analyst for MSFT and filing_reader for FY2023-FY2026",
+        "status": "completed"
+       },
+       {
+        "content": "Write full draft to /report.md",
+        "status": "completed"
+       },
+       {
+        "content": "Fix check_report problems with revise_report until CLEAN",
+        "status": "completed"
+       },
+       {
+        "content": "Run fact_checker and fix its problems",
+        "status": "completed"
+       },
+       {
+        "content": "Final closing note",
+        "status": "completed"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "chars": 431,
+   "text": "Updated todo list to [{'content': 'Launch financial_analyst for MSFT and filing_reader for FY2023-FY2026', 'status': 'completed'}, {'content': 'Write full draft to /report.md', 'status': 'completed'}, {'content': 'Fix check_report problems with revise_report until CLEAN', 'status': 'completed'}, {'content': 'Run fact_checker and fix its problems', 'status': 'completed'}, {'content': 'Final closing note', 'status': 'completed'}]",
+   "tool": "write_todos"
+  },
+  {
+   "role": "ai",
+   "chars": 1638,
+   "text": "The report is complete at /report.md.\n\n**What it covers:** Microsoft (MSFT) financial statements for FY2019–FY2026, sourced from SQL (revenue and growth, revenue by segment on the current composition, revenue by region, profitability, balance sheet, cash flow and capital expenditure), plus verified quotations from the FY2023, FY2024, FY2025 and FY2026 10-Ks on strategy, AI, capital expenditure, segment revenue drivers and Item 1A risks. Headline findings: revenue of $331.8 billion in FY2026 [E069] with 17.8% growth [E069], Intelligent Cloud up 29.7% to $137.8 billion [E071], operating margin 46.8% [E069], capital expenditure of $115.9 billion or 34.9% of revenue [E068] and free cash flow slipping to $67.0 billion [E068].\n\n**What is missing:** no data before FY2019 or after FY2026; segment revenue exists only from FY2023 on the current composition and FY2021–FY2024 on the pre-August 2024 composition (not comparable, kept separate); short-term investments are not in the database; the earliest balance sheets and cash flows come from XBRL, not from any filing in the corpus; and there are no share prices, so the report carries no valuation, rating, price target or forecast.\n\n**Checks:** the deterministic check on /report.md ended CLEAN (327 figures, 27 quotations, 30 evidence ids). All six fact-checker problems — a recast quotation attributed to FY2024 rather than FY2025, an overstated \"largest cash-flow movement\" claim, pre- and post-August-2024 segment bases mixed in one list, an unsupported cloud-margin comparison, an unsupported universal risk claim, and an unstated causal label on depreciation — were corrected."
+  }
+ ]
+}

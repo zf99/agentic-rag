@@ -1,0 +1,244 @@
+{
+ "agent": "financial_analyst",
+ "task": "call_01_EiHZD7L1hzv9B0T0HcmT0938",
+ "messages": [
+  {
+   "role": "human",
+   "chars": 27,
+   "text": "Company task: Apple (AAPL)."
+  },
+  {
+   "role": "ai",
+   "chars": 90,
+   "text": "I'll start by inspecting Apple's data across statements and the segment/region dimensions.",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, period_end, revenue, gross_profit, operating_income, net_income, research_and_development, eps_diluted FROM income_statements WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year",
+      "purpose": "Inspect Apple income statement FY2019-FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, period_end, cash_and_equivalents, total_assets, total_liabilities, stockholders_equity, total_debt, total_current_assets, total_current_liabilities FROM balance_sheets WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year",
+      "purpose": "Inspect Apple balance sheet FY2019-FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year, period_end, operating_cash_flow, capital_expenditures, free_cash_flow, share_repurchases, dividends_paid FROM free_cash_flow JOIN cash_flows USING (company_ticker, fiscal_year, period_end) WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year",
+      "purpose": "Inspect Apple cash flow FY2019-FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT 'segment' AS dim, fiscal_year, segment_name AS name, revenue FROM segment_revenue WHERE company_ticker='AAPL' AND period_type='FY' UNION ALL SELECT 'region', fiscal_year, region, revenue FROM geographic_revenue WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY dim, name, fiscal_year",
+      "purpose": "List Apple segment and region names and revenues by year"
+     }
+    }
+   ],
+   "reasoning_chars": 1543
+  },
+  {
+   "role": "tool",
+   "chars": 1275,
+   "text": "[E033] {\"sql\": \"SELECT fiscal_year, period_end, revenue, gross_profit, operating_income, net_income, research_and_development, eps_diluted FROM income_statements WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"period_end\", \"revenue\", \"gross_profit\", \"operating_income\", \"net_income\", \"research_and_development\", \"eps_diluted\"], \"rows\": [[2019, \"2019-09-28\", 260174000000, 98392000000, 63930000000, 55256000000, 16217000000, 2.97], [2020, \"2020-09-26\", 274515000000, 104956000000, 66288000000, 57411000000, 18752000000, 3.28], [2021, \"2021-09-25\", 365817000000, 152836000000, 108949000000, 94680000000, 21914000000, 5.61], [2022, \"2022-09-24\", 394328000000, 170782000000, 119437000000, 99803000000, 26251000000, 6.11], [2023, \"2023-09-30\", 383285000000, 169148000000, 114301000000, 96995000000, 29915000000, 6.13], [2024, \"2024-09-28\", 391035000000, 180683000000, 123216000000, 93736000000, 31370000000, 6.08], [2025, \"2025-09-27\", 416161000000, 195201000000, 133050000000, 112010000000, 34550000000, 7.46], [2026, \"2026-09-26\", 478834000000, 233602000000, 158063000000, 132175000000, 45765000000, 8.98]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1539,
+   "text": "[E030] {\"sql\": \"SELECT fiscal_year, period_end, cash_and_equivalents, total_assets, total_liabilities, stockholders_equity, total_debt, total_current_assets, total_current_liabilities FROM balance_sheets WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [\"fiscal_year\", \"period_end\", \"cash_and_equivalents\", \"total_assets\", \"total_liabilities\", \"stockholders_equity\", \"total_debt\", \"total_current_assets\", \"total_current_liabilities\"], \"rows\": [[2019, \"2019-09-28\", 48844000000, 338516000000, 248028000000, 90488000000, 102067000000, 162819000000, 105718000000], [2020, \"2020-09-26\", 38016000000, 323888000000, 258549000000, 65339000000, 107440000000, 143713000000, 105392000000], [2021, \"2021-09-25\", 34940000000, 351002000000, 287912000000, 63090000000, 118719000000, 134836000000, 125481000000], [2022, \"2022-09-24\", 23646000000, 352755000000, 302083000000, 50672000000, 110087000000, 135405000000, 153982000000], [2023, \"2023-09-30\", 29965000000, 352583000000, 290437000000, 62146000000, 105103000000, 143566000000, 145308000000], [2024, \"2024-09-28\", 29943000000, 364980000000, 308030000000, 56950000000, 96662000000, 152987000000, 176392000000], [2025, \"2025-09-27\", 35934000000, 359241000000, 285508000000, 73733000000, 90678000000, 147957000000, 165631000000], [2026, \"2026-09-26\", 36305000000, 404548000000, 292455000000, 112093000000, 78114000000, 173857000000, 169915000000]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 482,
+   "text": "[E031] {\"sql\": \"SELECT fiscal_year, period_end, operating_cash_flow, capital_expenditures, free_cash_flow, share_repurchases, dividends_paid FROM free_cash_flow JOIN cash_flows USING (company_ticker, fiscal_year, period_end) WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY fiscal_year\", \"columns\": [], \"rows\": [], \"truncated\": false, \"error\": \"ambiguous column name: operating_cash_flow\", \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 2851,
+   "text": "[E032] {\"sql\": \"SELECT 'segment' AS dim, fiscal_year, segment_name AS name, revenue FROM segment_revenue WHERE company_ticker='AAPL' AND period_type='FY' UNION ALL SELECT 'region', fiscal_year, region, revenue FROM geographic_revenue WHERE company_ticker='AAPL' AND period_type='FY' ORDER BY dim, name, fiscal_year\", \"columns\": [\"dim\", \"fiscal_year\", \"name\", \"revenue\"], \"rows\": [[\"region\", 2021, \"Americas\", 153306000000], [\"region\", 2022, \"Americas\", 169658000000], [\"region\", 2023, \"Americas\", 162560000000], [\"region\", 2024, \"Americas\", 167045000000], [\"region\", 2025, \"Americas\", 178353000000], [\"region\", 2026, \"Americas\", 198083000000], [\"region\", 2021, \"Europe\", 89307000000], [\"region\", 2022, \"Europe\", 95118000000], [\"region\", 2023, \"Europe\", 94294000000], [\"region\", 2024, \"Europe\", 101328000000], [\"region\", 2025, \"Europe\", 111032000000], [\"region\", 2026, \"Europe\", 127604000000], [\"region\", 2021, \"Greater China\", 68366000000], [\"region\", 2022, \"Greater China\", 74200000000], [\"region\", 2023, \"Greater China\", 72559000000], [\"region\", 2024, \"Greater China\", 66952000000], [\"region\", 2025, \"Greater China\", 64377000000], [\"region\", 2026, \"Greater China\", 82378000000], [\"region\", 2021, \"Japan\", 28482000000], [\"region\", 2022, \"Japan\", 25977000000], [\"region\", 2023, \"Japan\", 24257000000], [\"region\", 2024, \"Japan\", 25052000000], [\"region\", 2025, \"Japan\", 28703000000], [\"region\", 2026, \"Japan\", 30908000000], [\"region\", 2021, \"Rest of Asia Pacific\", 26356000000], [\"region\", 2022, \"Rest of Asia Pacific\", 29375000000], [\"region\", 2023, \"Rest of Asia Pacific\", 29615000000], [\"region\", 2024, \"Rest of Asia Pacific\", 30658000000], [\"region\", 2025, \"Rest of Asia Pacific\", 33696000000], [\"region\", 2026, \"Rest of Asia Pacific\", 39861000000], [\"segment\", 2021, \"Mac\", 35190000000], [\"segment\", 2022, \"Mac\", 40177000000], [\"segment\", 2023, \"Mac\", 29357000000], [\"segment\", 2024, \"Mac\", 29984000000], [\"segment\", 2025, \"Mac\", 33708000000], [\"segment\", 2026, \"Mac\", 37929000000], [\"segment\", 2021, \"Services\", 68425000000], [\"segment\", 2022, \"Services\", 78129000000], [\"segment\", 2023, \"Services\", 85200000000], [\"segment\", 2024, \"Services\", 96169000000], [\"segment\", 2025, \"Services\", 109158000000], [\"segment\", 2026, \"Services\", 123301000000], [\"segment\", 2021, \"Wearables, Home and Accessories\", 38367000000], [\"segment\", 2022, \"Wearables, Home and Accessories\", 41241000000], [\"segment\", 2023, \"Wearables, Home and Accessories\", 39845000000], [\"segment\", 2024, \"Wearables, Home and Accessories\", 37005000000], [\"segment\", 2025, \"Wearables, Home and Accessories\", 35686000000], [\"segment\", 2026, \"Wearables, Home and Accessories\", 35577000000], [\"segment\", 2021, \"iPad\", 31862000000], [\"segment\", 2022, \"iPad\", 29292000000]], \"truncated\": true, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 138,
+   "text": "Data confirmed. Now I'll build all Apple tables with dedicated queries, including a reconciliation check on the segment and region totals.",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH a AS (\n  SELECT fiscal_year, revenue, operating_income, net_income, eps_diluted,\n         LAG(revenue) OVER (ORDER BY fiscal_year) AS prev_rev,\n         LAG(net_income) OVER (ORDER BY fiscal_year) AS prev_ni\n  FROM income_statements WHERE company_ticker='AAPL' AND period_type='FY'\n)\nSELECT fiscal_year AS \"Fiscal year\",\n       ROUND(revenue/1e9,1) AS \"Revenue (USD bn)\",\n       ROUND(100.0*(revenue-prev_rev)/NULLIF(prev_rev,0),1) AS \"Revenue growth (%)\",\n       ROUND(operating_income/1e9,1) AS \"Operating income (USD bn)\",\n       ROUND(net_income/1e9,1) AS \"Net income (USD bn)\",\n       ROUND(100.0*(net_income-prev_ni)/NULLIF(prev_ni,0),1) AS \"Net income growth (%)\",\n       ROUND(eps_diluted,2) AS \"Diluted EPS (USD)\"\nFROM a ORDER BY fiscal_year",
+      "purpose": "Apple Revenue and growth table, FY2019-FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year AS \"Fiscal year\",\n       ROUND(100.0*gross_profit/NULLIF(revenue,0),1) AS \"Gross margin (%)\",\n       ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS \"Operating margin (%)\",\n       ROUND(100.0*net_income/NULLIF(revenue,0),1) AS \"Net margin (%)\",\n       ROUND(100.0*research_and_development/NULLIF(revenue,0),1) AS \"R&D as % of revenue\"\nFROM income_statements WHERE company_ticker='AAPL' AND period_type='FY'\nORDER BY fiscal_year",
+      "purpose": "Apple Profitability table, FY2019-FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT fiscal_year AS \"Fiscal year\",\n       ROUND(cash_and_equivalents/1e9,1) AS \"Cash and equivalents (USD bn)\",\n       ROUND(total_assets/1e9,1) AS \"Total assets (USD bn)\",\n       ROUND(total_liabilities/1e9,1) AS \"Total liabilities (USD bn)\",\n       ROUND(stockholders_equity/1e9,1) AS \"Stockholders' equity (USD bn)\",\n       ROUND(total_debt/1e9,1) AS \"Total debt (USD bn)\",\n       ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS \"Current ratio\",\n       ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS \"Debt to equity\"\nFROM balance_sheets WHERE company_ticker='AAPL' AND period_type='FY'\nORDER BY fiscal_year",
+      "purpose": "Apple Balance sheet table, FY2019-FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT c.fiscal_year AS \"Fiscal year\",\n       ROUND(c.operating_cash_flow/1e9,1) AS \"Operating cash flow (USD bn)\",\n       ROUND(c.capital_expenditures/1e9,1) AS \"Capital expenditures (USD bn)\",\n       ROUND((c.operating_cash_flow-c.capital_expenditures)/1e9,1) AS \"Free cash flow (USD bn)\",\n       ROUND(100.0*c.capital_expenditures/NULLIF(i.revenue,0),1) AS \"CapEx as % of revenue\",\n       ROUND(100.0*(c.operating_cash_flow-c.capital_expenditures)/NULLIF(i.revenue,0),1) AS \"FCF margin (%)\",\n       ROUND(c.share_repurchases/1e9,1) AS \"Share repurchases (USD bn)\",\n       ROUND(c.dividends_paid/1e9,1) AS \"Dividends paid (USD bn)\"\nFROM cash_flows c JOIN income_statements i\n  ON i.company_ticker=c.company_ticker AND i.period_end=c.period_end AND i.period_type=c.period_type\nWHERE c.company_ticker='AAPL' AND c.period_type='FY'\nORDER BY c.fiscal_year",
+      "purpose": "Apple Cash flow and capital expenditure table, FY2019-FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH s AS (\n  SELECT segment_name, fiscal_year, revenue\n  FROM segment_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year IN (2025,2026)\n)\nSELECT c.segment_name AS \"Segment\",\n       ROUND(p.revenue/1e9,1) AS \"FY2025 (USD bn)\",\n       ROUND(c.revenue/1e9,1) AS \"FY2026 (USD bn)\",\n       ROUND(100.0*(c.revenue-p.revenue)/NULLIF(p.revenue,0),1) AS \"Growth (%)\",\n       ROUND(100.0*c.revenue/NULLIF(i.revenue,0),1) AS \"Share of FY2026 revenue (%)\"\nFROM s c\nJOIN s p ON p.segment_name=c.segment_name AND p.fiscal_year=2025\nJOIN income_statements i ON i.company_ticker='AAPL' AND i.period_type='FY' AND i.fiscal_year=2026\nWHERE c.fiscal_year=2026\nORDER BY c.revenue DESC",
+      "purpose": "Apple revenue by segment, FY2026 vs FY2025"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "WITH g AS (\n  SELECT region, fiscal_year, revenue\n  FROM geographic_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year IN (2025,2026)\n)\nSELECT c.region AS \"Region\",\n       ROUND(p.revenue/1e9,1) AS \"FY2025 (USD bn)\",\n       ROUND(c.revenue/1e9,1) AS \"FY2026 (USD bn)\",\n       ROUND(100.0*(c.revenue-p.revenue)/NULLIF(p.revenue,0),1) AS \"Growth (%)\",\n       ROUND(100.0*c.revenue/NULLIF(i.revenue,0),1) AS \"Share of FY2026 revenue (%)\"\nFROM g c\nJOIN g p ON p.region=c.region AND p.fiscal_year=2025\nJOIN income_statements i ON i.company_ticker='AAPL' AND i.period_type='FY' AND i.fiscal_year=2026\nWHERE c.fiscal_year=2026\nORDER BY c.revenue DESC",
+      "purpose": "Apple revenue by region, FY2026 vs FY2025"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT segment_name AS \"Segment\",\n       ROUND(SUM(CASE WHEN fiscal_year=2021 THEN revenue END)/1e9,1) AS \"FY2021\",\n       ROUND(SUM(CASE WHEN fiscal_year=2022 THEN revenue END)/1e9,1) AS \"FY2022\",\n       ROUND(SUM(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \"FY2023\",\n       ROUND(SUM(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \"FY2024\",\n       ROUND(SUM(CASE WHEN fiscal_year=2025 THEN revenue END)/1e9,1) AS \"FY2025\",\n       ROUND(SUM(CASE WHEN fiscal_year=2026 THEN revenue END)/1e9,1) AS \"FY2026\"\nFROM segment_revenue WHERE company_ticker='AAPL' AND period_type='FY'\nGROUP BY segment_name\nORDER BY MAX(CASE WHEN fiscal_year=2026 THEN revenue END) DESC",
+      "purpose": "Apple segment revenue history FY2021-FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT region AS \"Region\",\n       ROUND(SUM(CASE WHEN fiscal_year=2021 THEN revenue END)/1e9,1) AS \"FY2021\",\n       ROUND(SUM(CASE WHEN fiscal_year=2022 THEN revenue END)/1e9,1) AS \"FY2022\",\n       ROUND(SUM(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \"FY2023\",\n       ROUND(SUM(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \"FY2024\",\n       ROUND(SUM(CASE WHEN fiscal_year=2025 THEN revenue END)/1e9,1) AS \"FY2025\",\n       ROUND(SUM(CASE WHEN fiscal_year=2026 THEN revenue END)/1e9,1) AS \"FY2026\"\nFROM geographic_revenue WHERE company_ticker='AAPL' AND period_type='FY'\nGROUP BY region\nORDER BY MAX(CASE WHEN fiscal_year=2026 THEN revenue END) DESC",
+      "purpose": "Apple regional revenue history FY2021-FY2026"
+     }
+    },
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT 'segment' AS dim, s.fiscal_year,\n       ROUND(SUM(s.revenue)/1e9,1) AS sum_parts_bn,\n       ROUND(i.revenue/1e9,1) AS total_rev_bn,\n       ROUND((SUM(s.revenue)-i.revenue)/1e9,3) AS diff_bn\nFROM segment_revenue s\nJOIN income_statements i ON i.company_ticker=s.company_ticker AND i.period_end=s.period_end AND i.period_type=s.period_type\nWHERE s.company_ticker='AAPL' AND s.period_type='FY'\nGROUP BY s.fiscal_year\nUNION ALL\nSELECT 'region', g.fiscal_year,\n       ROUND(SUM(g.revenue)/1e9,1),\n       ROUND(i.revenue/1e9,1),\n       ROUND((SUM(g.revenue)-i.revenue)/1e9,3)\nFROM geographic_revenue g\nJOIN income_statements i ON i.company_ticker=g.company_ticker AND i.period_end=g.period_end AND i.period_type=g.period_type\nWHERE g.company_ticker='AAPL' AND g.period_type='FY'\nGROUP BY g.fiscal_year\nORDER BY dim, fiscal_year",
+      "purpose": "Check Apple segment and region totals reconcile to consolidated revenue"
+     }
+    }
+   ],
+   "reasoning_chars": 3839
+  },
+  {
+   "role": "tool",
+   "chars": 1459,
+   "text": "[E160] {\"sql\": \"WITH a AS (\\n  SELECT fiscal_year, revenue, operating_income, net_income, eps_diluted,\\n         LAG(revenue) OVER (ORDER BY fiscal_year) AS prev_rev,\\n         LAG(net_income) OVER (ORDER BY fiscal_year) AS prev_ni\\n  FROM income_statements WHERE company_ticker='AAPL' AND period_type='FY'\\n)\\nSELECT fiscal_year AS \\\"Fiscal year\\\",\\n       ROUND(revenue/1e9,1) AS \\\"Revenue (USD bn)\\\",\\n       ROUND(100.0*(revenue-prev_rev)/NULLIF(prev_rev,0),1) AS \\\"Revenue growth (%)\\\",\\n       ROUND(operating_income/1e9,1) AS \\\"Operating income (USD bn)\\\",\\n       ROUND(net_income/1e9,1) AS \\\"Net income (USD bn)\\\",\\n       ROUND(100.0*(net_income-prev_ni)/NULLIF(prev_ni,0),1) AS \\\"Net income growth (%)\\\",\\n       ROUND(eps_diluted,2) AS \\\"Diluted EPS (USD)\\\"\\nFROM a ORDER BY fiscal_year\", \"columns\": [\"Fiscal year\", \"Revenue (USD bn)\", \"Revenue growth (%)\", \"Operating income (USD bn)\", \"Net income (USD bn)\", \"Net income growth (%)\", \"Diluted EPS (USD)\"], \"rows\": [[2019, 260.2, null, 63.9, 55.3, null, 2.97], [2020, 274.5, 5.5, 66.3, 57.4, 3.9, 3.28], [2021, 365.8, 33.3, 108.9, 94.7, 64.9, 5.61], [2022, 394.3, 7.8, 119.4, 99.8, 5.4, 6.11], [2023, 383.3, -2.8, 114.3, 97.0, -2.8, 6.13], [2024, 391.0, 2.0, 123.2, 93.7, -3.4, 6.08], [2025, 416.2, 6.4, 133.1, 112.0, 19.5, 7.46], [2026, 478.8, 15.1, 158.1, 132.2, 18.0, 8.98]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 975,
+   "text": "[E163] {\"sql\": \"SELECT fiscal_year AS \\\"Fiscal year\\\",\\n       ROUND(100.0*gross_profit/NULLIF(revenue,0),1) AS \\\"Gross margin (%)\\\",\\n       ROUND(100.0*operating_income/NULLIF(revenue,0),1) AS \\\"Operating margin (%)\\\",\\n       ROUND(100.0*net_income/NULLIF(revenue,0),1) AS \\\"Net margin (%)\\\",\\n       ROUND(100.0*research_and_development/NULLIF(revenue,0),1) AS \\\"R&D as % of revenue\\\"\\nFROM income_statements WHERE company_ticker='AAPL' AND period_type='FY'\\nORDER BY fiscal_year\", \"columns\": [\"Fiscal year\", \"Gross margin (%)\", \"Operating margin (%)\", \"Net margin (%)\", \"R&D as % of revenue\"], \"rows\": [[2019, 37.8, 24.6, 21.2, 6.2], [2020, 38.2, 24.1, 20.9, 6.8], [2021, 41.8, 29.8, 25.9, 6.0], [2022, 43.3, 30.3, 25.3, 6.7], [2023, 44.1, 29.8, 25.3, 7.8], [2024, 46.2, 31.5, 24.0, 8.0], [2025, 46.9, 32.0, 26.9, 8.3], [2026, 48.8, 33.0, 27.6, 9.6]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1445,
+   "text": "[E159] {\"sql\": \"SELECT fiscal_year AS \\\"Fiscal year\\\",\\n       ROUND(cash_and_equivalents/1e9,1) AS \\\"Cash and equivalents (USD bn)\\\",\\n       ROUND(total_assets/1e9,1) AS \\\"Total assets (USD bn)\\\",\\n       ROUND(total_liabilities/1e9,1) AS \\\"Total liabilities (USD bn)\\\",\\n       ROUND(stockholders_equity/1e9,1) AS \\\"Stockholders' equity (USD bn)\\\",\\n       ROUND(total_debt/1e9,1) AS \\\"Total debt (USD bn)\\\",\\n       ROUND(1.0*total_current_assets/NULLIF(total_current_liabilities,0),2) AS \\\"Current ratio\\\",\\n       ROUND(1.0*total_debt/NULLIF(stockholders_equity,0),2) AS \\\"Debt to equity\\\"\\nFROM balance_sheets WHERE company_ticker='AAPL' AND period_type='FY'\\nORDER BY fiscal_year\", \"columns\": [\"Fiscal year\", \"Cash and equivalents (USD bn)\", \"Total assets (USD bn)\", \"Total liabilities (USD bn)\", \"Stockholders' equity (USD bn)\", \"Total debt (USD bn)\", \"Current ratio\", \"Debt to equity\"], \"rows\": [[2019, 48.8, 338.5, 248.0, 90.5, 102.1, 1.54, 1.13], [2020, 38.0, 323.9, 258.5, 65.3, 107.4, 1.36, 1.64], [2021, 34.9, 351.0, 287.9, 63.1, 118.7, 1.07, 1.88], [2022, 23.6, 352.8, 302.1, 50.7, 110.1, 0.88, 2.17], [2023, 30.0, 352.6, 290.4, 62.1, 105.1, 0.99, 1.69], [2024, 29.9, 365.0, 308.0, 57.0, 96.7, 0.87, 1.7], [2025, 35.9, 359.2, 285.5, 73.7, 90.7, 0.89, 1.23], [2026, 36.3, 404.5, 292.5, 112.1, 78.1, 1.02, 0.7]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1645,
+   "text": "[E166] {\"sql\": \"SELECT c.fiscal_year AS \\\"Fiscal year\\\",\\n       ROUND(c.operating_cash_flow/1e9,1) AS \\\"Operating cash flow (USD bn)\\\",\\n       ROUND(c.capital_expenditures/1e9,1) AS \\\"Capital expenditures (USD bn)\\\",\\n       ROUND((c.operating_cash_flow-c.capital_expenditures)/1e9,1) AS \\\"Free cash flow (USD bn)\\\",\\n       ROUND(100.0*c.capital_expenditures/NULLIF(i.revenue,0),1) AS \\\"CapEx as % of revenue\\\",\\n       ROUND(100.0*(c.operating_cash_flow-c.capital_expenditures)/NULLIF(i.revenue,0),1) AS \\\"FCF margin (%)\\\",\\n       ROUND(c.share_repurchases/1e9,1) AS \\\"Share repurchases (USD bn)\\\",\\n       ROUND(c.dividends_paid/1e9,1) AS \\\"Dividends paid (USD bn)\\\"\\nFROM cash_flows c JOIN income_statements i\\n  ON i.company_ticker=c.company_ticker AND i.period_end=c.period_end AND i.period_type=c.period_type\\nWHERE c.company_ticker='AAPL' AND c.period_type='FY'\\nORDER BY c.fiscal_year\", \"columns\": [\"Fiscal year\", \"Operating cash flow (USD bn)\", \"Capital expenditures (USD bn)\", \"Free cash flow (USD bn)\", \"CapEx as % of revenue\", \"FCF margin (%)\", \"Share repurchases (USD bn)\", \"Dividends paid (USD bn)\"], \"rows\": [[2019, 69.4, 10.5, 58.9, 4.0, 22.6, 66.9, 14.1], [2020, 80.7, 7.3, 73.4, 2.7, 26.7, 72.4, 14.1], [2021, 104.0, 11.1, 93.0, 3.0, 25.4, 86.0, 14.5], [2022, 122.2, 10.7, 111.4, 2.7, 28.3, 89.4, 14.8], [2023, 110.5, 11.0, 99.6, 2.9, 26.0, 77.5, 15.0], [2024, 118.3, 9.4, 108.8, 2.4, 27.8, 94.9, 15.2], [2025, 111.5, 12.7, 98.8, 3.1, 23.7, 90.7, 15.4], [2026, 145.1, 9.0, 136.1, 1.9, 28.4, 86.4, 15.7]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1167,
+   "text": "[E165] {\"sql\": \"WITH s AS (\\n  SELECT segment_name, fiscal_year, revenue\\n  FROM segment_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year IN (2025,2026)\\n)\\nSELECT c.segment_name AS \\\"Segment\\\",\\n       ROUND(p.revenue/1e9,1) AS \\\"FY2025 (USD bn)\\\",\\n       ROUND(c.revenue/1e9,1) AS \\\"FY2026 (USD bn)\\\",\\n       ROUND(100.0*(c.revenue-p.revenue)/NULLIF(p.revenue,0),1) AS \\\"Growth (%)\\\",\\n       ROUND(100.0*c.revenue/NULLIF(i.revenue,0),1) AS \\\"Share of FY2026 revenue (%)\\\"\\nFROM s c\\nJOIN s p ON p.segment_name=c.segment_name AND p.fiscal_year=2025\\nJOIN income_statements i ON i.company_ticker='AAPL' AND i.period_type='FY' AND i.fiscal_year=2026\\nWHERE c.fiscal_year=2026\\nORDER BY c.revenue DESC\", \"columns\": [\"Segment\", \"FY2025 (USD bn)\", \"FY2026 (USD bn)\", \"Growth (%)\", \"Share of FY2026 revenue (%)\"], \"rows\": [[\"iPhone\", 209.6, 254.1, 21.2, 53.1], [\"Services\", 109.2, 123.3, 13.0, 25.8], [\"Mac\", 33.7, 37.9, 12.5, 7.9], [\"Wearables, Home and Accessories\", 35.7, 35.6, -0.3, 7.4], [\"iPad\", 28.0, 27.9, -0.3, 5.8]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1144,
+   "text": "[E162] {\"sql\": \"WITH g AS (\\n  SELECT region, fiscal_year, revenue\\n  FROM geographic_revenue WHERE company_ticker='AAPL' AND period_type='FY' AND fiscal_year IN (2025,2026)\\n)\\nSELECT c.region AS \\\"Region\\\",\\n       ROUND(p.revenue/1e9,1) AS \\\"FY2025 (USD bn)\\\",\\n       ROUND(c.revenue/1e9,1) AS \\\"FY2026 (USD bn)\\\",\\n       ROUND(100.0*(c.revenue-p.revenue)/NULLIF(p.revenue,0),1) AS \\\"Growth (%)\\\",\\n       ROUND(100.0*c.revenue/NULLIF(i.revenue,0),1) AS \\\"Share of FY2026 revenue (%)\\\"\\nFROM g c\\nJOIN g p ON p.region=c.region AND p.fiscal_year=2025\\nJOIN income_statements i ON i.company_ticker='AAPL' AND i.period_type='FY' AND i.fiscal_year=2026\\nWHERE c.fiscal_year=2026\\nORDER BY c.revenue DESC\", \"columns\": [\"Region\", \"FY2025 (USD bn)\", \"FY2026 (USD bn)\", \"Growth (%)\", \"Share of FY2026 revenue (%)\"], \"rows\": [[\"Americas\", 178.4, 198.1, 11.1, 41.4], [\"Europe\", 111.0, 127.6, 14.9, 26.6], [\"Greater China\", 64.4, 82.4, 28.0, 17.2], [\"Rest of Asia Pacific\", 33.7, 39.9, 18.3, 8.3], [\"Japan\", 28.7, 30.9, 7.7, 6.5]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1203,
+   "text": "[E167] {\"sql\": \"SELECT segment_name AS \\\"Segment\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2021 THEN revenue END)/1e9,1) AS \\\"FY2021\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2022 THEN revenue END)/1e9,1) AS \\\"FY2022\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \\\"FY2023\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \\\"FY2024\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2025 THEN revenue END)/1e9,1) AS \\\"FY2025\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2026 THEN revenue END)/1e9,1) AS \\\"FY2026\\\"\\nFROM segment_revenue WHERE company_ticker='AAPL' AND period_type='FY'\\nGROUP BY segment_name\\nORDER BY MAX(CASE WHEN fiscal_year=2026 THEN revenue END) DESC\", \"columns\": [\"Segment\", \"FY2021\", \"FY2022\", \"FY2023\", \"FY2024\", \"FY2025\", \"FY2026\"], \"rows\": [[\"iPhone\", 192.0, 205.5, 200.6, 201.2, 209.6, 254.1], [\"Services\", 68.4, 78.1, 85.2, 96.2, 109.2, 123.3], [\"Mac\", 35.2, 40.2, 29.4, 30.0, 33.7, 37.9], [\"Wearables, Home and Accessories\", 38.4, 41.2, 39.8, 37.0, 35.7, 35.6], [\"iPad\", 31.9, 29.3, 28.3, 26.7, 28.0, 27.9]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1193,
+   "text": "[E161] {\"sql\": \"SELECT region AS \\\"Region\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2021 THEN revenue END)/1e9,1) AS \\\"FY2021\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2022 THEN revenue END)/1e9,1) AS \\\"FY2022\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2023 THEN revenue END)/1e9,1) AS \\\"FY2023\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2024 THEN revenue END)/1e9,1) AS \\\"FY2024\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2025 THEN revenue END)/1e9,1) AS \\\"FY2025\\\",\\n       ROUND(SUM(CASE WHEN fiscal_year=2026 THEN revenue END)/1e9,1) AS \\\"FY2026\\\"\\nFROM geographic_revenue WHERE company_ticker='AAPL' AND period_type='FY'\\nGROUP BY region\\nORDER BY MAX(CASE WHEN fiscal_year=2026 THEN revenue END) DESC\", \"columns\": [\"Region\", \"FY2021\", \"FY2022\", \"FY2023\", \"FY2024\", \"FY2025\", \"FY2026\"], \"rows\": [[\"Americas\", 153.3, 169.7, 162.6, 167.0, 178.4, 198.1], [\"Europe\", 89.3, 95.1, 94.3, 101.3, 111.0, 127.6], [\"Greater China\", 68.4, 74.2, 72.6, 67.0, 64.4, 82.4], [\"Rest of Asia Pacific\", 26.4, 29.4, 29.6, 30.7, 33.7, 39.9], [\"Japan\", 28.5, 26.0, 24.3, 25.1, 28.7, 30.9]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "tool",
+   "chars": 1067,
+   "text": "[E164] {\"sql\": \"SELECT 'segment' AS dim, s.fiscal_year,\\n       ROUND(SUM(s.revenue)/1e9,1) AS sum_parts_bn,\\n       ROUND(i.revenue/1e9,1) AS total_rev_bn,\\n       ROUND((SUM(s.revenue)-i.revenue)/1e9,3) AS diff_bn\\nFROM segment_revenue s\\nJOIN income_statements i ON i.company_ticker=s.company_ticker AND i.period_end=s.period_end AND i.period_type=s.period_type\\nWHERE s.company_ticker='AAPL' AND s.period_type='FY'\\nGROUP BY s.fiscal_year\\nUNION ALL\\nSELECT 'region', g.fiscal_year,\\n       ROUND(SUM(g.revenue)/1e9,1),\\n       ROUND(i.revenue/1e9,1),\\n       ROUND((SUM(g.revenue)-i.revenue)/1e9,3)\\nFROM geographic_revenue g\\nJOIN income_statements i ON i.company_ticker=g.company_ticker AND i.period_end=g.period_end AND i.period_type=g.period_type\\nWHERE g.company_ticker='AAPL' AND g.period_type='FY'\\nGROUP BY g.fiscal_year\\nORDER BY dim, fiscal_year\", \"columns\": [], \"rows\": [], \"truncated\": false, \"error\": \"2nd ORDER BY term does not match any column in the result set\", \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 173,
+   "text": "All tables built except the reconciliation query, which had a compound-SELECT ORDER BY issue. Fixing it to confirm the segment and region totals tie to consolidated revenue.",
+   "tool_calls": [
+    {
+     "name": "run_sql",
+     "args": {
+      "sql": "SELECT 'segment' AS dim, s.fiscal_year AS fy,\n       ROUND(SUM(s.revenue)/1e9,1) AS sum_parts_bn,\n       ROUND(i.revenue/1e9,1) AS total_rev_bn,\n       ROUND((SUM(s.revenue)-i.revenue)/1e9,3) AS diff_bn\nFROM segment_revenue s\nJOIN income_statements i ON i.company_ticker=s.company_ticker AND i.period_end=s.period_end AND i.period_type=s.period_type\nWHERE s.company_ticker='AAPL' AND s.period_type='FY'\nGROUP BY s.fiscal_year\nUNION ALL\nSELECT 'region', g.fiscal_year,\n       ROUND(SUM(g.revenue)/1e9,1),\n       ROUND(i.revenue/1e9,1),\n       ROUND((SUM(g.revenue)-i.revenue)/1e9,3)\nFROM geographic_revenue g\nJOIN income_statements i ON i.company_ticker=g.company_ticker AND i.period_end=g.period_end AND i.period_type=g.period_type\nWHERE g.company_ticker='AAPL' AND g.period_type='FY'\nGROUP BY g.fiscal_year\nORDER BY 1, 2",
+      "purpose": "Check Apple segment and region totals reconcile to consolidated revenue"
+     }
+    }
+   ],
+   "reasoning_chars": 776
+  },
+  {
+   "role": "tool",
+   "chars": 1504,
+   "text": "[E185] {\"sql\": \"SELECT 'segment' AS dim, s.fiscal_year AS fy,\\n       ROUND(SUM(s.revenue)/1e9,1) AS sum_parts_bn,\\n       ROUND(i.revenue/1e9,1) AS total_rev_bn,\\n       ROUND((SUM(s.revenue)-i.revenue)/1e9,3) AS diff_bn\\nFROM segment_revenue s\\nJOIN income_statements i ON i.company_ticker=s.company_ticker AND i.period_end=s.period_end AND i.period_type=s.period_type\\nWHERE s.company_ticker='AAPL' AND s.period_type='FY'\\nGROUP BY s.fiscal_year\\nUNION ALL\\nSELECT 'region', g.fiscal_year,\\n       ROUND(SUM(g.revenue)/1e9,1),\\n       ROUND(i.revenue/1e9,1),\\n       ROUND((SUM(g.revenue)-i.revenue)/1e9,3)\\nFROM geographic_revenue g\\nJOIN income_statements i ON i.company_ticker=g.company_ticker AND i.period_end=g.period_end AND i.period_type=g.period_type\\nWHERE g.company_ticker='AAPL' AND g.period_type='FY'\\nGROUP BY g.fiscal_year\\nORDER BY 1, 2\", \"columns\": [\"dim\", \"fy\", \"sum_parts_bn\", \"total_rev_bn\", \"diff_bn\"], \"rows\": [[\"region\", 2021, 365.8, 365.8, 0.0], [\"region\", 2022, 394.3, 394.3, 0.0], [\"region\", 2023, 383.3, 383.3, 0.0], [\"region\", 2024, 391.0, 391.0, 0.0], [\"region\", 2025, 416.2, 416.2, 0.0], [\"region\", 2026, 478.8, 478.8, 0.0], [\"segment\", 2021, 365.8, 365.8, 0.0], [\"segment\", 2022, 394.3, 394.3, 0.0], [\"segment\", 2023, 383.3, 383.3, 0.0], [\"segment\", 2024, 391.0, 391.0, 0.0], [\"segment\", 2025, 416.2, 416.2, 0.0], [\"segment\", 2026, 478.8, 478.8, 0.0]], \"truncated\": false, \"error\": null, \"units\": \"Monetary amounts are raw USD unless the query explicitly rescales them.\"}",
+   "tool": "run_sql"
+  },
+  {
+   "role": "ai",
+   "chars": 171,
+   "text": "All eight Apple tables are built and both segment and region totals reconcile exactly to consolidated revenue (diff 0.0 every year, [E185]). Writing the markdown file now.",
+   "tool_calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "file_path": "/notes/financials_AAPL.md",
+      "content": "# Apple (AAPL) — Financial tables\n\nData coverage: income statements FY2019–FY2026; balance sheets FY2019–FY2026; cash flows FY2019–FY2026; revenue by segment and region FY2021–FY2026. Apple's fiscal year ends in late September (FY2026 ended 2026-09-26). FY2019–FY2020 income statements and cash flows, and FY2019–FY2021 balance sheets, come from XBRL data only (no supplied 10-K prints them). Apple reports gross_profit, so gross margin = gross_profit / revenue.\n\n## Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| 2019 | 260.2 | n/a | 63.9 | 55.3 | n/a | 2.97 | [E160] |\n| 2020 | 274.5 | 5.5 | 66.3 | 57.4 | 3.9 | 3.28 | [E160] |\n| 2021 | 365.8 | 33.3 | 108.9 | 94.7 | 64.9 | 5.61 | [E160] |\n| 2022 | 394.3 | 7.8 | 119.4 | 99.8 | 5.4 | 6.11 | [E160] |\n| 2023 | 383.3 | -2.8 | 114.3 | 97.0 | -2.8 | 6.13 | [E160] |\n| 2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E160] |\n| 2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E160] |\n| 2026 | 478.8 | 15.1 | 158.1 | 132.2 | 18.0 | 8.98 | [E160] |\n\n- Revenue growth = 100 x (revenue − revenue of the year before) / revenue of the year before; n/a for the first fiscal year in the database.\n- Net income growth = 100 x (net income − net income of the year before) / net income of the year before; n/a for the first fiscal year in the database.\n\n## Revenue by segment\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 209.6 | 254.1 | 21.2 | 53.1 | [E165] |\n| Services | 109.2 | 123.3 | 13.0 | 25.8 | [E165] |\n| Mac | 33.7 | 37.9 | 12.5 | 7.9 | [E165] |\n| Wearables, Home and Accessories | 35.7 | 35.6 | -0.3 | 7.4 | [E165] |\n| iPad | 28.0 | 27.9 | -0.3 | 5.8 | [E165] |\n\n- Growth = 100 x (FY2026 revenue − FY2025 revenue) / FY2025 revenue.\n- Share of FY2026 revenue = segment FY2026 revenue / company FY2026 revenue.\n- Segment totals reconcile to consolidated revenue in every year FY2021–FY2026 (difference 0.0 USD bn, [E185]).\n\n## Revenue by region\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 178.4 | 198.1 | 11.1 | 41.4 | [E162] |\n| Europe | 111.0 | 127.6 | 14.9 | 26.6 | [E162] |\n| Greater China | 64.4 | 82.4 | 28.0 | 17.2 | [E162] |\n| Rest of Asia Pacific | 33.7 | 39.9 | 18.3 | 8.3 | [E162] |\n| Japan | 28.7 | 30.9 | 7.7 | 6.5 | [E162] |\n\n- Growth = 100 x (FY2026 revenue − FY2025 revenue) / FY2025 revenue.\n- Share of FY2026 revenue = region FY2026 revenue / company FY2026 revenue.\n- Region totals reconcile to consolidated revenue in every year FY2021–FY2026 (difference 0.0 USD bn, [E185]).\n\n## Profitability\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| 2019 | 37.8 | 24.6 | 21.2 | 6.2 | [E163] |\n| 2020 | 38.2 | 24.1 | 20.9 | 6.8 | [E163] |\n| 2021 | 41.8 | 29.8 | 25.9 | 6.0 | [E163] |\n| 2022 | 43.3 | 30.3 | 25.3 | 6.7 | [E163] |\n| 2023 | 44.1 | 29.8 | 25.3 | 7.8 | [E163] |\n| 2024 | 46.2 | 31.5 | 24.0 | 8.0 | [E163] |\n| 2025 | 46.9 | 32.0 | 26.9 | 8.3 | [E163] |\n| 2026 | 48.8 | 33.0 | 27.6 | 9.6 | [E163] |\n\n- Gross margin = 100 x gross_profit / revenue (Apple reports gross_profit).\n- Operating margin = 100 x operating_income / revenue.\n- Net margin = 100 x net_income / revenue.\n- R&D as % of revenue = 100 x research_and_development / revenue.\n\n## Balance sheet\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 48.8 | 338.5 | 248.0 | 90.5 | 102.1 | 1.54 | 1.13 | [E159] |\n| 2020 | 38.0 | 323.9 | 258.5 | 65.3 | 107.4 | 1.36 | 1.64 | [E159] |\n| 2021 | 34.9 | 351.0 | 287.9 | 63.1 | 118.7 | 1.07 | 1.88 | [E159] |\n| 2022 | 23.6 | 352.8 | 302.1 | 50.7 | 110.1 | 0.88 | 2.17 | [E159] |\n| 2023 | 30.0 | 352.6 | 290.4 | 62.1 | 105.1 | 0.99 | 1.69 | [E159] |\n| 2024 | 29.9 | 365.0 | 308.0 | 57.0 | 96.7 | 0.87 | 1.70 | [E159] |\n| 2025 | 35.9 | 359.2 | 285.5 | 73.7 | 90.7 | 0.89 | 1.23 | [E159] |\n| 2026 | 36.3 | 404.5 | 292.5 | 112.1 | 78.1 | 1.02 | 0.70 | [E159] |\n\n- Current ratio = total_current_assets / total_current_liabilities.\n- Debt to equity = total_debt / stockholders_equity.\n\n## Cash flow and capital expenditure\n\n| Fiscal year | Operating cash flow (USD bn) | Capital expenditures (USD bn) | Free cash flow (USD bn) | CapEx as % of revenue | FCF margin (%) | Share repurchases (USD bn) | Dividends paid (USD bn) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 69.4 | 10.5 | 58.9 | 4.0 | 22.6 | 66.9 | 14.1 | [E166] |\n| 2020 | 80.7 | 7.3 | 73.4 | 2.7 | 26.7 | 72.4 | 14.1 | [E166] |\n| 2021 | 104.0 | 11.1 | 93.0 | 3.0 | 25.4 | 86.0 | 14.5 | [E166] |\n| 2022 | 122.2 | 10.7 | 111.4 | 2.7 | 28.3 | 89.4 | 14.8 | [E166] |\n| 2023 | 110.5 | 11.0 | 99.6 | 2.9 | 26.0 | 77.5 | 15.0 | [E166] |\n| 2024 | 118.3 | 9.4 | 108.8 | 2.4 | 27.8 | 94.9 | 15.2 | [E166] |\n| 2025 | 111.5 | 12.7 | 98.8 | 3.1 | 23.7 | 90.7 | 15.4 | [E166] |\n| 2026 | 145.1 | 9.0 | 136.1 | 1.9 | 28.4 | 86.4 | 15.7 | [E166] |\n\n- Free cash flow = operating_cash_flow − capital_expenditures.\n- CapEx as % of revenue = 100 x capital_expenditures / revenue.\n- FCF margin = 100 x free cash flow / revenue.\n- Share repurchases and dividends paid are cash paid, stored as positive numbers.\n\n## Segment revenue history\n\n| Segment | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| iPhone | 192.0 | 205.5 | 200.6 | 201.2 | 209.6 | 254.1 | [E167] |\n| Services | 68.4 | 78.1 | 85.2 | 96.2 | 109.2 | 123.3 | [E167] |\n| Mac | 35.2 | 40.2 | 29.4 | 30.0 | 33.7 | 37.9 | [E167] |\n| Wearables, Home and Accessories | 38.4 | 41.2 | 39.8 | 37.0 | 35.7 | 35.6 | [E167] |\n| iPad | 31.9 | 29.3 | 28.3 | 26.7 | 28.0 | 27.9 | [E167] |\n\nUSD bn. Apple's segment composition is unchanged across FY2021–FY2026.\n\n## Regional revenue history\n\n| Region | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Evidence |\n|---|---|---|---|---|---|---|---|\n| Americas | 153.3 | 169.7 | 162.6 | 167.0 | 178.4 | 198.1 | [E161] |\n| Europe | 89.3 | 95.1 | 94.3 | 101.3 | 111.0 | 127.6 | [E161] |\n| Greater China | 68.4 | 74.2 | 72.6 | 67.0 | 64.4 | 82.4 | [E161] |\n| Rest of Asia Pacific | 26.4 | 29.4 | 29.6 | 30.7 | 33.7 | 39.9 | [E161] |\n| Japan | 28.5 | 26.0 | 24.3 | 25.1 | 28.7 | 30.9 | [E161] |\n\nUSD bn.\n"
+     }
+    }
+   ],
+   "reasoning_chars": 2912
+  },
+  {
+   "role": "tool",
+   "chars": 38,
+   "text": "Updated file /notes/financials_AAPL.md",
+   "tool": "write_file"
+  },
+  {
+   "role": "ai",
+   "chars": 6144,
+   "text": "File written to `/notes/financials_AAPL.md`. Data note: FY2019–FY2020 income statements and cash flows, and FY2019–FY2021 balance sheets, come from XBRL data only; Apple reports gross_profit, so gross margin = gross_profit / revenue. Segment and region totals reconcile to consolidated revenue every year FY2021–FY2026 (difference 0.0 USD bn, [E185]).\n\n## Revenue and growth\n\n| Fiscal year | Revenue (USD bn) | Revenue growth (%) | Operating income (USD bn) | Net income (USD bn) | Net income growth (%) | Diluted EPS (USD) | Evidence |\n|---|---|---|---|---|---|---|---|\n| 2019 | 260.2 | n/a | 63.9 | 55.3 | n/a | 2.97 | [E160] |\n| 2020 | 274.5 | 5.5 | 66.3 | 57.4 | 3.9 | 3.28 | [E160] |\n| 2021 | 365.8 | 33.3 | 108.9 | 94.7 | 64.9 | 5.61 | [E160] |\n| 2022 | 394.3 | 7.8 | 119.4 | 99.8 | 5.4 | 6.11 | [E160] |\n| 2023 | 383.3 | -2.8 | 114.3 | 97.0 | -2.8 | 6.13 | [E160] |\n| 2024 | 391.0 | 2.0 | 123.2 | 93.7 | -3.4 | 6.08 | [E160] |\n| 2025 | 416.2 | 6.4 | 133.1 | 112.0 | 19.5 | 7.46 | [E160] |\n| 2026 | 478.8 | 15.1 | 158.1 | 132.2 | 18.0 | 8.98 | [E160] |\n\n## Revenue by segment\n\n| Segment | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| iPhone | 209.6 | 254.1 | 21.2 | 53.1 | [E165] |\n| Services | 109.2 | 123.3 | 13.0 | 25.8 | [E165] |\n| Mac | 33.7 | 37.9 | 12.5 | 7.9 | [E165] |\n| Wearables, Home and Accessories | 35.7 | 35.6 | -0.3 | 7.4 | [E165] |\n| iPad | 28.0 | 27.9 | -0.3 | 5.8 | [E165] |\n\n## Revenue by region\n\n| Region | FY2025 (USD bn) | FY2026 (USD bn) | Growth (%) | Share of FY2026 revenue (%) | Evidence |\n|---|---|---|---|---|---|\n| Americas | 178.4 | 198.1 | 11.1 | 41.4 | [E162] |\n| Europe | 111.0 | 127.6 | 14.9 | 26.6 | [E162] |\n| Greater China | 64.4 | 82.4 | 28.0 | 17.2 | [E162] |\n| Rest of Asia Pacific | 33.7 | 39.9 | 18.3 | 8.3 | [E162] |\n| Japan | 28.7 | 30.9 | 7.7 | 6.5 | [E162] |\n\n## Profitability\n\n| Fiscal year | Gross margin (%) | Operating margin (%) | Net margin (%) | R&D as % of revenue | Evidence |\n|---|---|---|---|---|---|\n| 2019 | 37.8 | 24.6 | 21.2 | 6.2 | [E163] |\n| 2020 | 38.2 | 24.1 | 20.9 | 6.8 | [E163] |\n| 2021 | 41.8 | 29.8 | 25.9 | 6.0 | [E163] |\n| 2022 | 43.3 | 30.3 | 25.3 | 6.7 | [E163] |\n| 2023 | 44.1 | 29.8 | 25.3 | 7.8 | [E163] |\n| 2024 | 46.2 | 31.5 | 24.0 | 8.0 | [E163] |\n| 2025 | 46.9 | 32.0 | 26.9 | 8.3 | [E163] |\n| 2026 | 48.8 | 33.0 | 27.6 | 9.6 | [E163] |\n\n## Balance sheet\n\n| Fiscal year | Cash and equivalents (USD bn) | Total assets (USD bn) | Total liabilities (USD bn) | Stockholders' equity (USD bn) | Total debt (USD bn) | Current ratio | Debt to equity | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 48.8 | 338.5 | 248.0 | 90.5 | 102.1 | 1.54 | 1.13 | [E159] |\n| 2020 | 38.0 | 323.9 | 258.5 | 65.3 | 107.4 | 1.36 | 1.64 | [E159] |\n| 2021 | 34.9 | 351.0 | 287.9 | 63.1 | 118.7 | 1.07 | 1.88 | [E159] |\n| 2022 | 23.6 | 352.8 | 302.1 | 50.7 | 110.1 | 0.88 | 2.17 | [E159] |\n| 2023 | 30.0 | 352.6 | 290.4 | 62.1 | 105.1 | 0.99 | 1.69 | [E159] |\n| 2024 | 29.9 | 365.0 | 308.0 | 57.0 | 96.7 | 0.87 | 1.70 | [E159] |\n| 2025 | 35.9 | 359.2 | 285.5 | 73.7 | 90.7 | 0.89 | 1.23 | [E159] |\n| 2026 | 36.3 | 404.5 | 292.5 | 112.1 | 78.1 | 1.02 | 0.70 | [E159] |\n\n## Cash flow and capital expenditure\n\n| Fiscal year | Operating cash flow (USD bn) | Capital expenditures (USD bn) | Free cash flow (USD bn) | CapEx as % of revenue | FCF margin (%) | Share repurchases (USD bn) | Dividends paid (USD bn) | Evidence |\n|---|---|---|---|---|---|---|---|---|\n| 2019 | 69.4 | 10.5 | 58.9 | 4.0 | 22.6 | 66.9 | 14.1 | [E166] |\n| 2020 | 80.7 | 7.3 | 73.4 | 2.7 | 26.7 | 72.4 | 14.1 | [E166] |\n| 2021 | 104.0 | 11.1 | 93.0 | 3.0 | 25.4 | 86.0 | 14.5 | [E166] |\n| 2022 | 122.2 | 10.7 | 111.4 | 2.7 | 28.3 | 89.4 | 14.8 | [E166] |\n| 2023 | 110.5 | 11.0 | 99.6 | 2.9 | 26.0 | 77.5 | 15.0 | [E166] |\n| 2024 | 118.3 | 9.4 | 108.8 | 2.4 | 27.8 | 94.9 | 15.2 | [E166] |\n| 2025 | 111.5 | 12.7 | 98.8 | 3.1 | 23.7 | 90.7 | 15.4 | [E166] |\n| 2026 | 145.1 | 9.0 | 136.1 |",
+   "reasoning_chars": 985
+  }
+ ]
+}
