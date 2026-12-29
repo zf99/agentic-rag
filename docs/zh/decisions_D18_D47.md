@@ -769,3 +769,57 @@ D30 说过，循环内的检查有一部分是构造出来的通过：它们拿�
 - **没有测量的。** 一次运行在新规则下表现如何：改动之后没有再跑过报告。那 32 次被拒大约是
   每次运行两次；每一次都多花一次调用，引文也常常因此变短。
 
+## D47. `write_todos` 仍然只是 prompt 规则：两类违反分别来自一句有歧义的话和一条做不到的要求
+
+- **观察到的。** 在有 Deep Agent lead 的 18 次运行里（三次 old-loop 消融没有 lead 的
+  对话记录），每一次都在第一轮调用了 `write_todos`：18 比 18。有 13 轮，分布在 8 次运行
+  中，只调用了 `write_todos` 而没有别的工具，这是 lead prompt 第 1 条所禁止的（“之后更新
+  待办清单只能和另一个工具调用在同一轮里，绝不单独成为一轮：每一轮都会把你的全部上下文
+  重新发送一遍”）。这 13 轮分成互不相干的两类。
+- **第一类：那句话被读成了先后两步。** 13 轮里有 7 轮出自最早的两次运行
+  `dev01-v1-aapl`（3 轮）和 `dev02-v1`（4 轮）。lead 自己在 `dev02-v1` 第 1 轮写下了它在
+  做什么：“I'll start by planning the work, then launch all independent calls in one
+  turn”，而它第 2 轮确实一次发出了全部十个 `task` 调用。它理解了那些 `task` 调用应该在
+  同一轮里，只是把“call write_todos ... together with every independent `task` call”
+  读成了它们之前的一个步骤。从 `dev03-v2-msft` 起，同一句话被读成了同一条消息：“I'll
+  start by setting up the todo list and launching all independent subagent calls
+  together.” 这句话在 b4cab14、b36583e 和 1a4eb0d 三个提交里逐字相同（1a4eb0d 只多了
+  `{market_call}` 这个占位符），所以两种读法之间没有任何 prompt 改动。`dev02-v1` 之后的
+  16 次运行里没有再出现过。
+- **第二类：那条要求做不到。** 另外 6 轮每次运行各一轮，位置都是倒数第二轮，每一轮都把
+  清单里所有条目标记为完成。第 4 条要求在修掉最后那些问题的 `revise_report` 调用的同一轮
+  里把清单标记完成，但新的检查结果正是由那次调用的回复带回来的：在同一轮里标记完成，
+  等于声明一个 lead 此时还没有的结果。`dev03-v2-msft` 花掉了这一轮，并且说明了原因：
+  “The report reads correctly after all fixes. Marking the work complete.”
+- **代价。** 在涉及的 8 次运行里，15.006 元中约 0.280 元，占 1.9%。这些运行中 lead 的
+  prompt 缓存命中率是 75% 到 97%，所以让它重答一轮的代价和浪费掉的那一轮差不多。每轮的
+  数字是 lead 的成本除以它的模型调用次数：`usage.json` 保存的是每个 agent 的合计而不是
+  每次调用，所以这是一个平均值，不是那几轮的实际成本。
+- **这些数是怎么数出来的，以及为什么 trace 数不出来。** 那 13 轮和 18 比 18 是从
+  `runs/<id>/transcripts/lead.json` 读的：每条 assistant 消息的 `tool_calls` 列表，也就是
+  lead 实际发出去的内容。它们不是从 trace 读的，而且单看 trace 也定不了这件事。MLflow 为
+  每一个工具调用各记一个 `tools` span，而不是每次 `ToolNode` 执行记一个，所以 16 个并行的
+  `task` 调用和它们旁边的 `write_todos` 会画成 17 个同一层级的 `tools` span，一个短的
+  `tools` span 挨着几个长的，并不说明轮次。一轮是 lead 自己那一层上的一个 `model` span，
+  加上属于它的那些 `tools` span；`TodoListMiddleware.after_model` 每轮出现一次，标的是
+  同一个边界。长 `tools` span 里面那些 `model` span 要深两层，在 `task` > `<子 agent>`
+  里面，是那个子 agent 自己的循环。一条 trace 靠 `run.json` 里的 `mlflow.trace_id` 对应
+  到它的运行：`tr-bf5e1a32b4c65857a2f3166243bb4963` 是 `final-v2-prices-b`，它第一轮是
+  `write_todos` 加 16 个 `task` 调用，而它唯一的光杆轮是七轮里的第六轮。D31 写了存储位置
+  和怎么打开。
+- **选择：代码里不做强制，prompt 也不改。** 三条理由，按这个次序。(a) `tool_choice`
+  表达不了这条规则：在第一次调用上把它钉成 `write_todos`，恰恰禁止了规则想要放在同一条
+  消息里的那些 `task` 调用，强制手段把它要强制的要求反了过来。(b) 在 `RunMiddleware` 里
+  做校验并打回，会打回第二类，而第二类的行为是对的；在那里满足这条指令的唯一办法，是在
+  检查结果回来之前就标记完成。(c) 第一类从 `dev02-v1` 之后没有再发生，针对它的强制会是
+  一段永远不执行的代码。另外，`tool_choice` 在这里本来就不可靠：`tool_choice="none"`
+  不被服务方遵守，所以强制收尾是自己把工具调用抹掉的（D28，`app/deep/limits.py`）。
+- **如果没有冻结会改什么。** 改措辞，不是改框架：把“together with every independent
+  `task` call”改成“in the same assistant message as every independent `task` call”，
+  以及改第 4 条，让清单在检查结果之后而不是和它同时被标记完成。没有改，是因为 prompt 的
+  哈希（v1 `01c82f268a0a2e73`，v2 `6745ef67376928dc`）记在每一个 `run.json` 里，要保住
+  D40 和 D45 的对比就得把 18 次运行全部重跑一遍。理由是冻结，不是判断现在的措辞是对的。
+- **什么时候重新评估。** prompt 因为别的原因解冻时，或者只调用 `write_todos` 的轮次超过
+  一次运行成本的 5% 时。
+- **没有测量的。** 改了措辞是否就消除了第一类：改动之后没有跑过。第二类在被打回时模型
+  会不会照办。

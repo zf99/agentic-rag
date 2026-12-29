@@ -1603,3 +1603,80 @@ therefore taken outside the loop.
   made after the change. The 32 rejections are about two per run; each cost
   one more call and often a shorter quotation.
 
+## D47. `write_todos` stays a prompt rule: the two ways it is broken are an ambiguous sentence and an instruction that cannot be met
+
+- **Seen.** In the 18 runs with a Deep Agent lead (the three old-loop
+  ablations have no lead transcript), every one calls `write_todos` in its
+  first turn: 18 of 18. Thirteen turns, in eight runs, call `write_todos`
+  and no other tool, which step 1 of the lead prompt forbids ("update the
+  todo list only in the same turn as another tool call, never in a turn of
+  its own: every turn sends your whole context again"). They fall into two
+  groups that have nothing to do with each other.
+- **Group one: the sentence was read as sequential.** Seven of the thirteen
+  are in `dev01-v1-aapl` (3) and `dev02-v1` (4), the two earliest runs. The
+  lead says what it is doing in `dev02-v1`, turn 1: "I'll start by planning
+  the work, then launch all independent calls in one turn", and its second
+  turn makes all ten `task` calls at once. It understood that the `task`
+  calls belong in one turn and read "call write_todos ... together with
+  every independent `task` call" as a step before them. From `dev03-v2-msft`
+  on, the same sentence is read as one message: "I'll start by setting up
+  the todo list and launching all independent subagent calls together."
+  The sentence is byte-identical in b4cab14, b36583e and 1a4eb0d (1a4eb0d
+  adds the `{market_call}` placeholder and nothing else), so no prompt
+  change separates the two readings. It has not recurred in the 16 runs
+  after `dev02-v1`.
+- **Group two: the instruction cannot be met.** The other six are one turn
+  each, always the turn before the last, and each marks every item of the
+  list completed. Step 4 asks for the list to be marked complete in the same
+  turn as the `revise_report` call that fixes the last problems, but that
+  call's reply is what carries the new check result: marking the work
+  complete in the same turn means stating a result the lead does not have
+  yet. `dev03-v2-msft` spends the turn and says why: "The report reads
+  correctly after all fixes. Marking the work complete."
+- **Cost.** Over the eight runs concerned, about 0.280 of 15.006 CNY, 1.9%.
+  The lead's prompt cache hit rate in those runs is 75 to 97%, so a turn
+  asked for again costs about what the wasted turn costs. The per-turn
+  figure is the lead's cost divided by its model calls: `usage.json` keeps
+  totals per agent, not per call, so this is an average and not the cost of
+  those particular turns.
+- **How this was counted, and why a trace does not count it.** The thirteen
+  turns and the 18 of 18 are read from `runs/<id>/transcripts/lead.json`:
+  the `tool_calls` list of each assistant message, which is what the lead
+  actually sent. They are not read from a trace, and a trace cannot settle
+  the question by itself. MLflow records one `tools` span per tool call,
+  not one per `ToolNode` invocation, so sixteen parallel `task` calls and
+  the `write_todos` beside them appear as seventeen sibling `tools` spans
+  of the same depth, and a short `tools` span next to long ones says
+  nothing about turns. A turn is one `model` span at the lead's own depth
+  followed by the `tools` spans that belong to it;
+  `TodoListMiddleware.after_model` appears once per turn and marks the same
+  boundary. The `model` spans inside a long `tools` span are two levels
+  deeper, inside `task` > `<subagent>`, and are that subagent's own loop. A
+  trace is matched to its run by `mlflow.trace_id` in `run.json`:
+  `tr-bf5e1a32b4c65857a2f3166243bb4963` is `final-v2-prices-b`, whose first
+  turn is `write_todos` with sixteen `task` calls, and whose one bare turn
+  is the sixth of seven. D31 has the store and how to open it.
+- **Choice: nothing is enforced in code, and the prompts are unchanged.**
+  Three reasons, in this order. (a) `tool_choice` cannot express the rule:
+  pinned to `write_todos` on the first call it forbids the `task` calls that
+  the rule wants in that same message, so the mechanism inverts the
+  requirement it would enforce. (b) A check-and-send-back in
+  `RunMiddleware` would reject group two, whose behaviour is right; the only
+  way to satisfy the instruction there is to mark the work complete before
+  the check result arrives. (c) Group one has not happened since
+  `dev02-v1`, so enforcement against it would be code that never runs.
+  Note that `tool_choice` is in any case not reliable here: `tool_choice="none"`
+  is not honoured by the provider, which is why the forced wrap-up strips
+  the tool calls itself (D28, `app/deep/limits.py`).
+- **What would change without the freeze.** The wording, not the harness:
+  "together with every independent `task` call" to "in the same assistant
+  message as every independent `task` call", and step 4 so that the list is
+  marked complete after the check result rather than with it. This is not
+  done because the prompt hashes (v1 `01c82f268a0a2e73`, v2
+  `6745ef67376928dc`) are recorded in every `run.json` and all 18 runs would
+  have to be made again to keep the comparisons of D40 and D45. The freeze
+  is the reason, not a judgement that the present wording is right.
+- **Revisit when.** The prompts are unfrozen for another reason, or turns
+  that call only `write_todos` pass 5% of a run's cost.
+- **Not measured.** Whether the rewording removes group one: no run was made
+  with it. Whether the model would obey a send-back for group two at all.
