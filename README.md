@@ -6,8 +6,26 @@ the six 10-K filings (FY2024 and FY2025) as PDFs. One chat model decides, per qu
 whether to query SQL, search the filings, or both, and every figure and quotation in an
 answer is traceable to a query or an excerpt that the API and the UI return alongside it.
 
-The original assignment text is in [ASSIGNMENT.md](ASSIGNMENT.md). The report is in
-`docs/`.
+## The problem
+
+The customer is a research team that reads annual reports by hand: cross-checking
+management commentary against the financial tables, then building comparisons across
+companies. Their prototype answers simple lookups and breaks on anything that needs
+planning, several retrieval steps, or narrative and figures in the same answer. What they
+asked for was a local proof of concept a reviewer can run and talk to: an assistant over a
+SQLite database of annual financials and the six 10-K filings that decides per question
+which source to use, gathers the evidence, and handles questions from direct lookup to
+multi-step synthesis without leaving the material it was given. The interface was fixed in
+advance: run on the reviewer's machine, support interactive use, and expose
+`POST http://localhost:8000/api/chat` taking `{"question": "..."}` and returning a
+top-level `answer`, as JSON or as an SSE stream.
+
+Everything else was open, and that is where the work is. How the agent decides to route a
+question. How the filings are split and searched so a citation names a real page. How an
+answer stays traceable to a query or an excerpt. And how to tell whether any of it works:
+the development set came with an answer key but no scorer, so the evaluation here is the
+project's own. `docs/report.md` makes the case for these choices and shows where the
+system still fails; `docs/decisions.md` logs each one with what it cost.
 
 ## Run it
 
@@ -223,7 +241,6 @@ runs/           one directory per report run: report.md, evidence.jsonl, notes/,
 tests/          offline tests; real-API tests run with RUN_INTEGRATION=1
 docs/           decision log, progress log, debug log, Deep Agent walkthrough and plan, data notes,
                 figures, report; zh/ (Chinese versions)
-ASSIGNMENT.md   the original assignment text
 ```
 
 ## Assumptions and limitations
